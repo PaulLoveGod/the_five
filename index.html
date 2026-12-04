@@ -5672,6 +5672,21 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
 #plnModal .pln-xdl a,#plnModal .pln-xdm a{color:#0369a1;font-weight:700}
 #plnModal .pln-xdm{margin-top:8px;padding:8px 10px;max-height:240px;overflow:auto;border-radius:8px;background:#f8fafc;font-size:12px;line-height:1.55;color:#475569;white-space:pre-wrap;word-break:break-word}
 #plnModal a.pln-pb{display:inline-block;text-decoration:none}
+/* ══ v262: Daily Check — 일정 창 머리의 체크박스 · 목록 줄 제목 앞 'Daily' 꼬리표 · 달력 칩·막대 앞 ↻ 아이콘 ══ */
+#plnModal .pln-dck{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px 0 7px;border:1px solid rgba(255,255,255,.45);border-radius:7px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:800;line-height:1;white-space:nowrap;cursor:pointer;user-select:none}
+#plnModal .pln-dck:hover{background:rgba(255,255,255,.24)}
+#plnModal .pln-dck input{width:15px;height:15px;margin:0;flex:none;accent-color:#4f46e5;cursor:pointer}
+#plnModal .pln-dck:has(input:checked){background:#fff;border-color:#fff;color:#4338ca}
+#plnDlg .pln-dh{flex-wrap:wrap;row-gap:6px}   /* 좁은 화면: 제목 아래 줄로 단추 묶음이 내려감(Daily Check 가 늘어 한 줄에 안 들어감) */
+#plnDlg .pln-dhr{flex:0 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:6px;margin-left:auto}
+#plnModal .pln-dkt{display:inline-block;margin-right:4px;padding:0 5px;border-radius:4px;background:#4f46e5;color:#fff;font-size:9.5px;font-weight:800;line-height:15px;letter-spacing:.2px;vertical-align:1px;text-decoration:none}   /* inline-block — 취소한 줄의 취소선이 번지지 않게 */
+#plnModal .pln-dki{display:inline-block;width:10px;height:10px;margin-right:3px;vertical-align:-1px;font-style:normal}
+#plnModal .pln-dki svg{display:block;width:10px;height:10px}
+@media(max-width:420px){   /* 폰 폭: 제목 아래 한 줄에 [Daily Check][완료][취소][─][✕] 가 다 들어가게(안 줄이면 ✕ 만 셋째 줄로 밀림) */
+  #plnDlg .pln-dhr{gap:5px}
+  #plnModal .pln-dck{gap:4px;padding:0 6px 0 5px;font-size:11.5px}
+  #plnDlg .pln-dhr .pln-ib.ok,#plnDlg .pln-dhr .pln-ib.cx{padding:4px 7px}
+}
 </style>
 <div id="plnModal">
   <div class="pln-card">
@@ -5783,7 +5798,7 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
     <!-- 일정 입력/수정 대화상자 -->
     <div id="plnDlg" class="pln-dw" onclick="if(event.target===this)BTMPlanner.closeDlg()">
       <div class="pln-dlg">
-        <div class="pln-dh"><b id="plnFTitle">새 일정</b><span class="pln-dhr"><span id="plnFDoneWrap" style="display:none"><button id="plnFDone" class="pln-ib ok mobile-keep" onclick="BTMPlanner.dlgDone()" title="이 일정을 완료로 처리합니다 — 색이 회색(흑연)으로 바뀌어 구글 캘린더에도 회색으로 보여요. 고친 내용이 있으면 함께 저장돼요">✅ 완료</button></span><span id="plnFCancelWrap" style="display:none"><button id="plnFCancel" class="pln-ib cx mobile-keep" onclick="BTMPlanner.dlgCancel()" title="이 일정을 취소 처리합니다 — 완료 일정으로 옮겨지고 제목 앞에 ‘[취소]’ 가 붙으며 색이 회색(흑연)으로 바뀌어요(구글 캘린더에도 반영). 고친 내용이 있으면 함께 저장돼요">🚫 취소</button></span><button class="pln-ib x mobile-keep" onclick="BTMPlanner.closeDlg()" title="닫기">✕</button></span></div>
+        <div class="pln-dh"><b id="plnFTitle">새 일정</b><span class="pln-dhr"><label class="pln-dck" title="Daily Check — 완료하기 전까지는 날짜가 지나면 매일 자동으로 오늘 날짜로 옮겨지고, 목록·달력 칸의 맨 위에 보입니다. 체크한 뒤 [저장]을 누르세요(이 앱에만 저장)"><input type="checkbox" id="plnFDk" onchange="BTMPlanner.dkInput()">Daily Check</label><span id="plnFDoneWrap" style="display:none"><button id="plnFDone" class="pln-ib ok mobile-keep" onclick="BTMPlanner.dlgDone()" title="이 일정을 완료로 처리합니다 — 색이 회색(흑연)으로 바뀌어 구글 캘린더에도 회색으로 보여요. 고친 내용이 있으면 함께 저장돼요">✅ 완료</button></span><span id="plnFCancelWrap" style="display:none"><button id="plnFCancel" class="pln-ib cx mobile-keep" onclick="BTMPlanner.dlgCancel()" title="이 일정을 취소 처리합니다 — 완료 일정으로 옮겨지고 제목 앞에 ‘[취소]’ 가 붙으며 색이 회색(흑연)으로 바뀌어요(구글 캘린더에도 반영). 고친 내용이 있으면 함께 저장돼요">🚫 취소</button></span><button class="pln-ib x mobile-keep" onclick="BTMPlanner.closeDlg()" title="닫기">✕</button></span></div>
         <div class="pln-db">
           <div class="pln-r1">
             <span class="pln-lb">시작</span>
@@ -11614,6 +11629,14 @@ window.openAutoCheck=function(){
 window.closeAutoCheck=function(){ const m=g('acModal'); if(m) m.style.display='none'; };
 
 /* ══ v206 (2026-11-23) — [일정 / To Do List] 팝업: To Do 를 구글 Tasks 'BTM To Do' 목록(체크리스트)에도 양방향 동기화 (v205 왼쪽 위·아래 분리 + v202 구글 캘린더 동기화 위에 얹음) ══════════
+   v262 요청: "일정 수정 창 머리에 (체크박스) 'Daily Check' 항목 — 체크하면 이 일정은 해당일이 지나면 자동으로 당일로 이동 · Daily Check 로 체크된 항목은 언제나 맨 위에 리스팅"
+     · 일정 입력/수정 창 머리([✅ 완료][🚫 취소] 왼쪽)에 [☐ Daily Check](#plnFDk, 새 일정·To Do 에도) — 다른 칸처럼 [저장]·[✅ 완료]·[🚫 취소]·Enter 로 함께 저장. 항목 필드 dk(이 앱에만 — pr 처럼 GRP·snap 밖이라 체크만 바꿔서는 구글과 무관).
+     · 자동 이동: 완료하지 않은 Daily Check 일정의 끝 날짜가 오늘보다 앞이면 오늘로(setDay — 시간·길이 유지). 언제: 불러올 때·일정 창을 열 때·무엇이든 고칠 때(afterChange)·1분마다(dkStart, 자정)·탭으로 돌아올 때 — 저장하거나 지난 날짜로 끌어 놓을 때는 바로(토스트로 안내).
+       옮긴 날짜는 구글 캘린더 일정·Tasks 제목('MM/DD (요일)')에도 올라감. 자동 이동은 mod 를 올리지 않고 dkr(시각)만 남김 — 폰에서 그 일정을 옮겼으면 폰 값이 이기고(3자 병합의 '나중에 고친 쪽'),
+       폰에서 지웠는데 앱 쪽 변경이 자동 이동뿐이면 되살리지 않음(verifyMissing·tGone 의 dkAuto — 그 밖의 항목은 예전과 똑같음).
+     · 맨 위: 미정·확정 목록과 월간 목록은 미완료 Daily Check 를 맨 위로(dkPin — 그 안은 원래 순서) · 달력 칸은 미완료 → Daily Check → 중요도 → 시간(doneCmp, 완료한 것은 v231 대로 아래) · 여러 날 막대도 Daily Check 먼저(weekBars)
+       · 칸이 낮아 칩이 된 막대는 Daily Check 칩 바로 아래(fitCal) · '완료 일정' 목록은 완료한 순 그대로(끝난 기록이라 맨 위 고정 안 함).
+     · 표시: 목록 줄 제목 앞 'Daily' 꼬리표(.pln-dkt), 달력 칩·막대 앞 ↻ 아이콘(.pln-dki), 툴팁 '[Daily Check]', 일정 창을 열면 안내 문구.
    v261 요청: "여기(달력 위 월 이동 줄) 중간에 구글 캘린더 계정별 반영 기능 — 내 구글 캘린더에 현재 연동되어 있는 각 계정의 캘린더를 선택적으로 표시할 수 있게"
      · 월 이동 줄 가운데('이 달 일정 N건' ↔ [＋ 일정] 사이)에 [👥 계정별 캘린더 ▾](#plnXBtn — 계정 머리글자 동그라미·표시 중인 캘린더 수·로그인이 끝났으면 주황 점) → 펼침 패널(#plnXMenu, 메뉴라 data-btm-nomin):
        연결한 구글 계정마다 그 계정의 캘린더 목록('내 캘린더'·'다른 캘린더', 구글의 이름·색)과 체크박스 — 계정 이름 옆 체크 = 그 계정 전체 켜기/끄기(캘린더별 체크는 그대로 기억) · 캘린더 체크 = 그 캘린더만.
@@ -11917,7 +11940,7 @@ function norm(x){
   const todo=!validYmd(x.d);                 /* 날짜가 없으면 To Do(날짜 미정) — 구글 캘린더와 연결하지 않음(Tasks 에는 올림) */
   const td=(todo||x.td||x.src!=='g')?1:0;    /* td = 구글 Tasks 와 동기화되는 앱 항목(미정·확정 목록에 보이는 항목 전부) — 날짜 미정·To Do 출신·이 앱에서 만든 일정(달력에서 직접 입력 포함)은 1, 폰·구글 캘린더에서 만든 일정(src 'g')만 0 (v214) */
   const it={ id:(typeof x.id==='string'&&x.id.length>=5&&x.id.length<=300)?x.id:newId(), d:todo?'':x.d, t:(!todo&&validHm(x.t))?x.t:'', d2:todo?'':(validYmd(x.d2)?x.d2:x.d), t2:(!todo&&validHm(x.t2))?x.t2:'',
-    s:String(x.s==null?'':x.s).slice(0,300), m:String(x.m==null?'':x.m).slice(0,4000), r:(Number.isInteger(x.r)&&x.r>=-1&&x.r<=40320)?x.r:-1, c:validC(x.c), pr:validP(x.pr),
+    s:String(x.s==null?'':x.s).slice(0,300), m:String(x.m==null?'':x.m).slice(0,4000), r:(Number.isInteger(x.r)&&x.r>=-1&&x.r<=40320)?x.r:-1, c:validC(x.c), pr:validP(x.pr), dk:x.dk?1:0, dkr:(x.dk&&+x.dkr>0)?+x.dkr:0,
     g:todo?'':String(x.g||''), gu:todo?'':String(x.gu||''), mod:+x.mod||0, rec:(!todo&&x.rec)?1:0, src:x.src==='g'?'g':'app', b:todo?null:normB(x.b), mr:(!todo&&typeof x.mr==='string')?x.mr.slice(0,8000):null,
     td,
     x:x.x?1:0,                          /* 완료(체크) — Tasks 의 완료와 연동 */
@@ -11940,6 +11963,32 @@ function setDay(it,day){   /* 날짜를 day 로 — 이미 날짜가 있으면 �
   if(!it.d){ it.d=day; it.d2=day; it.t=''; it.t2=''; }
   else{ const delta=dayDiff(day,it.d); it.d=day; it.d2=addDays(it.d2,delta); fix0(it); }
 }
+/* ── Daily Check(v262) — 항목 필드 dk=1(Daily Check) · dkr=마지막 자동 이동 시각. 둘 다 이 앱에만 저장(구글에 올리는 병합 단위 GRP·snap 밖).
+   완료하지 않은 Daily Check 일정의 날짜가 지나면(끝 날짜 < 오늘) 오늘로(setDay — 시간·길이 그대로). 자동 이동은 mod 를 올리지 않음 — 그래서
+   ① 폰에서 같은 일정을 옮겼으면 3자 병합에서 폰 쪽이 이김 ② 폰에서 지웠는데 앱 쪽 변경이 자동 이동(날짜)뿐이면 '앱에서 고친 것'으로 치지 않아 되살리지 않음(dkAuto — verifyMissing·tGone). ── */
+const DK_SVG='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M9.7 4.3A4.1 4.1 0 1 0 10.1 7.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M10.3 1.5v3.1H7.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const DK_TIP='Daily Check — 완료하기 전까지는 날짜가 지나면 매일 오늘 날짜로 옮겨지고, 목록·달력 칸의 맨 위에 보입니다';
+const dkTag=it=>(it&&it.dk)?'<span class="pln-dkt" title="'+DK_TIP+'">Daily</span>':'';   /* 목록 줄 제목 앞 */
+const dkIcon=it=>(it&&it.dk)?'<i class="pln-dki">'+DK_SVG+'</i>':'';                     /* 달력 칩·막대 제목 앞 */
+const dkTop=it=>!!(it&&it.dk&&!it.x);                                                    /* 목록 맨 위에 둘 것 = 미완료 Daily Check */
+function dkPin(arr){ const a=arr.filter(dkTop); if(!a.length||a.length===arr.length) return arr; const b=arr.filter(x=>!dkTop(x)); arr.length=0; a.concat(b).forEach(x=>arr.push(x)); return arr; }   /* 배열을 그 자리에서: 미완료 Daily Check 만 맨 앞으로(나머지 순서는 그대로) */
+const dkAuto=L=>!!(L&&L.dkr&&(L.mod||0)<L.dkr);                                          /* 마지막 변경이 자동 이동(그 뒤 사용자가 고친 적 없음) */
+function dkRollOne(it,t){ t=t||todayY(); if(!it||!it.dk||it.x||!it.d||!(it.d2<t)) return false; setDay(it,t); it.dkr=Date.now(); return true; }
+function dkRoll(){ const t=todayY(); let n=0; items.forEach(it=>{ if(dkRollOne(it,t)) n++; }); return n; }
+let dkT=null, editDk=false;                                                              /* 1분 점검 타이머 · 일정 창을 열 때의 Daily Check 값 */
+const dkMsg=n=>'🔁 Daily Check 일정 '+n+'개를 오늘('+mdOf(todayY())+')로 옮겼습니다';
+const dkMoveMsg=(it,day)=>'🔁 ‘'+(it.s||'(제목 없음)')+'’ — Daily Check 일정이라 지난 날짜('+mdOf(day)+')에 두지 않고 오늘('+dateLabel(it.d)+')로 옮겼습니다';
+function dkApply(){   /* 1분 점검·탭으로 돌아올 때: 날짜가 지난 Daily Check 일정을 오늘로 — 저장·다시 그림, 일정 창이 열려 있고 로그인이 살아 있으면 구글에도(로그인 창은 띄우지 않음, 아니면 다음 동기화에) */
+  if(!loaded) return 0;
+  const n=dkRoll(); if(!n) return 0;
+  save(); render(); updateBtn();
+  if(opened&&gcfg.on&&gcfg.cid&&tokOK()){ if(busyP) again=true; else sync({}); }
+  if(opened) toast(dkMsg(n));
+  return n;
+}
+function dkStart(){ if(!dkT) dkT=setInterval(()=>{ try{ dkApply(); }catch(e){ console.warn('[일정] Daily Check 점검 오류:',e); } },60000); }
+const dkChecked=()=>{ const e=$('plnFDk'); return !!(e&&e.checked); };
+function dkInput(){ const e=$('plnFDk'); if(!e) return; setFormMsg(e.checked?'🔁 Daily Check — 저장하면, 완료하기 전까지는 날짜가 지날 때마다 자동으로 오늘 날짜로 옮겨지고 목록·달력 칸의 맨 위에 보입니다.':'Daily Check 를 끕니다 — 저장하면 날짜가 지나도 그 날짜에 그대로 남습니다.',e.checked?'ok':''); }
 const autoMsg=it=>'📅 제목 앞의 ‘'+mdOf(it.d)+'’ 을 날짜로 인식해 ‘'+(it.s||'(제목 없음)')+'’ → '+dateLabel(it.d)+' 일정으로 옮겼습니다';
 function load(){
   if(loaded) return; loaded=true;
@@ -11953,6 +12002,7 @@ function load(){
     }catch(e){ console.warn('[일정] 저장본을 읽지 못해 사본을 따로 두고 새로 시작합니다:',e); try{ localStorage.setItem(KEY+'_bad',raw); }catch(_){} items=[]; tomb=[]; ttomb=[]; }
   }
   if(autoDateAll()) save();                                      /* 이미 적어 둔 일정 미정 항목 중 제목 맨 앞에 'MM/DD ' 가 있는 것은 한 번 확정 일정으로(v208) */
+  if(dkRoll()) save();                                           /* v262: 날짜가 지난 미완료 Daily Check 일정은 오늘로(구글엔 다음 동기화에) */
   const gr=lsGet(GKEY);
   if(gr){ try{ const c=JSON.parse(gr); if(c&&typeof c==='object') gcfg=parseG(c); }catch(_){} }
   try{ const u=JSON.parse(lsGet(UIKEY)||'null'); if(u&&(u.view==='list'||u.view==='cal')) ui.view=u.view; if(u&&(u.sort==='asc'||u.sort==='desc')) ui.sort=u.sort; if(u&&typeof u.sf==='number'){ ui.sf=clampSf(u.sf); if(typeof u.sp==='number') ui.sp=clampSp(u.sp); } else if(u&&typeof u.sp==='number'&&Math.abs(u.sp-0.535)>0.001) ui.sp=clampSp(u.sp*(1-DEF_SF));   /* v222 이전 저장본(구역 둘): 기본 비율이면 새 기본값, 직접 조절한 비율이면 줄어든 공간 안에서 그 비율대로 */
@@ -12188,7 +12238,7 @@ async function verifyMissing(res){
     try{ R=await api('GET',evPath(g0),null,{fields:EV_FIELDS}); }catch(e){ if(!(e.status===404||e.status===410)) throw e; }
     if(!items.includes(L)||L.g!==g0||!L.d) continue;                       /* 확인하는 사이에 일정 미정으로 되돌렸거나(v207) 삭제됨 — 그 이벤트는 삭제 장부에 있음 */
     if(R&&R.status!=='cancelled'){ const sn=remoteSnap(R,L); if(sn){ mergeInto(L,R,sn,res); continue; } }
-    if(dirtyGroups(L).length){ L.g=''; L.gu=''; L.b=null; L.id=newId(); res.back++; }   /* 구글에서 지워졌지만 앱에서 고친 게 있음 → 되살려 다시 올림 */
+    if(dirtyGroups(L).filter(k=>!(k==='T'&&dkAuto(L))).length){ L.g=''; L.gu=''; L.b=null; L.id=newId(); res.back++; }   /* 구글에서 지워졌지만 앱에서 고친 게 있음 → 되살려 다시 올림 */
     else{ removeLocal(L); res.del++; }
   }
 }
@@ -12312,7 +12362,7 @@ function tMerge(L,R,res){   /* 작업 R 과 앱 항목 L 을 3자 병합 — 기
   if(pulled) res.pull++;
 }
 function tGone(L,res){   /* 폰에서 작업이 지워짐 → 앱 항목도 지움(그 항목의 캘린더 일정도 함께). 앱에서 고친 게 있으면 되살려 다시 올림 */
-  if(tDirty(L).length){ L.k=''; L.ku=''; L.tb=null; res.back++; return; }
+  if(tDirty(L).filter(k=>!(k==='S'&&dkAuto(L)&&L.tb&&L.s===L.tb.s)).length){ L.k=''; L.ku=''; L.tb=null; res.back++; return; }   /* v262: Daily Check 자동 이동으로 제목 앞 날짜만 바뀐 것은 '앱에서 고친 것'으로 치지 않음 */
   L.k=''; if(L.g) tomb.push({g:L.g,at:Date.now()});
   removeLocal(L); res.del++;
 }
@@ -12557,12 +12607,12 @@ function rowHtml(it,today,day){
   const bd=(it.rec?'<span class="pln-bd" title="반복 일정의 한 날짜 — 수정·삭제는 이 날짜에만 적용됩니다">🔁</span>':'')+(it.src==='g'?'<span class="pln-bd" title="폰·구글 캘린더에서 만든 일정">📱</span>':'');   /* v230: 완료 표시는 줄 맨 앞 체크박스(+취소선)로 — 제목 옆 ✔ 배지는 겹쳐서 뺌 */
   const al=it.r>=0?'<span class="pln-al" title="알림: '+esc(remLabel(it.r))+'">🔔</span>':'';   /* 알림 표시는 오른쪽 수정 버튼 바로 왼쪽(v217) */
   const sy=gcfg.on?(needsPush(it)?'<span class="pln-sy w" title="구글 캘린더에 아직 반영되지 않음">⏳</span>':'<span class="pln-sy" title="구글 캘린더와 동기화됨">☁</span>'):'';
-  return '<div class="pln-rw'+(past?' p':'')+(it.x?' dn':'')+(it.cx?' cx':'')+moCls(it)+((it.d<=today&&it.d2>=today)?' nw':'')+'" data-id="'+esc(it.id)+'" data-day="'+(day||it.d)+'">'+ckHtml(it)+'<div class="pln-tm">'+dateCell(it)+'</div><div class="pln-mn"><div class="pln-ti">'+cxTag(it)+cdot(it)+(dispTitle(it)?esc(dispTitle(it)):'<span style="color:#94a3b8">(제목 없음)</span>')+memoBtn(it)+bd+'</div>'+(it.m?'<div class="pln-me">'+esc(it.m)+'</div>':'')+'</div><div class="pln-ac">'+sy+al+'<button data-a="edit" title="수정">✏️</button>'+cxBtn(it,'cancel')+'<button data-a="del" title="삭제">🗑</button></div></div>';
+  return '<div class="pln-rw'+(past?' p':'')+(it.x?' dn':'')+(it.cx?' cx':'')+moCls(it)+((it.d<=today&&it.d2>=today)?' nw':'')+'" data-id="'+esc(it.id)+'" data-day="'+(day||it.d)+'">'+ckHtml(it)+'<div class="pln-tm">'+dateCell(it)+'</div><div class="pln-mn"><div class="pln-ti">'+dkTag(it)+cxTag(it)+cdot(it)+(dispTitle(it)?esc(dispTitle(it)):'<span style="color:#94a3b8">(제목 없음)</span>')+memoBtn(it)+bd+'</div>'+(it.m?'<div class="pln-me">'+esc(it.m)+'</div>':'')+'</div><div class="pln-ac">'+sy+al+'<button data-a="edit" title="수정">✏️</button>'+cxBtn(it,'cancel')+'<button data-a="del" title="삭제">🗑</button></div></div>';
 }
 function renderList(){
   const box=$('plnList'); if(!box) return; ensureVm();
   const a=ymd(vm), b=ymd(new Date(vm.getFullYear(),vm.getMonth()+1,0)), today=todayY();
-  const list=calList().filter(it=>it.d&&it.d2>=a&&it.d<=b).sort(cmp);   /* v261: 다른 캘린더 일정도 함께 */
+  const list=calList().filter(it=>it.d&&it.d2>=a&&it.d<=b).sort(cmp); dkPin(list);   /* v261: 다른 캘린더 일정도 함께 */
   if(!list.length){ box.innerHTML='<div class="pln-em">이 달에는 일정이 없습니다.<br>달력으로 돌아가 날짜를 누르거나, 왼쪽 To Do 를 날짜에 끌어다 놓으세요.</div>'; return; }
   let html='';
   list.forEach(it=>{
@@ -12574,7 +12624,7 @@ function renderList(){
 
 /* ── 화면: 월간 달력 ── */
 const evCmp=(a,b)=>{ const x=a.t?1:0, y=b.t?1:0; if(x!==y) return x-y; if(a.t!==b.t) return a.t<b.t?-1:1; if(a.d!==b.d) return a.d<b.d?-1:1; return a.s<b.s?-1:a.s>b.s?1:0; };   /* 종일 먼저 → 시간순 */
-const doneCmp=(a,b)=>((a.x?1:0)-(b.x?1:0))||(prRank(a)-prRank(b))||evCmp(a,b);                  /* v231: 달력 칸 안 순서 = 미완료 먼저 → 완료한 일정은 맨 아래(각각 종일 먼저 → 시간순) */
+const doneCmp=(a,b)=>((a.x?1:0)-(b.x?1:0))||((b.dk?1:0)-(a.dk?1:0))||(prRank(a)-prRank(b))||evCmp(a,b);                  /* v231: 달력 칸 안 순서 = 미완료 먼저 → 완료한 일정은 맨 아래(각각 종일 먼저 → 시간순) */
 const isMulti=it=>!!it.d&&it.d2>it.d;                                 /* 날짜가 둘 이상에 걸친 일정(시간 일정 포함) — 달력에서 칸마다 나누지 않고 이어진 막대로(v221) */
 function dayMap(a,b){   /* a~b(달력에 보이는 첫날~끝날)에 걸치는 하루짜리 일정을 날짜별로 — 여러 날 일정은 뺌(weekBars 의 막대로 따로 그림) */
   const map=new Map();
@@ -12591,9 +12641,9 @@ function chipHtml(it,day){
   const ad=!it.t, cont=it.d<day;
   const mk=(it.rec?'🔁':'')+(it.src==='g'?'📱':'');
   const dot=(gcfg.on&&needsPush(it))?'<i class="pln-dot" title="구글 캘린더에 아직 반영되지 않음"></i>':'';
-  const tip=cxMark(it)+(it.t?it.t+(it.t2&&it.t2!==it.t?'~'+it.t2:'')+' ':'')+(it.s||'(제목 없음)')+(it.d2>it.d?'  ['+it.d.slice(5)+' ~ '+it.d2.slice(5)+']':'')+(it.pr?'  · 중요도 '+prName(it.pr):'')+(it.m?'\n'+it.m:'');
+  const tip=(it.dk?'[Daily Check] ':'')+cxMark(it)+(it.t?it.t+(it.t2&&it.t2!==it.t?'~'+it.t2:'')+' ':'')+(it.s||'(제목 없음)')+(it.d2>it.d?'  ['+it.d.slice(5)+' ~ '+it.d2.slice(5)+']':'')+(it.pr?'  · 중요도 '+prName(it.pr):'')+(it.m?'\n'+it.m:'');
   const col=colorOf(it), cst=col?(ad?'background:'+col+';color:'+fgOf(col):'background:'+tintOf(col,0.2)+';border-left-color:'+col+';color:#1f2937'):'';
-  return '<div class="pln-ch '+(ad?'ad':'tm')+(cont?' ct':'')+(it.x?' dn':'')+(it.cx?' cx':'')+'"'+(cst?' style="'+cst+'"':'')+' draggable="true" data-id="'+esc(it.id)+'" title="'+esc(tip)+'">'+dot+(cont?'↳ ':'')+((ad||cont)?'':'<b>'+esc(it.t)+'</b>')+esc(it.s||'(제목 없음)')+(mk?' <span class="mk">'+mk+'</span>':'')+'</div>';
+  return '<div class="pln-ch '+(ad?'ad':'tm')+(cont?' ct':'')+(it.x?' dn':'')+(it.cx?' cx':'')+(it.dk?' dk':'')+'"'+(cst?' style="'+cst+'"':'')+' draggable="true" data-id="'+esc(it.id)+'" title="'+esc(tip)+'">'+dot+dkIcon(it)+(cont?'↳ ':'')+((ad||cont)?'':'<b>'+esc(it.t)+'</b>')+esc(it.s||'(제목 없음)')+(mk?' <span class="mk">'+mk+'</span>':'')+'</div>';
 }
 /* ── 여러 날 일정 = 주마다 이어진 막대 하나, 언제나 칸의 맨 위(v221) ──
    weekBars: 주마다 그 주에 걸친 구간을 막대 조각 {it,w,c0,c1,l,r,lane} 으로(c0·c1 = 그 주의 열 0~6, l/r = 앞·뒤 주에서 이어짐) — 미완료 먼저, 그 안에서 시작이 이르고 긴 것부터 lane 0,1,… 순서로 쌓음(v231: 완료한 일정은 미완료 막대 아래 줄부터).
@@ -12607,7 +12657,7 @@ function weekBars(a,weeks){
       const s=it.d<ws?ws:it.d, e=it.d2>we?we:it.d2;
       L.push({it,w,c0:dayDiff(s,ws),c1:dayDiff(e,ws),l:it.d<ws,r:it.d2>we,lane:0});
     });
-    L.sort((x,y)=>((x.it.x?1:0)-(y.it.x?1:0))||(x.c0-y.c0)||((y.c1-y.c0)-(x.c1-x.c0))||(prRank(x.it)-prRank(y.it))||evCmp(x.it,y.it));   /* v231: 완료한 여러 날 일정은 미완료 막대 아래 줄부터(막대끼리의 순서 — 막대는 여전히 칸의 맨 위) */
+    L.sort((x,y)=>((x.it.x?1:0)-(y.it.x?1:0))||((y.it.dk?1:0)-(x.it.dk?1:0))||(x.c0-y.c0)||((y.c1-y.c0)-(x.c1-x.c0))||(prRank(x.it)-prRank(y.it))||evCmp(x.it,y.it));   /* v231: 완료한 여러 날 일정은 미완료 막대 아래 줄부터(막대끼리의 순서 — 막대는 여전히 칸의 맨 위) */
     const ends=[];
     L.forEach(sg=>{ let ln=0; while(ln<ends.length&&ends[ln]>=sg.c0) ln++; sg.lane=ln; ends[ln]=sg.c1; for(let c=sg.c0;c<=sg.c1;c++) kk[c]=Math.max(kk[c],ln+1); });
     segs.push(L); k.push(kk);
@@ -12619,9 +12669,9 @@ function barHtml(sg){
   const it=sg.it, ad=!it.t;
   const mk=(it.rec?'🔁':'')+(it.src==='g'?'📱':'');
   const dot=(gcfg.on&&needsPush(it))?'<i class="pln-dot" title="구글 캘린더에 아직 반영되지 않음"></i>':'';
-  const tip=cxMark(it)+(it.t?it.t+(it.t2&&it.t2!==it.t?'~'+it.t2:'')+' ':'')+(it.s||'(제목 없음)')+'  ['+it.d.slice(5)+' ~ '+it.d2.slice(5)+']'+(it.pr?'  · 중요도 '+prName(it.pr):'')+(it.m?'\n'+it.m:'');
+  const tip=(it.dk?'[Daily Check] ':'')+cxMark(it)+(it.t?it.t+(it.t2&&it.t2!==it.t?'~'+it.t2:'')+' ':'')+(it.s||'(제목 없음)')+'  ['+it.d.slice(5)+' ~ '+it.d2.slice(5)+']'+(it.pr?'  · 중요도 '+prName(it.pr):'')+(it.m?'\n'+it.m:'');
   const col=colorOf(it), cst=col?(ad?'background:'+col+';color:'+fgOf(col):'background:'+tintOf(col,0.2)+';border-left-color:'+col+';color:#1f2937'):'';
-  return '<div class="pln-ch pln-mb '+(ad?'ad':'tm')+(it.x?' dn':'')+(it.cx?' cx':'')+(sg.l?' cl':'')+(sg.r?' cr':'')+'" style="grid-column:'+(sg.c0+1)+'/span '+(sg.c1-sg.c0+1)+';grid-row:'+(sg.w+1)+';margin-top:calc(var(--bt) + '+(sg.lane*CHIP_H)+'px);'+cst+'" draggable="true" data-id="'+esc(it.id)+'" data-w="'+sg.w+'" data-c0="'+sg.c0+'" data-c1="'+sg.c1+'" data-lane="'+sg.lane+'" title="'+esc(tip)+'">'+dot+((!ad&&!sg.l)?'<b>'+esc(it.t)+'</b>':'')+esc(it.s||'(제목 없음)')+(mk?' <span class="mk">'+mk+'</span>':'')+'</div>';
+  return '<div class="pln-ch pln-mb '+(ad?'ad':'tm')+(it.x?' dn':'')+(it.cx?' cx':'')+(it.dk?' dk':'')+(sg.l?' cl':'')+(sg.r?' cr':'')+'" style="grid-column:'+(sg.c0+1)+'/span '+(sg.c1-sg.c0+1)+';grid-row:'+(sg.w+1)+';margin-top:calc(var(--bt) + '+(sg.lane*CHIP_H)+'px);'+cst+'" draggable="true" data-id="'+esc(it.id)+'" data-w="'+sg.w+'" data-c0="'+sg.c0+'" data-c1="'+sg.c1+'" data-lane="'+sg.lane+'" title="'+esc(tip)+'">'+dot+dkIcon(it)+((!ad&&!sg.l)?'<b>'+esc(it.t)+'</b>':'')+esc(it.s||'(제목 없음)')+(mk?' <span class="mk">'+mk+'</span>':'')+'</div>';
 }
 function renderCal(quiet){
   const grid=$('plnGrid'); if(!grid) return; ensureVm();
@@ -12665,7 +12715,7 @@ function fitCal(){   /* 칸 높이에 맞게 '한 번에 보이는 줄 수'를 �
       if(hid[c].length){   /* 막대 줄이 모자라 칩이 된 여러 날 일정 — 미완료는 칸 목록 맨 앞에, 완료한 것은 완료한 칩들의 맨 앞에(완료한 일정은 미완료 아래, v231) */
         const day=cell.getAttribute('data-day'), hs=hid[c].sort((p,q)=>p.ln-q.ln).map(h=>calFind(h.id)).filter(Boolean);
         const inc=hs.filter(it=>!it.x).map(it=>chipHtml(it,day)).join(''), dn=hs.filter(it=>it.x).map(it=>chipHtml(it,day)).join('');
-        if(inc) cl.insertAdjacentHTML('afterbegin',inc);
+        if(inc){ const dks=cl.querySelectorAll(':scope>.pln-ch.dk:not(.dn)'), lastDk=dks[dks.length-1]; if(lastDk) lastDk.insertAdjacentHTML('afterend',inc); else cl.insertAdjacentHTML('afterbegin',inc); }   /* v262: 미완료 Daily Check 칩 바로 아래 */
         if(dn){ const f=cl.querySelector('.pln-ch.dn'); if(f) f.insertAdjacentHTML('beforebegin',dn); else cl.insertAdjacentHTML('beforeend',dn); }
       }
       cl.style.maxHeight=(Math.max(1,cap-vis[c])*CHIP_H-2)+'px';
@@ -12693,22 +12743,22 @@ function toggleMemo(id){   /* 메모 아이콘: 펼침 ↔ 접힘 — 같은 일
 }
 function todoHtml(it){   /* v234: 제목은 한 줄(길면 …, 전체 제목은 줄 툴팁) · 📅(날짜 고르기) 단추는 없애고 그 자리(오른쪽 단추 줄 맨 앞)에 메모 아이콘 — 메모가 있는 일정에만. 날짜는 ✏️ 수정 창 또는 달력으로 끌어다 놓아 정함 */
   const p=palOf(it.c);
-  return '<div class="pln-td'+(it.x?' dn':'')+(it.cx?' cx':'')+moCls(it)+'"'+barStyle(p&&p[2],prHex(it))+' draggable="true" data-id="'+esc(it.id)+'" title="'+(it.s?esc(it.s)+'\n':'')+'달력의 날짜로 끌어다 놓으세요"><span class="gr">⋮⋮</span>'+ckHtml(it)+'<div class="mn"><div class="ti">'+cxTag(it)+pendDot(it)+(dispTitle(it)?esc(dispTitle(it)):'<span style="color:#94a3b8">(제목 없음)</span>')+'</div>'+(it.m?'<div class="me">'+esc(it.m)+'</div>':'')+'</div><div class="ac">'+memoBtn(it)+'<button data-a="tedit" title="수정">✏️</button>'+cxBtn(it,'tcancel')+'<button data-a="tdel" title="삭제">🗑</button></div></div>';
+  return '<div class="pln-td'+(it.x?' dn':'')+(it.cx?' cx':'')+moCls(it)+'"'+barStyle(p&&p[2],prHex(it))+' draggable="true" data-id="'+esc(it.id)+'" title="'+(it.s?esc(it.s)+'\n':'')+'달력의 날짜로 끌어다 놓으세요"><span class="gr">⋮⋮</span>'+ckHtml(it)+'<div class="mn"><div class="ti">'+dkTag(it)+cxTag(it)+pendDot(it)+(dispTitle(it)?esc(dispTitle(it)):'<span style="color:#94a3b8">(제목 없음)</span>')+'</div>'+(it.m?'<div class="me">'+esc(it.m)+'</div>':'')+'</div><div class="ac">'+memoBtn(it)+'<button data-a="tedit" title="수정">✏️</button>'+cxBtn(it,'tcancel')+'<button data-a="tdel" title="삭제">🗑</button></div></div>';
 }
 function doneHtml(it,today){                                          /* 왼쪽 아래 '확정 일정'의 한 줄 — v234: 미정 줄(todoHtml)과 똑같이 제목은 한 줄(길면 …, 전체 제목은 줄 툴팁)·메모 아이콘은 오른쪽 단추 줄 맨 앞(메모가 있는 일정에만) */
   const past=it.d2<today, wd=WD[parseYmd(it.d).getDay()];
   const sub=(it.d2>it.d?'<small>~'+mdOf(it.d2)+'</small>':'')+(it.t?'<small>'+esc(it.t)+'</small>':'');   /* 요일은 날짜와 같은 줄(.d1) — 여러 날 일정의 끝 날짜·시간은 그 아래 줄 */
-  return '<div class="pln-cf'+(past?' p':'')+(it.x?' dn':'')+(it.cx?' cx':'')+moCls(it)+'"'+barStyle(colorOf(it),prHex(it))+' draggable="true" data-id="'+esc(it.id)+'" data-day="'+it.d+'" title="'+(it.s?esc(it.s)+'\n':'')+'누르면 달력의 그날로 이동 · 끌어서 다른 날짜로 옮기거나, 위쪽 ‘미정 일정’에 놓으면 날짜가 지워집니다">'+ckHtml(it)+'<div class="dt"><div class="d1"><b>'+mdOf(it.d)+'</b><small class="wd">('+wd+')</small></div>'+sub+'</div><div class="mn"><div class="ti">'+cxTag(it)+pendDot(it)+(dispTitle(it)?esc(dispTitle(it)):'<span style="color:#94a3b8">(제목 없음)</span>')+'</div>'+(it.m?'<div class="me">'+esc(it.m)+'</div>':'')+'</div><div class="ac">'+memoBtn(it)+'<button data-a="tedit" title="수정">✏️</button>'+cxBtn(it,'tcancel')+'<button data-a="tdel" title="삭제">🗑</button></div></div>';
+  return '<div class="pln-cf'+(past?' p':'')+(it.x?' dn':'')+(it.cx?' cx':'')+moCls(it)+'"'+barStyle(colorOf(it),prHex(it))+' draggable="true" data-id="'+esc(it.id)+'" data-day="'+it.d+'" title="'+(it.s?esc(it.s)+'\n':'')+'누르면 달력의 그날로 이동 · 끌어서 다른 날짜로 옮기거나, 위쪽 ‘미정 일정’에 놓으면 날짜가 지워집니다">'+ckHtml(it)+'<div class="dt"><div class="d1"><b>'+mdOf(it.d)+'</b><small class="wd">('+wd+')</small></div>'+sub+'</div><div class="mn"><div class="ti">'+dkTag(it)+cxTag(it)+pendDot(it)+(dispTitle(it)?esc(dispTitle(it)):'<span style="color:#94a3b8">(제목 없음)</span>')+'</div>'+(it.m?'<div class="me">'+esc(it.m)+'</div>':'')+'</div><div class="ac">'+memoBtn(it)+'<button data-a="tedit" title="수정">✏️</button>'+cxBtn(it,'tcancel')+'<button data-a="tdel" title="삭제">🗑</button></div></div>';
 }
 const inDone=x=>!!x.d&&(!!x.td||x.src==='app');   /* 아래 '확정 일정' 목록 = To Do 에서 시작한 항목 + 이 앱에서 만든 일정(달력에서 직접 입력 포함) — 폰·구글 캘린더에서 만든 일정은 제외 */
 function renderTodo(){
   const box=$('plnTodoList'), dbox=$('plnDoneList'), fbox=$('plnFinList'); if(!box) return;
   memoOpen.forEach(id=>{ if(!items.some(x=>x.id===id)) memoOpen.delete(id); });   /* 지워진 일정의 펼침 기록 정리(v232) */
-  const todos=items.filter(x=>!x.d&&!x.x);   /* 위: 일정 미정 — 완료한 것은 맨 아래 '완료 일정'으로(v222, 입력 순서는 유지) */
+  const todos=dkPin(items.filter(x=>!x.d&&!x.x));   /* 위: 일정 미정 — 완료한 것은 맨 아래 '완료 일정'으로(v222, 입력 순서는 유지) */
   const c=$('plnTodoCnt'); if(c) c.textContent=todos.length;
   box.innerHTML=todos.length?todos.map(todoHtml).join(''):'<div class="pln-em">날짜가 정해지지 않은 일정을 위에 적어 두세요.<br>적은 항목을 오른쪽 달력의 날짜로 끌어다 놓으면(또는 ✏️ 수정 창에서 날짜를 고르면) 그날의 일정이 되어 아래 ‘확정 일정’으로 내려갑니다.<br>반대로 달력의 일정이나 ‘확정 일정’ 줄을 여기로 끌어다 놓으면 날짜가 지워지고 다시 미정 일정이 됩니다.<br>또는 제목 맨 앞에 ‘11/25 ’처럼 월/일(두 자리)을 쓰고 한 칸 띄우면(‘11/25 (화) ’처럼 요일을 붙여도 됩니다) 그 날짜의 확정 일정이 됩니다.</div>';
   if(!dbox) return;
-  const done=items.filter(x=>inDone(x)&&!x.x).sort(cmp); if(ui.sort!=='asc') done.reverse();   /* 아래: 날짜가 확정된 항목(To Do 출신 + 이 앱에서 만든 일정) — 기본은 날짜 최신순 */
+  const done=items.filter(x=>inDone(x)&&!x.x).sort(cmp); if(ui.sort!=='asc') done.reverse(); dkPin(done);   /* 아래: 날짜가 확정된 항목(To Do 출신 + 이 앱에서 만든 일정) — 기본은 날짜 최신순 */
   const dc=$('plnDoneCnt'); if(dc) dc.textContent=done.length;
   const sl=$('plnSortLab'); if(sl) sl.textContent=ui.sort==='asc'?'빠른 날짜순':'날짜 최신순';
   const today=todayY();
@@ -12837,7 +12887,9 @@ function fillForm(it,day){
   const cw=$('plnFCancelWrap'); if(cw) cw.style.display=it?'':'none';   /* v251: 머리의 [🚫 취소] — 새 일정에는 없음([✅ 완료]와 같은 방식) */
   const dn=$('plnFDoneWrap'); if(dn) dn.style.display=it?'':'none';     /* 머리의 [✅ 완료] — 새 일정에는 없음(좁은 화면 전역 규칙이 단추를 강제로 보이게 해서 단추가 아니라 감싼 span 을 숨김) */
   paintDone(it);
+  { const dk=$('plnFDk'); if(dk) dk.checked=!!(it&&it.dk); } editDk=!!(it&&it.dk);   /* v262: Daily Check — 새 일정은 꺼짐 */
   setFormMsg(dlgTodo?'날짜를 정하면 달력으로 옮겨져 구글 캘린더(폰)에도 표시됩니다. 비워 두면 To Do 로 남습니다.':(it?'고친 뒤 [저장]을 누르세요.':'시간을 비우면 종일 일정으로 들어갑니다.'));
+  if(it&&it.dk&&!it.x) setFormMsg('🔁 Daily Check 일정 — 완료하기 전까지는 날짜가 지나면 매일 오늘 날짜로 옮겨집니다. '+(dlgTodo?'날짜를 정하면 그날부터 적용됩니다.':'고친 뒤 [저장]을 누르세요.'),'ok');
 }
 function paintDone(it){   /* 일정 창 머리의 [✅ 완료] / 이미 완료한 일정이면 [↩ 완료 해제](v230 — 이름은 v251 에서 '완료 취소' → '완료 해제', 새로 생긴 '일정 취소'와 헷갈리지 않게). 취소한 일정이면 [✅ 완료] = 완료로 바꿈 */
   const b=$('plnFDone'); if(!b) return; const on=!!(it&&it.x&&!it.cx);
@@ -12855,7 +12907,7 @@ function readForm(fb){   /* fb = 수정을 시작할 때의 항목 값 — 시�
   let d2=$('plnFD2').value||d, t2=$('plnFT2').value; const r=+$('plnFR').value, rr=Number.isInteger(r)?r:-1;
   if(!t) t2='';
   const timeSame=!!fb&&d===fb.d&&t===fb.t&&d2===fb.d2&&t2===fb.t2;
-  if(!d&&dlgTodo){ if(!s) return {err:'내용을 입력해 주세요.'}; return {d:'',t:'',d2:'',t2:'',s,m,r:rr,c:dlgColor,pr:dlgPr}; }   /* To Do — 날짜 없이 저장 */
+  if(!d&&dlgTodo){ if(!s) return {err:'내용을 입력해 주세요.'}; return {d:'',t:'',d2:'',t2:'',s,m,r:rr,c:dlgColor,pr:dlgPr,dk:dkChecked()}; }   /* To Do — 날짜 없이 저장 */
   if(!validYmd(d)) return {err:dlgTodo?'날짜 형식을 확인해 주세요.':'날짜를 선택해 주세요. (날짜를 없애려면 이 일정을 왼쪽 위 ‘미정 일정’ 영역으로 끌어다 놓으세요)'};
   if(!s) return {err:'일정 내용을 입력해 주세요.'};
   if(!validYmd(d2)) d2=d;
@@ -12867,7 +12919,7 @@ function readForm(fb){   /* fb = 수정을 시작할 때의 항목 값 — 시�
       if(!timeSame&&toDate(d2,t2)<=toDate(d,t)) return {err:'종료 시간이 시작 시간보다 빠르거나 같습니다.'};
     }else{ const en=new Date(toDate(d,t).getTime()+3600000); d2=ymd(en); t2=hm(en); }   /* 종료를 비우면 1시간 */
   }
-  return {d,t,d2,t2,s,m,r:rr,c:dlgColor,pr:dlgPr};
+  return {d,t,d2,t2,s,m,r:rr,c:dlgColor,pr:dlgPr,dk:dkChecked()};
 }
 function openDlg(o){
   load(); o=o||{};
@@ -12887,6 +12939,7 @@ function openNew(day){
 
 /* ── 사용자 동작 ── */
 function afterChange(needSync){   /* needSync===false = To Do 만 바뀜(캘린더와 무관) — Tasks 연동이 켜져 있으면 Tasks 만 동기화(tasksOnly) */
+  if(dkRoll()&&needSync===false) needSync=true;        /* v262: 날짜가 지난 Daily Check 일정은 오늘로 — 날짜가 바뀌었으니 캘린더까지 동기화 */
   save(); render(); updateBtn();
   const full=needSync!==false;
   if(!full&&!tkOn()) return;                           /* To Do 만 바뀌었고 Tasks 연동도 꺼져 있으면 구글과는 상관없음 */
@@ -12907,12 +12960,13 @@ function submit(opt){   /* 대화상자 [저장] — opt={done:true|false} 가 �
     const base=editBase||snap(it); let ch=false;
     Object.keys(GRP).forEach(k=>{ if(GRP[k].some(ff=>f[ff]!==base[ff])){ GRP[k].forEach(ff=>{ it[ff]=f[ff]; }); ch=true; } });
     if(ch){ it.mod=Date.now(); fix0(it); }
-    if(validP(f.pr)!==validP(editPr)){ it.pr=validP(f.pr); pch=true; }   /* v242: 중요도는 이 앱에만 — mod 는 건드리지 않음(구글로 다시 올리지 않게) */
+    if(validP(f.pr)!==validP(editPr)){ it.pr=validP(f.pr); pch=true; }
+    if(!!f.dk!==!!editDk){ it.dk=f.dk?1:0; if(!it.dk) it.dkr=0; pch=true; }   /* v262: Daily Check 도 이 앱에만 — 중요도처럼 mod·구글과 무관(날짜가 지났으면 아래에서 오늘로 옮기며 구글에 올라감) */   /* v242: 중요도는 이 앱에만 — mod 는 건드리지 않음(구글로 다시 올리지 않게) */
     edited=ch||pch; onlyPr=pch&&!ch;
     needSync=!!it.d;
   }else{
     lost=!!editId;                                         /* 수정하던 일정이 그 사이 구글(폰)에서 지워졌으면 새 일정으로 저장 */
-    it=norm({id:newId(),d:f.d,t:f.t,d2:f.d2,t2:f.t2,s:f.s,m:f.m,r:f.r,c:f.c,pr:f.pr,mod:Date.now(),src:'app',td:dlgTodo?1:0});   /* To Do 대화상자에서 만들면 날짜를 바로 정해도 '확정 일정' 목록에 들어감 */
+    it=norm({id:newId(),d:f.d,t:f.t,d2:f.d2,t2:f.t2,s:f.s,m:f.m,r:f.r,c:f.c,pr:f.pr,dk:f.dk?1:0,mod:Date.now(),src:'app',td:dlgTodo?1:0});   /* To Do 대화상자에서 만들면 날짜를 바로 정해도 '확정 일정' 목록에 들어감 */
     if(it) items.push(it);
     needSync=!!(it&&it.d);
   }
@@ -12923,13 +12977,16 @@ function submit(opt){   /* 대화상자 [저장] — opt={done:true|false} 가 �
   else if(it&&it.cx&&!lost&&cxTitle(it,true)){ it.mod=Date.now(); onlyPr=false; }   /* v252: 취소한 일정은 제목 앞의 '[취소] ' 를 늘 유지(저장하면서 지웠으면 다시 붙임 — 풀려면 [↩ 취소 해제]) */
   const auto=!!(it&&!it.d&&autoDate(it));                  /* 일정 미정 To Do 의 제목 맨 앞에 'MM/DD ' 를 쓰고 저장하면 그 날짜의 확정 일정으로(v208) */
   if(auto) needSync=true;
+  const dkMoved=!!(it&&dkRollOne(it));                     /* v262: Daily Check 인데 날짜가 이미 지났으면 바로 오늘로(완료한 일정은 그대로) */
+  if(dkMoved){ needSync=true; onlyPr=false; }
+  const dkSuf=dkMoved?' · 🔁 Daily Check — 지난 날짜라 오늘('+mdOf(it.d)+')로 옮김':'';
   closeDlg();
   if(onlyPr&&!doneMsg&&!cqMsg&&!auto){ save(); render(); updateBtn(); }   /* v242: 중요도만 바꿨으면 구글과 무관(이 앱에만 저장) — 동기화도 로그인 창도 부르지 않음 */
   else afterChange(needSync);
-  if(auto){ toast(autoMsg(it)); flash(it.d); return; }
-  if(doneMsg){ const lb=dispTitle(it)||'(제목 없음)'; toast((dn?'✅ ‘'+lb+'’ — 완료 일정으로 처리했습니다':'↩ ‘'+lb+'’ — 완료를 해제했습니다')+(edited?' (고친 내용도 저장)':'')); return; }
-  if(cqMsg){ const lb=dispTitle(it)||'(제목 없음)'; toast((cq?'🚫 ‘'+lb+'’ — 취소 일정으로 처리했습니다 (완료 일정에 모여요)':'↩ ‘'+lb+'’ — 취소를 해제했습니다')+(edited?' (고친 내용도 저장)':'')); return; }
-  toast((lost?'수정하던 일정이 그 사이 지워져 새 일정으로 저장했습니다. ':'✅ 저장했습니다')+(it&&it.d?(gcfg.on?' — 구글 캘린더에 반영 중…':' (구글 캘린더에 연결하면 폰에도 표시됩니다)'):''));
+  if(auto){ toast(autoMsg(it)+dkSuf); flash(it.d); return; }
+  if(doneMsg){ const lb=dispTitle(it)||'(제목 없음)'; toast((dn?'✅ ‘'+lb+'’ — 완료 일정으로 처리했습니다':'↩ ‘'+lb+'’ — 완료를 해제했습니다')+(edited?' (고친 내용도 저장)':'')+dkSuf); return; }
+  if(cqMsg){ const lb=dispTitle(it)||'(제목 없음)'; toast((cq?'🚫 ‘'+lb+'’ — 취소 일정으로 처리했습니다 (완료 일정에 모여요)':'↩ ‘'+lb+'’ — 취소를 해제했습니다')+(edited?' (고친 내용도 저장)':'')+dkSuf); return; }
+  toast((lost?'수정하던 일정이 그 사이 지워져 새 일정으로 저장했습니다. ':'✅ 저장했습니다')+(it&&it.d?(gcfg.on?' — 구글 캘린더에 반영 중…':' (구글 캘린더에 연결하면 폰에도 표시됩니다)'):'')+dkSuf); if(dkMoved) flash(it.d);
 }
 function del(id){
   const it=items.find(x=>x.id===id); if(!it) return;
@@ -12950,7 +13007,7 @@ function dlgDone(){   /* 일정 창 머리의 [✅ 완료] / [↩ 완료 해제]
   const want=it.cx?true:!it.x;                                           /* v251: 취소한 일정에서 [✅ 완료] = 완료로 바꿈 */
   const f=readForm(editBase); if(f.err){ setFormMsg(f.err,'err'); return; }
   const base=editBase||snap(it);
-  if(Object.keys(GRP).some(k=>GRP[k].some(ff=>f[ff]!==base[ff]))||validP(f.pr)!==validP(editPr)){ submit({done:want}); return; }   /* 고친 내용이 있음 → 저장하면서 완료 */
+  if(Object.keys(GRP).some(k=>GRP[k].some(ff=>f[ff]!==base[ff]))||validP(f.pr)!==validP(editPr)||!!f.dk!==!!editDk){ submit({done:want}); return; }   /* 고친 내용이 있음 → 저장하면서 완료 */
   const id=it.id, lb=dispTitle(it)||'(제목 없음)';
   closeDlg(); toggleDone(id,want);                                       /* 고친 게 없음 → 체크박스와 똑같이 */
   toast(want?'✅ ‘'+lb+'’ — 완료 일정으로 처리했습니다':'↩ ‘'+lb+'’ — 완료를 해제했습니다');
@@ -12962,7 +13019,7 @@ function dlgCancel(){   /* 일정 창 머리의 [🚫 취소] / [↩ 취소 해�
   const want=!it.cx;
   const f=readForm(editBase); if(f.err){ setFormMsg(f.err,'err'); return; }
   const base=editBase||snap(it);
-  if(Object.keys(GRP).some(k=>GRP[k].some(ff=>f[ff]!==base[ff]))||validP(f.pr)!==validP(editPr)){ submit({cancel:want}); return; }   /* 고친 내용이 있음 → 저장하면서 취소 처리 */
+  if(Object.keys(GRP).some(k=>GRP[k].some(ff=>f[ff]!==base[ff]))||validP(f.pr)!==validP(editPr)||!!f.dk!==!!editDk){ submit({cancel:want}); return; }   /* 고친 내용이 있음 → 저장하면서 취소 처리 */
   const id=it.id;
   closeDlg(); toggleCancel(id,want);                                     /* 고친 게 없음 → 목록의 🚫 단추와 똑같이 */
 }
@@ -12986,14 +13043,16 @@ function assign(id,day){
   if(!it||!validYmd(day)) return false;
   if(!it.d){                                              /* To Do → 그날 종일 일정 */
     it.d=day; it.d2=day; it.t=''; it.t2=''; it.mod=Date.now();
-    afterChange(true); toast('📅 ‘'+(it.s||'(제목 없음)')+'’ → '+dateLabel(day)+' 일정으로 옮겼습니다');
+    const r1=dkRollOne(it);                               /* v262: Daily Check 를 지난 날짜에 놓으면 바로 오늘로 */
+    afterChange(true); toast(r1?dkMoveMsg(it,day):'📅 ‘'+(it.s||'(제목 없음)')+'’ → '+dateLabel(day)+' 일정으로 옮겼습니다');
   }else{
     if(it.d===day) return false;
     const delta=dayDiff(day,it.d);
     it.d=day; it.d2=addDays(it.d2,delta); it.mod=Date.now(); fix0(it);   /* 여러 날 일정은 길이를 유지한 채 통째로 */
-    afterChange(true); toast('📅 ‘'+(it.s||'(제목 없음)')+'’ → '+dateLabel(day)+' 로 옮겼습니다');
+    const r2=dkRollOne(it);
+    afterChange(true); toast(r2?dkMoveMsg(it,day):'📅 ‘'+(it.s||'(제목 없음)')+'’ → '+dateLabel(day)+' 로 옮겼습니다');
   }
-  flash(day);                                             /* 이웃 달 칸에 놓은 경우도 그 칸에 그대로 보이므로 보는 달은 바꾸지 않음 */
+  flash(it.d);                                            /* v262: Daily Check 면 오늘 칸 · 이웃 달 칸에 놓은 경우도 그 칸에 그대로 보이므로 보는 달은 바꾸지 않음 */
   return true;
 }
 /* 날짜가 정해진 일정 → 다시 '일정 미정' (달력의 칩·왼쪽 아래 '확정 일정' 줄을 위쪽 '일정 미정' 영역에 끌어다 놓을 때)
@@ -14016,17 +14075,20 @@ function open(){
   if(document.body.classList.contains('guest-mode')) return;
   try{ if(typeof _authMode!=='undefined'&&_authMode==='guest') return; }catch(_){}
   load(); xLoad0(); const m=$('plnModal'); if(!m) return;
+  const dkn=dkRoll(); if(dkn) save();                          /* v262: 날짜가 지난 Daily Check 일정은 오늘로(아래 동기화가 구글에 올림) */
   opened=true; closeDlg(); dragId=''; pendingRender=false; vm=mStart(new Date()); paintChip();
   setOn=!gcfg.cid; paintSet();                                 /* 처음엔(클라이언트 ID 가 없으면) 연결 안내를 펼쳐서 보여 줌 */
   m.style.display='flex'; applyPanel(); paintPri(); render(); calTop();                  /* 보이게 한 뒤에 그려야 달력 칸 높이를 잴 수 있음 · 내용이 그대로여도 칸 목록은 맨 위로(v225) */
+  if(dkn) toast(dkMsg(dkn));
   xOnOpen();                                                   /* v261: 계정별 캘린더 — 단추 그림·30초 점검·보는 달 일정 받기(로그인이 살아 있는 계정만) */
   if(gcfg.cid) loadGsi().catch(()=>{});                        /* 로그인 창이 클릭 안에서 바로 열리도록 미리 불러 둠 */
   if(gcfg.on&&gcfg.cid){ startPoll(); sync({interactive:!authDismissed,regrant:!authDismissed&&!tkAsked&&tkLack()}); }   /* 일정 창을 여는 클릭 안이므로 Tasks 권한 추가 로그인도 바로 띄울 수 있음(한 번 물었는데 허용 안 했으면 다시 안 물음) */
 }
 function close(){ const m=$('plnModal'); if(m) m.style.display='none'; opened=false; closeDlg(); wkClose(); xOnClose(); endDrag(); stopPoll(); updateBtn(); }
 function onLogout(){ tok=null; try{ sessionStorage.removeItem(TKEY); }catch(_){} xLogout(); stopPoll(); close(); }
-function init(){ try{ updateBtn(); }catch(_){} try{ swipeBind(); }catch(_){} }
+function init(){ try{ updateBtn(); }catch(_){} try{ swipeBind(); }catch(_){} try{ dkStart(); }catch(_){} }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ try{ dkApply(); }catch(_){} } });   /* v262: 탭으로 돌아오면 Daily Check 날짜 점검(가려진 탭은 1분 타이머가 늦어짐) */
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&opened&&gcfg.on&&tokOK()&&Date.now()-(gcfg.last||0)>20000) sync({}); });
 window.addEventListener('focus',()=>{ if(opened&&gcfg.on&&tokOK()&&Date.now()-(gcfg.last||0)>15000) sync({}); });   /* 다른 창에서 돌아오면 바로 확인(v214) */
 window.addEventListener('online',()=>{ if(opened&&gcfg.on&&tokOK()) sync({}); });
@@ -14042,9 +14104,9 @@ window.addEventListener('storage',e=>{
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&opened){ const M=(window.BTMMin&&BTMMin.isMin)?BTMMin.isMin:null, w=$('plnDlg'); if(M&&M('plnModal')) return;   /* v260: 최소화한 창은 Esc 로 닫지 않음 */ if(xEvIsOpen()&&!(M&&M('plnXEv'))){ xHide(); return; } if(xOpen){ xMenu(false); return; }   /* v261: 다른 캘린더 자세히 창 → 계정별 캘린더 패널 순으로 먼저 닫음 */ if(wkIsOpen()&&!(M&&M('plnWk'))) wkClose(); else if(w&&w.classList.contains('on')&&!(M&&M('plnDlg'))) closeDlg(); else close(); } });
 
-window.BTMPlanner={open,close,xMenu,xClick,xChange,xShow,xHide,sync:o=>sync(o||{}),syncClick,chipClick,connect,disconnect,saveCid,applyCal,newCal,copyCal,toggleSet,toggleClr,pickColor,pickPri,pickPrColor,setPrColor,panel,panelClick,splitDown,splitKey,splitReset,wkOpen,wkClose,wkSave,wkCancel,wkClick,wkNameEv,
+window.BTMPlanner={open,close,dkInput,xMenu,xClick,xChange,xShow,xHide,sync:o=>sync(o||{}),syncClick,chipClick,connect,disconnect,saveCid,applyCal,newCal,copyCal,toggleSet,toggleClr,pickColor,pickPri,pickPrColor,setPrColor,panel,panelClick,splitDown,splitKey,splitReset,wkOpen,wkClose,wkSave,wkCancel,wkClick,wkNameEv,
   month,today,setView,monthPick,onMonthPick,openNew,openDlg,closeDlg,edit:id=>openDlg({id}),cancelEdit:closeDlg,submit,dlgDelete,dlgDone,dlgCancel,del,addTodo,enter,assign,pickDate,onPick,calClick,todoClick,listClick,toggleMemo,timeInput,showDay,goDay,sortToggle,toggleDone,toggleCancel,tkToggle,unassign,onLogout,
-  _t:{ x:xT, get busy(){ return !!busyP; }, get items(){ return items; }, set items(v){ items=v; }, get tomb(){ return tomb; }, get ttomb(){ return ttomb; }, get gcfg(){ return gcfg; }, get st(){ return st; }, get tst(){ return tst; }, get tok(){ return tok; }, set tok(v){ tok=v; },
+  _t:{ x:xT, dkRoll, dkRollOne, dkApply, dkPin, dkAuto, verifyMissing, tGone, get editDk(){ return editDk; }, get busy(){ return !!busyP; }, get items(){ return items; }, set items(v){ items=v; }, get tomb(){ return tomb; }, get ttomb(){ return ttomb; }, get gcfg(){ return gcfg; }, get st(){ return st; }, get tst(){ return tst; }, get tok(){ return tok; }, set tok(v){ tok=v; },
        get ui(){ return ui; }, get vm(){ return vm; }, set vm(v){ vm=v; }, get dragId(){ return dragId; }, get editId(){ return editId; }, get tkAsked(){ return tkAsked; }, set tkAsked(v){ tkAsked=!!v; },
        reset(){ clearTimeout(retryT); clearTimeout(timer); stopPoll(); retryN=0; lastFull=0; calReady=false; works=[]; wkName=''; wkLoaded=true; wkEditId=''; wkSent={id:'',desc:'',upd:''}; wkOpenIds.clear(); items=[]; tomb=[]; ttomb=[]; gcfg={cid:'',cal:'',last:0,on:false,tk:1,tl:'',cc:'',dc:'',ccs:''}; tok=null; tc=null; tcCid=''; tcSc=''; tokP=null; tokWait=null; st={k:'off',msg:''}; tst={k:'off',msg:'',n:0,at:0}; loaded=true; authDismissed=false; tkAsked=false; pendFull=false; editId=''; editBase=null; dlgTodo=false; dragId=''; pendingRender=false; vm=null; ui={view:'cal',sort:'desc',sp:DEF_SP,sf:DEF_SF,mx:'',mn:[],pc:{}}; try{ localStorage.removeItem(KEY); localStorage.removeItem(GKEY); localStorage.removeItem(UIKEY); localStorage.removeItem(WKEY); sessionStorage.removeItem(TKEY); }catch(_){} },
        reload(){ loaded=false; wkLoaded=false; works=[]; wkName=''; items=[]; tomb=[]; ttomb=[]; gcfg={cid:'',cal:'',last:0,on:false,tk:1,tl:'',cc:'',dc:'',ccs:''}; tok=null; load(); },
