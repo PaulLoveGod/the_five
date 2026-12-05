@@ -571,6 +571,20 @@ select{
   justify-content:center;flex-shrink:0;margin-left:auto;
 }
 .pf-refresh-btn:hover{background:#3b82f6}
+/* v270: 투자 현황 4칸 — 칸마다 왼쪽 KRW(입력) · 오른쪽 USD(포트폴리오 달러 종목 합계) 반씩. 값 글씨는 _pfFit 이 반쪽 칸 폭에 맞춰 15→9px(칸 높이는 그대로) */
+.pf-sp{display:flex;flex:1;min-height:0;background:#f1f5f9}
+.pf-hf{flex:1 1 0;min-width:0;display:flex;flex-direction:column;padding:2px 6px 4px}
+.pf-hf.pf-u{border-left:1px solid #d5dee9;background:#f5f8fc}
+.pf-tg{display:flex;align-items:center;gap:4px;height:12px;min-width:0;font-size:8px;line-height:12px;white-space:nowrap;color:#94a3b8}
+.pf-tg>b{flex-shrink:0;font-weight:800;letter-spacing:.6px;color:#64748b;cursor:default}
+.pf-u .pf-tg>b{color:#0f766e}
+.pf-tg>.pf-df{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;font-size:8.5px;font-weight:700}
+.pf-hf>input.pf-input,.pf-uv{height:22px;margin:auto 0}
+.pf-hf>input.pf-input{min-height:0}   /* 전역 input[type=text]{min-height:32px} 를 풀어 카드 높이를 예전(62px)과 같게: 머리글 12 + 값 22 + 위아래 6 = 40 */
+.pf-hf>div.pf-input{margin:auto 0}   /* v270: PDF/이미지 저장 복제본에선 입력칸이 div 로 바뀜 — USD 칸처럼 세로 가운데에 놓아 두 숫자 높이를 맞춤 */
+.pf-uv{width:100%;text-align:center;font-size:15px;font-weight:700;letter-spacing:-0.3px;line-height:22px;white-space:nowrap;overflow:hidden;cursor:default}
+#pfSumRow.n2{flex-wrap:wrap}
+#pfSumRow.n2>.pf-card{flex:1 1 calc(50% - 2px)!important}
 
 /* ═══════════════════════════════════════
    포트폴리오 테이블
@@ -1129,6 +1143,8 @@ body.guest-mode #investPrincipal,
 body.guest-mode #summaryProfit,
 body.guest-mode #summaryProfitDiff,
 body.guest-mode #summaryProfitDiff *{color:transparent!important;-webkit-text-fill-color:transparent!important;}
+/* v270: USD 금액(총금액·투자원금·총수익·총수익 비교)도 Guest 에선 숨김 — 수익률은 원화처럼 보임 */
+body.guest-mode #usdTotal,body.guest-mode #usdPrincipal,body.guest-mode #usdProfit,body.guest-mode #usdProfitDiff,body.guest-mode #usdProfitDiff *{color:transparent!important;-webkit-text-fill-color:transparent!important;}
 body.guest-mode .guest-mask{color:transparent!important;-webkit-text-fill-color:transparent!important;}
 
 /* Books 모달 */
@@ -6926,8 +6942,8 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
           <div id="evalGain"></div><div id="totalGain"></div>
           <strong id="pfReturn"></strong><strong id="pfTotal"></strong>
         </div>
-        <!-- 상단: 4개 박스 가로 균등 배열 -->
-        <div style="display:flex;gap:4px;flex-shrink:0;margin-bottom:6px">
+        <!-- 상단: 4개 박스 가로 균등 배열 — v270: 박스마다 왼쪽 KRW(입력) · 오른쪽 USD(자동 계산) 반씩 -->
+        <div id="pfSumRow" style="display:flex;gap:4px;flex-shrink:0;margin-bottom:6px">
           <!-- 총금액 -->
           <div class="pf-card" style="flex:1;padding:0;overflow:hidden;min-width:0;justify-content:flex-start">
             <div style="display:flex;align-items:center;position:relative;background:#475569;padding:3px 8px">
@@ -6935,10 +6951,17 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
               <button class="pf-refresh-btn" onclick="refreshTotalAsset()" title="포트폴리오 합산 자동입력"
                 style="position:absolute;right:6px;top:50%;transform:translateY(-50%)">↻</button>
             </div>
-            <div style="display:flex;flex:1;align-items:center;justify-content:center;padding:4px 8px;background:#f1f5f9">
-              <input type="text" inputmode="numeric" class="pf-input" id="totalAsset" placeholder="0"
-                oninput="fmtInput(this);calcInvestSummary();saveData();_refreshChartDebounced()"
-                style="width:100%;text-align:center;font-size:15px;font-weight:700;letter-spacing:-0.5px"/>
+            <div class="pf-sp">
+              <div class="pf-hf">
+                <div class="pf-tg"><b title="원화(KRW) 기준 — 지금처럼 직접 입력하거나 ↻ 로 자동 계산">KRW</b></div>
+                <input type="text" inputmode="numeric" class="pf-input" id="totalAsset" placeholder="0"
+                  oninput="fmtInput(this);calcInvestSummary();saveData();_refreshChartDebounced()"
+                  style="width:100%;text-align:center;font-size:15px;font-weight:700;letter-spacing:-0.5px"/>
+              </div>
+              <div class="pf-hf pf-u" id="usdTotalBox">
+                <div class="pf-tg"><b title="달러(USD) 기준 — 포트폴리오 달러 종목의 매입금액·평가금액·손익금(USD)을 더해 자동 계산(입력칸 아님)">USD</b></div>
+                <div class="pf-uv" id="usdTotal">-</div>
+              </div>
             </div>
           </div>
           <!-- 투자원금 -->
@@ -6946,42 +6969,61 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
             <div style="display:flex;align-items:center;background:#475569;padding:3px 8px">
               <span id="stid-principal" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" style="font-size:9px;font-weight:700;color:#e2e8f0;letter-spacing:0.4px;white-space:nowrap">투자원금</span>
             </div>
-            <div style="display:flex;flex:1;align-items:center;justify-content:center;padding:4px 8px;background:#f1f5f9">
-              <input type="text" inputmode="numeric" class="pf-input" id="investPrincipal" placeholder="0"
-                oninput="fmtInput(this);calcInvestSummary();saveData();_refreshChartDebounced()"
-                style="width:100%;text-align:center;font-size:15px;font-weight:700;letter-spacing:-0.5px"/>
+            <div class="pf-sp">
+              <div class="pf-hf">
+                <div class="pf-tg"><b title="원화(KRW) 기준 — 지금처럼 직접 입력하거나 ↻ 로 자동 계산">KRW</b></div>
+                <input type="text" inputmode="numeric" class="pf-input" id="investPrincipal" placeholder="0"
+                  oninput="fmtInput(this);calcInvestSummary();saveData();_refreshChartDebounced()"
+                  style="width:100%;text-align:center;font-size:15px;font-weight:700;letter-spacing:-0.5px"/>
+              </div>
+              <div class="pf-hf pf-u" id="usdPrincipalBox">
+                <div class="pf-tg"><b title="달러(USD) 기준 — 포트폴리오 달러 종목의 매입금액·평가금액·손익금(USD)을 더해 자동 계산(입력칸 아님)">USD</b></div>
+                <div class="pf-uv" id="usdPrincipal">-</div>
+              </div>
             </div>
           </div>
           <!-- 총수익 -->
           <div class="pf-card" style="flex:1;padding:0;overflow:hidden;min-width:0;justify-content:flex-start">
             <div style="display:flex;align-items:center;position:relative;background:#475569;padding:3px 8px">
               <span id="stid-total-return" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" style="font-size:9px;font-weight:700;color:#e2e8f0;letter-spacing:0.4px;white-space:nowrap">총수익</span>
-              <div id="summaryProfitDiff" style="flex:1;font-size:8.5px;text-align:right;color:#94a3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:22px"></div>
               <button class="pf-refresh-btn" onclick="refreshSummaryProfit()" title="자동계산: 총금액 − 투자원금"
                 style="position:absolute;right:6px;top:50%;transform:translateY(-50%)">↻</button>
             </div>
-            <div style="display:flex;flex:1;align-items:center;justify-content:center;padding:4px 8px;background:#f1f5f9">
-              <input type="text" inputmode="numeric" class="pf-input" id="summaryProfit" placeholder="-"
-                onfocus="this.value=this.value.replace(/\+/g,'')"
-                onblur="(function(el){const r=el.value.replace(/,/g,'');const n=parseFloat(r);if(!isNaN(n)&&r!=='')el.value=(n>=0?'+':'')+Math.round(n).toLocaleString('ko-KR');})(this)"
-                oninput="fmtInput(this);_syncSummaryColors();calcInvestSummary();saveData();_refreshChartDebounced()"
-                style="width:100%;text-align:center;font-size:15px;font-weight:700"/>
+            <div class="pf-sp">
+              <div class="pf-hf">
+                <div class="pf-tg"><b title="원화(KRW) 기준 — 지금처럼 직접 입력하거나 ↻ 로 자동 계산">KRW</b><span class="pf-df" id="summaryProfitDiff"></span></div>
+                <input type="text" inputmode="numeric" class="pf-input" id="summaryProfit" placeholder="-"
+                  onfocus="this.value=this.value.replace(/\+/g,'')"
+                  onblur="(function(el){const r=el.value.replace(/,/g,'');const n=parseFloat(r);if(!isNaN(n)&&r!=='')el.value=(n>=0?'+':'')+Math.round(n).toLocaleString('ko-KR');})(this)"
+                  oninput="fmtInput(this);_syncSummaryColors();calcInvestSummary();saveData();_refreshChartDebounced()"
+                  style="width:100%;text-align:center;font-size:15px;font-weight:700"/>
+              </div>
+              <div class="pf-hf pf-u" id="usdProfitBox">
+                <div class="pf-tg"><b title="달러(USD) 기준 — 포트폴리오 달러 종목의 매입금액·평가금액·손익금(USD)을 더해 자동 계산(입력칸 아님)">USD</b><span class="pf-df" id="usdProfitDiff"></span></div>
+                <div class="pf-uv" id="usdProfit">-</div>
+              </div>
             </div>
           </div>
           <!-- 수익률 -->
           <div class="pf-card" style="flex:1;padding:0;overflow:hidden;min-width:0;justify-content:flex-start">
             <div style="display:flex;align-items:center;position:relative;background:#475569;padding:3px 8px">
               <span id="stid-return-rate" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" style="font-size:9px;font-weight:700;color:#e2e8f0;letter-spacing:0.4px;white-space:nowrap">수익률</span>
-              <div id="summaryReturnDiff" style="flex:1;font-size:8.5px;text-align:right;color:#94a3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:22px"></div>
               <button class="pf-refresh-btn" onclick="refreshSummaryReturn()" title="자동계산: 총수익 ÷ 투자원금 × 100"
                 style="position:absolute;right:6px;top:50%;transform:translateY(-50%)">↻</button>
             </div>
-            <div style="display:flex;flex:1;align-items:center;justify-content:center;padding:4px 8px;background:#f1f5f9">
-              <input type="text" class="pf-input" id="summaryReturn" placeholder="-"
-                onfocus="this.value=this.value.replace('%','').replace('+','')"
-                onblur="(function(el){const v=parseFloat(el.value);if(!isNaN(v))el.value=(v>=0?'+':'')+v.toFixed(1)+'%';})(this)"
-                oninput="_syncSummaryColors();calcInvestSummary();saveData();_refreshChartDebounced()"
-                style="width:100%;text-align:center;font-size:15px;font-weight:700"/>
+            <div class="pf-sp">
+              <div class="pf-hf">
+                <div class="pf-tg"><b title="원화(KRW) 기준 — 지금처럼 직접 입력하거나 ↻ 로 자동 계산">KRW</b><span class="pf-df" id="summaryReturnDiff"></span></div>
+                <input type="text" class="pf-input" id="summaryReturn" placeholder="-"
+                  onfocus="this.value=this.value.replace('%','').replace('+','')"
+                  onblur="(function(el){const v=parseFloat(el.value);if(!isNaN(v))el.value=(v>=0?'+':'')+v.toFixed(1)+'%';})(this)"
+                  oninput="_syncSummaryColors();calcInvestSummary();saveData();_refreshChartDebounced()"
+                  style="width:100%;text-align:center;font-size:15px;font-weight:700"/>
+              </div>
+              <div class="pf-hf pf-u" id="usdReturnBox">
+                <div class="pf-tg"><b title="달러(USD) 기준 — 포트폴리오 달러 종목의 매입금액·평가금액·손익금(USD)을 더해 자동 계산(입력칸 아님)">USD</b><span class="pf-df" id="usdReturnDiff"></span></div>
+                <div class="pf-uv" id="usdReturn">-</div>
+              </div>
             </div>
           </div>
         </div>
@@ -16023,20 +16065,115 @@ function calcInvestSummary(){
   if(profDiffEl){
     if(profit!==null&&!isNaN(profit)&&vsProfit!==null){
       const d=profit-vsProfit;
-      const col=d>0?'#ffffff':d<0?'#ffff00':'#94a3b8';
+      const col=d>0?'#c0392b':d<0?'#2563eb':'#94a3b8';   /* v270: 비교 글을 밝은 반쪽 칸으로 옮겨 오름 빨강·내림 파랑 */
       const sign=d>=0?'+':'';
-      profDiffEl.innerHTML=`<span style="color:${col};font-weight:600">${sign}${fmt(d)}원</span>`;
+      profDiffEl.innerHTML=`<span title="vs ${_vsManualDate||_prevArcDate||''} 대비" style="color:${col};font-weight:700">${sign}${fmt(d)}</span>`;   /* 단위는 KRW 머리글이 알려 줌 */
     } else { profDiffEl.innerHTML=''; }
   }
   if(retDiffEl){
     if(rate!==null&&!isNaN(rate)&&vsReturn!==null){
       const d=rate-vsReturn;
-      const col=d>0?'#ffffff':d<0?'#ffff00':'#94a3b8';
+      const col=d>0?'#c0392b':d<0?'#2563eb':'#94a3b8';   /* v270: 비교 글을 밝은 반쪽 칸으로 옮겨 오름 빨강·내림 파랑 */
       const sign=d>=0?'+':'';
-      retDiffEl.innerHTML=`<span style="color:${col};font-weight:600">${sign}${d.toFixed(1)}%p</span>`;
+      retDiffEl.innerHTML=`<span title="vs ${_vsManualDate||_prevArcDate||''} 대비" style="color:${col};font-weight:700">${sign}${d.toFixed(1)}%p</span>`;
     } else { retDiffEl.innerHTML=''; }
   }
+  _usdSummaryUpdate();   /* v270: 오른쪽 USD 반쪽 칸 */
 }
+
+/* ══ v270 (2026-12-05) — [투자 현황] 총금액·투자원금·총수익·수익률 4칸을 칸마다 반으로: 왼쪽 KRW · 오른쪽 USD ══════════════════
+   요청: "선택한 영역의 각 항목 하나하나를 세로로 2등분 하고, 왼쪽에는 KRW기준, 오른쪽은 USD 기준으로 만들어줘."
+   + 작업 중 보충: "한국 주식은 앞으로 매매하지 않을꺼야. 그러니, 달러칸은 원화 값과 환율로 자동 계산되게 하지 말고,
+     각 종목에 있는 매입단가(USD), 평가금액(USD), 손익금(USD) 을 합산하는 방식으로 처리해줘."
+   · 왼쪽(KRW) = 지금까지의 입력칸 그대로 — 직접 입력·↻ 자동계산·저장·Archive·수익률 그래프·직전(vs) 비교 모두 원화 그대로.
+   · 오른쪽(USD) = 포트폴리오의 달러 종목(티커가 .KS·.KQ 가 아닌 줄 — 포트폴리오 표의 통화 구분과 같음)을 더한 값. 환율은 쓰지 않음.
+     - USD 총금액 = Σ 평가금액(USD) = Σ 현재가 × 수량
+     - USD 투자원금 = Σ 매입금액(USD) = Σ 매입단가 × 수량   (매입단가 자체를 더하면 뜻이 없어 수량을 곱한 매입금액을 더함)
+     - USD 총수익 = Σ 손익금(USD) = USD 총금액 − USD 투자원금
+     - USD 수익률 = USD 총수익 ÷ USD 투자원금 × 100
+     계산식은 포트폴리오 줄(_recalcRowDisplay·recalcRow)과 같음 — 매입단가·수량·현재가 중 하나라도 비면 그 줄은 빠짐(줄에도 '-').
+     입력칸이 아니라 따로 저장하지 않음 — 지난 리포트를 열면 그 리포트의 종목으로 다시 더함. 종목·가격이 바뀌면 recalcPortfolio → calcInvestSummary 로 바로 따라 바뀜.
+   · 직전(vs) 비교: 비교 날짜 Archive 의 종목(data.holdings)을 같은 방법으로 더해 뺌. 비교 글은 어두운 머리줄에서 반쪽 칸 머리글 줄로 옮김(밝은 바탕 → 오름 빨강·내림 파랑).
+   · 숫자가 반쪽 칸보다 길면 글씨를 15px → 9px 까지 줄여 한 줄에 다 보이게(_pfFit) · 줄 폭이 560px 보다 좁으면 2칸 × 2줄(#pfSumRow.n2).
+   · Guest·PDF/이미지 가리기: 원화 금액처럼 USD 금액(총금액·투자원금·총수익·총수익 비교)도 가림, 수익률은 원화처럼 보임. */
+var _usdReady=false;   /* 스크립트가 다 읽힌 뒤 켬 — var: 더 앞에서 calcInvestSummary 가 불려도 TDZ 오류 없이 그냥 넘어감 */
+function _usdIsKrw(h){ const t=String((h&&h.ticker)||'').toUpperCase(); return t.includes('.KS')||t.includes('.KQ'); }
+/* 달러 종목 합계 — {ev:평가금액, cost:매입금액, pl:손익금, ret:수익률(%), n:더한 종목 수, kr:빠진 한국 종목 수} · 더할 종목이 없으면 null */
+function _usdSums(list){
+  let ev=0, cost=0, n=0, kr=0;
+  (Array.isArray(list)?list:[]).forEach(h=>{
+    if(!h) return;
+    if(_usdIsKrw(h)){ if(h.name||h.ticker) kr++; return; }   /* 한국 주식(원화)은 빼고 달러 종목만 */
+    const bp=parseFloat(h.buyPrice), q=parseFloat(h.qty), cp=parseFloat(h.curPrice);   /* 포트폴리오 줄과 같은 계산 */
+    if(isNaN(bp)||isNaN(q)||isNaN(cp)) return;
+    ev+=cp*q; cost+=bp*q; n++;
+  });
+  return n?{ev,cost,pl:ev-cost,ret:cost>0?(ev-cost)/cost*100:NaN,n,kr}:(kr?{ev:NaN,cost:NaN,pl:NaN,ret:NaN,n:0,kr}:null);
+}
+function _usdCalc(){ try{ return _usdSums(typeof holdings!=='undefined'?holdings:[]); }catch(_){ return null; } }
+function _usdMoney(v,plus){ if(!isFinite(v)) return '-'; const a=Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:0}); return (v<0&&a!=='0'?'-':(plus?'+':''))+'$'+a; }   /* 반올림은 포트폴리오 줄(fmt = toLocaleString)과 같게 — -5,870.5 → -$5,871 */
+function _usdSummaryUpdate(){
+  if(!_usdReady) return;
+  try{
+    const c=_usdCalc()||{ev:NaN,cost:NaN,pl:NaN,ret:NaN,n:0,kr:0}, $=id=>document.getElementById(id);
+    const put=(id,txt,cls)=>{ const el=$(id); if(!el) return; if(el.textContent!==txt) el.textContent=txt; if(cls!==undefined){ const k='pf-uv'+cls; if(el.className!==k) el.className=k; } };
+    put('usdTotal',_usdMoney(c.ev));
+    put('usdPrincipal',_usdMoney(c.cost));
+    put('usdProfit',_usdMoney(c.pl,true),isFinite(c.pl)?(_usdMoney(c.pl,true).charAt(0)==='-'?' down':' up'):'');
+    put('usdReturn',isFinite(c.ret)?((c.ret>=0?'+':'')+c.ret.toFixed(1)+'%'):'-',isFinite(c.ret)?(c.ret>=0?' up':' down'):'');
+    /* 설명(마우스를 올리면) */
+    const cnt=c.n?'포트폴리오 달러 종목 '+c.n+'개':'포트폴리오에 계산할 달러 종목이 없어요(매입단가·수량·현재가가 모두 있는 줄만 더해요)';
+    const krN=c.kr?'\n· 한국 주식 '+c.kr+'개(.KS·.KQ)는 원화라 빠져요':'';
+    const tip=(id,t)=>{ const el=$(id); if(el&&el.title!==t) el.title=t; };
+    tip('usdTotalBox','USD 총금액 = 평가금액(USD) 합계 = Σ 현재가 × 수량\n· '+cnt+krN);
+    tip('usdPrincipalBox','USD 투자원금 = 매입금액(USD) 합계 = Σ 매입단가 × 수량\n· '+cnt+krN);
+    tip('usdProfitBox','USD 총수익 = 손익금(USD) 합계 = USD 총금액 − USD 투자원금\n· '+cnt+krN);
+    tip('usdReturnBox','USD 수익률 = USD 총수익 ÷ USD 투자원금 × 100\n· '+cnt+krN);
+    /* 직전(vs) 비교 — 비교 날짜 Archive 의 종목을 같은 방법으로 더해 뺌(왼쪽 원화는 calcInvestSummary 가 그림) */
+    const vsDate=(_vsManualDate!==null&&_vsManualDate!==undefined)?_vsManualDate:_prevArcDate;
+    const rec=vsDate?getArchiveRecord(vsDate):null;
+    const base=rec&&rec.data&&Array.isArray(rec.data.holdings)?_usdSums(rec.data.holdings):null;
+    const dif=(id,cur,old,f)=>{ const el=$(id); if(!el) return;
+      if(!(isFinite(cur)&&old!=null&&isFinite(old))){ if(el.innerHTML) el.innerHTML=''; return; }
+      const d=cur-old, col=d>0?'#c0392b':d<0?'#2563eb':'#94a3b8';
+      el.innerHTML='<span title="vs '+vsDate+' 대비" style="color:'+col+'">'+f(d)+'</span>'; };
+    dif('usdProfitDiff',c.pl,base&&base.pl,d=>_usdMoney(d,true));
+    dif('usdReturnDiff',c.ret,base&&base.ret,d=>(d>=0?'+':'')+d.toFixed(1)+'%p');
+    _pfFitAll();
+  }catch(e){ console.warn('[투자 현황 USD]',e); }
+}
+/* 반쪽 칸 값 글씨: 15px 에서 시작해 칸 폭에 다 들어갈 때까지 0.5px 씩 줄임(최소 9px) */
+var _pfFitCtx=null;
+function _pfFit(el,max,min){
+  if(!el||!el.isConnected) return;
+  max=max||15; min=min||9;
+  const w=el.clientWidth; if(!(w>0)) return;   /* 숨김·접힘이면 건너뜀(다시 보이면 ResizeObserver 가 부름) */
+  const txt=String((el.tagName==='INPUT'?(el.value||el.placeholder):el.textContent)||'');
+  const cs=getComputedStyle(el), ls=parseFloat(cs.letterSpacing)||0;
+  if(!_pfFitCtx) _pfFitCtx=document.createElement('canvas').getContext('2d');
+  let fs=max;
+  for(;fs>min;fs-=0.5){ _pfFitCtx.font=cs.fontStyle+' '+cs.fontWeight+' '+fs+'px '+cs.fontFamily; if(_pfFitCtx.measureText(txt).width+ls*txt.length<=w-2) break; }
+  const v=fs+'px'; if(el.style.fontSize!==v) el.style.fontSize=v;
+}
+function _pfFitAll(){
+  ['totalAsset','investPrincipal','summaryProfit','summaryReturn','usdTotal','usdPrincipal','usdProfit','usdReturn'].forEach(id=>_pfFit(document.getElementById(id)));
+  ['summaryProfitDiff','summaryReturnDiff','usdProfitDiff','usdReturnDiff'].forEach(id=>_pfFit(document.getElementById(id),8.5,7));   /* 머리글 줄 비교 글도 8.5 → 7px (그래도 길면 … ) */
+}
+/* 시작: 스크립트가 다 읽힌 뒤 — 줄 폭 감시(2칸 × 2줄·글씨 맞춤) + Archive 준비되면 다시 계산(비교 글) */
+setTimeout(function _pfSumInit(){
+  _usdReady=true;
+  const row=document.getElementById('pfSumRow');
+  if(row){
+    if(typeof ResizeObserver==='function'){
+      let raf=0;
+      new ResizeObserver(()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ const w=row.clientWidth; if(w>0) row.classList.toggle('n2',w<560); _pfFitAll(); }); }).observe(row);
+    }
+    row.addEventListener('focusin',()=>requestAnimationFrame(_pfFitAll));    /* 총수익·수익률 칸은 포커스·블러 때 +·% 가 붙고 빠짐 */
+    row.addEventListener('focusout',()=>requestAnimationFrame(_pfFitAll));
+  }
+  _usdSummaryUpdate();
+  try{ _arcReadyPromise.then(()=>{ try{ calcInvestSummary(); }catch(_){} }); }catch(_){}
+},0);
 /* ── 포트폴리오 비중 도넛 차트 ──────────────────────────────────────────
    · 평가금액(KRW) 기준 비중 계산 (recalcPortfolio 에서 _evalKrw 갱신 후 호출)
    · 상위 10종목 컬러, 나머지 합산 → '기타' (회색)
@@ -31075,10 +31212,10 @@ async function loadExRate(){
 
 function _maskSensitiveForPdf(){
   /* 투자현황 요약 수치 + 전일비 */
-  [g('totalAsset'), g('investPrincipal'), g('summaryProfit')].forEach(_pdfMaskEl);
+  [g('totalAsset'), g('investPrincipal'), g('summaryProfit'), g('usdTotal'), g('usdPrincipal'), g('usdProfit')].forEach(_pdfMaskEl);   /* v270: USD 금액도 */
   /* 전일비 컨테이너 + 내부 자식(수치/vs 날짜) 모두 투명 */
-  const _diffEl=g('summaryProfitDiff');
-  if(_diffEl){ _pdfMaskEl(_diffEl); _diffEl.querySelectorAll('*').forEach(_pdfMaskEl); }
+  ['summaryProfitDiff','usdProfitDiff'].forEach(id=>{ const _diffEl=g(id);   /* v270: USD 총수익 비교도 */
+  if(_diffEl){ _pdfMaskEl(_diffEl); _diffEl.querySelectorAll('*').forEach(_pdfMaskEl); } });
   /* 포트폴리오 행 — 매입단가·수량·평가금액·손익금 */
   holdings.forEach((_,i)=>{
     const row=g(`holding-row-${i}`); if(!row) return;
@@ -31092,10 +31229,10 @@ function _maskSensitiveForPdf(){
   });
 }
 function _unmaskSensitiveForPdf(){
-  [g('totalAsset'), g('investPrincipal'), g('summaryProfit')].forEach(_pdfUnmaskEl);
+  [g('totalAsset'), g('investPrincipal'), g('summaryProfit'), g('usdTotal'), g('usdPrincipal'), g('usdProfit')].forEach(_pdfUnmaskEl);
   /* 전일비 컨테이너 + 내부 자식 언마스킹 */
-  const _diffElU=g('summaryProfitDiff');
-  if(_diffElU){ _diffElU.querySelectorAll('*').forEach(_pdfUnmaskEl); _pdfUnmaskEl(_diffElU); }
+  ['summaryProfitDiff','usdProfitDiff'].forEach(id=>{ const _diffElU=g(id);
+  if(_diffElU){ _diffElU.querySelectorAll('*').forEach(_pdfUnmaskEl); _pdfUnmaskEl(_diffElU); } });
   holdings.forEach((_,i)=>{
     const row=g(`holding-row-${i}`); if(!row) return;
     const tds=row.querySelectorAll('td');
@@ -31514,7 +31651,7 @@ async function _doExportPDF(){
 
   const _desc  = _pdfQualityDesc(_pdfTargetMB);
   const SCALE  = _desc.scale;
-  const _cloneStyle = `input,.pf-input{line-height:1.6!important;padding-top:2px!important;box-sizing:border-box!important;}.idx-v,.idx-c{font-size:inherit!important;}.card-header input{vertical-align:middle!important;line-height:1!important;padding-top:0!important;padding-bottom:0!important;}#goalYear,#bookGoal,#fiveGoal,#visionText{height:1em!important;line-height:1!important;padding:0 1px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:content-box!important;vertical-align:middle!important;-webkit-appearance:none!important;}.ai-btn,.pdf-export-hide,button.mobile-keep,#ecoBody button,#holdingsBody button{display:none!important;}`;
+  const _cloneStyle = `input,.pf-input,.pf-uv{line-height:1.6!important;padding-top:2px!important;box-sizing:border-box!important;}.pf-uv{height:auto!important;}.idx-v,.idx-c{font-size:inherit!important;}.card-header input{vertical-align:middle!important;line-height:1!important;padding-top:0!important;padding-bottom:0!important;}#goalYear,#bookGoal,#fiveGoal,#visionText{height:1em!important;line-height:1!important;padding:0 1px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:content-box!important;vertical-align:middle!important;-webkit-appearance:none!important;}.ai-btn,.pdf-export-hide,button.mobile-keep,#ecoBody button,#holdingsBody button{display:none!important;}`;
 
   let _heatmapRestore=null;
   let _pfCardEl=null,_trCardEl=null,_pfHidden=false,_trHidden=false;
@@ -31760,7 +31897,7 @@ async function _doExportImage(){
 
   const _desc  = _pdfQualityDesc(_pdfTargetMB);
   const SCALE  = _desc.scale;
-  const _cloneStyle='input,.pf-input{line-height:1.6!important;padding-top:2px!important;box-sizing:border-box!important;}.idx-v,.idx-c{font-size:inherit!important;}.card-header input{vertical-align:middle!important;line-height:1!important;padding-top:0!important;padding-bottom:0!important;}#goalYear,#bookGoal,#fiveGoal,#visionText{height:1em!important;line-height:1!important;padding:0 1px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:content-box!important;vertical-align:middle!important;-webkit-appearance:none!important;}.ai-btn,.pdf-export-hide,button.mobile-keep,#ecoBody button,#holdingsBody button{display:none!important;}';
+  const _cloneStyle='input,.pf-input,.pf-uv{line-height:1.6!important;padding-top:2px!important;box-sizing:border-box!important;}.pf-uv{height:auto!important;}.idx-v,.idx-c{font-size:inherit!important;}.card-header input{vertical-align:middle!important;line-height:1!important;padding-top:0!important;padding-bottom:0!important;}#goalYear,#bookGoal,#fiveGoal,#visionText{height:1em!important;line-height:1!important;padding:0 1px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:content-box!important;vertical-align:middle!important;-webkit-appearance:none!important;}.ai-btn,.pdf-export-hide,button.mobile-keep,#ecoBody button,#holdingsBody button{display:none!important;}';
 
   let _heatmapRestoreImg=null;
   let _pfCardElI=null,_trCardElI=null,_pfHiddenI=false,_trHiddenI=false;
@@ -39547,6 +39684,9 @@ Rules:
       };
       const ivLines=Object.entries(iv).filter(([,v])=>v&&v.trim()).map(([k,v])=>`${k}: ${v.trim()}`);
       if(ivLines.length) lines.push('\n[투자현황]\n'+ivLines.join('\n'));
+      /* v270: 투자현황 USD 기준(오른쪽 반쪽 칸 = 포트폴리오 달러 종목 합계) */
+      try{ if(typeof _usdCalc==='function'){ const u=_usdCalc(); if(u&&u.n>0){
+        lines.push('[투자현황 USD 기준 — 포트폴리오 달러 종목 '+u.n+'개 합계]\n'+['총금액(평가금액): '+_usdMoney(u.ev),'투자원금(매입금액): '+_usdMoney(u.cost),'총수익(손익금): '+_usdMoney(u.pl,true),'수익률: '+(isFinite(u.ret)?(u.ret>=0?'+':'')+u.ret.toFixed(1)+'%':'-')].join('\n')); } } }catch(_){}
       /* 보유 종목 */
       if(typeof holdings!=='undefined'&&holdings.length){
         const totalAssetNum=parseFloat((document.getElementById('totalAsset')?.value||'').replace(/,/g,''))||0;
