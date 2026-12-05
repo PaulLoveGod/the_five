@@ -628,6 +628,31 @@ table.pf-table th{
 /* ── 포트폴리오 열 너비 조절 핸들 ── */
 .pf-col-resizer{position:absolute;right:-3px;top:0;height:100%;width:6px;cursor:col-resize;z-index:4;user-select:none}
 .pf-col-resizer:hover,.pf-col-resizer.active{background:rgba(255,215,0,.5)}
+/* ── v271 포트폴리오 칼럼 숨기기/펼치기(BTMPfCols) — 칼럼 제목에 마우스를 올리면 왼쪽 위 [−] → 그 칼럼이 20px 가는 띠로 접힘(머리에 이름 세로 글씨), 띠를 누르면 펼침 ──
+   접힌 칼럼: <col>·<th> 에 .pfcx (col 의 인라인 width = 끌어서 정한 너비는 그대로 남음) · 본문 칸은 BTMPfCols 가 만드는 #pfColHideCss(nth-child) */
+table.pf-table th>.pfh-tg{position:absolute;left:3px;top:3px;z-index:6;width:15px;height:15px;margin:0;padding:0;border:1px solid rgba(255,255,255,.4);border-radius:4px;background:#0f2742;color:#e2e8f0;font:700 12px/1 'Segoe UI',Arial,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .12s,background-color .12s;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+table.pf-table th:hover>.pfh-tg,table.pf-table th>.pfh-tg:focus-visible{opacity:1}
+table.pf-table th>.pfh-tg:hover{background:#ffd700;color:#1e3a5f;border-color:#ffd700}
+table.pf-table th>.pfh-tg:focus-visible{outline:2px solid #ffd700;outline-offset:1px}
+@media (hover:none){table.pf-table th>.pfh-tg{opacity:.7}}
+table.pf-table th>.pfh-lab{display:none}
+table.pf-table col.pfcx{width:20px!important}
+table.pf-table th.pfcx{height:46px;padding:0!important;font-size:0!important;line-height:0!important;background:#16304f;cursor:pointer;overflow:hidden}
+table.pf-table th.pfcx>*:not(.pfh-tg):not(.pfh-lab){display:none!important}
+table.pf-table th.pfcx>.pfh-lab{display:flex;position:absolute;top:3px;bottom:3px;left:0;right:0;writing-mode:vertical-rl;align-items:center;justify-content:center;justify-content:safe center;overflow:hidden;white-space:nowrap;font:600 10px/1 'Malgun Gothic','Noto Sans KR',sans-serif;letter-spacing:-.5px;color:#cbd5e1;pointer-events:none}
+table.pf-table th.pfcx>.pfh-tg{left:0;top:0;width:100%;height:100%;border:0;border-radius:0;background:transparent;box-shadow:none;color:transparent;font-size:0;opacity:1}
+table.pf-table th.pfcx:hover,table.pf-table th.pfcx:focus-within{background:#2a4f80}
+table.pf-table th.pfcx:hover>.pfh-lab,table.pf-table th.pfcx:focus-within>.pfh-lab{color:#ffd700}
+table.pf-table th.pfcx>.pfh-tg:focus-visible{outline:2px solid #ffd700;outline-offset:-2px}
+.card-header #pfColPill{flex:0 0 auto;height:18px!important;padding:0 8px!important;border-radius:9px;font-family:inherit;font-size:10px!important;font-weight:600;line-height:16px!important;letter-spacing:0;white-space:nowrap;color:#fff;background:rgba(255,255,255,.14);border:1px dashed rgba(255,255,255,.62);cursor:pointer}
+.card-header #pfColPill:hover{background:rgba(255,255,255,.32);border-style:solid}
+.card-header #pfColPill:focus-visible{outline:2px solid #fde68a;outline-offset:1px}
+#pfColPill[hidden]{display:none!important}
+@media print{
+  table.pf-table .pfh-tg,table.pf-table .pfh-lab,#pfColPill{display:none!important}
+  table.pf-table col.pfcx{width:0!important}
+  table.pf-table th.pfcx{background:transparent!important}
+}
 /* ── 메모 카테고리 커스텀 드롭다운 ── */
 .memo-cat-drop-display{border:1px solid #99f6e4;border-radius:6px;padding:5px 8px;font-size:12px;background:#fff;color:#0f766e;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;user-select:none;box-sizing:border-box;min-height:30px;width:260px;max-width:260px;flex-shrink:0}
 .memo-cat-drop-display:hover{border-color:#0f766e}
@@ -7590,6 +7615,7 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
       </label>
       <span id="pfBackupTs" style="font-size:9px;color:#94a3b8;font-weight:400;white-space:nowrap"></span>
       <span id="pfExRateLabel" style="font-size:9px;color:#94a3b8;font-weight:400;white-space:nowrap"></span>
+      <button type="button" id="pfColPill" class="mobile-keep" hidden></button>   <!-- v271: 숨긴 칼럼이 있을 때만 보임(BTMPfCols) -->
     </div>
     <div id="pfBtnGroup" style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px">
       <button class="btn sm mobile-keep" id="pfUpdateBtn" style="height:30px;font-size:10.5px;text-align:center;padding:0 4px;white-space:nowrap" onclick="togglePfUpdate()">업데이트</button>
@@ -7624,21 +7650,21 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
         <thead>
           <tr>
             <th class="pf-sticky-hash" style="text-align:center;padding:6px 0">#</th>
-            <th class="pf-sticky-name pf-sortable" id="pf-th-name" onclick="pfSort('name')" style="text-align:center">종목명<span class="pf-sort-icon" id="pf-si-name"></span></th>
-            <th style="text-align:center;font-size:10px;line-height:1.4">손절원칙<br><span style="font-weight:400;color:#94a3b8">적용</span></th>
-            <th style="text-align:center;font-size:10px;line-height:1.4">손절처리<br><span style="font-weight:400;color:#94a3b8">체크</span></th>
+            <th class="pf-sticky-name pf-sortable" id="pf-th-name" data-pfc="name" onclick="pfSort('name')" style="text-align:center">종목명<span class="pf-sort-icon" id="pf-si-name"></span></th>
+            <th data-pfc="slRule" style="text-align:center;font-size:10px;line-height:1.4">손절원칙<br><span style="font-weight:400;color:#94a3b8">적용</span></th>
+            <th data-pfc="slChk" style="text-align:center;font-size:10px;line-height:1.4">손절처리<br><span style="font-weight:400;color:#94a3b8">체크</span></th>
             <th class="pf-sortable" id="pf-th-cat" onclick="pfSort('cat')" style="display:none">분류<span class="pf-sort-icon" id="pf-si-cat"></span></th>
 
-            <th class="pf-sortable" id="pf-th-qty" onclick="pfSort('qty')" style="text-align:center">수량<span class="pf-sort-icon" id="pf-si-qty"></span></th>
-            <th class="pf-sortable" id="pf-th-curPrice" onclick="pfSort('curPrice')" style="text-align:center;line-height:1.5">현재가<span class="pf-sort-icon" id="pf-si-curPrice"></span><br><span style="font-weight:400;color:#94a3b8;font-size:9px">통화·[매입단가]</span></th>
-            <th class="pf-sortable" id="pf-th-change" onclick="pfSort('change')" style="text-align:center">전일비<span class="pf-sort-icon" id="pf-si-change"></span></th>
-            <th style="text-align:center">월간 추세</th>
-            <th style="text-align:center;font-size:10px;line-height:1.4">이동평균<br><span style="font-weight:400;color:#94a3b8">현재가 대비</span></th>
-            <th class="pf-sortable" id="pf-th-evalVal" onclick="pfSort('evalVal')" style="text-align:center;line-height:1.5">평가금액<span class="pf-sort-icon" id="pf-si-evalVal"></span><br><span style="font-weight:400;color:#f59e0b;font-size:9px">+KRW</span></th>
-            <th class="pf-sortable" id="pf-th-profit" onclick="pfSort('profit')" style="text-align:center;line-height:1.5">손익금<span class="pf-sort-icon" id="pf-si-profit"></span><br><span style="font-weight:400;color:#f59e0b;font-size:9px">+KRW</span></th>
-            <th class="pf-sortable" id="pf-th-return" onclick="pfSort('return')" style="text-align:center">수익률<span class="pf-sort-icon" id="pf-si-return"></span></th>
-            <th class="pf-sortable" id="pf-th-weight" onclick="pfSort('weight')" style="text-align:center">점유비<span class="pf-sort-icon" id="pf-si-weight"></span></th>
-            <th style="text-align:center">상태</th>
+            <th class="pf-sortable" id="pf-th-qty" data-pfc="qty" onclick="pfSort('qty')" style="text-align:center">수량<span class="pf-sort-icon" id="pf-si-qty"></span></th>
+            <th class="pf-sortable" id="pf-th-curPrice" data-pfc="curPrice" onclick="pfSort('curPrice')" style="text-align:center;line-height:1.5">현재가<span class="pf-sort-icon" id="pf-si-curPrice"></span><br><span style="font-weight:400;color:#94a3b8;font-size:9px">통화·[매입단가]</span></th>
+            <th class="pf-sortable" id="pf-th-change" data-pfc="change" onclick="pfSort('change')" style="text-align:center">전일비<span class="pf-sort-icon" id="pf-si-change"></span></th>
+            <th data-pfc="trend" style="text-align:center">월간 추세</th>
+            <th data-pfc="ma" style="text-align:center;font-size:10px;line-height:1.4">이동평균<br><span style="font-weight:400;color:#94a3b8">현재가 대비</span></th>
+            <th class="pf-sortable" id="pf-th-evalVal" data-pfc="evalVal" onclick="pfSort('evalVal')" style="text-align:center;line-height:1.5">평가금액<span class="pf-sort-icon" id="pf-si-evalVal"></span><br><span style="font-weight:400;color:#f59e0b;font-size:9px">+KRW</span></th>
+            <th class="pf-sortable" id="pf-th-profit" data-pfc="profit" onclick="pfSort('profit')" style="text-align:center;line-height:1.5">손익금<span class="pf-sort-icon" id="pf-si-profit"></span><br><span style="font-weight:400;color:#f59e0b;font-size:9px">+KRW</span></th>
+            <th class="pf-sortable" id="pf-th-return" data-pfc="ret" onclick="pfSort('return')" style="text-align:center">수익률<span class="pf-sort-icon" id="pf-si-return"></span></th>
+            <th class="pf-sortable" id="pf-th-weight" data-pfc="weight" onclick="pfSort('weight')" style="text-align:center">점유비<span class="pf-sort-icon" id="pf-si-weight"></span></th>
+            <th data-pfc="status" style="text-align:center">상태</th>
           </tr>
         </thead>
         <tbody id="holdingsBody"></tbody>
@@ -7731,7 +7757,8 @@ const _LS_LABELS={
   'BTM_halfBreak_v1':'Shift+Enter 줄바꿈 간격 설정',
   'BTMBibleMem_v1':'성경암송 기록(암송 완료·복습 일정)',
   'BTMVideoDir':'동영상·음성 받기 폴더 설정','BTMVideoQuality':'영상받기 화질 기억',
-  'BTMIsWeights':'Investor Status AI 일별 가중치(당일·전일·전전)'
+  'BTMIsWeights':'Investor Status AI 일별 가중치(당일·전일·전전)',
+  'BTMPfColHide_v1':'포트폴리오 숨긴 칼럼(칼럼 숨기기/펼치기)'
 };
 function _lsLabel(k){ return _LS_LABELS[k]||k; }
 function _lsEsc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -31508,6 +31535,7 @@ async function _h2cExport(el,opts){
   const oc=opts.onclone, o=Object.assign({},opts);
   o.height=base+_EXP_GUARD;
   o.onclone=function(doc){
+    try{ if(window.BTMPfCols) BTMPfCols.prepareClone(doc); }catch(_){}   /* v271: 숨긴 포트폴리오 칼럼은 저장물에서 통째로 뺌(띠·[−] 단추·알약 없이) */
     try{ if(typeof oc==='function') oc.apply(this,arguments); }
     finally{
       let b=null; try{ b=_expBottom(doc); }catch(_){}
@@ -34277,6 +34305,137 @@ function _initPfColResize(){
   });
 }
 
+/* ══ v271 (2026-12-05) — 포트폴리오 칼럼 숨기기/펼치기 (BTMPfCols) ══════════════════════════════════════════════════
+   요청: "각각의 칼럼을 숨기기/펼치기 기능을 적용해서, 내가 원하는 칼럼은 숨기고, 다시 펼칠 수 있게 해줘." (포트폴리오 표를 골라서)
+   · 숨기기: 칼럼 제목(th)에 마우스를 올리면 왼쪽 위에 [−] (터치 화면은 늘 흐리게 보임) → 그 칼럼이 20px 가는 띠로 접힘(띠 머리에 칼럼 이름 세로 글씨).
+   · 펼치기: 띠의 머리·본문 어느 칸이든 누르면 원래 너비로 · 하나라도 숨기면 카드 머리에 알약 [↔ 숨긴 칼럼 N · 모두 펼치기].
+   · 대상: '#'·분류(원래 숨김)를 뺀 13칸 — th 의 data-pfc. 기억: localStorage 'BTMPfColHide_v1'=[키…] — 열 너비('BTMPfColWidths_v3')처럼 이 브라우저에만
+     (리포트 데이터·아카이브·게스트 화면과 무관).
+   · 너비: 접어도 <col> 인라인 width(끌어서 정한 너비)는 그대로 두고 .pfcx(20px !important)만 덧씌움 → _pfColSave 가 저장하는 값이 안 바뀌고 펼치면 원래 너비.
+     <col> 은 '보이는 th 순서'로 짝지음(_initPfColResize 와 같은 규칙 — display:none 인 분류 th 는 표 칸을 차지하지 않음).
+   · 본문 칸: buildHoldingsTable 이 줄을 다시 그려도 그대로이도록 칸에 표시를 달지 않고 #pfColHideCss 의 nth-child 규칙으로 — 칸 순서·개수는 손대지 않음
+     (_maskSensitiveForPdf 의 td[5]·td[6] 처럼 칸 위치에 기대는 코드 보호).
+   · 클릭: 표에 capture 단계 click 하나 — [−]·띠 클릭은 여기서 처리하고 멈춰서 th 의 정렬(onclick=pfSort)이 돌지 않음. 펼쳐진 칸의 평소 클릭(정렬·입력)은 그대로 지나감.
+   · PDF/이미지 저장: _h2cExport 가 복제본마다 prepareClone — 접힌 칼럼을 <col>·th·td 째로 빼서 저장물엔 띠·[−]·알약이 없음. 브라우저 인쇄(Ctrl+P)는 @media print 로 띠 폭 0. */
+window.BTMPfCols=(()=>{
+  const KEY='BTMPfColHide_v1';
+  const LAB={name:'종목명',slRule:'손절원칙',slChk:'손절처리',qty:'수량',curPrice:'현재가',change:'전일비',trend:'월간 추세',ma:'이동평균',evalVal:'평가금액',profit:'손익금',ret:'수익률',weight:'점유비',status:'상태'};
+  const COLS=[], BY={}, hid=new Set();
+  let tbl=null, ready=false;
+
+  function load(){
+    let a=null;
+    try{ a=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(_){}
+    hid.clear();
+    if(Array.isArray(a)) a.forEach(k=>{ if(BY[k]) hid.add(k); });
+  }
+  function save(){
+    try{
+      const a=COLS.filter(c=>hid.has(c.k)).map(c=>c.k);
+      if(a.length) localStorage.setItem(KEY,JSON.stringify(a)); else localStorage.removeItem(KEY);
+    }catch(e){ console.warn('[칼럼 숨기기] 저장 실패:',e); }
+  }
+  /* 본문 칸 규칙(줄을 다시 그려도 그대로) — 띠 무늬·내용 숨김·누르면 펼침 + 띠 위에 올리면 띠 전체(머리 포함) 강조(:has 를 모르는 브라우저는 그 줄만 무시) */
+  function css(){
+    let st=document.getElementById('pfColHideCss');
+    if(!st){ st=document.createElement('style'); st.id='pfColHideCss'; document.head.appendChild(st); }
+    const T='table.pf-table';
+    st.textContent=COLS.filter(c=>hid.has(c.k)).map(c=>{
+      const n=c.i+1, td='>tbody>tr>td:nth-child('+n+')', th='>thead>tr>th:nth-child('+n+')';
+      return T+td+'{padding:0!important;font-size:0!important;line-height:0!important;cursor:pointer;background-image:repeating-linear-gradient(135deg,rgba(30,58,95,.09) 0 2px,transparent 2px 7px)}\n'
+        +T+td+'>*{display:none!important}\n'
+        +T+':has('+td+':hover)'+td+','+T+':has('+th+':hover)'+td+'{background-color:rgba(255,215,0,.2)}\n'
+        +T+':has('+td+':hover)'+th+'{background:#2a4f80}\n'
+        +T+':has('+td+':hover)'+th+'>.pfh-lab{color:#ffd700}\n'
+        +'@media print{'+T+td+'{background-image:none!important;border:0!important}}';
+    }).join('\n');
+  }
+  function pill(){
+    const p=document.getElementById('pfColPill'); if(!p) return;
+    const on=COLS.filter(c=>hid.has(c.k));
+    p.hidden=!on.length;
+    p.textContent=on.length?('↔ 숨긴 칼럼 '+on.length+' · 모두 펼치기'):'';
+    p.title=on.length?('숨긴 칼럼: '+on.map(c=>c.lab).join(', ')+'\n누르면 모두 다시 펼쳐요 — 하나만 펼치려면 표의 가는 띠를 누르세요'):'';
+  }
+  function apply(){
+    COLS.forEach(c=>{
+      const on=hid.has(c.k);
+      c.th.classList.toggle('pfcx',on);
+      if(c.col) c.col.classList.toggle('pfcx',on);
+      c.btn.textContent=on?'+':'−';
+      c.btn.title=on?('“'+c.lab+'” 칼럼 펼치기'):('“'+c.lab+'” 칼럼 숨기기 — 가는 띠로 접혀요(띠를 누르면 다시 펼쳐짐)');
+      c.btn.setAttribute('aria-label',(on?'펼치기: ':'숨기기: ')+c.lab+' 칼럼');
+      c.btn.setAttribute('aria-expanded',on?'false':'true');
+    });
+    css(); pill();
+  }
+  /* open=true 펼침 · false 숨김 */
+  function set(k,open){
+    if(!BY[k]) return false;
+    if(open) hid.delete(k); else hid.add(k);
+    save(); apply();
+    return true;
+  }
+  function showAll(){ if(!hid.size) return; hid.clear(); save(); apply(); }
+
+  function onClick(e){
+    const t=e.target; if(!t||!t.closest||!tbl) return;
+    const cell=t.closest('th,td'); if(!cell||!tbl.contains(cell)) return;
+    const c=COLS.find(x=>x.i===cell.cellIndex); if(!c) return;
+    const btn=t.closest('.pfh-tg');
+    if(!btn&&!hid.has(c.k)) return;          /* 펼쳐진 칸의 평소 클릭(정렬·입력 등)은 그대로 */
+    e.stopPropagation(); e.preventDefault();
+    set(c.k,hid.has(c.k));
+    if(btn&&e.detail>0) btn.blur();          /* 마우스로 누른 뒤 남는 초점 표시 없앰(키보드 Enter·Space 는 초점 유지) */
+  }
+
+  function init(){
+    if(ready) return true;
+    tbl=document.querySelector('table.pf-table');
+    const row=tbl&&tbl.tHead&&tbl.tHead.rows[0]; if(!row) return false;
+    const cols=tbl.querySelectorAll('colgroup col');
+    let v=0;
+    [...row.cells].forEach(th=>{
+      const vis=th.style.display!=='none', vi=vis?v++:-1, k=th.dataset.pfc;
+      if(!vis||!k||!LAB[k]||BY[k]) return;
+      const b=document.createElement('button');
+      b.type='button'; b.className='pfh-tg mobile-keep';
+      const l=document.createElement('span');
+      l.className='pfh-lab'; l.setAttribute('aria-hidden','true'); l.textContent=LAB[k].replace(/\s+/g,'');
+      th.appendChild(b); th.appendChild(l);
+      const c={k,i:th.cellIndex,v:vi,th,col:cols[vi]||null,lab:LAB[k],btn:b};
+      COLS.push(c); BY[k]=c;
+    });
+    if(!COLS.length) return false;
+    load();
+    tbl.addEventListener('click',onClick,true);
+    const p=document.getElementById('pfColPill');
+    if(p) p.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); showAll(); });
+    ready=true;
+    apply();
+    return true;
+  }
+
+  /* html2canvas 복제본: 접힌 칼럼을 <col>·th·td 째로 빼고 [−]·세로 이름·알약·nth-child 규칙(칸을 뺀 뒤엔 엉뚱한 칸을 가리킴)을 없앰 */
+  function prepareClone(doc){
+    if(!doc) return;
+    doc.querySelectorAll('table.pf-table .pfh-tg,table.pf-table .pfh-lab,#pfColPill').forEach(e=>e.remove());
+    const st=doc.getElementById('pfColHideCss'); if(st) st.remove();
+    const on=COLS.filter(c=>hid.has(c.k)); if(!on.length) return;
+    const t=doc.querySelector('table.pf-table'); if(!t) return;
+    const cols=[...t.querySelectorAll('colgroup col')];
+    on.map(c=>c.v).sort((a,b)=>b-a).forEach(v=>{ if(cols[v]) cols[v].remove(); });
+    const idx=on.map(c=>c.i).sort((a,b)=>b-a);
+    [...t.rows].forEach(tr=>idx.forEach(i=>{ const x=tr.cells[i]; if(x) x.remove(); }));
+  }
+
+  return {init,hide:k=>set(k,false),show:k=>set(k,true),toggle:k=>set(k,hid.has(k)),showAll,prepareClone,
+          get hidden(){ return COLS.filter(c=>hid.has(c.k)).map(c=>c.k); },
+          get ready(){ return ready; },
+          cols:()=>COLS.map(c=>({k:c.k,i:c.i,v:c.v,lab:c.lab}))};
+})();
+/* ══ /v271 ══ */
+
 /* ═══ BTMVZ-JS-BEGIN ═══════════════════════════════════════════════════════
    섹션 본문 '텍스트' ↔ '인포그래픽' 보기 전환 (BTMVz, 2026-10-18)
    · AI ✨ 가 있는 10개 섹션마다 제목 옆 [텍스트 | 인포그래픽] 토글(.vz-tg). 글 본문 편집기(#id, 정본)와 인포그래픽 본문(#id__vz)을 래퍼(#id__wrap) 안에 같은 자리·같은 크기로 겹쳐 두고
@@ -34987,6 +35146,7 @@ window.addEventListener('DOMContentLoaded',async ()=>{
   _ini('initSectionResize',()=>initSectionResize());
   _ini('_initBottomRowResize',()=>_initBottomRowResize());                           /* 관심종목 · Investor Status/MindMap(밑변 공유) 높이 조절 */
   _ini('_initPfColResize',()=>_initPfColResize());                               /* 포트폴리오 열 너비 드래그 조절 */
+  _ini('BTMPfCols.init',()=>BTMPfCols.init());                                     /* v271: 포트폴리오 칼럼 숨기기/펼치기 */
   _ini('_initWlColResize',()=>_initWlColResize());                               /* 관심종목 열 너비 드래그 조절 */
   document.addEventListener('click', e => {
     const list = g('memoCatDropList');
