@@ -2089,6 +2089,42 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 .ai-viz-pre.on{background:#be185d;border-color:#be185d;color:#fff}
 .ai-viz-pre.rnd{border-style:dashed}
 @media (max-width:679px){.ai-viz-grp{flex-direction:column;gap:3px}.ai-viz-gl{width:auto;padding-top:0}}
+/* ── v272 (2026-12-05) 🎨 제작 방식(📊 표·텍스트 | 🖼 그림 도식) · 그림 분량 · 그림 모델 · 방향·크기 — 🎨 패널(#aiVizKind)·결과 상자 공용 ── */
+#aiVizPanel .avp-kind{display:flex;flex-direction:column;gap:6px;padding:7px 9px;background:#fff;border:1px solid #fbcfe8;border-radius:9px}
+.avk-r{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.avk-r>.lb{flex:none;min-width:58px;font-size:10.5px;font-weight:800;color:#9d174d;margin-right:2px}
+.avk-r>small{flex:1 1 170px;min-width:0;font-size:10px;font-weight:600;color:#a8738a;line-height:1.4}
+.avk-r>small.warn{color:#b45309}
+.avk-os{display:inline-flex;flex-wrap:wrap;gap:5px}
+.avk-b{height:24px;padding:0 10px;border:1px solid #f9a8d4;border-radius:12px;background:#fff;color:#9d174d;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .12s}
+.avk-b:hover{background:#fce7f3}
+.avk-b.on{background:#be185d;border-color:#be185d;color:#fff}
+.avk-sz{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;padding-left:65px}
+.avk-p{height:22px;padding:0 8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#475569;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.avk-p:hover{background:#eef2ff;border-color:#a5b4fc}
+.avk-p.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
+.avk-p i{font-style:normal;font-weight:600;opacity:.72;margin-left:4px}
+.avk-c{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 3px 0 7px;border:1px dashed #cbd5e1;border-radius:6px;font-size:10.5px;font-weight:700;color:#475569;background:#fff;white-space:nowrap}
+.avk-c.on{border-style:solid;border-color:#4f46e5;background:#eef2ff}
+.avk-c input{width:52px;height:18px;min-height:0;padding:0 3px;border:1px solid #cbd5e1;border-radius:4px;font-size:10.5px;text-align:right;font-family:inherit;color:#1e293b;background:#fff}
+.avk-c button{height:18px;padding:0 7px;border:1px solid #4f46e5;border-radius:4px;background:#4f46e5;color:#fff;font-size:10px;font-weight:800;cursor:pointer}
+.avk-now{font-size:10.5px;font-weight:700;color:#4338ca;background:#eef2ff;border-radius:10px;padding:2px 8px}
+.ai-viz-opts .avk-b{height:22px;padding:0 9px}
+.ai-viz-opts .avk-sz{padding-left:0}
+.avk-box{flex:1 1 100%;display:flex;flex-direction:column;gap:6px}
+.avk-hint{font-size:10px;color:#94a3b8;line-height:1.45}
+.ai-pic-box{border-color:#8b5cf6}
+.ai-pic-box>.ai-result-label{background:linear-gradient(135deg,#6d28d9,#0284c7)}
+.ai-pic-box[data-state=idle] .ai-viz-ph{display:block}
+.ai-pic-meta{margin-top:5px;font-size:10px;color:#64748b;line-height:1.45}
+.ai-pic-meta:empty{display:none}
+.ai-viz-b.pg{border-color:#c4b5fd;color:#6d28d9}
+.ai-viz-b.pg:hover{background:#f5f3ff}
+.ai-viz-b.pg.dirty{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.ai-pic-ver{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:#475569}
+.ai-pic-ver button{width:22px;height:22px;padding:0;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#475569;font-size:9.5px;cursor:pointer}
+.ai-pic-ver button:disabled{opacity:.4;cursor:default}
+@media (max-width:679px){.avk-sz{padding-left:0}}
 #aiInputFmtBar{border-color:#cbd5e1;background:#f8fafc;margin-top:4px}
 #aiUserInput{flex:1;border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px;font-size:12.5px;font-family:inherit;outline:none;min-height:42px;max-height:220px;line-height:1.5;color:#1e293b;min-width:0;overflow-y:auto;word-break:break-word}
 #aiUserInput:focus{border-color:#6366f1;box-shadow:0 0 0 2px rgba(99,102,241,.14)}
@@ -40259,7 +40295,7 @@ Rules:
     const i=text.search(/<INFOGRAPHIC\b/i);   /* 닫는 태그 없이 끊긴 마지막 블록 */
     if(i>=0){ const tail=text.slice(i); vizs.push({body:tail.replace(/^<INFOGRAPHIC\b[^>]*>/i,''),raw:tail,truncated:true}); text=text.slice(0,i); }
     if(!vizs.length){   /* 태그 없이 ```json … "blocks" … ``` 만 온 경우(태그를 빼먹는 모델 대비) */
-      text=text.replace(/```(?:json|JSON)?\s*([\s\S]*?)```/g,(m,body)=>{ if(!/"blocks"\s*:/.test(body)) return m; vizs.push({body,raw:m}); return '\n\n'; });
+      text=text.replace(/```(?:json|JSON)?\s*([\s\S]*?)```/g,(m,body)=>{ if(!/"blocks"\s*:|"kind"\s*:\s*"picture"/.test(body)) return m; vizs.push({body,raw:m}); return '\n\n'; });
     }
     text=text.replace(/```[a-zA-Z]*\s*```/g,'');   /* 인포그래픽을 코드펜스로 감싸 보냈다면 걷어내고 남은 빈 펜스 */
     return {text:text.replace(/\n{3,}/g,'\n\n').trim(),vizs};
@@ -40288,7 +40324,7 @@ Rules:
     if((refs||[]).some(r=>/<INFOGRAPHIC/i.test(r.src||''))) return true;
     return _hist.some(m=>m.role==='assistant'&&typeof m.content==='string'&&/<INFOGRAPHIC/i.test(m.content));
   }
-  function _vizRules(mode){   /* mode: 'both'(기본 — 분석 + <RESULT> 정리 텍스트 + <INFOGRAPHIC>) | 'viz'(인포그래픽만 — <RESULT> 없이 분석 + <INFOGRAPHIC>) */
+  function _vizRules(mode,szo){   /* szo(v272): 방향·크기 설정 — 'auto'·'free'·'WxH'. mode: 'both'(기본 — 분석 + <RESULT> 정리 텍스트 + <INFOGRAPHIC>) | 'viz'(인포그래픽만 — <RESULT> 없이 분석 + <INFOGRAPHIC>) */
     const viz=(mode==='viz');
     return `
 
@@ -40322,7 +40358,7 @@ ${viz?`이번 요청은 인포그래픽(이미지)만 필요합니다. <RESULT> 
 [양식 선택 — 모두 선택 사항. 생략하면 앱이 사용자가 고른 기본 양식을 적용합니다]
 명세 맨 위에 필드로 적을 수 있습니다. "head"(제목 머리: lg 크게·md 보통·sm 얇게·xs 한 줄·line 라인·side 사이드·center 가운데·band 색 띠·none 없음), "lay"(문서 틀: card 카드·report 표형 보고서·plain 미니멀·panel 컬러 패널), "form"(card 또는 table — table 이면 수치·항목을 표로 보여 주고 막대·비중은 표 안 막대로), "tbl"(표 모양: classic·zebra·grid·rule·min·solid·compact·rows·bold), "bk"(블록 모양 묶음: std·cards·flow·lite), "dens"(normal·tight·loose). 표의 강조 열(highlight) 테두리는 "hlw"(굵기: thin·normal·thick·heavy)와 "hlc"(색: accent=포인트색·red·orange·amber·green·blue·violet·ink 또는 #rrggbb)로 정할 수 있고, 사용자가 '굵은 빨간 테두리'처럼 말했을 때만 적으면 됩니다. 블록마다 "style"(stats: tiles|strip, points: list|cards|plain, steps: cards|chevron|list, timeline: vertical|horizontal, donut: ring|stack)과 "form"(card|table)도 쓸 수 있습니다.
 사용자가 '표로'·'표형'·'보고서처럼'·'얇은/한 줄 헤더'·'촘촘하게'·'미니멀' 같은 말을 하면 거기에 맞게 고르고, 말하지 않았다면 이 필드들은 생략해도 됩니다.
-색 — "base"(배경 바탕)와 "item"(포인트 색)을 따로 고를 수 있습니다(위 "theme" 은 둘을 한 벌로 고르는 방식이라 생략해도 됩니다). base 밝은 배경: white·neutral·cool·azure·ice·peri·lavender·rose·blush·peach·cream·sage·mint / 어두운 배경: midnight·navy·indigo·plum·wine·cocoa·olive·forest·teal·ocean·slate·charcoal·black. item: red·coral·orange·gold·yellow·lime·green·emerald·teal·cyan·sky·blue·indigo·violet·fuchsia·pink·wine·slate·mono. 사용자가 '어두운/다크/검은 배경'·'초록 포인트' 같은 말을 하면 거기에 맞게 고르고, 말하지 않았다면 생략해도 됩니다(앱이 사용자가 고른 색을 적용합니다).
+색 — "base"(배경 바탕)와 "item"(포인트 색)을 따로 고를 수 있습니다(위 "theme" 은 둘을 한 벌로 고르는 방식이라 생략해도 됩니다). base 밝은 배경: white·neutral·cool·azure·ice·peri·lavender·rose·blush·peach·cream·sage·mint / 어두운 배경: midnight·navy·indigo·plum·wine·cocoa·olive·forest·teal·ocean·slate·charcoal·black. item: red·coral·orange·gold·yellow·lime·green·emerald·teal·cyan·sky·blue·indigo·violet·fuchsia·pink·wine·slate·mono. 사용자가 '어두운/다크/검은 배경'·'초록 포인트' 같은 말을 하면 거기에 맞게 고르고, 말하지 않았다면 생략해도 됩니다(앱이 사용자가 고른 색을 적용합니다).${_vizSzRule(szo)}
 
 [작성 원칙]
 - 숫자는 [현재 참고 자료]·사용자 입력·웹 조회 데이터에 실제로 있는 것만 쓰세요. 없는 수치를 지어내거나 어림해 차트를 만들지 마세요. 수치가 부족하면 bar·line 대신 points·timeline·steps·compare 로 구성하고, 추정치에는 '(추정)'을 붙이세요.
@@ -40332,7 +40368,7 @@ ${viz?`이번 요청은 인포그래픽(이미지)만 필요합니다. <RESULT> 
 - 출처는 어떤 형태로도 표기하지 마세요. 이미지의 맨 아래 출처 줄(그런 필드는 없습니다)은 물론이고 '출처:'·'자료:'·'Source:' 같은 표기, 괄호 안 출처, 차트·표 제목 옆 출처, 주석, 링크 주소, '제공된 자료 기준' 같은 문구를 이미지 어디에도 넣지 않습니다. 앞의 '분석' 글과 <RESULT> 의 정리한 텍스트에도 출처 표기는 쓰지 않습니다. 이 앱은 출처를 표기하지 않는 설정이며, 요청이 있어도 마찬가지입니다.
 - 수정 요청(색·문구·항목 추가/삭제 등)이면 바뀐 부분만이 아니라 완성된 JSON 전체를 <INFOGRAPHIC> 로 다시 내세요. 참조한 인포그래픽이 있으면 그 JSON 을 바탕으로 고치세요.${viz?'':' 문구·항목·수치가 바뀌면 <RESULT> 의 정리한 텍스트도 같은 내용으로 고쳐 다시 쓰세요.'}
 - 인포그래픽을 요청하지 않은 질문에는 이 형식을 쓰지 말고 평소처럼 답하세요.
-- 사진·일러스트 같은 '그림 자체'는 만들 수 없습니다. 그런 요청이면 가장 가까운 인포그래픽(예: 말씀·명언 카드)으로 대신 만들고, 그 사실을 분석 글에 한 줄로 알려 주세요.
+- 사진·일러스트 같은 '그림 자체'는 이 방식(표·카드형)으로는 만들 수 없습니다. 그런 요청이면 가장 가까운 인포그래픽(예: 말씀·명언 카드)으로 대신 만들고, 분석 글에 '🎨 패널의 제작 방식에서 🖼 그림 도식을 고르면 그림으로 만들 수 있다'고 한 줄로 알려 주세요.
 
 [출력 예시 — 형식만 참고하고, 내용·수치는 반드시 이번 자료에서 가져오세요]
 핵심은 ① 금리 인하 기대 ② 기술주 주도 ③ 단기 과열 신호입니다. 수치는 카드·막대로, 해석은 포인트로 구성했어요.
@@ -40360,6 +40396,517 @@ ${viz?'':`<RESULT>
   const _VIZ_WIDTHS=[480,640,800];
   const _VIZ_A6=['head','lay','form','tbl','bk','dens'];   /* 렌더러 BTMViz.OPT 의 양식 축 — 양식 세트(프리셋)가 한꺼번에 정하는 6축 */
   const _VIZ_AXES=_VIZ_A6.concat(['hlw','hlc']);   /* + 표 강조 열 테두리의 굵기·색(2026-10-21) — 양식 세트는 건드리지 않고 따로 고름 */
+  /* ═══ v272 (2026-12-05) 🎨 제작 방식 '🖼 그림 도식' · 그림 분량 · 방향·크기 ═══════════════════════════════════════════════
+     요청: "표·텍스트 방식 말고 그림으로 도식화된 인포그래픽도 — 분량(간결하게·표준·상세하게), 가로/세로 추천·직접 선택, 크기 추천·직접 입력".
+     · 제작 방식(localStorage.BTMVizPicPrefs.kind): 'spec' = 지금까지의 표·카드·차트(BTMViz 가 그림) | 'pic' = 그림 도식 — AI 가 '그림 설계서'(<INFOGRAPHIC>{"kind":"picture",…})를 쓰면
+       Gemini 이미지 모델(나노바나나 — Pro: gemini-3-pro-image / 2.1: gemini-nano-banana-2.1 …, 이 키로 안 되면 다음 후보)로 한 장을 그림. 사용자의 Gemini 키(유료 — 무료 등급은 이미지 출력 불가).
+     · 방향·크기(sz): 'auto'(AI 추천 — 명세·설계서의 "orient") | 'free'(표·텍스트만 — 세로·길이 자동 = 예전 방식) | 'WxH'(고정 픽셀 320~4096). 방향 버튼을 누르면 그 방향의 ★추천 크기.
+       표·텍스트: 고정 크기면 BTMViz.render 가 블록을 1~3단으로 놓고 글자 크기를 맞춰 정확히 W×H PNG(renderFixed). 그림: 가장 가까운 지원 비율·해상도(1K/2K/4K)로 그린 뒤 W×H JPEG 로 맞춤.
+     · 그림은 요금이 드는 생성이라 '새 답변'에서만 한 번 자동으로 그리고(🕘 기록·이어서 대화·팝업 다시 열기·멈춘 답변에선 자동으로 안 그림), 그린 그림은 IndexedDB 'BTM_AiPicDB'
+       (열쇠 vk = 설계서 해시 · 그림 버전 최대 6장 · 최근 60개 상자)에 저장 → 기록에서 다시 열어도 그대로. [🔄 다시 그리기]는 새 버전을 더하고 ◀ ▶ 로 앞 그림과 오갈 수 있음.
+     · Radar 자동 인포그래픽은 언제나 표·텍스트 + 길이 자동(sendAIMessage({vizKind:'spec',vizFree:true})). 출처 표기는 설계서·그림 어디에도 넣지 않음(프롬프트로 금지 + 출처 줄 걸러냄). */
+  let _vizReq=null;   /* 보내는 순간의 제작 방식·크기·그림 옵션 — 이번 답변의 새 상자만 씀(기록·다시 열기 상자는 안 씀) */
+  const _SZ_LIST={
+    p:[['free','길이 자동','너비 기준 · 내용 길이대로 (예전 방식)'],['1080x1350','4:5','SNS 피드'],['1080x1920','9:16','쇼츠·스토리'],['1200x1600','3:4','문서·태블릿'],['1240x1754','A4','A4 세로']],
+    l:[['1920x1080','16:9','유튜브·PPT'],['1280x720','16:9 HD','가볍게'],['1600x1200','4:3','슬라이드'],['1200x628','1.91:1','블로그·썸네일'],['1754x1240','A4 가로','A4 가로']],
+    s:[['1080x1080','1:1','SNS'],['1600x1600','1:1 크게','큰 화면'],['2048x2048','1:1 고해상도','인쇄']]
+  };
+  const _SZ_ONM={l:'가로',p:'세로',s:'정사각'};
+  function _szParse(v){ const m=/^(\d{3,4})x(\d{3,4})$/.exec(String(v==null?'':v)); if(!m) return null; const W=+m[1], H=+m[2]; return (W>=320&&W<=4096&&H>=320&&H<=4096)?{W,H}:null; }
+  function _szOk(v,kind){ return v==='auto'||(v==='free'&&kind!=='pic')||!!_szParse(v); }
+  function _szOri(z){ return !z?'p':(z.W>z.H*1.04?'l':(z.H>z.W*1.04?'p':'s')); }
+  function _szOriOf(v){ return v==='auto'?'auto':(v==='free'?'p':_szOri(_szParse(v))); }
+  function _szRec(o,kind,det){   /* 방향별 ★추천 크기 — 표·텍스트 세로는 '길이 자동'(예전 방식), 그림 상세하게는 글이 많아 더 크게 */
+    if(o==='l') return '1920x1080';
+    if(o==='s') return (kind==='pic'&&det==='d')?'1600x1600':'1080x1080';
+    return kind==='pic'?(det==='d'?'1080x1920':'1080x1350'):'free';
+  }
+  function _szResolve(v,kind,aiOri,det){   /* → {W,H}(고정 크기) | null(세로·길이 자동) — 'auto' 는 AI 가 추천한 방향의 ★추천 크기(추천이 없으면 표·텍스트 세로 / 그림 가로) */
+    if(v==='auto'){ const o=aiOri==='landscape'?'l':(aiOri==='square'?'s':(aiOri==='portrait'?'p':(kind==='pic'?'l':'p'))); v=_szRec(o,kind,det); }
+    return v==='free'?null:_szParse(v);
+  }
+  function _szTxt(z){ return z?(_SZ_ONM[_szOri(z)]+' '+z.W+'×'+z.H):'세로 · 길이 자동'; }
+  function _szFromInputs(el){ const c=el&&el.closest&&el.closest('.avk-c'), ins=c?c.querySelectorAll('input'):[]; if(ins.length<2) return ''; const W=Math.round(+ins[0].value), H=Math.round(+ins[1].value); return (W>=320&&W<=4096&&H>=320&&H<=4096)?(W+'x'+H):''; }
+  /* 방향 버튼(✨ AI 추천·▯ 세로·▭ 가로·□ 정사각) + 그 방향의 크기 칩(★ 추천) + 직접 입력 — 🎨 패널과 결과 상자가 같이 씀. now: AI 추천일 때 지금 적용되는 크기 글 */
+  function _szHtml(cur,kind,det,fnO,fnS,fnC,now){
+    const ori=_szOriOf(cur);
+    const O=[['auto','✨ AI 추천','AI 가 내용에 맞는 방향을 골라요 (그 방향의 ★추천 크기)'],['p','▯ 세로','세로형'],['l','▭ 가로','가로형'],['s','□ 정사각','정사각형']];
+    const h='<span class="avk-os">'+O.map(([v,lb,tt])=>'<button type="button" class="avk-b mobile-keep'+(v===ori?' on':'')+'" data-v="'+v+'" title="'+tt+'" aria-pressed="'+(v===ori)+'" onclick="'+fnO+'">'+lb+'</button>').join('')+'</span>';
+    if(ori==='auto') return h+(now?'<span class="avk-now">지금: '+_ahEsc(now)+'</span>':'');
+    const rec=_szRec(ori,kind,det), list=_SZ_LIST[ori].filter(x=>!(x[0]==='free'&&kind==='pic'));
+    const z=_szParse(cur)||_szParse(rec)||(ori==='l'?{W:1920,H:1080}:(ori==='s'?{W:1080,H:1080}:{W:1080,H:1350}));
+    const custom=!!_szParse(cur)&&!list.some(x=>x[0]===cur);
+    const ek='onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.parentNode.querySelector(\'button\').click();}"';
+    return h+'<div class="avk-sz">'+list.map(([v,lb,tt])=>'<button type="button" class="avk-p mobile-keep'+(v===cur?' on':'')+'" data-v="'+v+'" title="'+_ahEsc(tt+(v===rec?' · 추천':''))+'" aria-pressed="'+(v===cur)+'" onclick="'+fnS+'">'+(v===rec?'★ ':'')+(v==='free'?'길이 자동':v.replace('x','×'))+'<i>'+_ahEsc(lb)+'</i></button>').join('')
+      +'<span class="avk-c'+(custom?' on':'')+'" title="직접 입력 — 가로 × 세로 픽셀 (320~4096)">직접<input type="number" class="mobile-keep" min="320" max="4096" step="10" value="'+z.W+'" aria-label="가로 픽셀" '+ek+'>×<input type="number" class="mobile-keep" min="320" max="4096" step="10" value="'+z.H+'" aria-label="세로 픽셀" '+ek+'><button type="button" class="mobile-keep" onclick="'+fnC+'">적용</button></span></div>';
+  }
+  function _szAct(box,act,arg,el){   /* 결과 상자의 방향·크기 — 표·텍스트는 바로 다시 그림(무료), 그림은 설정만 바꾸고 [🔄 다시 그리기]로 적용 */
+    const pic=box.classList.contains('ai-pic-box'), kind=pic?'pic':'spec';
+    let v=arg;
+    if(act==='szo') v=(arg==='auto')?'auto':_szRec(arg,kind,pic?_picBoxOpt(box).det:'');
+    else if(act==='szc'){ v=_szFromInputs(el); if(!v){ _showToast('_ahToast','가로·세로를 320~4096 사이 숫자로 넣어 주세요','rgba(180,83,9,.93)'); return; } }
+    if(!_szOk(v,kind)) return;
+    if(pic) _picSetOpt(box,'sz',v); else _vizSetOpt(box,'sz',v);
+  }
+  function _vizSzRule(sz){   /* 표·텍스트 인포그래픽 규칙에 덧붙이는 '결과물 방향·크기' 안내('free' = 예전과 같아 덧붙이지 않음) */
+    if(sz==='auto') return '\n\n[결과물 방향 — AI 추천]\n명세 맨 위에 "orient" 를 적어 이미지 방향을 추천하세요: "portrait"(세로로 길게 — 기본, 리포트 본문용) · "landscape"(가로 16:9 — 블록이 2~3단으로 나란히 놓임. 단계·타임라인·3열 비교처럼 가로 흐름이 잘 읽히거나 짧은 블록이 여럿인 슬라이드형) · "square"(정사각 1:1 — 핵심 수치 하나·말씀 카드처럼 짧은 카드). 확신이 없으면 "portrait".';
+    const z=_szParse(sz); if(!z) return '';
+    const o=_szOri(z);
+    return '\n\n[결과물 방향·크기 — 사용자가 고름]\n이번 이미지는 '+_SZ_ONM[o]+'형 '+z.W+'×'+z.H+'px 한 장으로 그려집니다'+(o==='l'?' — 블록이 2~3단으로 나란히 놓이니 블록은 4~7개로, 블록마다 글은 짧고 간결하게 쓰세요(긴 표는 행을 줄이세요)':(o==='s'?' — 정사각 한 장에 들어가도록 블록 3~5개로 간결하게 구성하세요':' — 정해진 높이에 들어가도록 블록 4~7개로 간결하게 구성하세요'))+'. "orient" 는 쓰지 않아도 됩니다.';
+  }
+  function _vizSzCtx(sz,spec){ const z=_szResolve(sz,'spec',spec&&spec.orient); return {free:!z,now:sz==='auto'?_szTxt(z)+' (AI 추천)':''}; }
+  function _vizSzCtxBox(box){ let sp=null; try{ sp=JSON.parse(box.getAttribute('data-spec')||'null'); }catch(e){} return _vizSzCtx(_vizBoxOpt(box).sz,sp); }
+  function _vizClipNote(box,r){   /* 고정 크기에 내용이 다 안 들어가 잘렸으면 상자에 한 줄 알림 */
+    let n=box.querySelector('.ai-viz-note.clip');
+    if(r&&r.res&&r.res.clip){
+      if(!n){ n=document.createElement('div'); n.className='ai-viz-note clip'; const st=box.querySelector('.ai-viz-stage'); if(st) st.insertAdjacentElement('afterend',n); }
+      n.textContent='⚠ 내용이 많아 고른 크기('+r.pxWidth+'×'+r.pxHeight+')에 다 들어가지 않아 아래쪽이 잘렸어요 — 더 큰 크기나 ‘세로 · 길이 자동’을 골라 보세요.';
+    } else if(n) n.remove();
+  }
+  function _vizPasteSplitHtml(sec){   /* [📝 본문에 붙여넣기 ▾] 묶음 — 표·텍스트 상자와 그림 상자가 같이 씀(v272 에서 _vizMakeBox 에서 떼어 냄) */
+    return '<span class="ai-viz-split"><button type="button" class="ai-viz-b pri mobile-keep" data-r="paste" onclick="_vizAct(this,\'paste\',\'end\')" title="'+(sec?'이 섹션 본문 하단에 이미지를 삽입합니다 (오른쪽 ▾ 로 상단·커서 아래·덮어쓰기 선택)':'오늘 메모장에 새 메모로 저장합니다')+'">'+(sec?'📝 본문에 붙여넣기':'📝 메모장에 저장')+'</button>'
+          +(sec?'<button type="button" class="ai-viz-b pri caret mobile-keep" onclick="_vizAct(this,\'menu\')" title="붙여넣을 위치 고르기" aria-label="붙여넣을 위치 고르기">▾</button>'
+          +'<div class="ai-viz-menu"><div class="ai-viz-lgh">삽입하기 — 기존 내용은 그대로 두고 끼워 넣어요</div><button type="button" class="mobile-keep" onclick="_vizAct(this,\'paste\',\'start\')">⬆ '+_vzBn()+' 상단에 삽입</button><button type="button" class="mobile-keep" onclick="_vizAct(this,\'paste\',\'end\')">⬇ '+_vzBn()+' 하단에 삽입</button><button type="button" class="mobile-keep" data-r="caret" onclick="_vizAct(this,\'paste\',\'caret\')">↳ 커서가 있던 줄 아래에 삽입</button><div class="ai-viz-lgh" style="border-top:1px solid #e2e8f0;margin-top:3px">덮어쓰기</div><button type="button" class="mobile-keep" onclick="_vizAct(this,\'paste\',\'replace\')">♻ '+_vzBn()+' 전체를 이것으로 덮어쓰기</button></div>':'')+'</span>';
+  }
+  function _vizKindFor(opts,vt,refs){   /* 이번 요청의 제작 방식 — 지정(Radar 등) > (유형 버튼이 아닌 자유 요청이 인포그래픽을 참조했으면) 참조한 쪽 > 🎨 패널 설정 */
+    if(opts&&(opts.vizKind==='spec'||opts.vizKind==='pic')) return opts.vizKind;
+    if(!vt){ const r=(refs||[]).find(x=>/<INFOGRAPHIC/i.test(String((x&&x.src)||''))); if(r) return /"kind"\s*:\s*"picture"/i.test(r.src)?'pic':'spec'; }
+    return _picPrefs().kind;
+  }
+
+  /* ── 그림 도식형: 설정·모델·비율 ── */
+  const _PIC_PK='BTMVizPicPrefs', _PIC_OKK='BTMVizPicModelOk', _PIC_DBN='BTM_AiPicDB', _PIC_MAXREC=60, _PIC_MAXVER=6;
+  const _PIC_DET={
+    s:{n:'간결하게',rule:'sections 3~4개, 섹션마다 points 0~1개(15자 안팎), numbers 최대 3개. 글은 최소로 줄이고 큰 그림 몇 개로 한눈에 보이게 설계하세요.',img:'Minimal and airy: a few large, bold illustrations, very little text (only the title, the headings and the few short lines given), plenty of white space, understandable at a glance.'},
+    n:{n:'표준',rule:'sections 4~6개, 섹션마다 points 1~2개(30자 안팎), numbers 최대 4개. 섹션마다 그림·아이콘 하나와 핵심 문장으로 설계하세요.',img:'Balanced: one clear illustration or icon group per section together with its short text, arranged in a clean grid or flow with a clear visual hierarchy and moderate white space.'},
+    d:{n:'상세하게',rule:'sections 6~8개, 섹션마다 points 2~4개(35자 안팎), numbers 최대 6개. visual 에 작은 도식(화살표·연결선·미니 차트·비교 그림)을 구체적으로 적어 촘촘하고 깊이 있게 설계하세요.',img:'Rich and detailed: dense but well organized, with small diagrams, labeled arrows and connectors, mini charts and an icon for every point, showing all of the given text and numbers.'}
+  };
+  const _PIC_MODELS={
+    pro:{n:'Nano Banana Pro',ids:['gemini-3-pro-image','gemini-3-pro-image-preview'],c:{'1K':0.134,'2K':0.134,'4K':0.24},min:'2K'},
+    fast:{n:'Nano Banana 2.1',ids:['gemini-nano-banana-2.1','gemini-3.1-flash-image','gemini-3.1-flash-image-preview','gemini-2.5-flash-image'],c:{'1K':0.034,'2K':0.05,'4K':0.113},min:'1K'}
+  };
+  const _PIC_RATIOS=[['1:1',1],['2:3',2/3],['3:2',3/2],['3:4',3/4],['4:3',4/3],['4:5',4/5],['5:4',5/4],['9:16',9/16],['16:9',16/9],['21:9',21/9]];
+  function _picNormOpt(p){ p=p||{}; return {det:_PIC_DET[p.det]?p.det:'n',sz:_szOk(p.sz,'pic')?p.sz:'auto',model:_PIC_MODELS[p.model]?p.model:'pro'}; }
+  function _picPrefs(){ let p={}; try{ p=JSON.parse(localStorage.getItem(_PIC_PK)||'{}')||{}; }catch(e){} return Object.assign({kind:p.kind==='pic'?'pic':'spec'},_picNormOpt(p)); }
+  function _picSavePrefs(patch){ const p=Object.assign(_picPrefs(),patch); try{ localStorage.setItem(_PIC_PK,JSON.stringify(p)); }catch(e){} return p; }
+  function _picRatio(W,H){ const r=W/H; let best=_PIC_RATIOS[0], bd=1e9; _PIC_RATIOS.forEach(x=>{ const d=Math.abs(Math.log(r/x[1])); if(d<bd){ bd=d; best=x; } }); return best; }
+  function _picTier(z,rt,o){   /* 그릴 해상도 — 최종 크기를 덮는 가장 작은 단계(상세하게는 2K 이상 · Pro 는 1K·2K 요금이 같아 2K 이상) */
+    const L1=1024*Math.sqrt(Math.max(rt[1],1/rt[1])), need=Math.max(z.W,z.H), M=_PIC_MODELS[o.model]||_PIC_MODELS.pro;
+    let t=need<=L1*1.08?'1K':(need<=L1*2.16?'2K':'4K');
+    if(t==='1K'&&(o.det==='d'||M.min==='2K')) t='2K';
+    return t;
+  }
+  function _picPlan(br,o){   /* 설계서 + 옵션 → {z:최종 크기, rt:[비율,값], tier, cost:예상 요금($), mn:모델 이름} */
+    const z=_szResolve(o.sz,'pic',br&&br.orient,o.det)||{W:1920,H:1080}, rt=_picRatio(z.W,z.H), tier=_picTier(z,rt,o), M=_PIC_MODELS[o.model]||_PIC_MODELS.pro;
+    return {z,rt,tier,cost:M.c[tier],mn:M.n};
+  }
+  function _picUsd(c){ return '$'+(c>=0.1?c.toFixed(2):c.toFixed(3).replace(/0$/,'')); }
+  function _picMName(id){ for(const k in _PIC_MODELS){ if(_PIC_MODELS[k].ids.indexOf(id)>=0) return _PIC_MODELS[k].n; } return String(id||''); }
+  function _picKindBtns(fn,cls){ const k=_picPrefs().kind; return [['spec','📊 표·텍스트','표·카드·차트로 정리한 인포그래픽 (지금까지의 방식 · 무료 · 바로 그려짐)'],['pic','🖼 그림 도식','아이콘·일러스트·화살표 도식으로 그린 그림 인포그래픽 — Gemini 이미지 모델(나노바나나)이 그려요 (유료)']].map(([v,lb,tt])=>'<button type="button" class="'+(cls?cls+' ':'')+'mobile-keep'+(v===k?' on':'')+'" data-v="'+v+'" title="'+_ahEsc(tt)+'" aria-pressed="'+(v===k)+'" onclick="'+fn+'">'+lb+'</button>').join(''); }
+  function _picPanelHtml(){   /* 🎨 패널: 제작 방식 · (그림이면) 그림 분량 · 그림 모델 · 방향·크기 */
+    const P=_picPrefs(), pic=P.kind==='pic', V=_vizPrefs();
+    let hasKey=false; try{ hasKey=!!localStorage.getItem(AK_GM); }catch(e){}
+    const seg=(items,cur,k)=>items.map(([v,lb,tt])=>'<button type="button" class="avk-b mobile-keep'+(v===cur?' on':'')+'" data-v="'+v+'" title="'+_ahEsc(tt)+'" aria-pressed="'+(v===cur)+'" onclick="_picPanel(\''+k+'\',this.dataset.v)">'+lb+'</button>').join('');
+    const pl=pic?_picPlan(null,P):null;
+    let h='<div class="avk-r"><span class="lb">제작 방식</span>'+_picKindBtns("_picPanel('kind',this.dataset.v)",'avk-b')
+      +'<small>'+(pic?'AI 가 그림 설계서를 쓰면 Gemini 이미지 모델이 한 장의 그림으로 그려요 — 장당 약 '+_picUsd(pl.cost)+' (Google 요금 기준 · 바뀔 수 있음)':'표·카드·차트로 그려 바로 고칠 수 있어요 (무료)')+'</small></div>';
+    if(pic){
+      h+='<div class="avk-r"><span class="lb">그림 분량</span>'+seg([['s','간결하게','큰 그림 몇 개 + 짧은 글 — 한눈에 보이게'],['n','표준','섹션마다 그림·아이콘 하나 + 핵심 문장'],['d','상세하게','작은 도식·화살표·수치까지 촘촘하고 깊이 있게']],P.det,'det')+'<small>그림으로 표현하는 양과 깊이</small></div>';
+      h+='<div class="avk-r"><span class="lb">그림 모델</span>'+seg([['pro','Nano Banana Pro','글자·도식 표현이 가장 정확 — 장당 약 $0.13 (4K $0.24)'],['fast','Nano Banana 2.1','빠르고 저렴 — 장당 약 $0.03~0.11']],P.model,'model')
+        +(hasKey?'<small>Gemini API 키로 그려요</small>':'<small class="warn">⚠ Gemini API 키가 없어요 — 관리 메뉴 › 🧩 AI 공급자에서 넣어 주세요 (결제를 켠 키여야 그림이 만들어져요)</small>')+'</div>';
+    }
+    h+='<div class="avk-r avk-szr"><span class="lb">방향·크기</span>'+_szHtml(pic?P.sz:V.sz,pic?'pic':'spec',P.det,"_picPanel('szo',this.dataset.v)","_picPanel('sz',this.dataset.v)","_picPanel('szc',this)",'')+'</div>';
+    return h;
+  }
+  window._picPanel=function(k,v){
+    const P=_picPrefs(), pic=P.kind==='pic', kind=pic?'pic':'spec';
+    if(k==='kind') _picSavePrefs({kind:v==='pic'?'pic':'spec'});
+    else if(k==='det'){ if(_PIC_DET[v]) _picSavePrefs({det:v}); }
+    else if(k==='model'){ if(_PIC_MODELS[v]) _picSavePrefs({model:v}); }
+    else if(k==='sz'||k==='szo'||k==='szc'){
+      let s=v;
+      if(k==='szo') s=(v==='auto')?'auto':_szRec(v,kind,P.det);
+      else if(k==='szc'){ s=_szFromInputs(v); if(!s){ _vizRcToast('가로·세로를 320~4096 사이 숫자로 넣어 주세요',true); return; } }
+      if(!_szOk(s,kind)) return;
+      if(pic) _picSavePrefs({sz:s}); else _vizSavePrefs({sz:s});
+    }
+    _vizRcRender();
+  };
+
+  /* ── 그림 도식형: AI 규칙 · 설계서 검증 · 그림 프롬프트 ── */
+  function _picRules(mode,o){   /* 🖼 그림 도식 — AI 는 '그림 설계서'(JSON)를 쓰고 앱이 Gemini 이미지 모델로 그림 */
+    const viz=(mode==='viz'), D=_PIC_DET[o&&o.det]||_PIC_DET.n, z=_szParse(o&&o.sz), ori=(o&&o.sz!=='auto'&&z)?_szOri(z):'';
+    return `
+
+[그림 인포그래픽(일러스트·도식) 제작 규칙 — 사용자가 인포그래픽·이미지·그림·카드뉴스·도식·시각화를 요청했거나, 앞서 만든 <INFOGRAPHIC> 을 고쳐 달라는 경우에만 적용]
+이 앱은 당신이 쓴 '그림 설계서'(JSON)를 받아 이미지 생성 AI 가 아이콘·일러스트·화살표·구역 도식으로 꾸민 한 장의 그림 인포그래픽(전문 디자이너가 만든 설명 포스터·교과서 도해 같은 그림)을 그립니다. 표·카드·차트로 그리는 방식이 아니라 그림으로 도식화하는 방식입니다. 사용자가 그 그림을 리포트 본문에 붙여넣습니다. HTML·SVG·마크다운 표·코드블록으로 그림을 직접 그리지 말고 아래 형식만 쓰세요.
+답변은 반드시 아래 순서로 ${viz?'두 부분만':'세 부분을 모두'} 씁니다.
+1) 먼저 일반 글로 '분석'을 2~4줄로 짧게 적습니다 — 핵심 메시지와, 어떤 구도·도식으로 그림을 설계했는지. 이 글은 채팅창에만 보이고 그림·본문에는 들어가지 않습니다(<RESULT> 로 감싸지 않습니다).
+${viz?'':`2) 그다음 그림에 담을 내용을 '텍스트로 정리'해 위 [답변 형식 규칙]대로 <RESULT> 와 </RESULT> 사이에 씁니다(필수). 그림의 제목·핵심 수치·섹션 내용과 같은 내용·수치로, 줄바꿈과 글머리(·)로 정돈한 글입니다. [텍스트] 요청(형식·분량·문체)이 따로 있으면 그것을 따르되 수치와 핵심 내용은 그림과 어긋나지 않게 하세요. 사용자가 '본문에 반영'하면 리포트 본문의 '텍스트'에 그대로 들어가니 인사·설명·출처 표기 없이 본문에 둘 내용만 쓰세요.
+`}${viz?2:3}) 그다음 <INFOGRAPHIC> 와 </INFOGRAPHIC> 사이에 JSON 하나만 씁니다(코드펜스 \`\`\`·주석 금지, 큰따옴표만 사용). 반드시 "kind":"picture" 를 넣으세요. 여러 장이면 장마다 태그를 따로 씁니다(최대 ${_VIZ_MAX}장 — 그림은 장마다 요금이 드니 사용자가 여러 장을 요청했을 때만).
+${viz?'이번 요청은 그림 인포그래픽만 필요합니다. <RESULT> 는 쓰지 마세요 — 본문의 ‘텍스트’는 이번 요청으로 바뀌지 않습니다.':'요청이 [텍스트]와 [인포그래픽] 두 부분으로 나뉘어 있으면 [텍스트]의 지시는 <RESULT> 글에, [인포그래픽]의 지시(유형·구성)는 그림 설계서에 적용하세요. 두 결과의 핵심 내용과 수치는 서로 어긋나지 않게 하세요.'}
+
+[그림 설계서 형식]
+{"kind":"picture","title":"제목(25자 안팎)","subtitle":"부제(선택)",${ori?'':'"orient":"landscape|portrait|square",'}"layout":"전체 구도 1~2문장 (예: 가운데 큰 원형 허브에서 여섯 갈래가 뻗는 구조 / 왼쪽에서 오른쪽으로 3단계 흐름 / 위아래 대비 두 구역)","style":"그림체 (예: 깔끔한 플랫 일러스트, 부드러운 파스텔, 둥근 아이콘)","palette":"주요 색 2~3개(선택)","numbers":[{"label":"지표 이름","value":"수치"}],"sections":[{"head":"섹션 제목","points":["그림 안에 적을 짧은 문장"],"visual":"이 섹션을 표현할 그림·아이콘·도식 묘사"}],"footer":"맺음 한 줄(선택)"}
+
+[분량 — 사용자가 고른 ‘${D.n}’]
+${D.rule}
+
+[방향]
+${ori?('이번 그림은 '+_SZ_ONM[ori]+'형 '+z.W+'×'+z.H+'px 한 장입니다. layout 을 이 비율에 맞게 설계하세요("orient" 는 쓰지 않아도 됩니다).'):'"orient" 에 내용에 맞는 방향을 추천하세요 — "landscape"(가로: 단계·흐름·타임라인·좌우 비교·허브형), "portrait"(세로: 위에서 아래로 읽는 요약·목록·체크리스트, 섹션이 많을 때), "square"(정사각: 핵심 하나·짧은 카드). 확신이 없으면 "landscape".'}
+
+[작성 원칙]
+- 그림 안의 글자는 title·subtitle·numbers·sections 의 head·points·footer 에 적은 그대로 그려집니다. 글은 짧고 완결된 표현으로(말줄임표로 끊지 않기), 기본 언어는 한국어(자료가 영어면 용어는 원문 병기). 이모지는 쓰지 마세요(아이콘은 그림이 그립니다).
+- visual 은 그림으로만 표현할 내용(사람·사물·아이콘·화살표·도형·배치)의 묘사이며 그림 안의 글자로 들어가지 않습니다. 실존 인물의 얼굴·상표 로고를 그리라고 하지 마세요.
+- 숫자는 [현재 참고 자료]·사용자 입력·웹 조회 데이터에 실제로 있는 것만 쓰세요. 없는 수치를 지어내지 말고, 추정치에는 '(추정)'을 붙이세요.
+- 출처는 어떤 형태로도 넣지 마세요. '출처:'·'자료:'·'Source:'·괄호 속 출처·링크 주소·'제공된 자료 기준' 같은 문구를 설계서 어디에도 쓰지 않습니다. 앞의 분석 글과 <RESULT> 에도 출처 표기는 쓰지 않습니다. 이 앱은 출처를 표기하지 않는 설정이며, 요청이 있어도 마찬가지입니다.
+- 수정 요청이면 바뀐 부분만이 아니라 완성된 설계서 JSON 전체를 다시 내세요. 참조한 인포그래픽이 있으면 그것을 바탕으로 고치세요(표·카드형 명세를 참조했다면 그 내용으로 그림 설계서를 새로 쓰세요).
+- 인포그래픽을 요청하지 않은 질문에는 이 형식을 쓰지 말고 평소처럼 답하세요.
+
+[출력 예시 — 형식만 참고하고, 내용·수치는 반드시 이번 자료에서 가져오세요]
+핵심은 금리 인하 기대와 기술주 주도입니다. 가운데 지수 허브에서 요인 두 갈래가 뻗고 아래에 체크포인트 띠를 두는 구도로 설계했어요.
+
+${viz?'':`<RESULT>
+· 금리 인하 기대 속 기술주 주도 상승 — S&P 500 5,412(+1.2%)
+· 체크포인트: FOMC 의사록 공개 전 변동성 유의
+</RESULT>
+
+`}<INFOGRAPHIC>
+{"kind":"picture","title":"이번 주 미국 증시",${ori?'':'"orient":"landscape",'}"layout":"가운데 지수 허브에서 두 갈래 요인이 뻗고 아래에 체크포인트 띠","style":"깔끔한 플랫 일러스트, 남색과 하늘색","numbers":[{"label":"S&P 500","value":"5,412 (+1.2%)"}],"sections":[{"head":"금리 인하 기대","points":["CPI 둔화로 인하 기대 확산"],"visual":"내려가는 화살표와 은행 건물 아이콘"},{"head":"기술주 주도","points":["반도체·AI 주가 상승 견인"],"visual":"반도체 칩과 올라가는 그래프"}],"footer":"FOMC 의사록 공개 전 변동성 유의"}
+</INFOGRAPHIC>`;
+  }
+  const _PIC_SRC=/^\s*[\(\[]?\s*(?:출처|자료\s*출처|자료|참고\s*자료|source|sources|references?)\s*[:：]/i;
+  function _picNorm(o){   /* 그림 설계서 검증 — 알려진 필드만, 길이·개수 제한, 출처 줄은 버림 */
+    const S=(v,n)=>{ const s=_vizCut(String((v==null||typeof v==='object')?'':v).replace(/\s+/g,' ').trim(),n); return _PIC_SRC.test(s)?'':s; };
+    const arr=v=>Array.isArray(v)?v:[];
+    const secs=(Array.isArray(o.sections)?o.sections:arr(o.blocks)).slice(0,12).map(s=>{
+      if(typeof s==='string') return {head:S(s,60),points:[],visual:''};
+      if(!s||typeof s!=='object') return null;
+      const raw=Array.isArray(s.points)?s.points:(Array.isArray(s.items)?s.items:(s.text?[s.text]:[]));
+      const pts=raw.map(p=>S(typeof p==='string'?p:(p&&(p.text||p.head||p.label)),140)).filter(Boolean).slice(0,6);
+      return {head:S(s.head||s.title||s.heading||s.name,60),points:pts,visual:S(s.visual||s.illustration||s.image||s.icon,220)};
+    }).filter(s=>s&&(s.head||s.points.length));
+    const nums=(Array.isArray(o.numbers)?o.numbers:arr(o.stats)).slice(0,8).map(n=>(n&&typeof n==='object')?{label:S(n.label||n.name,40),value:S(n.value!=null?n.value:n.v,40)}:(typeof n==='string'?{label:'',value:S(n,40)}:null)).filter(n=>n&&n.value);
+    const title=S(o.title||o.headline,80);
+    if(!title&&!secs.length) throw new Error('그릴 내용(sections)이 없어요');
+    const ot=String(o.orient||o.orientation||'').trim().toLowerCase();
+    const orient=/^(portrait|vertical|tall|세로|세로형)$/.test(ot)?'portrait':(/^(landscape|horizontal|wide|가로|가로형)$/.test(ot)?'landscape':(/^(square|정사각|정사각형)$/.test(ot)?'square':''));
+    return {kind:'picture',title:title||'그림 인포그래픽',subtitle:S(o.subtitle,140),orient,layout:S(o.layout||o.composition,400),style:S(o.style||o.art_style||o.artStyle,200),palette:S(o.palette||o.colors,120),numbers:nums,sections:secs,footer:S(o.footer||o.conclusion||o.closing,140)};
+  }
+  function _picTry(v){   /* 이 <INFOGRAPHIC> 이 그림 설계서("kind":"picture")면 {br} 또는 {err}, 아니면 null(표·텍스트 명세) */
+    const body=String((v&&v.body)||'');
+    if(!/"kind"\s*:\s*"(?:picture|image|illustration)"/i.test(body)) return null;
+    let o; try{ o=BTMViz.parse(body); }catch(e){ return {err:((v&&v.truncated)?'답변이 도중에 끊겨 ':'')+'그림 설계서를 해석하지 못했어요 — '+((e&&e.message)||e)}; }
+    if(!o||typeof o!=='object'||Array.isArray(o)||!/^(picture|image|illustration)$/i.test(String(o.kind||''))) return null;
+    try{ return {br:_picNorm(o)}; }catch(e){ return {err:(e&&e.message)||String(e)}; }
+  }
+  function _picSrcOf(br){ return '<INFOGRAPHIC>\n'+JSON.stringify(br,(k,x)=>(x===''||x==null||(Array.isArray(x)&&!x.length&&k!=='sections'))?undefined:x)+'\n</INFOGRAPHIC>'; }
+  function _picPrompt(b,o){   /* 설계서 → 이미지 모델에 보낼 지시문(영어 지시 + 그림에 들어갈 글은 설계서 그대로) */
+    const D=_PIC_DET[o.det]||_PIC_DET.n, ori=_szOri({W:o.W,H:o.H});
+    const ko=/[가-힣]/.test(b.title+' '+b.sections.map(s=>s.head+' '+s.points.join(' ')).join(' '));
+    const q=s=>'“'+String(s).replace(/[“”"]/g,'\'')+'”';
+    const L=[];
+    L.push('Create ONE complete, polished infographic image: an illustrated, diagram-style visual explainer (like a professional explainer poster or a textbook diagram made by a skilled designer). Explain the content with illustrations, icons, arrows, connectors and visual groupings — not a photo, not a plain text slide, not a spreadsheet table.');
+    L.push('Canvas: '+(ori==='l'?'landscape':(ori==='p'?'portrait':'square'))+', aspect ratio '+o.ratio+' (final size '+o.W+'x'+o.H+' px). Fill the whole canvas in a balanced way and keep every element and all text fully inside the frame with comfortable margins.');
+    L.push('Visual style: '+(b.style||'clean modern flat vector illustration with soft shading, rounded shapes, a consistent friendly icon set, light background with soft pastel color panels')+'.'+(b.palette?' Main colors: '+b.palette+'.':''));
+    L.push('Composition: '+(b.layout||(ori==='l'?'title band at the top, then illustrated panels arranged from left to right and connected by arrows':(ori==='p'?'title at the top, then illustrated sections flowing from top to bottom':'title at the top, a central illustration with the sections arranged around it')))+'.');
+    L.push('Amount of detail: '+D.img);
+    L.push('Text rules: every piece of text in the image must be '+(ko?'Korean (Hangul)':'in the same language as quoted')+' and copied EXACTLY as quoted below — same characters, spelling, numbers and units; do not translate, paraphrase, abbreviate or add any other words. Render all text crisp, correctly spelled and highly legible in a clean sans-serif font with a clear hierarchy (title largest, headings bold). Do not draw these instructions, labels such as "Title" or "Section", or quotation marks as text. No watermark, no logo, no URL, no QR code, no page number, and absolutely no source, citation or reference line anywhere.');
+    L.push('Title: '+q(b.title));
+    if(b.subtitle) L.push('Subtitle: '+q(b.subtitle));
+    if(b.numbers.length) L.push('Key figures to show big and prominent: '+b.numbers.map(n=>q((n.label?n.label+' ':'')+n.value)).join(', '));
+    L.push('Sections (each gets its own illustrated area):');
+    b.sections.forEach((s,i)=>{ L.push((i+1)+') heading '+q(s.head)+(s.points.length?'; text: '+s.points.map(q).join(' / '):'')+(s.visual?'; illustration (draw, do not write): '+s.visual:'')); });
+    if(b.footer) L.push('Bottom line: '+q(b.footer));
+    return L.join('\n');
+  }
+
+  /* ── 그림 도식형: Gemini 호출 · 크기 맞춤 · 저장 ── */
+  async function _picCall(prompt,o,signal){   /* Gemini 이미지 생성(generateContent) → {b64,mime,model} — 이 키로 되는 모델 후보·설정을 차례로 시도 */
+    let key=''; try{ key=localStorage.getItem(AK_GM)||''; }catch(e){}
+    if(!key){ const e=new Error('Gemini API 키가 없어요 — 관리 메뉴 › 🧩 AI 공급자에서 Gemini 키를 넣어 주세요 (그림 인포그래픽은 Gemini 이미지 모델로 그려요)'); e.nokey=true; throw e; }
+    const M=_PIC_MODELS[o.model]||_PIC_MODELS.pro;
+    let ok=''; try{ ok=(JSON.parse(localStorage.getItem(_PIC_OKK)||'{}')||{})[o.model]||''; }catch(e){}
+    const ids=(ok&&M.ids.indexOf(ok)>=0)?[ok].concat(M.ids.filter(x=>x!==ok)):M.ids.slice();
+    const gcs=[{responseModalities:['IMAGE'],imageConfig:{aspectRatio:o.ratio,imageSize:o.tier}},{responseModalities:['IMAGE'],imageConfig:{aspectRatio:o.ratio}},{responseModalities:['TEXT','IMAGE']}];
+    const wait=ms=>new Promise((res,rej)=>{ const t=setTimeout(res,ms); if(signal) signal.addEventListener('abort',()=>{ clearTimeout(t); rej(new DOMException('Aborted','AbortError')); },{once:true}); });
+    let last=null;
+    for(const id of ids){
+      for(let gi=0;gi<gcs.length;gi++){
+        let r=null;
+        for(let a=0;a<2;a++){   /* 서버가 바쁘면(500·503) 3초 뒤 한 번 더 */
+          try{ r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(id)+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:gcs[gi]}),signal}); }
+          catch(e){ if(e&&e.name==='AbortError') throw e; throw new Error('네트워크 오류 — 인터넷 연결을 확인하세요'); }
+          if((r.status===500||r.status===503)&&a===0){ await wait(3000); continue; }
+          break;
+        }
+        if(r.ok){
+          const j=await r.json().catch(()=>null);
+          const cand=((j&&j.candidates)||[])[0]||{}, parts=((cand.content||{}).parts)||[];
+          const inl=(parts.find(p=>p&&p.inlineData&&p.inlineData.data)||{}).inlineData;
+          if(inl){ try{ const m=JSON.parse(localStorage.getItem(_PIC_OKK)||'{}')||{}; m[o.model]=id; localStorage.setItem(_PIC_OKK,JSON.stringify(m)); }catch(e){} return {b64:inl.data,mime:inl.mimeType||'image/png',model:id}; }
+          const fr=String(cand.finishReason||((j&&j.promptFeedback&&j.promptFeedback.blockReason)||''));
+          throw new Error(/SAFETY|PROHIBIT|BLOCK|RECITATION|SPII|IMAGE_OTHER/i.test(fr)?'안전 필터에 걸려 그림이 만들어지지 않았어요('+fr+') — 내용을 조금 바꾸거나 다시 그려 보세요':'그림이 오지 않았어요'+(fr?' ('+fr+')':'')+' — 다시 그려 보세요');
+        }
+        const t=await r.text().catch(()=>''); let msg=t; try{ const jj=JSON.parse(t); msg=(jj.error&&jj.error.message)||t; }catch(e){}
+        const err=new Error('('+r.status+') '+String(msg||r.statusText||'오류').slice(0,300)); err.status=r.status; last=err;
+        if(/API key not valid|API_KEY_INVALID/i.test(msg)) throw err;
+        if(r.status===400&&/image_?size|imageConfig|aspect/i.test(msg)&&gi<gcs.length-1) continue;   /* 해상도·비율 설정을 못 받는 모델 → 더 단순한 설정 */
+        if(r.status===404||/not found|does not exist|not supported for generateContent|unsupported model|response modalit/i.test(msg)) break;   /* 이 키로 못 쓰는 모델 → 다음 후보 */
+        if(r.status===400&&gi<gcs.length-1) continue;
+        throw err;
+      }
+    }
+    throw last||new Error('그림을 만들지 못했어요');
+  }
+  async function _picFit(b64,mime,W,H){   /* 받은 그림 → 정확히 W×H JPEG. 비율 차이 4% 이하는 가운데를 잘라 채우고, 더 크면 잘리지 않게 넣고 가장자리 색으로 여백을 채움 */
+    const im=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('받은 그림을 읽지 못했어요')); i.src='data:'+(mime||'image/png')+';base64,'+b64; });
+    const iw=im.naturalWidth, ih=im.naturalHeight; if(!iw||!ih) throw new Error('받은 그림이 비어 있어요');
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const cx=cv.getContext('2d'); cx.imageSmoothingQuality='high';
+    const cover=Math.abs(Math.log((iw/ih)/(W/H)))<=0.04;
+    if(cover){ const s=Math.max(W/iw,H/ih), dw=iw*s, dh=ih*s; cx.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh); }
+    else{
+      const t=document.createElement('canvas'); t.width=8; t.height=8; const tx=t.getContext('2d'); tx.drawImage(im,0,0,8,8);
+      const d=tx.getImageData(0,0,8,8).data; let rr=0,gg=0,bb=0,n=0;
+      for(let y=0;y<8;y++) for(let x=0;x<8;x++){ if(x>0&&x<7&&y>0&&y<7) continue; const k=(y*8+x)*4; rr+=d[k]; gg+=d[k+1]; bb+=d[k+2]; n++; }
+      cx.fillStyle='rgb('+Math.round(rr/n)+','+Math.round(gg/n)+','+Math.round(bb/n)+')'; cx.fillRect(0,0,W,H);
+      const s=Math.min(W/iw,H/ih), dw=iw*s, dh=ih*s; cx.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);
+    }
+    return {url:cv.toDataURL('image/jpeg',0.92),mode:cover?'cover':'contain',nw:iw,nh:ih};
+  }
+  function _toPngBlob(src){ return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0); c.toBlob(b=>b?res(b):rej(new Error('PNG 로 바꾸지 못했어요')),'image/png'); }catch(e){ rej(e); } }; im.onerror=()=>rej(new Error('이미지를 읽지 못했어요')); im.src=src; }); }
+  let _picDbP=null;
+  function _picDb(){
+    if(_picDbP) return _picDbP;
+    _picDbP=new Promise((res,rej)=>{
+      let rq; try{ rq=indexedDB.open(_PIC_DBN,1); }catch(e){ rej(e); return; }
+      rq.onupgradeneeded=()=>{ const db=rq.result; if(!db.objectStoreNames.contains('pics')){ const st=db.createObjectStore('pics',{keyPath:'vk'}); st.createIndex('at','at'); } };
+      rq.onsuccess=()=>res(rq.result); rq.onerror=()=>rej(rq.error||new Error('그림 저장소를 열지 못했어요'));
+    });
+    _picDbP.catch(()=>{ _picDbP=null; });
+    return _picDbP;
+  }
+  async function _picGet(vk){ const db=await _picDb(); return new Promise((res,rej)=>{ const rq=db.transaction('pics','readonly').objectStore('pics').get(vk); rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>rej(rq.error); }); }
+  async function _picPut(rec){
+    const db=await _picDb();
+    await new Promise((res,rej)=>{ const tx=db.transaction('pics','readwrite'); tx.objectStore('pics').put(rec); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); tx.onabort=()=>rej(tx.error||new Error('저장 공간이 부족할 수 있어요')); });
+    _picPrune().catch(()=>{});
+  }
+  async function _picPrune(){   /* 최근 _PIC_MAXREC 개 상자만 남김(오래된 것부터 — 값은 읽지 않고 열쇠만 훑음) */
+    const db=await _picDb();
+    await new Promise((res,rej)=>{
+      const tx=db.transaction('pics','readwrite'), st=tx.objectStore('pics'), cr=st.count();
+      cr.onsuccess=()=>{ let extra=cr.result-_PIC_MAXREC; if(extra<=0) return; const kc=st.index('at').openKeyCursor(); kc.onsuccess=()=>{ const c=kc.result; if(!c||extra<=0) return; st.delete(c.primaryKey); extra--; c.continue(); }; };
+      tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error);
+    });
+  }
+
+  /* ── 그림 도식형: 결과 상자 · 그리기 작업 ── */
+  const _picMem=new Map();    /* vk → 기록 {vk,at,title,opt,vers:[{u,w,h,model,ratio,tier,fit,at}],cur} — 화면에 쓰는 사본 */
+  const _picJobs=new Map();   /* vk → 그리는 중인 작업 {ctrl,t0,plan,wait,stopped,why} */
+  let _picQ=Promise.resolve();   /* 한 번에 한 장씩 그림 */
+  function _picBoxes(vk){ return [...document.querySelectorAll('.ai-pic-box')].filter(b=>b.getAttribute('data-pid')===vk); }
+  function _picBoxOpt(box){ let o=null; try{ o=JSON.parse(box.getAttribute('data-popt')||'null'); }catch(e){} return _picNormOpt(o||_picPrefs()); }
+  function _picBr(box){ try{ return JSON.parse(box.getAttribute('data-pspec')||'null'); }catch(e){ return null; } }
+  function _picMakeBox(v,br,err,live,fresh){   /* 그림 도식형 결과 상자 — 표·텍스트 상자와 같은 붙여넣기·복사·저장·크게·↪ 참조·🔄 유형 바꾸기 + 다시 그리기·◀ ▶ 버전 */
+    const box=document.createElement('div'); box.className='ai-result-box ai-viz-box ai-pic-box'; box.setAttribute('data-kind','pic');
+    const lbl=document.createElement('div'); lbl.className='ai-result-label';
+    lbl.innerHTML='<span class="ai-res-t">🖼 그림 인포그래픽<span class="ai-res-no"></span> — '+_ahEsc(br?br.title:'만들지 못했어요')+'</span>'+(live&&br?_PICK_LBL:'')+(live?_REF_BTN:'');
+    const cnt=document.createElement('div'); cnt.className='ai-result-content ai-viz-body';
+    const stage=document.createElement('div'); stage.className='ai-viz-stage';
+    const img=document.createElement('img'); img.className='ai-viz-img'; img.setAttribute('alt',br?br.title:'그림 인포그래픽'); img.setAttribute('onclick',"_vizAct(this,'zoom')"); img.title='클릭하면 크게 봅니다';
+    const ph=document.createElement('div'); ph.className='ai-viz-ph';
+    stage.appendChild(img); stage.appendChild(ph); cnt.appendChild(stage);
+    box.appendChild(lbl); box.appendChild(cnt);
+    if(!br){
+      box.setAttribute('data-state','error'); box.setAttribute('data-src',v.raw||v.body||'');
+      ph.textContent='⚠ '+(err||'그림 설계서를 읽지 못했어요');
+      const rawTxt=String(v.body||'').trim();
+      if(rawTxt){ const d=document.createElement('details'); d.className='ai-viz-raw'; const s=document.createElement('summary'); s.textContent='AI 가 보낸 원문 보기'; const pre=document.createElement('pre'); pre.textContent=rawTxt.slice(0,3000); d.appendChild(s); d.appendChild(pre); cnt.appendChild(d); }
+      if(live){ const b2=document.createElement('div'); b2.className='ai-viz-bar'; b2.innerHTML='<span class="ai-viz-note" style="margin:0">위쪽 [↪ 참조]를 눌러 “형식을 고쳐서 다시 만들어줘”라고 요청할 수 있어요.</span>'; cnt.appendChild(b2); }
+      return box;
+    }
+    const vk=_vizKey(v.body);
+    box.setAttribute('data-vk',vk); box.setAttribute('data-pid',vk); box.setAttribute('data-title',br.title);
+    box.setAttribute('data-pspec',JSON.stringify(br)); box.setAttribute('data-src',_picSrcOf(br));
+    box.setAttribute('data-popt',JSON.stringify(_picNormOpt((fresh&&_vizReq&&_vizReq.pic)?_vizReq.pic:_picPrefs())));
+    box.setAttribute('data-state','busy'); ph.textContent='🖼 그림을 준비하는 중…';
+    if(live&&fresh&&!(_vizReq&&_vizReq.noAuto)) box.setAttribute('data-auto','1');   /* 새 답변에서만 한 번 자동으로 그림 — _picHydrate 가 바로 지움 */
+    const meta=document.createElement('div'); meta.className='ai-pic-meta'; cnt.appendChild(meta);
+    const bar=document.createElement('div'); bar.className='ai-viz-bar';
+    bar.innerHTML=(live?_vizPasteSplitHtml(!!_eid):'')
+      +'<button type="button" class="ai-viz-b mobile-keep" onclick="_vizAct(this,\'copy\')" title="이미지를 클립보드에 복사 — 다른 곳에 Ctrl+V 로 붙여넣기">📋 복사</button>'
+      +'<button type="button" class="ai-viz-b mobile-keep" onclick="_vizAct(this,\'save\')" title="그림 파일(JPG)로 저장">💾 저장</button>'
+      +'<button type="button" class="ai-viz-b mobile-keep" onclick="_vizAct(this,\'zoom\')" title="크게 보기">🔍 크게</button>'
+      +'<button type="button" class="ai-viz-b pg mobile-keep" data-r="pg" onclick="_vizAct(this,\'pgen\')">🔄 다시 그리기</button>'
+      +'<span class="ai-pic-ver" style="display:none"><button type="button" class="mobile-keep" onclick="_vizAct(this,\'pver\',-1)" title="앞 그림" aria-label="앞 그림">◀</button><span class="n"></span><button type="button" class="mobile-keep" onclick="_vizAct(this,\'pver\',1)" title="다음 그림" aria-label="다음 그림">▶</button></span>'
+      +(live?'<button type="button" class="ai-viz-b rc mobile-keep" data-r="rc" aria-expanded="false" onclick="_vizAct(this,\'rc\')" title="유형(핵심 요약·타임라인·비교 등) 버튼을 눌러 이 인포그래픽을 다른 유형으로 바꿔 다시 만듭니다">🔄 유형 바꾸기 ▾</button>':'');
+    cnt.appendChild(bar);
+    if(live){
+      const rw=document.createElement('div'); rw.className='ai-viz-rcw'; cnt.appendChild(rw);
+      const op=document.createElement('div'); op.className='ai-viz-opts'; cnt.appendChild(op); op.innerHTML=_picOptsHtml(box);
+    }
+    _picBarPaint(box);
+    return box;
+  }
+  function _picOptsHtml(box){   /* 그림 상자 아래 설정 — 바꾸면 [🔄 다시 그리기]로 적용(요금이 드는 생성이라 자동으로 다시 그리지 않음) */
+    const o=_picBoxOpt(box), br=_picBr(box);
+    const seg=(items,cur,act)=>items.map(([v,lb,tt])=>'<button type="button" class="avk-b mobile-keep'+(v===cur?' on':'')+'" data-v="'+v+'" title="'+_ahEsc(tt)+'" aria-pressed="'+(v===cur)+'" onclick="_vizAct(this,\''+act+'\',this.dataset.v)">'+lb+'</button>').join('');
+    return '<div class="avk-box">'
+      +'<div class="avk-r"><span class="lb">그림 분량</span>'+seg([['s','간결하게','큰 그림 몇 개 + 짧은 글'],['n','표준','섹션마다 그림·아이콘 + 핵심 문장'],['d','상세하게','작은 도식·화살표·수치까지 촘촘하게']],o.det,'pdet')+'</div>'
+      +'<div class="avk-r avk-szr"><span class="lb">방향·크기</span>'+_szHtml(o.sz,'pic',o.det,"_vizAct(this,'szo',this.dataset.v)","_vizAct(this,'sz',this.dataset.v)","_vizAct(this,'szc')",o.sz==='auto'?_szTxt(_szResolve('auto','pic',br&&br.orient,o.det))+' (AI 추천)':'')+'</div>'
+      +'<div class="avk-r"><span class="lb">그림 모델</span>'+seg([['pro','Nano Banana Pro','글자·도식 표현이 가장 정확'],['fast','Nano Banana 2.1','빠르고 저렴']],o.model,'pmodel')+'</div>'
+      +'<div class="avk-hint">바꾼 설정은 [🔄 다시 그리기]를 눌러야 그림에 적용돼요 — 그릴 때마다 Gemini 요금이 들어요. 그림의 내용(섹션·문장)까지 바꾸려면 위 [↪ 참조]로 AI 에게 요청하세요.</div></div>';
+  }
+  function _picOptsPaint(box){ const op=box.querySelector('.ai-viz-opts'); if(op) op.innerHTML=_picOptsHtml(box); }
+  function _picBarPaint(box){   /* [🔄 다시 그리기] 단추의 글·동작과 ◀ n/m ▶ 를 지금 상태로 */
+    const vk=box.getAttribute('data-pid'), job=_picJobs.get(vk), rec=_picMem.get(vk), b=box.querySelector('.ai-viz-bar [data-r="pg"]');
+    const has=!!(rec&&rec.vers&&rec.vers.length), dirty=box.getAttribute('data-dirty')==='1';
+    if(b){
+      if(job){ b.textContent='■ 그리기 멈춤'; b.setAttribute('onclick',"_vizAct(this,'pstop')"); b.title='그리고 있는 그림을 멈춥니다'; b.classList.remove('dirty'); }
+      else{
+        const pl=_picPlan(_picBr(box),_picBoxOpt(box));
+        b.textContent=(has?(dirty?'🔄 바꾼 설정으로 다시 그리기':'🔄 다시 그리기'):'🖼 그림 그리기')+' · 약 '+_picUsd(pl.cost);
+        b.setAttribute('onclick',"_vizAct(this,'pgen')");
+        b.title=pl.mn+' · '+pl.rt[0]+' · '+pl.tier+' → '+pl.z.W+'×'+pl.z.H+(has?' — 새 그림을 한 장 더 그려요 (앞 그림은 ◀ ▶ 로 다시 볼 수 있어요)':'')+' · 요금은 Google 기준 예상값이에요';
+        b.classList.toggle('dirty',dirty&&has);
+      }
+    }
+    const vw=box.querySelector('.ai-pic-ver');
+    if(vw){
+      const n=has?rec.vers.length:0, c=has?(rec.cur||0):0;
+      vw.style.display=n>1?'':'none';
+      const t=vw.querySelector('.n'); if(t) t.textContent=(c+1)+'/'+n;
+      const bs=vw.querySelectorAll('button'); if(bs[0]) bs[0].disabled=!!job||c<=0; if(bs[1]) bs[1].disabled=!!job||c>=n-1;
+    }
+  }
+  function _picMeta(box,v){ const m=box.querySelector('.ai-pic-meta'); if(m) m.textContent=v?('🖼 '+_picMName(v.model)+' · '+v.ratio+' · '+v.tier+' → '+v.w+'×'+v.h+(v.fit==='contain'?' (비율을 맞추느라 가장자리를 채움)':'')+(v.at?' · '+_vizLastWhen(v.at):'')):''; }
+  function _picShow(box){   /* 지금 버전의 그림을 보여 줌 */
+    const vk=box.getAttribute('data-pid'), rec=_picMem.get(vk), v=rec&&rec.vers&&rec.vers[rec.cur||0];
+    if(!v){ _picIdle(box); return; }
+    const im=box.querySelector('.ai-viz-img');
+    if(im){ if(im.getAttribute('src')!==v.u) im.src=v.u; im.setAttribute('data-w',String(Math.round(v.w/2))); im.setAttribute('data-h',String(Math.round(v.h/2))); }
+    box.setAttribute('data-state','ready'); _vizBtnsEnable(box,true);
+    const pe=box.querySelector('.ai-viz-note.perr'); if(pe) pe.remove();
+    _picMeta(box,v); _picBarPaint(box);
+  }
+  function _picIdle(box){   /* 아직 그린 그림이 없음 — 저절로 그리지 않고 [🖼 그림 그리기]를 기다림 */
+    box.setAttribute('data-state','idle'); _vizBtnsEnable(box,false);
+    const im=box.querySelector('.ai-viz-img'); if(im) im.removeAttribute('src');
+    const pl=_picPlan(_picBr(box),_picBoxOpt(box));
+    const ph=box.querySelector('.ai-viz-ph'); if(ph) ph.textContent='🖼 아직 그린 그림이 없어요 — 아래 [🖼 그림 그리기]를 누르면 '+pl.mn+'로 그려요 ('+_szTxt(pl.z)+' · 약 '+_picUsd(pl.cost)+')';
+    _picMeta(box,null); _picBarPaint(box);
+  }
+  function _picBusyTxt(job){ const s=Math.max(0,Math.round((Date.now()-job.t0)/1000)), p=job.plan; return (job.wait?'🖼 앞 그림이 끝나기를 기다리는 중…':'🖼 그림을 그리는 중… '+s+'초')+' ('+p.mn+' · '+p.rt[0]+' · '+p.tier+' → '+p.z.W+'×'+p.z.H+' · 보통 20~60초)'; }
+  function _picPaint(box){
+    const job=_picJobs.get(box.getAttribute('data-pid')); if(!job) return;
+    box.setAttribute('data-state','busy'); _vizBtnsEnable(box,false);
+    const ph=box.querySelector('.ai-viz-ph'); if(ph) ph.textContent=_picBusyTxt(job);
+    _picBarPaint(box);
+  }
+  function _picErrMsg(e){
+    const m=String((e&&e.message)||e||'');
+    if(e&&e.name==='AbortError') return '4분이 지나도 그림이 오지 않아 멈췄어요 — 다시 그려 보세요';
+    if(e&&e.nokey) return m;
+    if(/API key not valid|API_KEY_INVALID/i.test(m)) return 'Gemini API 키가 올바르지 않아요 — 관리 메뉴 › 🧩 AI 공급자에서 키를 확인해 주세요';
+    if((e&&e.status===429)||/RESOURCE_EXHAUSTED/i.test(m)) return /limit:\s*0\b|free_tier|FreeTier/i.test(m)?'이 키로는 그림을 만들 수 없어요 — 무료 등급은 이미지 생성이 안 돼요. Google AI Studio 에서 결제(유료 등급)를 켠 키가 필요해요':'요청 한도에 걸렸어요 — 잠시 뒤 다시 그려 보세요 '+m.slice(0,140);
+    if(e&&e.status===403) return '이 키로 이미지 모델을 쓸 권한이 없어요 — 결제·API 사용 설정을 확인해 주세요 '+m.slice(0,140);
+    if(e&&e.status===404) return '이 키로 쓸 수 있는 그림 모델을 찾지 못했어요 — 아래 ‘그림 모델’에서 다른 모델을 골라 보세요 '+m.slice(0,140);
+    if(e&&e.status>=500) return 'Gemini 서버가 바빠요 — 잠시 뒤 다시 그려 보세요 '+m.slice(0,120);
+    return m||'그림을 만들지 못했어요';
+  }
+  function _picShowErr(box,e){
+    const vk=box.getAttribute('data-pid'), rec=_picMem.get(vk), msg=_picErrMsg(e);
+    if(rec&&rec.vers&&rec.vers.length){
+      _picShow(box);
+      const n=document.createElement('div'); n.className='ai-viz-note perr'; n.textContent='⚠ 새 그림을 그리지 못했어요 — '+msg+' (앞 그림은 그대로예요)';
+      const st=box.querySelector('.ai-viz-stage'); if(st) st.insertAdjacentElement('afterend',n);
+    } else {
+      box.setAttribute('data-state','error'); _vizBtnsEnable(box,false);
+      const im=box.querySelector('.ai-viz-img'); if(im) im.removeAttribute('src');
+      const ph=box.querySelector('.ai-viz-ph'); if(ph) ph.textContent='⚠ 그림을 만들지 못했어요 — '+msg;
+      _picMeta(box,null); _picBarPaint(box);
+    }
+  }
+  function _picStart(box){   /* 그리기 시작 — 같은 그림(vk)의 상자가 여럿이어도(채팅창·기록) 작업은 하나, 끝나면 모두 갱신 */
+    const vk=box.getAttribute('data-pid'), br=_picBr(box); if(!vk||!br||_picJobs.has(vk)) return;
+    const o=_picBoxOpt(box), plan=_picPlan(br,o);
+    const job={ctrl:new AbortController(),t0:Date.now(),plan,wait:true,stopped:false,why:''};
+    _picJobs.set(vk,job);
+    _picBoxes(vk).forEach(b=>{ b.removeAttribute('data-dirty'); const pe=b.querySelector('.ai-viz-note.perr'); if(pe) pe.remove(); _picPaint(b); });
+    job.tm=setInterval(()=>{ _picBoxes(vk).forEach(b=>{ const ph=b.querySelector('.ai-viz-ph'); if(ph&&b.getAttribute('data-state')==='busy') ph.textContent=_picBusyTxt(job); }); },1000);
+    const prompt=_picPrompt(br,{det:o.det,W:plan.z.W,H:plan.z.H,ratio:plan.rt[0]});
+    _picQ=_picQ.then(async()=>{
+      let to=0;
+      try{
+        if(job.stopped) throw new DOMException('Aborted','AbortError');
+        job.wait=false; job.t0=Date.now();
+        _picBoxes(vk).forEach(b=>{ const ph=b.querySelector('.ai-viz-ph'); if(ph) ph.textContent=_picBusyTxt(job); });
+        to=setTimeout(()=>{ job.why='timeout'; job.ctrl.abort(); },240000);
+        const r=await _picCall(prompt,{model:o.model,ratio:plan.rt[0],tier:plan.tier},job.ctrl.signal);
+        const f=await _picFit(r.b64,r.mime,plan.z.W,plan.z.H);
+        let rec=_picMem.get(vk); if(!rec){ try{ rec=await _picGet(vk); }catch(e){} }
+        rec=rec||{vk,vers:[],cur:0};
+        rec.title=br.title; rec.opt=o; rec.at=Date.now();
+        rec.vers=(rec.vers||[]).concat([{u:f.url,w:plan.z.W,h:plan.z.H,model:r.model,ratio:plan.rt[0],tier:plan.tier,fit:f.mode,at:Date.now()}]).slice(-_PIC_MAXVER);
+        rec.cur=rec.vers.length-1;
+        _picMem.set(vk,rec);
+        _picPut(rec).catch(e=>{ console.warn('[그림 인포그래픽] 기록에 저장하지 못했어요:',(e&&e.message)||e); _showToast('_ahToast','그림을 기록에 저장하지 못했어요 — 저장 공간을 확인해 주세요','rgba(180,83,9,.93)'); });
+      }catch(e){ job.err=e; }
+      finally{
+        clearTimeout(to); clearInterval(job.tm); _picJobs.delete(vk);
+        _picBoxes(vk).forEach(b=>{
+          if(job.stopped){ const rr=_picMem.get(vk); if(rr&&rr.vers&&rr.vers.length) _picShow(b); else _picIdle(b); }
+          else if(job.err) _picShowErr(b,job.err);
+          else _picShow(b);
+        });
+        if(job.err&&!job.stopped){ console.warn('[그림 인포그래픽]',job.err); _showToast('_ahToast','🖼 그림을 만들지 못했어요 — 상자 안내를 봐 주세요','rgba(185,28,28,.93)'); }   /* 자세한 까닭은 상자 안에(토스트는 한 줄이라 길면 좁은 화면에서 잘림) */
+        else if(!job.err) _showToast('_ahToast','🖼 그림 인포그래픽을 다 그렸어요','rgba(21,128,61,.93)');
+      }
+    });
+  }
+  function _picRegen(box){ const vk=box.getAttribute('data-pid'); if(!vk||_picJobs.has(vk)) return; _picStart(box); }
+  function _picStop(box){ const j=_picJobs.get(box.getAttribute('data-pid')); if(!j) return; j.stopped=true; try{ j.ctrl.abort(); }catch(e){} _showToast('_ahToast','■ 그리기를 멈췄어요','rgba(30,58,95,.93)'); }
+  function _picVer(box,d){   /* ◀ ▶ — 그린 그림들 사이를 오감(고른 것이 '지금 그림'으로 저장돼 붙여넣기·복사·기록에 쓰임) */
+    const vk=box.getAttribute('data-pid'), rec=_picMem.get(vk); if(!rec||!rec.vers||!rec.vers.length||_picJobs.has(vk)) return;
+    const c=Math.max(0,Math.min(rec.vers.length-1,(rec.cur||0)+(d<0?-1:1))); if(c===rec.cur) return;
+    rec.cur=c; _picPut(rec).catch(()=>{});
+    _picBoxes(vk).forEach(b=>_picShow(b));
+  }
+  function _picSetOpt(box,k,v){
+    const o=_picBoxOpt(box);
+    if(k==='det'){ if(!_PIC_DET[v]) return; o.det=v; }
+    else if(k==='model'){ if(!_PIC_MODELS[v]) return; o.model=v; }
+    else if(k==='sz'){ if(!_szOk(v,'pic')) return; o.sz=v; }
+    else return;
+    box.setAttribute('data-popt',JSON.stringify(o));
+    _picSavePrefs({[k]:o[k]});   /* 새 그림의 기본값으로도 기억 */
+    const rec=_picMem.get(box.getAttribute('data-pid')); if(rec&&rec.vers&&rec.vers.length) box.setAttribute('data-dirty','1');
+    _picOptsPaint(box); _picBarPaint(box);
+    if(box.getAttribute('data-state')==='idle') _picIdle(box);   /* 안내 글의 크기·요금도 새 설정으로 */
+    _vizPanelSync();
+  }
+  function _picHydrate(box){   /* 상자가 화면에 붙을 때 — 그리는 중이면 진행 표시, 새 답변이면 한 번 자동으로 그림, 아니면 저장된 그림을 불러옴(없으면 기다림) */
+    const vk=box.getAttribute('data-pid'); if(!vk) return;
+    if(_picJobs.has(vk)){ _picPaint(box); return; }
+    if(box.getAttribute('data-auto')==='1'){ box.removeAttribute('data-auto'); _picStart(box); return; }
+    if(_picMem.has(vk)){ _picShow(box); return; }
+    const im=box.querySelector('.ai-viz-img');
+    if(im&&im.getAttribute('src')&&box.getAttribute('data-state')==='ready'){ _picBarPaint(box); return; }
+    box.setAttribute('data-state','busy'); _vizBtnsEnable(box,false);
+    const ph=box.querySelector('.ai-viz-ph'); if(ph) ph.textContent='🖼 저장해 둔 그림을 불러오는 중…';
+    _picGet(vk).then(r=>{
+      if(_picJobs.has(vk)) return;
+      if(r&&r.vers&&r.vers.length){
+        if(!_picMem.has(vk)) _picMem.set(vk,r);
+        if(r.opt&&box.getAttribute('data-dirty')!=='1'){ box.setAttribute('data-popt',JSON.stringify(_picNormOpt(r.opt))); _picOptsPaint(box); }
+        _picShow(box);
+      } else _picIdle(box);
+    }).catch(()=>_picIdle(box));
+  }
+  /* 읽기·시험용 */
+  window._vizPic={prefs:_picPrefs,save:_picSavePrefs,plan:_picPlan,prompt:_picPrompt,norm:_picNorm,parse:_picTry,rules:_picRules,szRule:_vizSzRule,resolve:_szResolve,ratio:_picRatio,tier:_picTier,fit:_picFit,call:_picCall,get:_picGet,put:_picPut,mem:_picMem,jobs:_picJobs,
+    bubble:(raw,vz)=>{ const d=_addBubble('assistant',''); _renderAssistantBubble(d,raw,vz); return d; }};   /* vz 를 넘기면(예: {}) 기록·이어서 대화처럼 '새 답변이 아닌' 상자 */
   function _vizOptOk(k,v){ return v==='auto'||!!(window.BTMViz&&BTMViz.OPT&&BTMViz.OPT[k]&&BTMViz.OPT[k].some(x=>x[0]===v)); }
   /* ═══ 색상: Base(배경 바탕) · Item(포인트 색) (2026-10-21) ═══════════════════════════════════════════════
      예전엔 '스타일' 스와치 한 줄(테마 13종 = 바탕 + 포인트색 한 벌, 어두운 배경은 하나뿐)이었는데, 이제 두 줄로 나눠 각각 고름 —
@@ -40382,7 +40929,7 @@ ${viz?'':`<RESULT>
     p=_vizMigOpt(p);   /* 옛 theme 한 벌 → Base+Item */
     const Z=window.BTMViz, hb=(t,k)=>!!(t&&typeof k==='string'&&Object.prototype.hasOwnProperty.call(t,k));
     const bs=(p.base==='auto'||hb(Z&&Z.BASES,p.base))?p.base:'auto', it=(p.item==='auto'||hb(Z&&Z.ITEMS,p.item))?p.item:'auto';
-    const o={base:bs,item:it,w:_VIZ_WIDTHS.includes(+p.w)?+p.w:640,ud:p.ud==='us'?'us':'kr'};
+    const o={base:bs,item:it,w:_VIZ_WIDTHS.includes(+p.w)?+p.w:640,ud:p.ud==='us'?'us':'kr',sz:_szOk(p.sz,'spec')?p.sz:'auto'};   /* v272: 방향·크기(auto·free·WxH) */
     _VIZ_AXES.forEach(k=>{ o[k]=_vizOptOk(k,p[k])?p[k]:'auto'; });
     return o;
   }
@@ -40395,7 +40942,7 @@ ${viz?'':`<RESULT>
   /* 말풍선(또는 상자 하나) 안 인포그래픽 상자들의 현재 보기 설정 {열쇠:설정} */
   function _vizStates(root){
     const o={}; if(!root||!root.querySelectorAll) return o;
-    const bs=root.matches&&root.matches('.ai-viz-box[data-vk]')?[root]:root.querySelectorAll('.ai-viz-box[data-vk]');
+    const bs=root.matches&&root.matches('.ai-viz-box[data-vk]:not(.ai-pic-box)')?[root]:root.querySelectorAll('.ai-viz-box[data-vk]:not(.ai-pic-box)');
     [].forEach.call(bs,b=>{ try{ o[b.getAttribute('data-vk')]=_vizNormOpt(JSON.parse(b.getAttribute('data-opt')||'{}')); }catch(e){} });
     return o;
   }
@@ -40532,16 +41079,19 @@ ${viz?'':`<RESULT>
       +'</span></div>'
       +_vizGroup('헤더','head',p,fn,true)+_vizGroup('문서 양식','lay',p,fn,true)+_vizGroup('표시 형식','form',p,fn,true)+_vizGroup('표 양식','tbl',p,fn,true)+_vizGroup('열 강조 굵기','hlw',p,fn,false)+_vizGroup('열 강조 색','hlc',p,fn,false)+_vizGroup('블록 모양','bk',p,fn,false)+_vizGroup('밀도','dens',p,fn,false);
   }
-  function _vizOptsHtml(p,more){
+  function _vizOptsHtml(p,more,zc){   /* zc(v272): {free:길이 자동인가, now:AI 추천일 때 지금 크기 글} */
+    zc=zc||{free:true,now:''};
     return _vizColorRows(p,"_vizAct(this,'base',this.dataset.k)","_vizAct(this,'item',this.dataset.k)")
-      +'<span class="ai-viz-ol">너비</span>'+_vizSegs([[480,'480','좁게 (모바일·카드뉴스)'],[640,'640','보통 (리포트 본문 폭)'],[800,'800','넓게']],p.w,"_vizAct(this,'width',this.dataset.v)")
+      +(zc.free?'<span class="ai-viz-ol">너비</span>'+_vizSegs([[480,'480','좁게 (모바일·카드뉴스)'],[640,'640','보통 (리포트 본문 폭)'],[800,'800','넓게']],p.w,"_vizAct(this,'width',this.dataset.v)"):'')
       +'<span class="ai-viz-ol">상승색</span>'+_vizSegs([['kr','빨강↑','한국식 — 상승 빨강 · 하락 파랑'],['us','초록↑','미국식 — 상승 초록 · 하락 빨강']],p.ud,"_vizAct(this,'ud',this.dataset.v)")
+      +'<span class="ai-viz-ol">방향·크기</span>'+_szHtml(p.sz,'spec','',"_vizAct(this,'szo',this.dataset.v)","_vizAct(this,'sz',this.dataset.v)","_vizAct(this,'szc')",zc.now)
       +'<button type="button" class="ai-viz-b mini'+(more?' on':'')+' mobile-keep" onclick="_vizAct(this,\'more\')" title="헤더(얇은 머리 등)·문서 양식·표형·표 양식·블록 모양·밀도를 고릅니다">🎛 양식 '+(more?'▴':'▾')+'</button>'
       +(more?'<div class="ai-viz-more">'+_vizMoreHtml(p,'card')+'</div>':'');
   }
 
   /* ── 상자 만들기(DOM) — live: 채팅창(붙여넣기·참조·스타일 바꾸기 포함) / false: 기록 조회 패널(보기·복사·저장만) ── */
   function _vizMakeBox(v,live,vz,vzs){   /* vz: 기록 조회·이어서 대화일 때 그 대화에 저장된 상자별 양식 {열쇠:설정} — 없으면(새 답변) 지금의 기본 양식을 적용. vzs: 그 대화에 저장된 '고친 글' 명세 {열쇠:명세} */
+    const _pk=_picTry(v); if(_pk) return _picMakeBox(v,_pk.br||null,_pk.err||'',live,vz===undefined);   /* v272: "kind":"picture" 그림 설계서 → 그림 도식 상자(새 답변만 한 번 자동으로 그림) */
     const Z=window.BTMViz;
     const box=document.createElement('div'); box.className='ai-result-box ai-viz-box';
     let spec=null, err='', warn=[], spec0=null;
@@ -40563,7 +41113,7 @@ ${viz?'':`<RESULT>
     stage.appendChild(img); stage.appendChild(ph); cnt.appendChild(stage);
     if(spec){
       const vk=_vizKey(v.body);
-      const pf=vz?_vizNormOpt(vz[vk]):_vizPrefsFor(_eid);   /* v110: 이 섹션의 마지막 색상이 있으면 그 색 */   /* 기록에서 다시 그릴 땐 지금의 기본 양식이 아니라 그때 보던 양식(저장된 게 없으면 AI 가 정한 그대로) */
+      const pf=vz?_vizNormOpt(vz[vk]):_vizPrefsFor(_eid); if(!vz&&_vizReq&&_vizReq.sz) pf.sz=_vizReq.sz;   /* v272: Radar 자동 인포그래픽 등은 '길이 자동' 고정 */   /* v110: 이 섹션의 마지막 색상이 있으면 그 색 */   /* 기록에서 다시 그릴 땐 지금의 기본 양식이 아니라 그때 보던 양식(저장된 게 없으면 AI 가 정한 그대로) */
       box.setAttribute('data-vk',vk);
       box.setAttribute('data-title',spec.title);
       const ai={}; ['theme','base','item'].concat(_VIZ_AXES).forEach(k=>{ ai[k]=(spec0||spec)[k]||''; });   /* AI 가 정한 값 — 사용자가 '기본(auto)'로 돌리면 이 값으로 */
@@ -40579,11 +41129,7 @@ ${viz?'':`<RESULT>
       if(warn.length){ const n=document.createElement('div'); n.className='ai-viz-note'; n.textContent='⚠ 일부 항목('+warn.length+'개)은 형식이 맞지 않아 건너뛰었어요.'; cnt.appendChild(n); }
       const sec=!!_eid;
       const bar=document.createElement('div'); bar.className='ai-viz-bar';
-      bar.innerHTML=(live
-        ?'<span class="ai-viz-split"><button type="button" class="ai-viz-b pri mobile-keep" data-r="paste" onclick="_vizAct(this,\'paste\',\'end\')" title="'+(sec?'이 섹션 본문 하단에 이미지를 삽입합니다 (오른쪽 ▾ 로 상단·커서 아래·덮어쓰기 선택)':'오늘 메모장에 새 메모로 저장합니다')+'">'+(sec?'📝 본문에 붙여넣기':'📝 메모장에 저장')+'</button>'
-          +(sec?'<button type="button" class="ai-viz-b pri caret mobile-keep" onclick="_vizAct(this,\'menu\')" title="붙여넣을 위치 고르기" aria-label="붙여넣을 위치 고르기">▾</button>'
-          +'<div class="ai-viz-menu"><div class="ai-viz-lgh">삽입하기 — 기존 내용은 그대로 두고 끼워 넣어요</div><button type="button" class="mobile-keep" onclick="_vizAct(this,\'paste\',\'start\')">⬆ '+_vzBn()+' 상단에 삽입</button><button type="button" class="mobile-keep" onclick="_vizAct(this,\'paste\',\'end\')">⬇ '+_vzBn()+' 하단에 삽입</button><button type="button" class="mobile-keep" data-r="caret" onclick="_vizAct(this,\'paste\',\'caret\')">↳ 커서가 있던 줄 아래에 삽입</button><div class="ai-viz-lgh" style="border-top:1px solid #e2e8f0;margin-top:3px">덮어쓰기</div><button type="button" class="mobile-keep" onclick="_vizAct(this,\'paste\',\'replace\')">♻ '+_vzBn()+' 전체를 이것으로 덮어쓰기</button></div>':'')+'</span>'
-        :'')
+      bar.innerHTML=(live?_vizPasteSplitHtml(sec):'')
         +'<button type="button" class="ai-viz-b mobile-keep" onclick="_vizAct(this,\'copy\')" title="이미지를 클립보드에 복사 — 다른 곳에 Ctrl+V 로 붙여넣기">📋 복사</button>'
         +'<button type="button" class="ai-viz-b mobile-keep" onclick="_vizAct(this,\'save\')" title="PNG 파일로 저장">💾 저장</button>'
         +'<button type="button" class="ai-viz-b mobile-keep" onclick="_vizAct(this,\'zoom\')" title="크게 보기">🔍 크게</button>'
@@ -40594,7 +41140,7 @@ ${viz?'':`<RESULT>
       cnt.appendChild(bar);
       if(live){
         const rw=document.createElement('div'); rw.className='ai-viz-rcw'; cnt.appendChild(rw);   /* 유형 버튼 줄 — [🔄 유형 바꾸기]를 열 때 그림 */
-        const o=document.createElement('div'); o.className='ai-viz-opts'; o.innerHTML=_vizOptsHtml(pf,false); cnt.appendChild(o);
+        const o=document.createElement('div'); o.className='ai-viz-opts'; o.innerHTML=_vizOptsHtml(pf,false,_vizSzCtx(pf.sz,spec)); cnt.appendChild(o);
       }
     } else {
       box.setAttribute('data-state','error');
@@ -40630,7 +41176,8 @@ ${viz?'':`<RESULT>
   /* 그릴 때 쓰는 보기 설정 — 양식 6축은 명세(spec)에 이미 반영돼 있음(고른 값 또는 AI 값), 색·너비·상승색만 여기서 */
   function _vizRenderOpts(box,spec,scale){
     const o=_vizBoxOpt(box), ai=_vizBoxAi(box);
-    return {theme:ai.theme||spec.theme||'ocean',base:(o.base==='auto'?'':o.base),item:(o.item==='auto'?'':o.item),width:o.w,ud:o.ud,scale:scale||2};
+    const z=_szResolve(o.sz,'spec',spec.orient);   /* v272: 고정 크기면 BTMViz 가 정확히 W×H 로(renderFixed) */
+    return {theme:ai.theme||spec.theme||'ocean',base:(o.base==='auto'?'':o.base),item:(o.item==='auto'?'':o.item),width:o.w,ud:o.ud,scale:scale||2,fw:z?z.W:0,fh:z?z.H:0};
   }
   async function _vizDoRender(box,tok){
     if(tok!==box._tok) return;   /* 그새 더 새 요청(스타일 연속 변경)이 생겼으면 건너뜀 */
@@ -40643,7 +41190,7 @@ ${viz?'':`<RESULT>
       const area=g('aiMessages'), first=!img.getAttribute('src');
       const nearBottom=first&&!!area&&box.isConnected&&area.contains(box)&&(area.scrollHeight-area.scrollTop-area.clientHeight<120);   /* 새로 생긴 상자를 보고 있던 중이면 */
       img.src=r.dataUrl;
-      box.setAttribute('data-state','ready'); _vizBtnsEnable(box,true);
+      box.setAttribute('data-state','ready'); _vizBtnsEnable(box,true); _vizClipNote(box,r);
       if(nearBottom){   /* 이미지가 자리를 차지한 뒤, 이미지 윗부분부터 보이게(버튼은 스크롤해서) — 아니면 위쪽이 화면 밖으로 밀려남. 그림 큐를 붙잡지 않도록 기다리지 않고 따로 처리(큰 이미지 디코딩이 늦어져도 다음 그리기가 밀리지 않게) */
         (async()=>{
           try{ await img.decode(); }catch(e){}
@@ -40653,6 +41200,7 @@ ${viz?'':`<RESULT>
     }catch(e){ if(tok!==box._tok) return; _vizFail(box,(e&&e.message)||String(e)); }
   }
   function _vizHydrate(root){   /* 아직 그림이 없는 상자(방금 만든 것·복원 도중 멈춘 것)를 그림 */
+    (root||document).querySelectorAll('.ai-pic-box').forEach(b=>_picHydrate(b));   /* v272: 그림 도식 — 그리는 중 표시·새 답변 한 번 자동·저장된 그림 불러오기 */
     (root||document).querySelectorAll('.ai-viz-box[data-state="busy"],.ai-viz-box[data-state="ready"]').forEach(b=>{
       const im=b.querySelector('.ai-viz-img'); if(im&&!im.getAttribute('src')&&b.getAttribute('data-spec')) _vizRenderBox(b);
     });
@@ -40661,7 +41209,7 @@ ${viz?'':`<RESULT>
     (root||document).querySelectorAll('.ai-viz-lgm.open').forEach(m=>m.classList.remove('open'));
     (root||document).querySelectorAll('.ai-viz-undo').forEach(u=>{ const b=u.closest('.ai-viz-box'); if(!b||!b._paste) u.remove(); });   /* 팝업을 닫았다 열어 복원된 상자엔 붙여넣기 기록(JS 변수)이 없으므로 죽은 취소 버튼은 치움 */
   }
-  function _vizPngOk(s){ return typeof s==='string'&&s.length>100&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(s); }
+  function _vizPngOk(s){ return typeof s==='string'&&s.length>100&&/^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(s); }   /* v272: 그림 도식은 JPEG */
 
   /* ── 상자 버튼들 ── */
   function _vizCloseMenus(){ document.querySelectorAll('.ai-viz-menu.open').forEach(m=>m.classList.remove('open')); }
@@ -40676,14 +41224,20 @@ ${viz?'':`<RESULT>
     else if(act==='copy') _vizCopy(box);
     else if(act==='save') _vizSave(box);
     else if(act==='zoom') _vizZoom(box);
-    else if(act==='retry') _vizRenderBox(box);
+    else if(act==='retry'){ if(box.classList.contains('ai-pic-box')) _picRegen(box); else _vizRenderBox(box); }
+    else if(act==='pgen') _picRegen(box);   /* v272: 그림 도식 — 다시 그리기·멈춤·버전·설정 */
+    else if(act==='pstop') _picStop(box);
+    else if(act==='pver') _picVer(box,+arg);
+    else if(act==='pdet'||act==='pmodel') _picSetOpt(box,act==='pdet'?'det':'model',arg);
+    else if(act==='sz'||act==='szo'||act==='szc') _szAct(box,act,arg,el);   /* v272: 방향·크기 */
+    else if(act==='rckind'){ _picSavePrefs({kind:arg==='pic'?'pic':'spec'}); _vizRcRender(); }
     else if(act==='undo') _vizUndoPaste(box);
     else if(act==='ed') _vzEdOpen(box);
     else if(act==='rc') _vizBoxRcToggle(box);
     else if(act==='rcgo') _vizBoxRcGo(box,el);
     else if(act==='rcmode') _vizSetMode(arg);
     else if(act==='rcedit') _vizBoxRcEdit(box);
-    else if(act==='more'){ box.setAttribute('data-more',box.getAttribute('data-more')==='1'?'0':'1'); const op=box.querySelector('.ai-viz-opts'); if(op) op.innerHTML=_vizOptsHtml(_vizBoxOpt(box),box.getAttribute('data-more')==='1'); }
+    else if(act==='more'){ box.setAttribute('data-more',box.getAttribute('data-more')==='1'?'0':'1'); const op=box.querySelector('.ai-viz-opts'); if(op) op.innerHTML=_vizOptsHtml(_vizBoxOpt(box),box.getAttribute('data-more')==='1',_vizSzCtxBox(box)); }
     else if(act==='base'||act==='item'||act==='width'||act==='ud'||act==='preset'||act==='rand'||_VIZ_AXES.indexOf(act)>=0) _vizSetOpt(box,act,arg);
   };
   /* ── 완성된 인포그래픽에서 유형 버튼으로 결과물 바꾸기 ──
@@ -40699,6 +41253,7 @@ ${viz?'':`<RESULT>
     const list=_vizRecipes(), LS=_vizLastRes(_eid), SM=_vizSecMap();
     w.innerHTML='<div class="ai-viz-rch"><span>이 인포그래픽을 참조해 다른 유형으로 다시 만들어요 — 누르면 바로 AI 에게 요청합니다.</span><button type="button" class="mobile-keep" onclick="_vizAct(this,\'rcedit\')" title="유형(요청 문구)을 추가·수정·삭제하려면 🎨 패널을 편집 모드로 엽니다">✏️ 문구 편집</button></div>'
       +'<div class="ai-viz-rcm"><span class="lb">실행 범위</span>'+_vizModeBtns(_vizRunMode(),v=>"_vizAct(this,'rcmode','"+v+"')")+'</div>'
+      +'<div class="ai-viz-rcm"><span class="lb">제작 방식</span>'+_picKindBtns("_vizAct(this,'rckind',this.dataset.v)")+'</div>'
       +'<div class="ai-viz-rcb">'+(list.length
         ?list.map(r=>'<button type="button" class="mobile-keep'+(_vizIsLast(LS,r)?' last':'')+(_vizLinkCur(r)?' lnk':'')+'" data-n="'+_ahEsc(r.t)+'" onclick="_vizAct(this,\'rcgo\')" title="'+_vizRcTip(r)+'">'+_ahEsc(r.ic)+' '+_ahEsc(r.t)+_vizLinkTag(r,SM)+'</button>').join('')
         :'<span class="ai-viz-rcn">등록된 유형이 없어요 — ✏️ 문구 편집에서 추가하세요.</span>')+'</div>';
@@ -41054,6 +41609,7 @@ ${viz?'':`<RESULT>
     const apply=(key,val)=>{
       if(key==='width'||key==='w'){ const w=+val; if(!_VIZ_WIDTHS.includes(w)) return; o.w=w; changed.w=w; }
       else if(key==='ud'){ const u=(val==='us')?'us':'kr'; o.ud=u; changed.ud=u; }
+      else if(key==='sz'){ if(!_szOk(val,'spec')) return; o.sz=val; changed.sz=val; }   /* v272 */
       else if(key==='base'||key==='item'){
         const tb=(key==='base')?BTMViz.BASES:BTMViz.ITEMS; if(val!=='auto'&&!Object.prototype.hasOwnProperty.call(tb,val)) return;
         o[key]=val; changed[key]=val;
@@ -41076,7 +41632,7 @@ ${viz?'':`<RESULT>
     if(k!=='rand') _vizSavePrefs(changed);
     if((k==='base'||k==='item')&&_vscSet(_eid,o.base,o.item)&&!_vscToasted){ _vscToasted=true; _showToast('_ahToast','🎨 '+(_eid?'이 섹션':'이 채팅창')+'의 마지막 색으로 기억했어요 — 새 인포그래픽에 계속 적용돼요','rgba(15,118,110,.93)'); }   /* v110: 이 섹션의 마지막 색상으로 기억 — 이 섹션에서 새로 만드는 인포그래픽에 계속 적용 */
     _vizHistPut(box);
-    const op=box.querySelector('.ai-viz-opts'); if(op) op.innerHTML=_vizOptsHtml(o,box.getAttribute('data-more')==='1');
+    const op=box.querySelector('.ai-viz-opts'); if(op) op.innerHTML=_vizOptsHtml(o,box.getAttribute('data-more')==='1',_vizSzCtxBox(box));
     _vizRenderBox(box);
     if(k==='base'||k==='item') _vizPanelSync();
   }
@@ -41182,7 +41738,7 @@ ${viz?'':`<RESULT>
     if(!_vizPngOk(src)){ _showToast('_ahToast','이미지를 아직 만드는 중이에요','rgba(180,83,9,.93)'); return; }
     try{
       if(!navigator.clipboard||!window.ClipboardItem) throw new Error('이 브라우저는 이미지 복사를 지원하지 않아요');
-      const blob=await (await fetch(src)).blob();
+      const blob=/^data:image\/png/.test(src)?await (await fetch(src)).blob():_toPngBlob(src);   /* v272: 그림(JPEG)은 클립보드가 받는 PNG 로(Promise 로 넘겨 클릭 직후 권한 유지) */
       await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
       _showToast('_ahToast','📋 이미지를 복사했어요 — 원하는 곳에 Ctrl+V 로 붙여넣으세요','rgba(21,128,61,.93)');
     }catch(e){ _showToast('_ahToast','복사하지 못했어요 — [💾 저장]을 이용해 주세요','rgba(185,28,28,.93)'); }
@@ -41195,9 +41751,10 @@ ${viz?'':`<RESULT>
       const url=URL.createObjectURL(blob), a=document.createElement('a'), d=new Date();
       const ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
       const nm=(box.getAttribute('data-title')||'인포그래픽').replace(/[\\\/:*?"<>|\s]+/g,'_').slice(0,40);
-      a.href=url; a.download='인포그래픽_'+nm+'_'+ymd+'.png'; document.body.appendChild(a); a.click(); a.remove();
+      const jpg=/^data:image\/jpeg/.test(src);   /* v272: 그림 도식은 JPG */
+      a.href=url; a.download='인포그래픽_'+nm+'_'+ymd+(jpg?'.jpg':'.png'); document.body.appendChild(a); a.click(); a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),4000);
-      _showToast('_ahToast','💾 PNG 로 저장했어요','rgba(21,128,61,.93)');
+      _showToast('_ahToast',jpg?'💾 JPG 로 저장했어요':'💾 PNG 로 저장했어요','rgba(21,128,61,.93)');
     }catch(e){ _showToast('_ahToast','저장하지 못했어요','rgba(185,28,28,.93)'); }
   }
   function _vizZoom(box){
@@ -41442,6 +41999,7 @@ ${viz?'':`<RESULT>
   function _vizRcRender(){
     const rc=g('aiVizRecipes'); if(!rc) return;
     const md=g('aiVizMode'); if(md) md.innerHTML='<span class="lb">실행 범위</span>'+_vizModeBtns(_vizRunMode(),v=>"_vizSetMode('"+v+"')")+'<small>유형을 누르면 고른 범위의 프롬프트가 입력창에 채워져요 (두 줄 중 한 줄을 지우면 남은 쪽만 실행)</small>';
+    const kd=g('aiVizKind'); if(kd) kd.innerHTML=_picPanelHtml();   /* v272: 제작 방식·그림 분량·그림 모델·방향·크기 */
     const list=_vizRcCur=_vizRecipes(), ed=_vizRcMode, LS=_vizLastRes(_eid), SM=_vizSecMap();
     let h=list.map((r,i)=>{
       const lab=_ahEsc(r.ic)+' '+_ahEsc(r.t)+_vizLinkTag(r,SM), lc=(_vizIsLast(LS,r)?' last':'')+(_vizLinkCur(r)?' lnk':'');
@@ -41655,10 +42213,14 @@ ${viz?'':`<RESULT>
     const _vt=_vizTypeOf(txt);
     const _vmode=(_vt&&_VMODE_NAME[_vt.mode])?_vt.mode:'';
     let _vizBlock='';
+    const _vkind=_vizKindFor(opts,_vt,refs);   /* v272: 제작 방식 — 'spec'(표·텍스트) | 'pic'(그림 도식) */
+    const _picO=_picPrefs(), _vszO=(opts&&opts.vizFree)?'free':_vizPrefs().sz;
+    _vizReq={kind:_vkind,sz:(opts&&opts.vizFree)?'free':'',pic:_picNormOpt(_picO),noAuto:false};   /* 이번 답변의 새 상자가 씀 */
+    const _vR=m=>(_vkind==='pic'?_picRules(m,_picO):_vizRules(m,_vszO));
     if(_eid!==_MM_EID&&window.BTMViz){
       if(_vmode==='text') _vizBlock=_vizTextNote();
-      else if(_vmode) _vizBlock=_vizRules(_vmode);
-      else if(_vizWanted(txt,refs)) _vizBlock=_vizRules('both');
+      else if(_vmode) _vizBlock=_vR(_vmode);
+      else if(_vizWanted(txt,refs)) _vizBlock=_vR('both');
     }
     /* 이 섹션의 '마지막 인포그래픽 유형' 기록 — 유형(요청 문구)으로 요청한 경우만(자유롭게 쓴 요청·고치기 요청은 유형이 아니라 그대로 둠) */
     if(_vizBlock&&_vt){ _vizLastSet(_sendEid,_vt,_vmode); if(_eid===_sendEid){ const _pp=g('aiVizPanel'); if(_pp&&_pp.style.display==='flex') _vizRcRender(); } }
@@ -41764,6 +42326,7 @@ ${leftTxt||'(없음)'}${principleCtx}${reportRangeCtx}${webSection}${extraSys}${
           const {result}=_parseResult(_lastReply);
           const _san=result?_sanitizeResultHtml(result):'';
           _lastResult=_san;
+          if(_vizReq) _vizReq.noAuto=true;   /* v272: 멈춘 답변의 그림 설계서는 저절로 그리지 않음([🖼 그림 그리기]로) */
           _renderAssistantBubble(aDiv,partial);
           if(partial) g('aiApplyBtnWrap').style.display='block';
           _ahSave(_ahU,partial,true,_vizStates(aDiv));
@@ -42666,7 +43229,7 @@ ${leftTxt||'(없음)'}${principleCtx}${reportRangeCtx}${webSection}${extraSys}${
       _vizPendAdd(r,'viz');   /* 어느 유형인지 + '인포그래픽만' 범위 기억 — 보낼 때 '마지막 유형'으로 다시 기록하고 <RESULT> 없는 인포그래픽 규칙을 붙임(텍스트는 이미 본문에 반영됨) */
       let req=_vizPrompts(r).p; if(!_VIZ_KW.test(req)) req+='\n인포그래픽으로 만들어줘.';   /* 직접 고친 문구에 '인포그래픽' 말이 없으면 AI 에게 인포그래픽 규칙이 안 붙으므로 */
       g('aiUserInput').textContent=req;
-      await window.sendAIMessage();
+      await window.sendAIMessage({vizKind:'spec',vizFree:true});   /* v272: Radar 자동 인포그래픽은 언제나 표·텍스트 · 세로 길이 자동(예전 그대로) */
       /* 그리는 중인 상자가 끝날 때까지 기다림(최대 90초) */
       const area=g('aiMessages');
       const lastBubble=()=>{ const b=area.querySelectorAll('.ai-msg.assistant'); return b.length?b[b.length-1]:null; };
@@ -43256,6 +43819,11 @@ function normBlock(b){
   if(/^(columns?|columnchart)$/.test(rawType)&&type==='bar') b=Object.assign({},b,{orient:'v'});
   try{ return NORM[type](b); }catch(e){ return null; }
 }
+function normOrientF(v){   /* v272: 명세 맨 위 "orient"(AI 가 추천한 이미지 방향) — portrait|landscape|square, 모르면 넣지 않음(예전 명세와 같은 모양) */
+  const s=String(v==null?'':v).trim().toLowerCase();
+  const o=/^(portrait|vertical|tall|세로|세로형)$/.test(s)?'portrait':(/^(landscape|horizontal|wide|가로|가로형)$/.test(s)?'landscape':(/^(square|정사각|정사각형)$/.test(s)?'square':''));
+  return o?{orient:o}:{};
+}
 function normalize(raw){
   let o=raw;
   if(Array.isArray(o)) o={blocks:o};
@@ -43284,6 +43852,7 @@ function normalize(raw){
     dens:normOpt(pick(o,['dens','density','spacing']),DENS,ALIAS.dens),
     hlw:normOpt(pick(o,['hlw','hl_width','hlWidth','highlightWidth','highlight_width']),HLWS,ALIAS.hlw),
     hlc:normHlc(pick(o,['hlc','hl_color','hlColor','highlightColor','highlight_color'])),
+    ...normOrientF(pick(o,['orient','orientation'])),
     blocks:out,   /* 푸터(맨 아래 출처 줄)는 의도적으로 없음 — 인포그래픽에는 어떤 출처도 표기하지 않음 */
   },warn};
 }
@@ -43607,6 +44176,13 @@ const CSS=`
 .v-lgd i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .v-gg{display:flex;flex-direction:column;align-items:center}
 .v-gg .cap{font-size:12.5px;color:var(--ink2);text-align:center;line-height:1.5;margin-top:2px;max-width:92%}
+/* v272: 고정 크기(.fx — 남는 높이는 본문을 가운데로) · 다단(.v-mc — 블록을 단마다 끊기지 않게) */
+.v-root.fx{display:flex;flex-direction:column}
+.v-root.fx>.v-hd{flex:0 0 auto}
+.v-root.fx>.v-bd{flex:1 1 auto;min-height:0;justify-content:safe center}
+.v-mc{column-count:var(--mcn);column-gap:var(--mcg);column-fill:balance}
+.v-mc>.v-blk{display:flow-root;break-inside:avoid;margin-bottom:var(--mvg)}
+.v-mc>.v-blk:last-child{margin-bottom:0}
 `;
 
 /* ── 블록 → HTML ────────────────────────────────────────────────────────────────────────────────── */
@@ -43639,11 +44215,19 @@ function resolveOpts(spec,opt){
   };
 }
 function makeCtx(spec,opt){
-  const T=opt.T||THEMES[opt.theme]||THEMES.ocean, W=clamp(parseInt(opt.width,10)||640,360,1000), S=statusColors(T,opt.ud);
+  const fx=!!opt.fx, T=opt.T||THEMES[opt.theme]||THEMES.ocean, W=clamp(parseInt(opt.width,10)||640,360,fx?2600:1000), S=statusColors(T,opt.ud);
   const R=resolveOpts(spec,opt), s=DENS_S[R.dens];
   const cat=[T.p2,T.c1||'#f59e0b','#10b981','#ef4444','#8b5cf6','#06b6d4','#ec4899','#64748b'];
-  const iw=Math.floor({card:W-2*20*s-2*18*s-2, report:W-2-2*16*s-2-2*12*s, plain:W-2*24*s, panel:W-2*20*s-3-2*16*s}[R.lay]);
-  return Object.assign({T,W,S,ud:opt.ud,cat,narrow:W<560,iw,seq:0,s,fk:R.dens==='tight'?0.88:(R.dens==='loose'?1.05:1)},R);
+  let iw=Math.floor({card:W-2*20*s-2*18*s-2, report:W-2-2*16*s-2-2*12*s, plain:W-2*24*s, panel:W-2*20*s-3-2*16*s}[R.lay]), narrow=W<560;
+  const mc=fx?clamp(parseInt(opt.cols,10)||1,1,4):1;   /* v272: 고정 크기에서 블록을 mc 단으로 — 블록 안 너비(iw)·좁은 배치(narrow)는 한 단 기준 */
+  let mvg=0, mcg=0;
+  if(mc>1){
+    const pad={card:40*s,report:2+32*s,plain:48*s,panel:40*s}[R.lay], chrome={card:36*s+2,report:2+24*s,plain:0,panel:3+32*s}[R.lay];
+    mvg=Math.round({card:14,report:10,plain:20,panel:14}[R.lay]*s); mcg=Math.round(mvg*1.4);
+    const colW=(W-pad-(mc-1)*mcg)/mc;
+    iw=Math.floor(colW-chrome); narrow=(colW+pad)<560;
+  }
+  return Object.assign({T,W,S,ud:opt.ud,cat,narrow,iw,seq:0,s,fk:R.dens==='tight'?0.88:(R.dens==='loose'?1.05:1),mc,mvg,mcg,fx,fh:fx?(+opt.fh||0):0},R);
 }
 function toneColor(tone,c){
   const S=c.S;
@@ -44006,18 +44590,18 @@ function buildHtml(spec,opt){
   opt=opt||{};
   const rt=resolveTheme(opt,spec), themeKey=rt.key;
   const ud=opt.ud==='us'?'us':'kr';
-  const c=makeCtx(spec,{T:rt.T,theme:themeKey,width:opt.width,ud,lay:opt.lay,form:opt.form,tbl:opt.tbl,head:opt.head,bk:opt.bk,dens:opt.dens,hlw:opt.hlw,hlc:opt.hlc});
+  const c=makeCtx(spec,{T:rt.T,theme:themeKey,width:opt.width,ud,lay:opt.lay,form:opt.form,tbl:opt.tbl,head:opt.head,bk:opt.bk,dens:opt.dens,hlw:opt.hlw,hlc:opt.hlc,cols:opt.cols,fx:opt.fx,fh:opt.fh});
   const T=c.T;
   const gl=mix(T.ink,T.card,T.dark?0.4:0.22);   /* 격자·보고서 테두리 — 일반 줄(--line)보다 진한 선 */
   const vars='--p1:'+T.p1+';--p2:'+T.p2+';--bg:'+T.bg+';--card:'+T.card+';--ink:'+T.ink+';--ink2:'+T.ink2+';--mute:'+T.mute+';--line:'+T.line+';--track:'+T.track+';--tint:'+T.tint+';--gl:'+gl;
   const blocks=spec.blocks.map(b=>{
     if(useTable(b,c)){ const t=TOTABLE[b.type](b,c); return card(t,tableHtml(t,c),c.tbl==='rows'?'':' tc'); }
     return BLOCKS[b.type](b,c);
-  }).join('');
+  }).map(h=>c.mc>1?'<div class="v-blk">'+h+'</div>':h).join('');   /* v272: 다단이면 블록마다 감쌈(단 사이에서 안 끊기게) */
   const sc=scriptOf(spec);   /* 영어·중국어 인포그래픽은 그 언어용 글꼴·lang 으로 */
   const fam=sc==='zh'?FONT_ZH:(sc==='en'?FONT_EN:'');
   return {theme:themeKey,base:rt.base,item:rt.item,width:c.W,css:CSS,res:{lay:c.lay,form:c.form,tbl:c.tbl,head:c.head,bk:c.bk,dens:c.dens,script:sc},
-    html:'<div class="v-root lay-'+c.lay+' dn-'+c.dens+'"'+(sc==='zh'?' lang="zh-CN"':(sc==='en'?' lang="en"':''))+' style="width:'+c.W+'px;'+vars+(fam?';font-family:'+fam:'')+'">'+headerHtml(spec,c)+'<div class="v-bd">'+blocks+'</div></div>'};
+    html:'<div class="v-root lay-'+c.lay+' dn-'+c.dens+(c.fx?' fx':'')+(c.mc>1?' mc':'')+'"'+(sc==='zh'?' lang="zh-CN"':(sc==='en'?' lang="en"':''))+' style="width:'+c.W+'px;'+(c.fh?'height:'+c.fh+'px;':'')+vars+(fam?';font-family:'+fam:'')+'">'+headerHtml(spec,c)+'<div class="v-bd">'+(c.mc>1?'<div class="v-mc" style="--mcn:'+c.mc+';--mcg:'+c.mcg+'px;--mvg:'+c.mvg+'px">'+blocks+'</div>':blocks)+'</div></div>'};
 }
 
 /* ── 측정 → PNG ─────────────────────────────────────────────────────────────────────────────────── */
@@ -44051,6 +44635,7 @@ function loadImg(url){
 }
 async function render(spec,opt){
   opt=opt||{};
+  if(+opt.fw>0&&+opt.fh>0) return renderFixed(spec,opt);   /* v272: 고정 크기(가로형·정사각·세로 고정) */
   const built=buildHtml(spec,opt), W=built.width;
   const h=await measure(built.css,built.html,W);
   if(!h||h<20) throw new Error('인포그래픽 높이를 잴 수 없었어요');
@@ -44064,6 +44649,44 @@ async function render(spec,opt){
   let dataUrl; try{ dataUrl=cv.toDataURL('image/png'); }catch(e){ throw new Error('이미지를 만들지 못했어요 — '+(e&&e.message||e)); }
   if(!dataUrl||dataUrl.length<200) throw new Error('이미지 데이터가 비어 있어요');
   return {dataUrl,width:W,height:h,scale:s,theme:built.theme,base:built.base,item:built.item,res:built.res,pxWidth:cv.width,pxHeight:cv.height};
+}
+
+/* v272 (2026-12-05): 고정 크기(가로형·정사각·세로 고정) — 최종 PNG 를 정확히 fw×fh 픽셀로 그림.
+   블록을 1~3단(CSS 다단 .v-mc)으로 놓고, 단 수마다 '내용이 상자 높이에 들어가는 가장 좁은 논리 너비'(= 가장 큰 글자)를 이분 탐색으로 찾은 뒤
+   그중 글자가 가장 큰 배치를 고름(단이 하나 늘 때마다 4%씩 불리하게 — 비슷하면 적은 단). 남는 높이는 본문을 위아래 가운데로(.v-root.fx).
+   글자가 너무 작아지지 않게 논리 너비는 FW/0.85(최대 2600)까지만 — 그래도 넘치면(세로·정사각은 한 단 더 시도) 가장 덜 넘치는 배치로 놓고 clip:true(아래가 잘림 — 상자에서 알림). 예전 방식(fw·fh 없음)은 render 가 그대로 그림. */
+async function renderFixed(spec,opt){
+  const FW=Math.round(clamp(+opt.fw,240,4096)), FH=Math.round(clamp(+opt.fh,240,4096)), A=FW/FH;
+  const nb=Math.max(1,(spec.blocks||[]).length);
+  const cands=(A>=1.3?[1,2,3]:(A>=0.9?[1,2]:[1])).filter(n=>n===1||n<=nb);
+  const base=Object.assign({},opt); delete base.fw; delete base.fh; delete base.scale;
+  const meas=async(n,L)=>{ const b=buildHtml(spec,Object.assign({},base,{width:L,cols:n,fx:1})); return {h:await measure(b.css,b.html,b.width),W:b.width}; };
+  const fits=m=>m.h*FW/m.W<=FH+0.5, ovr=m=>m.h*FW/m.W/FH;
+  const MINS=0.85;   /* 글자 크기 하한 — 논리 너비를 FW/0.85 까지만 넓힘(최종 그림의 본문 글자 ≈ 11px 이상). 그래도 넘치면 잘림 알림(clip) */
+  const solve=async n=>{
+    const lo0=Math.max(360,330*n), hi0=Math.max(lo0,Math.min(2600,Math.round(FW/MINS)));
+    const m0=await meas(n,lo0); if(fits(m0)) return {n,L:m0.W,clip:false};
+    if(hi0<=lo0) return {n,L:m0.W,clip:true,ov:ovr(m0)};
+    const m1=await meas(n,hi0); if(!fits(m1)) return {n,L:m1.W,clip:true,ov:ovr(m1)};
+    let lo=lo0, hi=hi0;
+    for(let i=0;i<8&&hi-lo>4;i++){ const mid=Math.round(Math.sqrt(lo*hi)); if(fits(await meas(n,mid))) hi=mid; else lo=mid; }
+    return {n,L:hi,clip:false};
+  };
+  let res=await Promise.all(cands.map(solve));
+  if(res.every(r=>r.clip)){ const nx=cands[cands.length-1]+1; if(nx<=3&&nx<=nb) res=res.concat([await solve(nx)]); }   /* 어느 배치로도 넘치면 한 단 더(세로 2단·정사각 3단까지) */
+  const score=r=>r.clip?1e6+r.ov*1e3:r.L*(1+0.04*(r.n-1));   /* 들어가면 글자가 가장 큰 배치(단이 늘면 4% 불리) · 넘치면 가장 덜 넘치는(= 가장 많이 보이는) 배치 */
+  const best=res.slice().sort((a,b)=>score(a)-score(b))[0];
+  const L=best.L, s=FW/L, HL=FH/s;
+  const built=buildHtml(spec,Object.assign({},base,{width:L,cols:best.n,fx:1,fh:HL}));
+  const W=built.width;
+  const xhtml='<div xmlns="http://www.w3.org/1999/xhtml"><style>'+built.css+'</style>'+built.html+'</div>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+HL+'" viewBox="0 0 '+W+' '+HL+'"><foreignObject x="0" y="0" width="'+W+'" height="'+HL+'">'+xhtml+'</foreignObject></svg>';
+  const img=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
+  const cv=document.createElement('canvas'); cv.width=FW; cv.height=FH;
+  const cx=cv.getContext('2d'); cx.imageSmoothingQuality='high'; cx.scale(s,s); cx.drawImage(img,0,0,W,HL);
+  let dataUrl; try{ dataUrl=cv.toDataURL('image/png'); }catch(e){ throw new Error('이미지를 만들지 못했어요 — '+(e&&e.message||e)); }
+  if(!dataUrl||dataUrl.length<200) throw new Error('이미지 데이터가 비어 있어요');
+  return {dataUrl,width:Math.round(FW/2),height:Math.round(FH/2),scale:s,theme:built.theme,base:built.base,item:built.item,res:Object.assign({},built.res,{cols:best.n,fixed:true,clip:best.clip}),pxWidth:FW,pxHeight:FH};
 }
 
 function demo(){
@@ -48671,10 +49294,11 @@ window.BTMMmHist={open,close,onSave,refresh,mergeArchives,infoOf,keyOf,list:()=>
         </div>
         <!-- 🎨 인포그래픽 만들기 패널 — 유형 버튼(요청 문구를 입력창에 채움) + 기본 스타일·너비·상승색. 내용은 JS(_vizRenderPanel)가 채움 -->
         <div id="aiVizPanel">
-          <div class="avp-h"><span>🎨 인포그래픽 만들기</span><small>왼쪽 ‘현재 내용’(참고 자료)을 AI가 분석해 글과 이미지(PNG)로 정리해 줘요. ‘실행 범위’를 고르고 유형을 누르면 그 범위의 프롬프트가 입력창에 채워지니, 고쳐 쓴 뒤 Enter 로 보내세요. 유형마다 ‘텍스트 프롬프트’(본문 ‘텍스트’용 글)와 ‘인포그래픽 프롬프트’(이미지 구성)를 따로 두며, ＋ 추가·✏️ 편집에서 입력·수정·삭제하고, ‘🔗 연동 섹션’을 골라 두면 그 섹션의 팝업에서 이 유형이 ‘연동 유형’으로 표시돼 바로 만들 수 있어요. 만들어진 이미지는 [📝 본문에 붙여넣기]로 바로 넣을 수 있고, [✏️ 수정]으로 이미지 안의 글을 고치고, [🌐 다국어 생성]으로 영어·중국어 버전을 만들 수 있어요. 헤더(얇은 머리)·표형·표 양식 같은 양식은 아래 🎛 기본 양식이나, 만들어진 이미지 밑의 🎛 양식에서 고르세요. 색은 Base 색상(밝은·어두운 배경)과 Item 색상(포인트 색)을 따로 고를 수 있고, 고른 색은 그 섹션의 마지막 색으로 기억돼 그 섹션의 새 인포그래픽에 계속 적용돼요.</small><button type="button" class="avp-x mobile-keep" onclick="_toggleVizPanel()" title="닫기" aria-label="닫기">✕</button></div>
+          <div class="avp-h"><span>🎨 인포그래픽 만들기</span><small>왼쪽 ‘현재 내용’(참고 자료)을 AI가 분석해 글과 이미지(PNG)로 정리해 줘요. ‘실행 범위’를 고르고 유형을 누르면 그 범위의 프롬프트가 입력창에 채워지니, 고쳐 쓴 뒤 Enter 로 보내세요. 유형마다 ‘텍스트 프롬프트’(본문 ‘텍스트’용 글)와 ‘인포그래픽 프롬프트’(이미지 구성)를 따로 두며, ＋ 추가·✏️ 편집에서 입력·수정·삭제하고, ‘🔗 연동 섹션’을 골라 두면 그 섹션의 팝업에서 이 유형이 ‘연동 유형’으로 표시돼 바로 만들 수 있어요. 만들어진 이미지는 [📝 본문에 붙여넣기]로 바로 넣을 수 있고, [✏️ 수정]으로 이미지 안의 글을 고치고, [🌐 다국어 생성]으로 영어·중국어 버전을 만들 수 있어요. 헤더(얇은 머리)·표형·표 양식 같은 양식은 아래 🎛 기본 양식이나, 만들어진 이미지 밑의 🎛 양식에서 고르세요. 색은 Base 색상(밝은·어두운 배경)과 Item 색상(포인트 색)을 따로 고를 수 있고, 고른 색은 그 섹션의 마지막 색으로 기억돼 그 섹션의 새 인포그래픽에 계속 적용돼요. ‘제작 방식’에서 🖼 그림 도식을 고르면 Gemini 이미지 모델(나노바나나)이 아이콘·일러스트·도식으로 그린 그림 인포그래픽을 만들어요(유료 · Gemini 키) — 그림 분량(간결하게·표준·상세하게)과 방향·크기(AI 추천·세로·가로·정사각·직접 입력)도 고를 수 있어요.</small><button type="button" class="avp-x mobile-keep" onclick="_toggleVizPanel()" title="닫기" aria-label="닫기">✕</button></div>
           <div class="avp-link" id="aiVizLinkLine" style="display:none"></div>
           <div class="avp-last" id="aiVizLastLine"></div>
           <div class="avp-mode" id="aiVizMode"></div>
+          <div class="avp-kind" id="aiVizKind"></div>
           <div class="avp-rc" id="aiVizRecipes"></div>
           <div class="avp-ed" id="aiVizRcEd" style="display:none" data-i="-1">
             <div class="avp-eh" id="aiVizRcHd">＋ 새 문구 추가</div>
