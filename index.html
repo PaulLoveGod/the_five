@@ -1977,6 +1977,7 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 .ai-viz-b.pri{background:#4f46e5;border-color:#4f46e5;color:#fff}
 .ai-viz-b.pri:hover{background:#4338ca}
 .ai-viz-b.pri:disabled:hover{background:#4f46e5}
+.ai-viz-bar [data-r="pg"]{max-width:100%;overflow:hidden;text-overflow:ellipsis}   /* v273 좁은 화면에서 '그림 그리기 · NotebookLM' 이 상자 밖으로 나가지 않게(전체 설명은 title) */
 .ai-viz-split{display:inline-flex;position:relative}
 .ai-viz-split .ai-viz-b:first-child{border-radius:7px 0 0 7px}
 .ai-viz-split .ai-viz-b:first-child:last-child{border-radius:7px}
@@ -2121,6 +2122,15 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 .ai-viz-b.pg{border-color:#c4b5fd;color:#6d28d9}
 .ai-viz-b.pg:hover{background:#f5f3ff}
 .ai-viz-b.pg.dirty{background:#7c3aed;border-color:#7c3aed;color:#fff}
+/* ── v273 (2026-12-06) 그림 모델 'NotebookLM' — 스타일 11종 · 연결 상태 · 로그인/대체 단추 ── */
+.avk-r>small.nlm-st{color:#475569}
+.avk-r>small.nlm-st.ok{color:#047857}
+.avk-r>small.nlm-st.warn{color:#b45309}
+.nlm-act{display:inline-flex;align-items:center;height:20px;margin:2px 0 0 6px;padding:0 9px;border:1px solid #7c3aed;border-radius:10px;background:#7c3aed;color:#fff;font-size:10px;font-weight:800;cursor:pointer;vertical-align:middle;white-space:nowrap;font-family:inherit}
+.nlm-act:hover{filter:brightness(1.08)}
+.nlm-act.alt{background:#fff;color:#6d28d9}
+.ai-viz-ph .nlm-act,.ai-viz-note .nlm-act{margin-top:6px}
+.avk-r.nst .avk-b{padding:0 8px}
 .ai-pic-ver{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:#475569}
 .ai-pic-ver button{width:22px;height:22px;padding:0;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#475569;font-size:9.5px;cursor:pointer}
 .ai-pic-ver button:disabled{opacity:.4;cursor:default}
@@ -40477,16 +40487,61 @@ ${viz?'':`<RESULT>
   /* ── 그림 도식형: 설정·모델·비율 ── */
   const _PIC_PK='BTMVizPicPrefs', _PIC_OKK='BTMVizPicModelOk', _PIC_DBN='BTM_AiPicDB', _PIC_MAXREC=60, _PIC_MAXVER=6;
   const _PIC_DET={
-    s:{n:'간결하게',rule:'sections 3~4개, 섹션마다 points 0~1개(15자 안팎), numbers 최대 3개. 글은 최소로 줄이고 큰 그림 몇 개로 한눈에 보이게 설계하세요.',img:'Minimal and airy: a few large, bold illustrations, very little text (only the title, the headings and the few short lines given), plenty of white space, understandable at a glance.'},
-    n:{n:'표준',rule:'sections 4~6개, 섹션마다 points 1~2개(30자 안팎), numbers 최대 4개. 섹션마다 그림·아이콘 하나와 핵심 문장으로 설계하세요.',img:'Balanced: one clear illustration or icon group per section together with its short text, arranged in a clean grid or flow with a clear visual hierarchy and moderate white space.'},
-    d:{n:'상세하게',rule:'sections 6~8개, 섹션마다 points 2~4개(35자 안팎), numbers 최대 6개. visual 에 작은 도식(화살표·연결선·미니 차트·비교 그림)을 구체적으로 적어 촘촘하고 깊이 있게 설계하세요.',img:'Rich and detailed: dense but well organized, with small diagrams, labeled arrows and connectors, mini charts and an icon for every point, showing all of the given text and numbers.'}
+    s:{n:'간결하게',rule:'sections 3~4개, 섹션마다 points 0~1개(15자 안팎), numbers 최대 3개, table 은 쓰지 않거나 행 3개 이하. 글은 최소로 줄이고 큰 그림 몇 개로 한눈에 보이게 설계하세요.',img:'Minimal and airy: a few large, bold hero illustrations, very little text (only the title, the headings and the few short lines given), plenty of white space, understandable at a glance.'},
+    n:{n:'표준',rule:'sections 4~6개, 섹션마다 points 1~2개(30자 안팎), numbers 최대 4개, table 은 필요할 때 행 2~5개. 섹션마다 그림 하나와 핵심 문장으로 설계하세요.',img:'Balanced: one clear explanatory illustration (a scene, mechanism or icon group) per section beside its bold heading and short text, arranged in a clean flow of zones with a clear visual hierarchy and moderate white space.'},
+    d:{n:'상세하게',rule:'sections 6~8개, 섹션마다 points 2~4개(35자 안팎), numbers 최대 6개, table 은 필요할 때 행 3~6개. visual 에 작은 도식(단면·확대 원·화살표·연결선·미니 차트·비교 그림)을 구체적으로 적어 촘촘하고 깊이 있게 설계하세요.',img:'Rich and detailed: dense but well organized, with explanatory cutaways or magnified insets, labeled arrows and connectors, mini charts and an icon for every point, showing all of the given text and numbers.'}
   };
   const _PIC_MODELS={
     pro:{n:'Nano Banana Pro',ids:['gemini-3-pro-image','gemini-3-pro-image-preview'],c:{'1K':0.134,'2K':0.134,'4K':0.24},min:'2K'},
-    fast:{n:'Nano Banana 2.1',ids:['gemini-nano-banana-2.1','gemini-3.1-flash-image','gemini-3.1-flash-image-preview','gemini-2.5-flash-image'],c:{'1K':0.034,'2K':0.05,'4K':0.113},min:'1K'}
+    fast:{n:'Nano Banana 2.1',ids:['gemini-nano-banana-2.1','gemini-3.1-flash-image','gemini-3.1-flash-image-preview','gemini-2.5-flash-image'],c:{'1K':0.034,'2K':0.05,'4K':0.113},min:'1K'},
+    nlm:{n:'NotebookLM',ids:['notebooklm'],c:{'1K':0,'2K':0,'4K':0},min:'2K',nlm:true}   /* v273: Gemini 가 아니라 이 PC 의 로컬 서버(notebooklm-py)가 NotebookLM 인포그래픽 기능으로 그림 — 무료(구글 계정 사용 한도) */
   };
+  /* ═══ v273 (2026-12-06) 그림 모델 'NotebookLM' — NotebookLM 의 인포그래픽 기능으로 그림 ═══════════════════════════════════════
+     요청: "그림 도식을 NotebookLM 인포그래픽 기능에 바로 연결해 백그라운드에서 결과물을 만들어 가져오게 — NotebookLM 수준의 결과물" → 방법 A(직접 연결) 선택.
+     · 공식 API 에는 인포그래픽 기능이 없어 비공식 라이브러리 notebooklm-py 를 이 PC 의 로컬 서버(transcript_server.py)가 씀.
+       서버: POST /nlm-infographic(작업 시작) · GET /nlm-job(상태·완성 PNG) · POST /nlm-cancel · POST /nlm-login(이 PC 에 로그인 창 — 사용자가 직접 구글 로그인) · /ping 의 nlm{ok,ver,auth,login,msg}.
+     · 흐름: 그림 설계서 → 자료 글(_nlmSrcText) + 지시문(_nlmIns) → 서버가 임시 노트북에 자료를 넣고 인포그래픽 생성(방향·분량·스타일·한국어) → PNG → _picFit 으로 W×H → 기록(IndexedDB)은 Gemini 그림과 같음. 임시 노트북은 서버가 지움.
+     · 분량 간결/표준/상세 = NotebookLM concise/standard/detailed · 방향 = 고른 크기의 가로/세로/정사각 · 스타일 11종(_NLM_ST, 상자 설정 nst).
+     · 무료(구글 계정 사용 한도 — 계산량 기준, 5시간마다 회복·주간 한도 · v274 에서 '하루 약 3장' 안내를 바로잡음) · 한 장에 몇 분 · 그림 속 글은 NotebookLM 이 정함(출처 금지는 지시로만)
+       · Ultra 등급이 아니면 NotebookLM 워터마크 · NotebookLM 은 2026-07 'Gemini Notebook' 으로 이름이 바뀜.
+     · 실패하면 상자에 까닭 + [🔑 NotebookLM 로그인] 또는 [Nano Banana Pro 로 그리기](요금이 드니 자동으로 넘기지 않음). Gemini 그림과 줄(큐)을 따로 씀. */
+  /* ═══ v274 (2026-12-06) Nano Banana(Pro·2.1)도 NotebookLM 과 같은 '설계 지시 + 스타일'로 ═════════════════════════════════════
+     요청: "Nano Banana 두 모델을 실행할 때 그림에 주는 설계 지시와 NotebookLM 이 다듬어 둔 스타일을 NotebookLM 이 어떻게 하는지 세밀·정확하게 파악해 똑같이 적용"
+     파악한 것:
+     · NotebookLM 앱이 보내는 것은 사용자 요청 글(user_steering_prompt)·언어·비율(가로/세로/정사각)·스타일(웹은 + 분량 간결/표준/상세)뿐. 돌려받는 것은 제목과 그림 주소뿐이라
+       내부 지시문은 API 로 볼 수 없음 (notebooklm-py 에 든 안드로이드 proto: InfographicGenerationOptions · InfographicStyle STYLE_AUTO…STYLE_SCIENTIFIC(+숨은 STYLE_ACADEMIC),
+       '설명서' = 내부 이름 STORYBOARD, '클레이' = CLAYMATION).
+     · 1단계(계획 — Gemini): '시각 디자인·스토리텔링에 능한 세계 최고 수준의 교수 설계자'가 자료 전체를 읽고 → 제목 + 핵심 학습 목표 목록 → 목표마다 섹션(개념 설명 + 실제 적용).
+       그림 디자이너는 원자료를 못 보므로 내용을 빠짐없이, 수치·사실은 원문 그대로(요약·바꿔 쓰기 금지), 자료에 없는 정보 금지, 전문 강사의 어조, 마크다운.
+       사용자 요청 중 디자인 지시(스타일·배치·색)는 끝의 'Design Instructions' 로 따로 뺌. (宝玉 이 2025-11 공개 — 'User Steering Prompt' 라는 내부 이름이 proto 필드명과 같아 신빙성 높음)
+     · 2단계(그림 — Nano Banana Pro): 가로는 16:9 2K(2752×1536) — 견본 11장의 비율 1.792 로 확인. 2단계 지시문 원문은 공개되지 않음 →
+       같은 주제(오로라 형성)를 자동+10 스타일로 만든 NotebookLM 견본 11장을 직접 보고 공통 디자인 규칙(제목 '주제: 메시지' · 단계별 구역 · 섹션마다 설명 그림 + 굵은 소제목과 짧은 글 ·
+       수치는 색으로 구분한 표·범례·차트 · 화살표·흐름선)과 스타일별 그림체(_PIC_STY)를 정리.
+     적용: 설계서 규칙(_picRules)을 1단계 원칙에 맞추고(group·table 추가), Gemini 지시문(_picPrompt)을 2단계 구조로, 스타일 11종(_NLM_ST)을 세 모델 모두에. */
+  const _NLM_ST=[['auto','자동','내용에 맞는 그림체를 골라요 — 주제에 어울리는 배경의 꽉 찬 일러스트 장면 (NotebookLM 기본)'],['sketch-note','스케치 노트','흰 종이에 잉크 선 + 마커·색연필 색칠, 손글씨 라벨·손으로 그린 표 — 강의 노트 느낌'],['professional','프로페셔널','밝은 회색 바탕의 정밀한 기술 도해(단면·확대 원)와 지시선 — 깔끔한 보고서 느낌'],['bento-grid','벤토 그리드','어두운 바탕에 크기가 다른 둥근 카드 타일 + 수치 계기판 — 대시보드 느낌'],['editorial','에디토리얼','크림색 종이에 펜 선 + 수채화, 세리프 글씨 — 잡지 특집 기사 느낌'],['instructional','설명서','단계 띠 아래 같은 크기 패널(제목·그림·설명)이 차례로 — 단계별 안내서'],['bricks','브릭','모든 그림을 장난감 블록으로 쌓은 사진 같은 입체 — 큰 숫자 강조'],['clay','클레이','점토로 빚은 입체(손자국 질감) + 점토 명판·액자 카드 — 따뜻하고 친근'],['anime','애니','빛나는 애니메이션 장면 + 안내 캐릭터 + 미래형 HUD 패널'],['kawaii','카와이','파스텔 배경, 사물마다 귀여운 얼굴, 알약 모양 라벨 — 아기자기'],['scientific','과학','미색 종이에 평면 기하 도형·도식·차트·표 — 교과서·논문 도해']];
+  const _PIC_STY={   /* v274: 스타일별 그림체 지시(Gemini 용, 영어) — NotebookLM 견본(같은 주제 · 자동+10 스타일)을 보고 정리. 키는 _NLM_ST 와 같음 */
+    auto:'Pick the look that best suits the topic, as NotebookLM does by default: a rich, full-canvas illustrated scene in polished semi-realistic vector illustration with soft gradients, gentle glow and depth, on a backdrop that matches the subject (for example a deep starry night for space, a bright clean studio backdrop for business or economics); a large bold sans-serif title (white on dark, near-black on light); section texts placed as annotations beside their illustrations without heavy boxes; data as a slim color-coded legend, bar list or small table; a harmonious palette taken from the subject itself.',
+    'sketch-note':'Hand-drawn sketchnote (graphic-recording) look on clean off-white paper: black fine-liner ink outlines with loose marker and colored-pencil fill (warm yellow, sky blue, leaf green, violet and coral accents), visible hatching strokes and a slightly wobbly hand. Friendly doodle illustrations (main objects may get simple smiley faces), hand-drawn arrows, swooshes, dotted paths, little stars and bursts; tables are hand-ruled with a highlighter swipe behind the header row and small color squiggles as legend swatches. Title in a bold, clean black sans-serif at the top center; labels in bold hand-lettered capitals and body text in a neat handwriting-style marker font. Airy, organic arrangement with lots of white space and no hard boxes.',
+    professional:'Clean professional, corporate-report look on a light grey-white background: precise semi-realistic technical illustrations (cutaways, cross-sections, layered blocks, magnified circular insets) with thin dark leader lines running from each label to the exact part it explains. Restrained palette of greys and deep navy with only a few purposeful accent colors taken from the subject. Title large, bold, black sans-serif centered at the top; group headers with thin horizontal brackets spanning their zone; headings bold dark grey, body text regular dark grey. Data in a neat table or legend with pale tinted rows. Generous white space; no playful elements and no characters.',
+    'bento-grid':'Bento-grid dashboard look: a dark navy-charcoal background holding a modular grid of rounded-rectangle tiles of different sizes (wide, tall and small) with even gutters; tiles have a slightly lighter translucent fill and a thin subtle border. Each tile holds a bold white heading, light-grey body text and a glossy, softly glowing 3D-style illustration or icon. Key figures get their own compact KPI tiles with colored glowing outlines, an icon and a gauge or meter graphic. Title in bold white sans-serif centered at the top. Modern, tidy and high-tech.',
+    editorial:'Editorial magazine-feature look: pen-and-ink line illustration with rich watercolor washes on warm cream textured paper, framed by a thin hand-drawn double-line border. Elegant serif typography throughout: the title in a classic serif with its second half in italics, a short serif intro line under the title, serif headings and centered serif body text placed in calm areas of the painted scene. Data in a refined ruled table with watercolor-tinted rows and small ink icons. Sophisticated and artistic, like an illustrated spread in a science or culture magazine.',
+    instructional:'Instructional storyboard, step-by-step guide look on a clean white background: full-width rounded group banners (the first dark slate with white text, the next light lavender with dark text) and under each banner a row of 3 to 4 equal rounded-rectangle panels. Every panel has a light grey-blue header strip with a bold title, an illustration area (a clear semi-realistic vector scene with arrows, small labels and scale marks that show exactly that step) and a short centered caption below. Reads left to right, top to bottom like a manual; equal panel sizes and gutters.',
+    bricks:'Toy construction-brick look: every illustration is a photorealistic build made of glossy plastic studded bricks (objects assembled from colored bricks, small loose bricks and studs as particles, translucent glowing bricks for light, plates and tiles for flat parts), with no brand names or logos. Clean light-grey studio background with soft shadows, like a product photo of a brick model. Title in bold black sans-serif at the top left; annotations in black sans-serif (bold heading plus regular text) placed around the builds; key numbers as big bold callouts next to a small brick. Playful but clean.',
+    clay:'Claymation, plasticine look: every element is hand-modeled clay with soft rounded forms, fingerprint texture and soft studio lighting with gentle shadows; main objects may get simple cute faces. A backdrop that suits the topic (for example dark navy with little clay stars, or a soft solid color). The title sits on a cream clay plaque with embossed edges; content is arranged in rounded clay-framed cards (cream clay borders) with a clay label plate under each image holding a bold heading and short text; data as stacked colored clay blocks with labels. Warm, tactile and friendly.',
+    anime:'Vibrant cinematic anime look: dramatic full-scene artwork with glowing light, energy streaks, sparkles and lens flares, saturated colors and a deep sky or night backdrop suited to the topic, plus one expressive original anime guide character (not an existing character) presenting the content with a holographic screen in a corner. Text panels are futuristic semi-transparent dark HUD frames with glowing cyan borders; data shown as glowing colored pill labels in a HUD-style table. Title in a large glowing gradient display font (pink to cyan to violet) at the top; annotation headings in bright yellow, body text white with thin leader lines.',
+    kawaii:'Super-cute kawaii look: a soft pastel gradient background (mint, baby blue, lavender, pink) with fluffy clouds, sparkles, tiny stars, hearts, music notes and ribbons. Every object is chubby and rounded with a cute face (dot eyes, blush cheeks, small smile). Section headings sit in rounded pill-shaped label stickers (cream or pastel fill with a thin brown outline); text in soft dark brown in a rounded friendly font; the title in a bold rounded font, dark brown, at the top left. Pastel rainbow paths and ribbons connect the parts. No harsh shadows and no dark colors.',
+    scientific:'Scientific textbook, research-poster look on warm off-white paper: flat geometric illustration (low-poly facets, clean vector shapes) in a muted academic palette of navy, steel blue, slate grey and desaturated green, red and indigo with one warm accent. Precise schematic diagrams: labeled hexagons or circles, arrows, wave lines, concentric arcs and small charts (a bar chart with a trend line). Title in bold black sans-serif aligned left with a thin full-width rule under it; group headers in bold capitals; bullet points with bold lead-ins; data in a ruled table with a header row and color-coded cells.'
+  };
+  const _PIC_ORI_LAY={   /* v274: 방향별 배치 (NotebookLM 견본의 구도) */
+    l:'Landscape layout read left to right: a title band across the top, then the zones side by side or in two rows (for example the first group on the left or top row and the next on the right or bottom row) with large hero illustrations, and the table or legend in a lower or right-hand zone.',
+    p:'Portrait layout read top to bottom: the title at the top, then the zones stacked as horizontal bands (illustration and text alternating left and right), the table or legend near the end and the bottom line at the very bottom.',
+    s:'Square layout, compact: the title at the top, then a central hero illustration with the sections arranged around it or a 2x2 grid of zones, with very short text.'
+  };
+  const _NLM_STG={queued:'앞 그림이 끝나기를 기다리는 중',start:'NotebookLM 에 연결하는 중',notebook:'임시 노트북을 만드는 중',source:'자료를 넣는 중',generate:'NotebookLM 이 그리는 중',download:'완성된 그림을 받는 중',cleanup:'마무리하는 중'};
+  const _nlmSrv=()=>String(localStorage.getItem('BTMOpenAILocalServer')||'http://localhost:15050').replace(/\/+$/,'');
+  let _nlmCapC={t:0,v:null,p:null}, _nlmLg=0, _nlmQ=Promise.resolve();
   const _PIC_RATIOS=[['1:1',1],['2:3',2/3],['3:2',3/2],['3:4',3/4],['4:3',4/3],['4:5',4/5],['5:4',5/4],['9:16',9/16],['16:9',16/9],['21:9',21/9]];
-  function _picNormOpt(p){ p=p||{}; return {det:_PIC_DET[p.det]?p.det:'n',sz:_szOk(p.sz,'pic')?p.sz:'auto',model:_PIC_MODELS[p.model]?p.model:'pro'}; }
+  function _picNormOpt(p){ p=p||{}; return {det:_PIC_DET[p.det]?p.det:'n',sz:_szOk(p.sz,'pic')?p.sz:'auto',model:_PIC_MODELS[p.model]?p.model:'pro',nst:_NLM_ST.some(x=>x[0]===p.nst)?p.nst:'auto'}; }
   function _picPrefs(){ let p={}; try{ p=JSON.parse(localStorage.getItem(_PIC_PK)||'{}')||{}; }catch(e){} return Object.assign({kind:p.kind==='pic'?'pic':'spec'},_picNormOpt(p)); }
   function _picSavePrefs(patch){ const p=Object.assign(_picPrefs(),patch); try{ localStorage.setItem(_PIC_PK,JSON.stringify(p)); }catch(e){} return p; }
   function _picRatio(W,H){ const r=W/H; let best=_PIC_RATIOS[0], bd=1e9; _PIC_RATIOS.forEach(x=>{ const d=Math.abs(Math.log(r/x[1])); if(d<bd){ bd=d; best=x; } }); return best; }
@@ -40502,18 +40557,19 @@ ${viz?'':`<RESULT>
   }
   function _picUsd(c){ return '$'+(c>=0.1?c.toFixed(2):c.toFixed(3).replace(/0$/,'')); }
   function _picMName(id){ for(const k in _PIC_MODELS){ if(_PIC_MODELS[k].ids.indexOf(id)>=0) return _PIC_MODELS[k].n; } return String(id||''); }
-  function _picKindBtns(fn,cls){ const k=_picPrefs().kind; return [['spec','📊 표·텍스트','표·카드·차트로 정리한 인포그래픽 (지금까지의 방식 · 무료 · 바로 그려짐)'],['pic','🖼 그림 도식','아이콘·일러스트·화살표 도식으로 그린 그림 인포그래픽 — Gemini 이미지 모델(나노바나나)이 그려요 (유료)']].map(([v,lb,tt])=>'<button type="button" class="'+(cls?cls+' ':'')+'mobile-keep'+(v===k?' on':'')+'" data-v="'+v+'" title="'+_ahEsc(tt)+'" aria-pressed="'+(v===k)+'" onclick="'+fn+'">'+lb+'</button>').join(''); }
+  function _picKindBtns(fn,cls){ const k=_picPrefs().kind; return [['spec','📊 표·텍스트','표·카드·차트로 정리한 인포그래픽 (지금까지의 방식 · 무료 · 바로 그려짐)'],['pic','🖼 그림 도식','아이콘·일러스트·화살표 도식으로 그린 그림 인포그래픽 — NotebookLM 과 같은 설계 방식·스타일로 Gemini 이미지 모델(나노바나나 · 유료) 또는 NotebookLM(무료 · 사용 한도)이 그려요']].map(([v,lb,tt])=>'<button type="button" class="'+(cls?cls+' ':'')+'mobile-keep'+(v===k?' on':'')+'" data-v="'+v+'" title="'+_ahEsc(tt)+'" aria-pressed="'+(v===k)+'" onclick="'+fn+'">'+lb+'</button>').join(''); }
   function _picPanelHtml(){   /* 🎨 패널: 제작 방식 · (그림이면) 그림 분량 · 그림 모델 · 방향·크기 */
     const P=_picPrefs(), pic=P.kind==='pic', V=_vizPrefs();
     let hasKey=false; try{ hasKey=!!localStorage.getItem(AK_GM); }catch(e){}
     const seg=(items,cur,k)=>items.map(([v,lb,tt])=>'<button type="button" class="avk-b mobile-keep'+(v===cur?' on':'')+'" data-v="'+v+'" title="'+_ahEsc(tt)+'" aria-pressed="'+(v===cur)+'" onclick="_picPanel(\''+k+'\',this.dataset.v)">'+lb+'</button>').join('');
-    const pl=pic?_picPlan(null,P):null;
+    const pl=pic?_picPlan(null,P):null, nlm=pic&&P.model==='nlm';
     let h='<div class="avk-r"><span class="lb">제작 방식</span>'+_picKindBtns("_picPanel('kind',this.dataset.v)",'avk-b')
-      +'<small>'+(pic?'AI 가 그림 설계서를 쓰면 Gemini 이미지 모델이 한 장의 그림으로 그려요 — 장당 약 '+_picUsd(pl.cost)+' (Google 요금 기준 · 바뀔 수 있음)':'표·카드·차트로 그려 바로 고칠 수 있어요 (무료)')+'</small></div>';
+      +'<small>'+(pic?(nlm?'AI 가 그림 설계서를 쓰면 NotebookLM 이 인포그래픽 한 장으로 그려요 — 구글 계정으로 무료(사용 한도 안에서) · 한 장에 몇 분':'AI 가 NotebookLM 과 같은 방식으로 그림 설계서를 쓰면 Gemini 이미지 모델이 고른 스타일로 한 장에 그려요 — 장당 약 '+_picUsd(pl.cost)+' (Google 요금 기준 · 바뀔 수 있음)'):'표·카드·차트로 그려 바로 고칠 수 있어요 (무료)')+'</small></div>';
     if(pic){
       h+='<div class="avk-r"><span class="lb">그림 분량</span>'+seg([['s','간결하게','큰 그림 몇 개 + 짧은 글 — 한눈에 보이게'],['n','표준','섹션마다 그림·아이콘 하나 + 핵심 문장'],['d','상세하게','작은 도식·화살표·수치까지 촘촘하고 깊이 있게']],P.det,'det')+'<small>그림으로 표현하는 양과 깊이</small></div>';
-      h+='<div class="avk-r"><span class="lb">그림 모델</span>'+seg([['pro','Nano Banana Pro','글자·도식 표현이 가장 정확 — 장당 약 $0.13 (4K $0.24)'],['fast','Nano Banana 2.1','빠르고 저렴 — 장당 약 $0.03~0.11']],P.model,'model')
-        +(hasKey?'<small>Gemini API 키로 그려요</small>':'<small class="warn">⚠ Gemini API 키가 없어요 — 관리 메뉴 › 🧩 AI 공급자에서 넣어 주세요 (결제를 켠 키여야 그림이 만들어져요)</small>')+'</div>';
+      h+='<div class="avk-r"><span class="lb">그림 모델</span>'+seg([['pro','Nano Banana Pro','글자·도식 표현이 가장 정확 — NotebookLM 인포그래픽도 이 모델로 그려요 · 장당 약 $0.13 (4K $0.24)'],['fast','Nano Banana 2.1','빠르고 저렴 — 장당 약 $0.03~0.11'],['nlm','NotebookLM','NotebookLM(2026-07 부터 이름 Gemini Notebook) 인포그래픽 기능으로 그려요 — 무료(구글 계정 사용 한도: 5시간마다 회복·주간 한도) · 한 장에 몇 분 · 이 PC 의 로컬 서버가 연결해요']],P.model,'model')
+        +(nlm?'<small class="nlm-st" data-nlm-st>NotebookLM 연결 확인 중…</small>':hasKey?'<small>Gemini API 키로 그려요</small>':'<small class="warn">⚠ Gemini API 키가 없어요 — 관리 메뉴 › 🧩 AI 공급자에서 넣어 주세요 (결제를 켠 키여야 그림이 만들어져요)</small>')+'</div>';
+      h+='<div class="avk-r nst"><span class="lb">그림 스타일</span>'+seg(_NLM_ST,P.nst,'nst')+'<small>NotebookLM 스타일 10종 + 자동 — '+(nlm?'NotebookLM 에 그대로 전해요':'Nano Banana 에도 NotebookLM 과 같은 그림체 지시로 그려요')+'</small></div>';   /* v273 · v274: 세 모델 모두 */
     }
     h+='<div class="avk-r avk-szr"><span class="lb">방향·크기</span>'+_szHtml(pic?P.sz:V.sz,pic?'pic':'spec',P.det,"_picPanel('szo',this.dataset.v)","_picPanel('sz',this.dataset.v)","_picPanel('szc',this)",'')+'</div>';
     return h;
@@ -40523,6 +40579,7 @@ ${viz?'':`<RESULT>
     if(k==='kind') _picSavePrefs({kind:v==='pic'?'pic':'spec'});
     else if(k==='det'){ if(_PIC_DET[v]) _picSavePrefs({det:v}); }
     else if(k==='model'){ if(_PIC_MODELS[v]) _picSavePrefs({model:v}); }
+    else if(k==='nst'){ if(_NLM_ST.some(x=>x[0]===v)) _picSavePrefs({nst:v}); }   /* v273 */
     else if(k==='sz'||k==='szo'||k==='szc'){
       let s=v;
       if(k==='szo') s=(v==='auto')?'auto':_szRec(v,kind,P.det);
@@ -40546,8 +40603,18 @@ ${viz?'':`2) 그다음 그림에 담을 내용을 '텍스트로 정리'해 위 [
 `}${viz?2:3}) 그다음 <INFOGRAPHIC> 와 </INFOGRAPHIC> 사이에 JSON 하나만 씁니다(코드펜스 \`\`\`·주석 금지, 큰따옴표만 사용). 반드시 "kind":"picture" 를 넣으세요. 여러 장이면 장마다 태그를 따로 씁니다(최대 ${_VIZ_MAX}장 — 그림은 장마다 요금이 드니 사용자가 여러 장을 요청했을 때만).
 ${viz?'이번 요청은 그림 인포그래픽만 필요합니다. <RESULT> 는 쓰지 마세요 — 본문의 ‘텍스트’는 이번 요청으로 바뀌지 않습니다.':'요청이 [텍스트]와 [인포그래픽] 두 부분으로 나뉘어 있으면 [텍스트]의 지시는 <RESULT> 글에, [인포그래픽]의 지시(유형·구성)는 그림 설계서에 적용하세요. 두 결과의 핵심 내용과 수치는 서로 어긋나지 않게 하세요.'}
 
+[설계 원칙 — NotebookLM 인포그래픽과 같은 방식]
+당신은 시각 디자인과 스토리텔링에 능한 세계 최고 수준의 교수 설계자(instructional designer)입니다. 그림을 그릴 디자이너는 원자료를 보지 못하고 이 설계서만 봅니다 — 설계서만으로 내용이 빠짐없이 전달되게 쓰세요.
+① 자료 전체를 읽고 ② 제목과 핵심 학습 목표(읽는 사람이 꼭 가져갈 요점)를 정한 뒤 ③ 목표마다 섹션 하나 — '무엇이 일어났나·무엇인가(개념·사실)'와 '그래서 무엇을 보면 되나(의미·적용)'를 함께 담습니다.
+- 자료의 수치·이름·단위·날짜는 원문 그대로 옮깁니다(반올림·요약·바꿔 쓰기 금지). 자료에 없는 정보는 넣지 않습니다.
+- title 은 '핵심 주제: 메시지를 담은 한 구절' 꼴로 씁니다 (예: '미국 증시: 금리 인하 기대가 이끈 기술주 랠리').
+- 흐름·과정·원인→결과면 섹션마다 "group"(예: "1단계: 기대 형성")을 붙여 2~3개 단계로 묶습니다 — 그림에서 단계별 구역이 됩니다. 묶을 흐름이 없으면 group 은 쓰지 않습니다.
+- 비교·분류처럼 칸으로 나뉘는 자료(지수별 등락·업종별 수익률 등)가 있으면 "table"(열 2~4개·행 2~6개)로 — 색으로 구분한 표·범례로 그려집니다. 없으면 쓰지 않습니다.
+- 어조는 전문 강사처럼 정확하고 명료하게, 친절하게.
+- layout·style·palette 는 '디자인 지시'입니다 — 사용자가 말한 배치·그림체·색 요청이 있으면 여기에 담습니다. 앱에서 그림 스타일(스케치 노트·벤토 그리드 등)을 고르면 style·palette 대신 그 스타일로 그립니다.
+
 [그림 설계서 형식]
-{"kind":"picture","title":"제목(25자 안팎)","subtitle":"부제(선택)",${ori?'':'"orient":"landscape|portrait|square",'}"layout":"전체 구도 1~2문장 (예: 가운데 큰 원형 허브에서 여섯 갈래가 뻗는 구조 / 왼쪽에서 오른쪽으로 3단계 흐름 / 위아래 대비 두 구역)","style":"그림체 (예: 깔끔한 플랫 일러스트, 부드러운 파스텔, 둥근 아이콘)","palette":"주요 색 2~3개(선택)","numbers":[{"label":"지표 이름","value":"수치"}],"sections":[{"head":"섹션 제목","points":["그림 안에 적을 짧은 문장"],"visual":"이 섹션을 표현할 그림·아이콘·도식 묘사"}],"footer":"맺음 한 줄(선택)"}
+{"kind":"picture","title":"핵심 주제: 메시지(30자 안팎)","subtitle":"부제(선택)",${ori?'':'"orient":"landscape|portrait|square",'}"layout":"전체 구도 1~2문장 (예: 왼쪽에서 오른쪽으로 2단계 흐름 / 가운데 큰 원형 허브에서 여섯 갈래가 뻗는 구조 / 위아래 대비 두 구역)","style":"그림체 (예: 깔끔한 플랫 일러스트, 부드러운 파스텔, 둥근 아이콘)","palette":"주요 색 2~3개(선택)","numbers":[{"label":"지표 이름","value":"수치"}],"sections":[{"group":"단계 이름(선택)","head":"섹션 제목","points":["그림 안에 적을 짧은 문장"],"visual":"이 섹션을 표현할 그림·아이콘·도식 묘사"}],"table":{"title":"표 제목(선택)","columns":["열 이름"],"rows":[["칸 값"]]},"footer":"맺음 한 줄(선택)"}
 
 [분량 — 사용자가 고른 ‘${D.n}’]
 ${D.rule}
@@ -40556,7 +40623,7 @@ ${D.rule}
 ${ori?('이번 그림은 '+_SZ_ONM[ori]+'형 '+z.W+'×'+z.H+'px 한 장입니다. layout 을 이 비율에 맞게 설계하세요("orient" 는 쓰지 않아도 됩니다).'):'"orient" 에 내용에 맞는 방향을 추천하세요 — "landscape"(가로: 단계·흐름·타임라인·좌우 비교·허브형), "portrait"(세로: 위에서 아래로 읽는 요약·목록·체크리스트, 섹션이 많을 때), "square"(정사각: 핵심 하나·짧은 카드). 확신이 없으면 "landscape".'}
 
 [작성 원칙]
-- 그림 안의 글자는 title·subtitle·numbers·sections 의 head·points·footer 에 적은 그대로 그려집니다. 글은 짧고 완결된 표현으로(말줄임표로 끊지 않기), 기본 언어는 한국어(자료가 영어면 용어는 원문 병기). 이모지는 쓰지 마세요(아이콘은 그림이 그립니다).
+- 그림 안의 글자는 title·subtitle·numbers·sections 의 group·head·points·table·footer 에 적은 그대로 그려집니다. 글은 짧고 완결된 표현으로(말줄임표로 끊지 않기), 기본 언어는 한국어(자료가 영어면 용어는 원문 병기). 이모지는 쓰지 마세요(아이콘은 그림이 그립니다).
 - visual 은 그림으로만 표현할 내용(사람·사물·아이콘·화살표·도형·배치)의 묘사이며 그림 안의 글자로 들어가지 않습니다. 실존 인물의 얼굴·상표 로고를 그리라고 하지 마세요.
 - 숫자는 [현재 참고 자료]·사용자 입력·웹 조회 데이터에 실제로 있는 것만 쓰세요. 없는 수치를 지어내지 말고, 추정치에는 '(추정)'을 붙이세요.
 - 출처는 어떤 형태로도 넣지 마세요. '출처:'·'자료:'·'Source:'·괄호 속 출처·링크 주소·'제공된 자료 기준' 같은 문구를 설계서 어디에도 쓰지 않습니다. 앞의 분석 글과 <RESULT> 에도 출처 표기는 쓰지 않습니다. 이 앱은 출처를 표기하지 않는 설정이며, 요청이 있어도 마찬가지입니다.
@@ -40564,15 +40631,15 @@ ${ori?('이번 그림은 '+_SZ_ONM[ori]+'형 '+z.W+'×'+z.H+'px 한 장입니다
 - 인포그래픽을 요청하지 않은 질문에는 이 형식을 쓰지 말고 평소처럼 답하세요.
 
 [출력 예시 — 형식만 참고하고, 내용·수치는 반드시 이번 자료에서 가져오세요]
-핵심은 금리 인하 기대와 기술주 주도입니다. 가운데 지수 허브에서 요인 두 갈래가 뻗고 아래에 체크포인트 띠를 두는 구도로 설계했어요.
+핵심은 금리 인하 기대와 기술주 주도입니다. 왼쪽 '기대 형성'에서 오른쪽 '시장 반응'으로 흐르는 두 단계 구도에, 아래에 지수 표를 두었어요.
 
 ${viz?'':`<RESULT>
-· 금리 인하 기대 속 기술주 주도 상승 — S&P 500 5,412(+1.2%)
+· 금리 인하 기대 속 기술주 주도 상승 — S&P 500 5,412(+1.2%), 나스닥 +1.8%
 · 체크포인트: FOMC 의사록 공개 전 변동성 유의
 </RESULT>
 
 `}<INFOGRAPHIC>
-{"kind":"picture","title":"이번 주 미국 증시",${ori?'':'"orient":"landscape",'}"layout":"가운데 지수 허브에서 두 갈래 요인이 뻗고 아래에 체크포인트 띠","style":"깔끔한 플랫 일러스트, 남색과 하늘색","numbers":[{"label":"S&P 500","value":"5,412 (+1.2%)"}],"sections":[{"head":"금리 인하 기대","points":["CPI 둔화로 인하 기대 확산"],"visual":"내려가는 화살표와 은행 건물 아이콘"},{"head":"기술주 주도","points":["반도체·AI 주가 상승 견인"],"visual":"반도체 칩과 올라가는 그래프"}],"footer":"FOMC 의사록 공개 전 변동성 유의"}
+{"kind":"picture","title":"미국 증시: 금리 인하 기대가 이끈 기술주 랠리",${ori?'':'"orient":"landscape",'}"layout":"왼쪽 1단계(기대 형성)에서 오른쪽 2단계(시장 반응)로 흐르고 아래에 지수 표","style":"깔끔한 플랫 일러스트, 남색과 하늘색","numbers":[{"label":"S&P 500","value":"5,412 (+1.2%)"}],"sections":[{"group":"1단계: 기대 형성","head":"금리 인하 기대","points":["CPI 둔화로 인하 기대 확산"],"visual":"내려가는 화살표와 은행 건물 아이콘"},{"group":"2단계: 시장 반응","head":"기술주 주도","points":["반도체·AI 주가 상승 견인"],"visual":"반도체 칩과 올라가는 그래프"}],"table":{"columns":["지수","등락"],"rows":[["S&P 500","+1.2%"],["나스닥","+1.8%"]]},"footer":"FOMC 의사록 공개 전 변동성 유의"}
 </INFOGRAPHIC>`;
   }
   const _PIC_SRC=/^\s*[\(\[]?\s*(?:출처|자료\s*출처|자료|참고\s*자료|source|sources|references?)\s*[:：]/i;
@@ -40584,14 +40651,21 @@ ${viz?'':`<RESULT>
       if(!s||typeof s!=='object') return null;
       const raw=Array.isArray(s.points)?s.points:(Array.isArray(s.items)?s.items:(s.text?[s.text]:[]));
       const pts=raw.map(p=>S(typeof p==='string'?p:(p&&(p.text||p.head||p.label)),140)).filter(Boolean).slice(0,6);
-      return {head:S(s.head||s.title||s.heading||s.name,60),points:pts,visual:S(s.visual||s.illustration||s.image||s.icon,220)};
+      return {group:S(s.group||s.phase||s.stage,40),head:S(s.head||s.title||s.heading||s.name,60),points:pts,visual:S(s.visual||s.illustration||s.image||s.icon,220)};   /* v274: group = 단계 묶음 */
     }).filter(s=>s&&(s.head||s.points.length));
     const nums=(Array.isArray(o.numbers)?o.numbers:arr(o.stats)).slice(0,8).map(n=>(n&&typeof n==='object')?{label:S(n.label||n.name,40),value:S(n.value!=null?n.value:n.v,40)}:(typeof n==='string'?{label:'',value:S(n,40)}:null)).filter(n=>n&&n.value);
     const title=S(o.title||o.headline,80);
     if(!title&&!secs.length) throw new Error('그릴 내용(sections)이 없어요');
     const ot=String(o.orient||o.orientation||'').trim().toLowerCase();
     const orient=/^(portrait|vertical|tall|세로|세로형)$/.test(ot)?'portrait':(/^(landscape|horizontal|wide|가로|가로형)$/.test(ot)?'landscape':(/^(square|정사각|정사각형)$/.test(ot)?'square':''));
-    return {kind:'picture',title:title||'그림 인포그래픽',subtitle:S(o.subtitle,140),orient,layout:S(o.layout||o.composition,400),style:S(o.style||o.art_style||o.artStyle,200),palette:S(o.palette||o.colors,120),numbers:nums,sections:secs,footer:S(o.footer||o.conclusion||o.closing,140)};
+    return {kind:'picture',title:title||'그림 인포그래픽',subtitle:S(o.subtitle,140),orient,layout:S(o.layout||o.composition,400),style:S(o.style||o.art_style||o.artStyle,200),palette:S(o.palette||o.colors,120),numbers:nums,sections:secs,table:_picTable(o.table||o.tbl,S),footer:S(o.footer||o.conclusion||o.closing,140)};
+  }
+  function _picTable(t,S){   /* v274: 설계서의 표 → {title, cols(≤5), rows(≤8 × ≤5)} 또는 null — 칸마다 출처 줄은 버림 */
+    if(!t||typeof t!=='object'||Array.isArray(t)) return null;
+    const C=v=>S(v,40), hd=Array.isArray(t.columns)?t.columns:(Array.isArray(t.cols)?t.cols:(Array.isArray(t.header)?t.header:[]));
+    const cols=hd.slice(0,5).map(C), rows=(Array.isArray(t.rows)?t.rows:[]).slice(0,8).map(r=>Array.isArray(r)?r.slice(0,5).map(C):null).filter(r=>r&&r.some(Boolean));
+    if(!rows.length) return null;
+    return {title:S(t.title,60),cols:cols.some(Boolean)?cols:[],rows};
   }
   function _picTry(v){   /* 이 <INFOGRAPHIC> 이 그림 설계서("kind":"picture")면 {br} 또는 {err}, 아니면 null(표·텍스트 명세) */
     const body=String((v&&v.body)||'');
@@ -40601,22 +40675,37 @@ ${viz?'':`<RESULT>
     try{ return {br:_picNorm(o)}; }catch(e){ return {err:(e&&e.message)||String(e)}; }
   }
   function _picSrcOf(br){ return '<INFOGRAPHIC>\n'+JSON.stringify(br,(k,x)=>(x===''||x==null||(Array.isArray(x)&&!x.length&&k!=='sections'))?undefined:x)+'\n</INFOGRAPHIC>'; }
-  function _picPrompt(b,o){   /* 설계서 → 이미지 모델에 보낼 지시문(영어 지시 + 그림에 들어갈 글은 설계서 그대로) */
-    const D=_PIC_DET[o.det]||_PIC_DET.n, ori=_szOri({W:o.W,H:o.H});
-    const ko=/[가-힣]/.test(b.title+' '+b.sections.map(s=>s.head+' '+s.points.join(' ')).join(' '));
+  function _picPrompt(b,o){   /* 설계서 → 이미지 모델에 보낼 지시문 — v274: NotebookLM 2단계 구조(역할 · 디자인 원칙 · 캔버스 · 분량 · 스타일 · 디자인 지시 · 글 규칙 · 내용). 그림에 들어갈 글은 설계서 그대로 */
+    const D=_PIC_DET[o.det]||_PIC_DET.n, ori=_szOri({W:o.W,H:o.H}), st=_PIC_STY[o.nst]?o.nst:'auto', secs=b.sections||[], tb=b.table||null;
+    const groups=secs.some(s=>s.group);
+    const ko=/[가-힣]/.test(b.title+' '+secs.map(s=>(s.group||'')+' '+s.head+' '+s.points.join(' ')).join(' ')+(tb?' '+tb.cols.join(' ')+' '+tb.rows.map(r=>r.join(' ')).join(' '):''));
     const q=s=>'“'+String(s).replace(/[“”"]/g,'\'')+'”';
     const L=[];
-    L.push('Create ONE complete, polished infographic image: an illustrated, diagram-style visual explainer (like a professional explainer poster or a textbook diagram made by a skilled designer). Explain the content with illustrations, icons, arrows, connectors and visual groupings — not a photo, not a plain text slide, not a spreadsheet table.');
-    L.push('Canvas: '+(ori==='l'?'landscape':(ori==='p'?'portrait':'square'))+', aspect ratio '+o.ratio+' (final size '+o.W+'x'+o.H+' px). Fill the whole canvas in a balanced way and keep every element and all text fully inside the frame with comfortable margins.');
-    L.push('Visual style: '+(b.style||'clean modern flat vector illustration with soft shading, rounded shapes, a consistent friendly icon set, light background with soft pastel color panels')+'.'+(b.palette?' Main colors: '+b.palette+'.':''));
-    L.push('Composition: '+(b.layout||(ori==='l'?'title band at the top, then illustrated panels arranged from left to right and connected by arrows':(ori==='p'?'title at the top, then illustrated sections flowing from top to bottom':'title at the top, a central illustration with the sections arranged around it')))+'.');
+    L.push('You are a world-class information designer and illustrator. Create ONE complete, polished infographic image from the INFOGRAPHIC CONTENT below: a single engaging visual summary, like the infographics NotebookLM makes, that explains the main points, visualizes the data and pictures the relationships between the concepts. It is an illustrated, diagram-style explainer, not a photo, not a plain text slide and not a spreadsheet.');
+    L.push('Design principles:');
+    L.push('- Tell it as a visual story: one big title at the top, then clearly separated zones that follow the content order'+(groups?' (one zone per group, in order, each under its group header)':'')+', linked by arrows, paths or flowing lines wherever there is a sequence or a cause and effect.');
+    L.push('- Give every section its own explanatory illustration (a mechanism, cutaway, magnified inset, simple diagram, scene or icon group) right next to its heading and text. The pictures carry the meaning; the text stays short.');
+    L.push('- Show each section as a bold short heading followed by its text lines, set close to its illustration (as an annotation with a thin leader line or inside a card, as the style suggests).');
+    if(b.numbers.length||tb) L.push('- Turn the '+(b.numbers.length&&tb?'key figures and the table':(tb?'table':'key figures'))+' into compact visuals: big-number callouts, a clean color-coded table or legend, a small bar or gauge chart.');
+    L.push('- Clear hierarchy: title largest, '+(groups?'group headers next, ':'')+'section headings bold, body text regular; consistent alignment and spacing, comfortable margins, nothing cut off at the edges and no large empty areas.');
+    L.push('Canvas: '+(ori==='l'?'landscape':(ori==='p'?'portrait':'square'))+', aspect ratio '+o.ratio+' (final size '+o.W+'x'+o.H+' px). '+_PIC_ORI_LAY[ori]+' Fill the whole canvas in a balanced way and keep every element and all text fully inside the frame.');
     L.push('Amount of detail: '+D.img);
-    L.push('Text rules: every piece of text in the image must be '+(ko?'Korean (Hangul)':'in the same language as quoted')+' and copied EXACTLY as quoted below — same characters, spelling, numbers and units; do not translate, paraphrase, abbreviate or add any other words. Render all text crisp, correctly spelled and highly legible in a clean sans-serif font with a clear hierarchy (title largest, headings bold). Do not draw these instructions, labels such as "Title" or "Section", or quotation marks as text. No watermark, no logo, no URL, no QR code, no page number, and absolutely no source, citation or reference line anywhere.');
+    L.push('Visual style ('+(st==='auto'?'auto':st)+'): '+_PIC_STY[st]);
+    if(st==='auto'&&(b.style||b.palette)) L.push('Art direction from the design brief (follow it within the look above): '+[b.style,b.palette?'main colors '+b.palette:''].filter(Boolean).join('; ')+'.');
+    if(b.layout) L.push('Layout from the design brief (adapt it to the canvas and the style): '+b.layout+'.');
+    L.push('Text rules: every piece of text in the image must be '+(ko?'Korean (Hangul)':'in the same language as quoted')+' and copied EXACTLY as quoted below — same characters, spelling, numbers and units; do not translate, paraphrase, abbreviate or add any other words. Render all text crisp, correctly spelled and highly legible with a clear hierarchy (title largest, headings bold), in the typefaces the visual style describes'+(st==='auto'?' (a clean sans-serif)':'')+'. Do not draw these instructions, labels such as "Title", "Group" or "Section", or quotation marks as text. No watermark, no logo, no URL, no QR code, no page number, and absolutely no source, citation or reference line anywhere.');
+    L.push('INFOGRAPHIC CONTENT');
     L.push('Title: '+q(b.title));
     if(b.subtitle) L.push('Subtitle: '+q(b.subtitle));
     if(b.numbers.length) L.push('Key figures to show big and prominent: '+b.numbers.map(n=>q((n.label?n.label+' ':'')+n.value)).join(', '));
     L.push('Sections (each gets its own illustrated area):');
-    b.sections.forEach((s,i)=>{ L.push((i+1)+') heading '+q(s.head)+(s.points.length?'; text: '+s.points.map(q).join(' / '):'')+(s.visual?'; illustration (draw, do not write): '+s.visual:'')); });
+    let lg=null;
+    secs.forEach((s,i)=>{
+      if(s.group&&s.group!==lg) L.push('Group header '+q(s.group)+':');
+      if(s.group) lg=s.group;
+      L.push((i+1)+') heading '+q(s.head)+(s.points.length?'; text: '+s.points.map(q).join(' / '):'')+(s.visual?'; illustration (draw, do not write): '+s.visual:''));
+    });
+    if(tb) L.push('Table'+(tb.title?' titled '+q(tb.title):'')+' (draw as a clean color-coded table or legend): '+(tb.cols.length?'columns '+tb.cols.map(q).join(' | ')+'; ':'')+'rows '+tb.rows.map(r=>r.map(q).join(' | ')).join(' ; '));
     if(b.footer) L.push('Bottom line: '+q(b.footer));
     return L.join('\n');
   }
@@ -40755,20 +40844,22 @@ ${viz?'':`<RESULT>
     return '<div class="avk-box">'
       +'<div class="avk-r"><span class="lb">그림 분량</span>'+seg([['s','간결하게','큰 그림 몇 개 + 짧은 글'],['n','표준','섹션마다 그림·아이콘 + 핵심 문장'],['d','상세하게','작은 도식·화살표·수치까지 촘촘하게']],o.det,'pdet')+'</div>'
       +'<div class="avk-r avk-szr"><span class="lb">방향·크기</span>'+_szHtml(o.sz,'pic',o.det,"_vizAct(this,'szo',this.dataset.v)","_vizAct(this,'sz',this.dataset.v)","_vizAct(this,'szc')",o.sz==='auto'?_szTxt(_szResolve('auto','pic',br&&br.orient,o.det))+' (AI 추천)':'')+'</div>'
-      +'<div class="avk-r"><span class="lb">그림 모델</span>'+seg([['pro','Nano Banana Pro','글자·도식 표현이 가장 정확'],['fast','Nano Banana 2.1','빠르고 저렴']],o.model,'pmodel')+'</div>'
-      +'<div class="avk-hint">바꾼 설정은 [🔄 다시 그리기]를 눌러야 그림에 적용돼요 — 그릴 때마다 Gemini 요금이 들어요. 그림의 내용(섹션·문장)까지 바꾸려면 위 [↪ 참조]로 AI 에게 요청하세요.</div></div>';
+      +'<div class="avk-r"><span class="lb">그림 모델</span>'+seg([['pro','Nano Banana Pro','글자·도식 표현이 가장 정확 — NotebookLM 도 이 모델로 그려요 (Gemini · 유료)'],['fast','Nano Banana 2.1','빠르고 저렴 (Gemini · 유료)'],['nlm','NotebookLM','NotebookLM 인포그래픽 기능으로 — 무료(구글 계정 사용 한도) · 한 장에 몇 분']],o.model,'pmodel')+(o.model==='nlm'?'<small class="nlm-st" data-nlm-st>NotebookLM 연결 확인 중…</small>':'')+'</div>'
+      +'<div class="avk-r nst"><span class="lb">그림 스타일</span>'+seg(_NLM_ST,o.nst,'pnst')+'</div>'   /* v274: Nano Banana 도 NotebookLM 스타일로 */
+      +'<div class="avk-hint">바꾼 설정은 [🔄 다시 그리기]를 눌러야 그림에 적용돼요 — '+(o.model==='nlm'?'NotebookLM 은 무료지만 구글 계정 사용 한도가 있어요 (5시간마다 회복 · 주간 한도).':'그릴 때마다 Gemini 요금이 들어요.')+' 그림의 내용(섹션·문장)까지 바꾸려면 위 [↪ 참조]로 AI 에게 요청하세요.</div></div>';
   }
-  function _picOptsPaint(box){ const op=box.querySelector('.ai-viz-opts'); if(op) op.innerHTML=_picOptsHtml(box); }
+  function _picOptsPaint(box){ const op=box.querySelector('.ai-viz-opts'); if(op){ op.innerHTML=_picOptsHtml(box); if(op.querySelector('[data-nlm-st]')) _nlmStatusPaint(); } }
   function _picBarPaint(box){   /* [🔄 다시 그리기] 단추의 글·동작과 ◀ n/m ▶ 를 지금 상태로 */
     const vk=box.getAttribute('data-pid'), job=_picJobs.get(vk), rec=_picMem.get(vk), b=box.querySelector('.ai-viz-bar [data-r="pg"]');
     const has=!!(rec&&rec.vers&&rec.vers.length), dirty=box.getAttribute('data-dirty')==='1';
     if(b){
       if(job){ b.textContent='■ 그리기 멈춤'; b.setAttribute('onclick',"_vizAct(this,'pstop')"); b.title='그리고 있는 그림을 멈춥니다'; b.classList.remove('dirty'); }
       else{
-        const pl=_picPlan(_picBr(box),_picBoxOpt(box));
-        b.textContent=(has?(dirty?'🔄 바꾼 설정으로 다시 그리기':'🔄 다시 그리기'):'🖼 그림 그리기')+' · 약 '+_picUsd(pl.cost);
+        const bo=_picBoxOpt(box), pl=_picPlan(_picBr(box),bo), nlm=bo.model==='nlm';
+        b.textContent=(has?(dirty?'🔄 바꾼 설정으로 다시 그리기':'🔄 다시 그리기'):'🖼 그림 그리기')+(nlm?' · NotebookLM':' · 약 '+_picUsd(pl.cost));
         b.setAttribute('onclick',"_vizAct(this,'pgen')");
-        b.title=pl.mn+' · '+pl.rt[0]+' · '+pl.tier+' → '+pl.z.W+'×'+pl.z.H+(has?' — 새 그림을 한 장 더 그려요 (앞 그림은 ◀ ▶ 로 다시 볼 수 있어요)':'')+' · 요금은 Google 기준 예상값이에요';
+        b.title=nlm?('NotebookLM · '+_SZ_ONM[_szOri(pl.z)]+' · '+_nlmStName(bo.nst)+' → '+pl.z.W+'×'+pl.z.H+(has?' — 새 그림을 한 장 더 그려요 (앞 그림은 ◀ ▶ 로 다시 볼 수 있어요)':'')+' · 무료(구글 계정 사용 한도) · 한 장에 몇 분')
+          :(pl.mn+' · '+pl.rt[0]+' · '+pl.tier+' → '+pl.z.W+'×'+pl.z.H+' · '+_nlmStName(bo.nst)+' 스타일'+(has?' — 새 그림을 한 장 더 그려요 (앞 그림은 ◀ ▶ 로 다시 볼 수 있어요)':'')+' · 요금은 Google 기준 예상값이에요');
         b.classList.toggle('dirty',dirty&&has);
       }
     }
@@ -40780,7 +40871,7 @@ ${viz?'':`<RESULT>
       const bs=vw.querySelectorAll('button'); if(bs[0]) bs[0].disabled=!!job||c<=0; if(bs[1]) bs[1].disabled=!!job||c>=n-1;
     }
   }
-  function _picMeta(box,v){ const m=box.querySelector('.ai-pic-meta'); if(m) m.textContent=v?('🖼 '+_picMName(v.model)+' · '+v.ratio+' · '+v.tier+' → '+v.w+'×'+v.h+(v.fit==='contain'?' (비율을 맞추느라 가장자리를 채움)':'')+(v.at?' · '+_vizLastWhen(v.at):'')):''; }
+  function _picMeta(box,v){ const m=box.querySelector('.ai-pic-meta'); if(m) m.textContent=v?('🖼 '+_picMName(v.model)+' · '+v.ratio+' · '+v.tier+' → '+v.w+'×'+v.h+(v.st?' · '+v.st+' 스타일':'')+(v.fit==='contain'?' (비율을 맞추느라 가장자리를 채움)':'')+(v.at?' · '+_vizLastWhen(v.at):'')):''; }
   function _picShow(box){   /* 지금 버전의 그림을 보여 줌 */
     const vk=box.getAttribute('data-pid'), rec=_picMem.get(vk), v=rec&&rec.vers&&rec.vers[rec.cur||0];
     if(!v){ _picIdle(box); return; }
@@ -40793,11 +40884,13 @@ ${viz?'':`<RESULT>
   function _picIdle(box){   /* 아직 그린 그림이 없음 — 저절로 그리지 않고 [🖼 그림 그리기]를 기다림 */
     box.setAttribute('data-state','idle'); _vizBtnsEnable(box,false);
     const im=box.querySelector('.ai-viz-img'); if(im) im.removeAttribute('src');
-    const pl=_picPlan(_picBr(box),_picBoxOpt(box));
-    const ph=box.querySelector('.ai-viz-ph'); if(ph) ph.textContent='🖼 아직 그린 그림이 없어요 — 아래 [🖼 그림 그리기]를 누르면 '+pl.mn+'로 그려요 ('+_szTxt(pl.z)+' · 약 '+_picUsd(pl.cost)+')';
+    const io=_picBoxOpt(box), pl=_picPlan(_picBr(box),io);
+    const ph=box.querySelector('.ai-viz-ph'); if(ph) ph.textContent='🖼 아직 그린 그림이 없어요 — 아래 [🖼 그림 그리기]를 누르면 '+(io.model==='nlm'?'NotebookLM 으로 그려요 ('+_szTxt(pl.z)+' · '+_nlmStName(io.nst)+' · 무료 · 한 장에 몇 분)':pl.mn+'로 그려요 ('+_szTxt(pl.z)+' · '+_nlmStName(io.nst)+' · 약 '+_picUsd(pl.cost)+')');
     _picMeta(box,null); _picBarPaint(box);
   }
-  function _picBusyTxt(job){ const s=Math.max(0,Math.round((Date.now()-job.t0)/1000)), p=job.plan; return (job.wait?'🖼 앞 그림이 끝나기를 기다리는 중…':'🖼 그림을 그리는 중… '+s+'초')+' ('+p.mn+' · '+p.rt[0]+' · '+p.tier+' → '+p.z.W+'×'+p.z.H+' · 보통 20~60초)'; }
+  function _picBusyTxt(job){ const s=Math.max(0,Math.round((Date.now()-job.t0)/1000)), p=job.plan;
+    if(job.nlm){ const w=job.wait||job.stage==='queued'; return '🖼 '+(w?_NLM_STG.queued+'…':(_NLM_STG[job.stage]||_NLM_STG.generate)+'… '+(s>=60?Math.floor(s/60)+'분 ':'')+(s%60)+'초')+' (NotebookLM · '+_SZ_ONM[_szOri(p.z)]+' → '+p.z.W+'×'+p.z.H+' · 보통 2~5분)'; }   /* v273 */
+    return (job.wait?'🖼 앞 그림이 끝나기를 기다리는 중…':'🖼 그림을 그리는 중… '+s+'초')+' ('+p.mn+' · '+p.rt[0]+' · '+p.tier+' → '+p.z.W+'×'+p.z.H+' · '+_nlmStName(job.nst)+' 스타일 · 보통 20~60초)'; }
   function _picPaint(box){
     const job=_picJobs.get(box.getAttribute('data-pid')); if(!job) return;
     box.setAttribute('data-state','busy'); _vizBtnsEnable(box,false);
@@ -40806,6 +40899,7 @@ ${viz?'':`<RESULT>
   }
   function _picErrMsg(e){
     const m=String((e&&e.message)||e||'');
+    if(e&&e.nlm) return m||'NotebookLM 그림을 만들지 못했어요';   /* v273: 서버·화면이 만든 우리말 까닭 그대로 */
     if(e&&e.name==='AbortError') return '4분이 지나도 그림이 오지 않아 멈췄어요 — 다시 그려 보세요';
     if(e&&e.nokey) return m;
     if(/API key not valid|API_KEY_INVALID/i.test(m)) return 'Gemini API 키가 올바르지 않아요 — 관리 메뉴 › 🧩 AI 공급자에서 키를 확인해 주세요';
@@ -40819,42 +40913,43 @@ ${viz?'':`<RESULT>
     const vk=box.getAttribute('data-pid'), rec=_picMem.get(vk), msg=_picErrMsg(e);
     if(rec&&rec.vers&&rec.vers.length){
       _picShow(box);
-      const n=document.createElement('div'); n.className='ai-viz-note perr'; n.textContent='⚠ 새 그림을 그리지 못했어요 — '+msg+' (앞 그림은 그대로예요)';
+      const n=document.createElement('div'); n.className='ai-viz-note perr'; n.textContent='⚠ 새 그림을 그리지 못했어요 — '+msg+' (앞 그림은 그대로예요)'; if(e&&e.nlm) n.insertAdjacentHTML('beforeend',_nlmErrBtns(box,e));
       const st=box.querySelector('.ai-viz-stage'); if(st) st.insertAdjacentElement('afterend',n);
     } else {
       box.setAttribute('data-state','error'); _vizBtnsEnable(box,false);
       const im=box.querySelector('.ai-viz-img'); if(im) im.removeAttribute('src');
-      const ph=box.querySelector('.ai-viz-ph'); if(ph) ph.textContent='⚠ 그림을 만들지 못했어요 — '+msg;
+      const ph=box.querySelector('.ai-viz-ph'); if(ph){ ph.textContent='⚠ 그림을 만들지 못했어요 — '+msg; if(e&&e.nlm) ph.insertAdjacentHTML('beforeend','<br>'+_nlmErrBtns(box,e)); }
       _picMeta(box,null); _picBarPaint(box);
     }
   }
   function _picStart(box){   /* 그리기 시작 — 같은 그림(vk)의 상자가 여럿이어도(채팅창·기록) 작업은 하나, 끝나면 모두 갱신 */
     const vk=box.getAttribute('data-pid'), br=_picBr(box); if(!vk||!br||_picJobs.has(vk)) return;
-    const o=_picBoxOpt(box), plan=_picPlan(br,o);
-    const job={ctrl:new AbortController(),t0:Date.now(),plan,wait:true,stopped:false,why:''};
+    const o=_picBoxOpt(box), plan=_picPlan(br,o), nlm=o.model==='nlm';
+    const job={ctrl:new AbortController(),t0:Date.now(),plan,wait:true,stopped:false,why:'',nlm,nst:o.nst};
     _picJobs.set(vk,job);
     _picBoxes(vk).forEach(b=>{ b.removeAttribute('data-dirty'); const pe=b.querySelector('.ai-viz-note.perr'); if(pe) pe.remove(); _picPaint(b); });
     job.tm=setInterval(()=>{ _picBoxes(vk).forEach(b=>{ const ph=b.querySelector('.ai-viz-ph'); if(ph&&b.getAttribute('data-state')==='busy') ph.textContent=_picBusyTxt(job); }); },1000);
-    const prompt=_picPrompt(br,{det:o.det,W:plan.z.W,H:plan.z.H,ratio:plan.rt[0]});
-    _picQ=_picQ.then(async()=>{
+    const prompt=nlm?'':_picPrompt(br,{det:o.det,W:plan.z.W,H:plan.z.H,ratio:plan.rt[0],nst:o.nst});   /* v274: 고른 스타일 */
+    const run=async()=>{
       let to=0;
       try{
         if(job.stopped) throw new DOMException('Aborted','AbortError');
         job.wait=false; job.t0=Date.now();
         _picBoxes(vk).forEach(b=>{ const ph=b.querySelector('.ai-viz-ph'); if(ph) ph.textContent=_picBusyTxt(job); });
-        to=setTimeout(()=>{ job.why='timeout'; job.ctrl.abort(); },240000);
-        const r=await _picCall(prompt,{model:o.model,ratio:plan.rt[0],tier:plan.tier},job.ctrl.signal);
+        to=setTimeout(()=>{ job.why='timeout'; job.ctrl.abort(); },nlm?1200000:240000);   /* v273: NotebookLM 은 몇 분 걸려 20분까지 기다림 */
+        const r=nlm?await _nlmMake(br,o,plan,job):await _picCall(prompt,{model:o.model,ratio:plan.rt[0],tier:plan.tier},job.ctrl.signal);
         const f=await _picFit(r.b64,r.mime,plan.z.W,plan.z.H);
         let rec=_picMem.get(vk); if(!rec){ try{ rec=await _picGet(vk); }catch(e){} }
         rec=rec||{vk,vers:[],cur:0};
         rec.title=br.title; rec.opt=o; rec.at=Date.now();
-        rec.vers=(rec.vers||[]).concat([{u:f.url,w:plan.z.W,h:plan.z.H,model:r.model,ratio:plan.rt[0],tier:plan.tier,fit:f.mode,at:Date.now()}]).slice(-_PIC_MAXVER);
+        rec.vers=(rec.vers||[]).concat([{u:f.url,w:plan.z.W,h:plan.z.H,model:r.model,ratio:nlm?(_SZ_ONM[_szOri(plan.z)]+' · '+_nlmStName(o.nst)):plan.rt[0],st:nlm?'':_nlmStName(o.nst),tier:nlm?('원본 '+f.nw+'×'+f.nh):plan.tier,fit:f.mode,at:Date.now()}]).slice(-_PIC_MAXVER);
         rec.cur=rec.vers.length-1;
         _picMem.set(vk,rec);
         _picPut(rec).catch(e=>{ console.warn('[그림 인포그래픽] 기록에 저장하지 못했어요:',(e&&e.message)||e); _showToast('_ahToast','그림을 기록에 저장하지 못했어요 — 저장 공간을 확인해 주세요','rgba(180,83,9,.93)'); });
-      }catch(e){ job.err=e; }
+      }catch(e){ job.err=(nlm&&job.why==='timeout'&&e&&e.name==='AbortError')?_nlmErr('timeout','20분이 지나도 NotebookLM 그림이 완성되지 않아 멈췄어요 — 잠시 뒤 다시 그려 보세요'):e; }
       finally{
         clearTimeout(to); clearInterval(job.tm); _picJobs.delete(vk);
+        if(nlm&&job.nid&&(job.stopped||job.err)) _nlmCancel(job.nid);   /* v273: 서버 쪽 작업도 멈추고 임시 노트북을 정리 */
         _picBoxes(vk).forEach(b=>{
           if(job.stopped){ const rr=_picMem.get(vk); if(rr&&rr.vers&&rr.vers.length) _picShow(b); else _picIdle(b); }
           else if(job.err) _picShowErr(b,job.err);
@@ -40863,7 +40958,8 @@ ${viz?'':`<RESULT>
         if(job.err&&!job.stopped){ console.warn('[그림 인포그래픽]',job.err); _showToast('_ahToast','🖼 그림을 만들지 못했어요 — 상자 안내를 봐 주세요','rgba(185,28,28,.93)'); }   /* 자세한 까닭은 상자 안에(토스트는 한 줄이라 길면 좁은 화면에서 잘림) */
         else if(!job.err) _showToast('_ahToast','🖼 그림 인포그래픽을 다 그렸어요','rgba(21,128,61,.93)');
       }
-    });
+    };
+    if(nlm) _nlmQ=_nlmQ.then(run); else _picQ=_picQ.then(run);   /* v273: NotebookLM(몇 분)과 Gemini 는 줄을 따로 — 서로 기다리지 않음 */
   }
   function _picRegen(box){ const vk=box.getAttribute('data-pid'); if(!vk||_picJobs.has(vk)) return; _picStart(box); }
   function _picStop(box){ const j=_picJobs.get(box.getAttribute('data-pid')); if(!j) return; j.stopped=true; try{ j.ctrl.abort(); }catch(e){} _showToast('_ahToast','■ 그리기를 멈췄어요','rgba(30,58,95,.93)'); }
@@ -40877,6 +40973,7 @@ ${viz?'':`<RESULT>
     const o=_picBoxOpt(box);
     if(k==='det'){ if(!_PIC_DET[v]) return; o.det=v; }
     else if(k==='model'){ if(!_PIC_MODELS[v]) return; o.model=v; }
+    else if(k==='nst'){ if(!_NLM_ST.some(x=>x[0]===v)) return; o.nst=v; }   /* v273 */
     else if(k==='sz'){ if(!_szOk(v,'pic')) return; o.sz=v; }
     else return;
     box.setAttribute('data-popt',JSON.stringify(o));
@@ -40888,6 +40985,7 @@ ${viz?'':`<RESULT>
   }
   function _picHydrate(box){   /* 상자가 화면에 붙을 때 — 그리는 중이면 진행 표시, 새 답변이면 한 번 자동으로 그림, 아니면 저장된 그림을 불러옴(없으면 기다림) */
     const vk=box.getAttribute('data-pid'); if(!vk) return;
+    if(box.querySelector('[data-nlm-st]')) _nlmStatusPaint();   /* v273: NotebookLM 연결 상태 글 */
     if(_picJobs.has(vk)){ _picPaint(box); return; }
     if(box.getAttribute('data-auto')==='1'){ box.removeAttribute('data-auto'); _picStart(box); return; }
     if(_picMem.has(vk)){ _picShow(box); return; }
@@ -40904,8 +41002,125 @@ ${viz?'':`<RESULT>
       } else _picIdle(box);
     }).catch(()=>_picIdle(box));
   }
+  /* ── v273 NotebookLM: 서버 상태 · 로그인 · 자료 글/지시문 · 그리기 ── */
+  function _nlmStName(k){ const x=_NLM_ST.find(t=>t[0]===k); return x?x[1]:'자동'; }
+  function _nlmCap(force){   /* 로컬 서버·NotebookLM 준비 상태 → {up, nlm:{ok,ver,auth,login,msg}|null} (15초 기억) */
+    if(!force&&_nlmCapC.v&&Date.now()-_nlmCapC.t<15000) return Promise.resolve(_nlmCapC.v);
+    if(_nlmCapC.p) return _nlmCapC.p;
+    const p=(async()=>{
+      let v={up:false,nlm:null};
+      try{
+        const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),2500);
+        const r=await fetch(_nlmSrv()+'/ping',{signal:ctrl.signal,cache:'no-store'}); clearTimeout(t);
+        const j=await r.json().catch(()=>null);
+        v={up:!!r.ok,nlm:(j&&j.nlm)||null};
+      }catch(e){}
+      _nlmCapC={t:Date.now(),v,p:null};
+      return v;
+    })();
+    _nlmCapC.p=p;
+    return p;
+  }
+  function _nlmStTxt(c){   /* 연결 상태 → [글, 종류(ok|warn|''), 단추 html] */
+    if(!c) return ['NotebookLM 연결 확인 중…','',''];
+    if(!c.up) return ['⚠ 이 PC 의 로컬 서버가 꺼져 있어요 — 앱에 다시 로그인하면 저절로 켜져요 (또는 start_transcript_server.bat 실행)','warn',''];
+    if(!c.nlm) return ['⚠ 로컬 서버를 다시 시작해 주세요 — NotebookLM 연결을 모르는 이전 버전 서버예요','warn',''];
+    const n=c.nlm;
+    if(!n.ok) return ['⚠ 이 PC 에 notebooklm-py 가 설치돼 있지 않아요 — 명령 창에서 pip install "notebooklm-py[browser]"','warn',''];
+    if(n.login==='running') return ['🔑 이 PC 에 열린 로그인 창에서 구글 계정으로 로그인해 주세요 — 끝나면 창이 저절로 닫혀요','warn',''];
+    if(!n.auth) return [(n.expired?'⚠ NotebookLM 로그인이 만료됐어요 — 다시 로그인해 주세요':'⚠ NotebookLM 로그인이 필요해요 (처음 한 번)')+(n.login==='error'&&n.msg?' — '+n.msg:''),'warn','<button type="button" class="nlm-act mobile-keep" onclick="_nlmLogin()">🔑 NotebookLM 로그인</button>'];
+    return ['✅ NotebookLM 연결됨 — 무료 · 구글 계정 사용 한도 안에서(5시간마다 회복) · 한 장에 몇 분','ok',''];
+  }
+  function _nlmStatusPaint(force){   /* 패널·상자의 [data-nlm-st] 글을 지금 상태로 */
+    if(!force&&!document.querySelector('[data-nlm-st]')) return;
+    const put=c=>{ const a=_nlmStTxt(c); document.querySelectorAll('[data-nlm-st]').forEach(el=>{ el.className='nlm-st'+(a[1]?' '+a[1]:''); el.innerHTML=_ahEsc(a[0])+a[2]; }); };
+    if(_nlmCapC.v) put(_nlmCapC.v);
+    _nlmCap(force).then(put);
+  }
+  window._nlmLogin=async function(){   /* [🔑 NotebookLM 로그인] — 서버가 이 PC 에 로그인 창을 띄우고 사용자가 직접 구글 로그인(비밀번호는 앱·서버가 보지 않음) */
+    if(_nlmLg) return;
+    let r=null,j={};
+    try{ r=await fetch(_nlmSrv()+'/nlm-login',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}); j=await r.json().catch(()=>({})); }
+    catch(e){ _showToast('_ahToast','로컬 서버에 연결하지 못했어요','rgba(185,28,28,.93)'); _nlmStatusPaint(true); return; }
+    if(!r.ok&&r.status!==409){ _showToast('_ahToast',String(j.error||'로그인을 시작하지 못했어요').slice(0,48),'rgba(185,28,28,.93)'); _nlmStatusPaint(true); return; }
+    _showToast('_ahToast','🔑 새로 열린 창에서 구글 로그인해 주세요','rgba(30,58,95,.93)');
+    const t0=Date.now();
+    const end=(ok,msg)=>{ clearInterval(_nlmLg); _nlmLg=0; _showToast('_ahToast',msg,ok?'rgba(21,128,61,.93)':'rgba(185,28,28,.93)'); _nlmStatusPaint(true); };
+    _nlmLg=setInterval(async()=>{
+      const c=await _nlmCap(true), n=c&&c.nlm; _nlmStatusPaint();
+      if(!_nlmLg) return;
+      if(n&&n.auth&&n.login!=='running') end(true,'✅ NotebookLM 에 로그인했어요');
+      else if(n&&n.login==='error') end(false,'로그인하지 못했어요 — 안내 글을 봐 주세요');
+      else if(!c.up) end(false,'로컬 서버와 연결이 끊겼어요');
+      else if(Date.now()-t0>11*60000) end(false,'로그인 확인을 멈췄어요 — 다시 눌러 주세요');
+    },2000);
+    _nlmStatusPaint(true);
+  };
+  function _nlmSrcText(br){   /* 그림 설계서 → NotebookLM 에 넣을 자료 글 (그림에 들어갈 글은 설계서 그대로) */
+    const L=[br.title]; if(br.subtitle) L.push(br.subtitle);
+    if(br.numbers.length){ L.push('','핵심 수치'); br.numbers.forEach(n=>L.push('- '+(n.label?n.label+': ':'')+n.value)); }
+    let lg=null;
+    br.sections.forEach((s,i)=>{ if(s.group&&s.group!==lg) L.push('','['+s.group+']'); if(s.group) lg=s.group; L.push('',(i+1)+'. '+s.head); s.points.forEach(p=>L.push('- '+p)); });
+    const tb=br.table; if(tb&&tb.rows&&tb.rows.length){ L.push('',tb.title||'표'); if(tb.cols.length) L.push(tb.cols.join(' | ')); tb.rows.forEach(r=>L.push(r.join(' | '))); }   /* v274 */
+    if(br.footer) L.push('','정리: '+br.footer);
+    return L.join('\n');
+  }
+  function _nlmIns(br,o){   /* NotebookLM 인포그래픽 지시문 — 한국어 · 자료 그대로 · 출처 금지 + 설계서의 구도·그림 묘사(스타일을 고르면 설계서의 그림체는 뺌) */
+    const q=s=>'“'+String(s).replace(/[“”"]/g,"'")+'”';
+    const L=['이 자료로 한국어 인포그래픽 한 장을 만드세요. 제목은 '+q(br.title)+(br.subtitle?', 부제는 '+q(br.subtitle):'')+'입니다.',
+      '자료에 있는 내용과 숫자만 그대로 쓰고, 자료에 없는 숫자나 사실을 지어내지 마세요. 섹션은 자료의 번호 순서대로 두세요.',
+      '출처·참고 자료·자료 표기·URL·QR 코드·로고는 그림 어디에도 넣지 마세요.'];
+    if(br.layout) L.push('구성: '+br.layout);
+    if((o.nst||'auto')==='auto'&&(br.style||br.palette)) L.push('그림체: '+[br.style,br.palette?'주요 색 '+br.palette:''].filter(Boolean).join(' · '));
+    const vs=br.sections.filter(s=>s.visual).map(s=>s.head+' → '+s.visual);
+    if(vs.length) L.push('섹션별 그림(글자로 쓰지 말고 그림으로 표현): '+vs.join(' / '));
+    const t=L.join('\n');
+    return t.length>1800?t.slice(0,1800):t;
+  }
+  function _nlmErr(code,msg){ const e=new Error(msg||'NotebookLM 그림을 만들지 못했어요'); e.nlm=true; e.code=code||'failed'; return e; }
+  function _nlmWait(ms,sig){ return new Promise((res,rej)=>{ if(sig&&sig.aborted){ rej(new DOMException('Aborted','AbortError')); return; } const on=()=>{ clearTimeout(t); rej(new DOMException('Aborted','AbortError')); }; const t=setTimeout(()=>{ if(sig) sig.removeEventListener('abort',on); res(); },ms); if(sig) sig.addEventListener('abort',on,{once:true}); }); }
+  function _nlmCancel(id){ try{ fetch(_nlmSrv()+'/nlm-cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({job:id})}).catch(()=>{}); }catch(e){} }
+  async function _nlmMake(br,o,plan,job){   /* 서버에 그리기를 맡기고 2초마다 물어 완성 PNG 를 받음 → {b64,mime,model} */
+    const sig=job.ctrl.signal, base=_nlmSrv();
+    job.stage='start';
+    const c=await _nlmCap(true), t=_nlmStTxt(c)[0].replace(/^⚠ /,'');
+    if(!c.up) throw _nlmErr('server',t);
+    if(!c.nlm) throw _nlmErr('old',t);
+    if(!c.nlm.ok) throw _nlmErr('not_installed',t);
+    if(!c.nlm.auth) throw _nlmErr('auth',(c.nlm.expired?'NotebookLM 로그인이 만료됐어요':'NotebookLM 로그인이 필요해요 (처음 한 번)')+' — 아래 단추를 누르면 이 PC 에 로그인 창이 열려요');
+    if(sig.aborted) throw new DOMException('Aborted','AbortError');
+    const ori=_szOri(plan.z);
+    const body={title:br.title,text:_nlmSrcText(br),instructions:_nlmIns(br,o),orientation:{l:'landscape',p:'portrait',s:'square'}[ori],detail:({s:'concise',n:'standard',d:'detailed'})[o.det]||'standard',style:o.nst||'auto',lang:'ko'};
+    let r,j;
+    try{ r=await fetch(base+'/nlm-infographic',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:sig}); j=await r.json().catch(()=>({})); }
+    catch(e){ if(e&&e.name==='AbortError') throw e; throw _nlmErr('server','로컬 서버에 연결하지 못했어요 — 앱에 다시 로그인해 서버를 켠 뒤 다시 그려 보세요'); }
+    if(!r.ok){ if(j.code==='auth') _nlmStatusPaint(true); throw _nlmErr(j.code,j.error||('그림 작업을 시작하지 못했어요 ('+r.status+')')); }
+    job.nid=j.job; job.stage=j.state==='queued'?'queued':'start';
+    let miss=0;
+    for(;;){
+      await _nlmWait(2000,sig);
+      let s=null;
+      try{
+        const rr=await fetch(base+'/nlm-job?job='+encodeURIComponent(job.nid),{signal:sig,cache:'no-store'});
+        if(rr.status===404) throw _nlmErr('lost','로컬 서버가 다시 시작돼 그리던 작업이 사라졌어요 — 다시 그려 주세요');
+        s=await rr.json().catch(()=>null);
+      }catch(e){ if(e&&(e.name==='AbortError'||e.nlm)) throw e; if(++miss>=8) throw _nlmErr('server','로컬 서버와 연결이 끊겼어요 — 다시 그려 주세요'); continue; }
+      miss=0; if(!s) continue;
+      if(s.stage) job.stage=s.stage;
+      if(s.state==='done'&&s.png) return {b64:s.png,mime:(/^image\/(png|jpeg|webp)$/.test(s.mime||'')?s.mime:'image/png'),model:'notebooklm'};
+      if(s.state==='error'){ if(s.code==='auth') _nlmStatusPaint(true); throw _nlmErr(s.code,s.err); }   /* 로그인 만료면 연결 상태 글도 바로 '만료'로 */
+      if(s.state==='cancelled') throw new DOMException('Aborted','AbortError');
+    }
+  }
+  function _nlmErrBtns(box,e){   /* NotebookLM 실패 안내 옆 단추 — 로그인 문제면 [🔑 로그인], 한도·실패면 [Nano Banana Pro 로 그리기](요금 — 자동으로 넘기지 않음) */
+    if(!(e&&e.nlm)) return '';
+    if(e.code==='auth') return '<button type="button" class="nlm-act mobile-keep" onclick="_nlmLogin()">🔑 NotebookLM 로그인</button>';
+    if(['server','old','not_installed','origin','bad_request'].indexOf(e.code)>=0) return '';
+    const pl=_picPlan(_picBr(box),Object.assign({},_picBoxOpt(box),{model:'pro'}));
+    return '<button type="button" class="nlm-act alt mobile-keep" onclick="_vizAct(this,\'pfb\')" title="이 그림만 Gemini 의 Nano Banana Pro 로 그려요 — Gemini API 키와 요금이 필요해요">Nano Banana Pro 로 그리기 · 약 '+_picUsd(pl.cost)+'</button>';
+  }
   /* 읽기·시험용 */
-  window._vizPic={prefs:_picPrefs,save:_picSavePrefs,plan:_picPlan,prompt:_picPrompt,norm:_picNorm,parse:_picTry,rules:_picRules,szRule:_vizSzRule,resolve:_szResolve,ratio:_picRatio,tier:_picTier,fit:_picFit,call:_picCall,get:_picGet,put:_picPut,mem:_picMem,jobs:_picJobs,
+  window._vizPic={prefs:_picPrefs,save:_picSavePrefs,plan:_picPlan,prompt:_picPrompt,norm:_picNorm,parse:_picTry,rules:_picRules,szRule:_vizSzRule,resolve:_szResolve,ratio:_picRatio,tier:_picTier,fit:_picFit,call:_picCall,get:_picGet,put:_picPut,mem:_picMem,jobs:_picJobs,nlm:{cap:_nlmCap,st:_nlmStTxt,src:_nlmSrcText,ins:_nlmIns,make:_nlmMake,paint:_nlmStatusPaint,ST:_NLM_ST,reset:()=>{ _nlmCapC={t:0,v:null,p:null}; }},STY:_PIC_STY,ORI:_PIC_ORI_LAY,table:_picTable,
     bubble:(raw,vz)=>{ const d=_addBubble('assistant',''); _renderAssistantBubble(d,raw,vz); return d; }};   /* vz 를 넘기면(예: {}) 기록·이어서 대화처럼 '새 답변이 아닌' 상자 */
   function _vizOptOk(k,v){ return v==='auto'||!!(window.BTMViz&&BTMViz.OPT&&BTMViz.OPT[k]&&BTMViz.OPT[k].some(x=>x[0]===v)); }
   /* ═══ 색상: Base(배경 바탕) · Item(포인트 색) (2026-10-21) ═══════════════════════════════════════════════
@@ -41228,7 +41443,8 @@ ${viz?'':`<RESULT>
     else if(act==='pgen') _picRegen(box);   /* v272: 그림 도식 — 다시 그리기·멈춤·버전·설정 */
     else if(act==='pstop') _picStop(box);
     else if(act==='pver') _picVer(box,+arg);
-    else if(act==='pdet'||act==='pmodel') _picSetOpt(box,act==='pdet'?'det':'model',arg);
+    else if(act==='pdet'||act==='pmodel'||act==='pnst') _picSetOpt(box,act==='pdet'?'det':(act==='pmodel'?'model':'nst'),arg);
+    else if(act==='pfb'){ const fo=_picBoxOpt(box); fo.model='pro'; box.setAttribute('data-popt',JSON.stringify(fo)); _picOptsPaint(box); _picRegen(box); }   /* v273: NotebookLM 이 못 그린 이 그림만 Nano Banana Pro 로(새 그림 기본값은 그대로) */
     else if(act==='sz'||act==='szo'||act==='szc') _szAct(box,act,arg,el);   /* v272: 방향·크기 */
     else if(act==='rckind'){ _picSavePrefs({kind:arg==='pic'?'pic':'spec'}); _vizRcRender(); }
     else if(act==='undo') _vizUndoPaste(box);
@@ -41999,7 +42215,7 @@ ${viz?'':`<RESULT>
   function _vizRcRender(){
     const rc=g('aiVizRecipes'); if(!rc) return;
     const md=g('aiVizMode'); if(md) md.innerHTML='<span class="lb">실행 범위</span>'+_vizModeBtns(_vizRunMode(),v=>"_vizSetMode('"+v+"')")+'<small>유형을 누르면 고른 범위의 프롬프트가 입력창에 채워져요 (두 줄 중 한 줄을 지우면 남은 쪽만 실행)</small>';
-    const kd=g('aiVizKind'); if(kd) kd.innerHTML=_picPanelHtml();   /* v272: 제작 방식·그림 분량·그림 모델·방향·크기 */
+    const kd=g('aiVizKind'); if(kd){ kd.innerHTML=_picPanelHtml(); _nlmStatusPaint(); }   /* v272: 제작 방식·그림 분량·그림 모델·방향·크기 (v273: + NotebookLM 연결 상태) */
     const list=_vizRcCur=_vizRecipes(), ed=_vizRcMode, LS=_vizLastRes(_eid), SM=_vizSecMap();
     let h=list.map((r,i)=>{
       const lab=_ahEsc(r.ic)+' '+_ahEsc(r.t)+_vizLinkTag(r,SM), lc=(_vizIsLast(LS,r)?' last':'')+(_vizLinkCur(r)?' lnk':'');
