@@ -40771,6 +40771,16 @@ ${viz?'':`<RESULT>
      · 무료(구글 계정 사용 한도 — 계산량 기준, 5시간마다 회복·주간 한도 · v274 에서 '하루 약 3장' 안내를 바로잡음) · 한 장에 몇 분 · 그림 속 글은 NotebookLM 이 정함(출처 금지는 지시로만)
        · Ultra 등급이 아니면 NotebookLM 워터마크 · NotebookLM 은 2026-07 'Gemini Notebook' 으로 이름이 바뀜.
      · 실패하면 상자에 까닭 + [🔑 NotebookLM 로그인] 또는 [Nano Banana Pro 로 그리기](요금이 드니 자동으로 넘기지 않음). Gemini 그림과 줄(큐)을 따로 씀. */
+  /* ═══ v278c (2026-12-06) 'RPCError: The server rejected this request (resource exhausted)' 의 진짜 원인 ═════════════════════════
+     NotebookLM 은 그림 한 장마다 '임시 노트북' 하나를 만들었다 지우는데, 무료 계정은 노트북이 100개까지라 100개가 이미 차 있으면 만드는 첫 단계가 상태 8 로 거절됨
+     (라이브러리는 상태 3 만 '노트북 한도'로 바꿔 줘서 영어 RPCError 가 그대로 보였음). 서버가 이 경우 노트북 개수·한도를 조회해 code 'nb_limit' 로 안내하고,
+     여기서는 그 안내 옆에 [📓 NotebookLM 열기 (노트북 정리)] 단추를 둠(노트북을 지우는 건 사용자가 직접 — 앱은 지우지 않음). */
+  /* ═══ v278b (2026-12-06) NotebookLM 그림 — 로그인 먼저: ①확인 → ②자동 시도 → ③사용자에게 요청 ═════════════════════════════
+     요청: "NOTEBOOKLM 의 로그인 여부를 확인하고, 로그인 되어있지 않을 경우 로그인을 직접 시도하고, 그래도 로그인이 되지 않을 경우 사용자에게 로그인을 요청"
+     · 서버(transcript_server.py)가 작업 맨 앞에서 ①NotebookLM 에 접속해 로그인 확인(stage login_check) → 풀려 있으면 ②창 없는 브라우저로 이 PC 에 남은 구글 세션에서 다시 로그인(login_auto)
+       → 그래도 안 되면 ③로그인 창을 띄워 사용자에게 요청하고 끝날 때까지 기다림(login_ask) → 이어서 그림. 비밀번호·쿠키는 앱·서버가 보지 않음.
+     · 페이지: _nlmMake 가 ensure:true 로 작업을 보내고(로그인이 없어도 받음) 단계 글(_NLM_STG.login_*)을 보여 줌 · 로그인을 기다리는 동안은 20분 시계를 다시 잼(job.rearm) ·
+       그림을 요청하는 순간(AI 가 설계서를 쓰는 동안) _nlmPre 가 POST /nlm-ensure 로 ①②를 미리 해 둠(창은 안 띄움). 옛 서버(ens 없음)는 예전처럼 바로 [🔑 로그인] 안내. */
   /* ═══ v274 (2026-12-06) Nano Banana(Pro·2.1)도 NotebookLM 과 같은 '설계 지시 + 스타일'로 ═════════════════════════════════════
      요청: "Nano Banana 두 모델을 실행할 때 그림에 주는 설계 지시와 NotebookLM 이 다듬어 둔 스타일을 NotebookLM 이 어떻게 하는지 세밀·정확하게 파악해 똑같이 적용"
      파악한 것:
@@ -40803,7 +40813,7 @@ ${viz?'':`<RESULT>
     p:'Portrait layout read top to bottom: the title at the top, then the zones stacked as horizontal bands (illustration and text alternating left and right), the table or legend near the end and the bottom line at the very bottom.',
     s:'Square layout, compact: the title at the top, then a central hero illustration with the sections arranged around it or a 2x2 grid of zones, with very short text.'
   };
-  const _NLM_STG={queued:'앞 그림이 끝나기를 기다리는 중',start:'NotebookLM 에 연결하는 중',notebook:'임시 노트북을 만드는 중',source:'자료를 넣는 중',generate:'NotebookLM 이 그리는 중',download:'완성된 그림을 받는 중',cleanup:'마무리하는 중'};
+  const _NLM_STG={queued:'앞 그림이 끝나기를 기다리는 중',start:'NotebookLM 에 연결하는 중',login_check:'① NotebookLM 로그인을 확인하는 중',login_auto:'② 로그인이 풀려 있어요 — 자동으로 다시 로그인하는 중',login_ask:'③ 자동 로그인이 안 됐어요 — 열린 창에서 구글 로그인을 해 주세요',notebook:'임시 노트북을 만드는 중',source:'자료를 넣는 중',generate:'NotebookLM 이 그리는 중',download:'완성된 그림을 받는 중',cleanup:'마무리하는 중'};
   const _nlmSrv=()=>String(localStorage.getItem('BTMOpenAILocalServer')||'http://localhost:15050').replace(/\/+$/,'');
   let _nlmCapC={t:0,v:null,p:null}, _nlmLg=0, _nlmQ=Promise.resolve();
   const _PIC_RATIOS=[['1:1',1],['2:3',2/3],['3:2',3/2],['3:4',3/4],['4:3',4/3],['4:5',4/5],['5:4',5/4],['9:16',9/16],['16:9',16/9],['21:9',21/9]];
@@ -41164,7 +41174,7 @@ ${viz?'':`<RESULT>
     _picMeta(box,null); _picBarPaint(box);
   }
   function _picBusyTxt(job){ const s=Math.max(0,Math.round((Date.now()-job.t0)/1000)), p=job.plan;
-    if(job.nlm){ const w=job.wait||job.stage==='queued'; return '🖼 '+(w?_NLM_STG.queued+'…':(_NLM_STG[job.stage]||_NLM_STG.generate)+'… '+(s>=60?Math.floor(s/60)+'분 ':'')+(s%60)+'초')+' (NotebookLM · '+_SZ_ONM[_szOri(p.z)]+' → '+p.z.W+'×'+p.z.H+' · 보통 2~5분)'; }   /* v273 */
+    if(job.nlm){ const w=job.wait||job.stage==='queued', lg=!w&&/^login_/.test(job.stage||''), ask=lg&&job.stage==='login_ask'; return (ask?'🔑 ':'🖼 ')+(w?_NLM_STG.queued+'…':(_NLM_STG[job.stage]||_NLM_STG.generate)+'… '+(s>=60?Math.floor(s/60)+'분 ':'')+(s%60)+'초')+(ask?' (이 PC 에 열린 로그인 창에서 로그인하면 저절로 이어서 그려요)':lg?' (직접 할 일은 없어요 — 로그인 창은 뜨지 않아요)':' (NotebookLM · '+_SZ_ONM[_szOri(p.z)]+' → '+p.z.W+'×'+p.z.H+' · 보통 2~5분)'); }   /* v273 · v278b: 로그인 단계 */
     if(job.toon) return (job.wait?'💬 앞 그림이 끝나기를 기다리는 중…':'💬 카툰을 그리는 중… '+s+'초')+' ('+p.mn+' · '+p.rt[0]+' · '+p.tier+' → '+p.z.W+'×'+p.z.H+' · '+p.n+'컷 · '+job.stn+' · 보통 30~90초)';   /* v275 */
     return (job.wait?'🖼 앞 그림이 끝나기를 기다리는 중…':'🖼 그림을 그리는 중… '+s+'초')+' ('+p.mn+' · '+p.rt[0]+' · '+p.tier+' → '+p.z.W+'×'+p.z.H+' · '+_nlmStName(job.nst)+' 스타일 · 보통 20~60초)'; }
   function _picPaint(box){
@@ -41212,7 +41222,7 @@ ${viz?'':`<RESULT>
         if(job.stopped) throw new DOMException('Aborted','AbortError');
         job.wait=false; job.t0=Date.now();
         _picBoxes(vk).forEach(b=>{ const ph=b.querySelector('.ai-viz-ph'); if(ph) ph.textContent=_picBusyTxt(job); });
-        to=setTimeout(()=>{ job.why='timeout'; job.ctrl.abort(); },nlm?1200000:240000);   /* v273: NotebookLM 은 몇 분 걸려 20분까지 기다림 */
+        const arm=()=>{ clearTimeout(to); to=setTimeout(()=>{ job.why='timeout'; job.ctrl.abort(); },nlm?1200000:240000); }; arm(); job.rearm=arm;   /* v273: NotebookLM 은 몇 분 걸려 20분까지 기다림 · v278b: 로그인을 기다리는 동안은 시계를 다시 잼(그리는 시간만 셈) */
         const ref=o.toon?_toonRef(box,br):null;   /* v275: 여러 장 카툰의 2장부터는 1장 그림을 참고 이미지로(등장인물·그림체 일관성) */
         const r=nlm?await _nlmMake(br,o,plan,job):await _picCall(ref?ref.note+'\n'+prompt:prompt,{model:o.model,ratio:plan.rt[0],tier:plan.tier,ref:ref?ref.b64:''},job.ctrl.signal);
         const f=await _picFit(r.b64,r.mime,plan.z.W,plan.z.H);
@@ -41306,7 +41316,7 @@ ${viz?'':`<RESULT>
     const n=c.nlm;
     if(!n.ok) return ['⚠ 이 PC 에 notebooklm-py 가 설치돼 있지 않아요 — 명령 창에서 pip install "notebooklm-py[browser]"','warn',''];
     if(n.login==='running') return ['🔑 이 PC 에 열린 로그인 창에서 구글 계정으로 로그인해 주세요 — 끝나면 창이 저절로 닫혀요','warn',''];
-    if(!n.auth) return [(n.expired?'⚠ NotebookLM 로그인이 만료됐어요 — 다시 로그인해 주세요':'⚠ NotebookLM 로그인이 필요해요 (처음 한 번)')+(n.login==='error'&&n.msg?' — '+n.msg:''),'warn','<button type="button" class="nlm-act mobile-keep" onclick="_nlmLogin()">🔑 NotebookLM 로그인</button>'];
+    if(!n.auth) return [(n.ens!==undefined?(n.expired?'⚠ NotebookLM 로그인이 풀려 있어요':'⚠ NotebookLM 로그인이 필요해요 (처음 한 번)')+' — 그릴 때 자동으로 다시 로그인해 보고, 안 되면 로그인 창을 띄워 드려요':(n.expired?'⚠ NotebookLM 로그인이 만료됐어요 — 다시 로그인해 주세요':'⚠ NotebookLM 로그인이 필요해요 (처음 한 번)'))+(n.login==='error'&&n.msg?' — '+n.msg:''),'warn','<button type="button" class="nlm-act mobile-keep" onclick="_nlmLogin()">🔑 NotebookLM 로그인</button>'];
     return ['✅ NotebookLM 연결됨 — 무료 · 구글 계정 사용 한도 안에서(5시간마다 회복) · 한 장에 몇 분','ok',''];
   }
   function _nlmStatusPaint(force){   /* 패널·상자의 [data-nlm-st] 글을 지금 상태로 */
@@ -41365,10 +41375,10 @@ ${viz?'':`<RESULT>
     if(!c.up) throw _nlmErr('server',t);
     if(!c.nlm) throw _nlmErr('old',t);
     if(!c.nlm.ok) throw _nlmErr('not_installed',t);
-    if(!c.nlm.auth) throw _nlmErr('auth',(c.nlm.expired?'NotebookLM 로그인이 만료됐어요':'NotebookLM 로그인이 필요해요 (처음 한 번)')+' — 아래 단추를 누르면 이 PC 에 로그인 창이 열려요');
+    if(!c.nlm.auth&&c.nlm.ens===undefined) throw _nlmErr('auth',(c.nlm.expired?'NotebookLM 로그인이 만료됐어요':'NotebookLM 로그인이 필요해요 (처음 한 번)')+' — 아래 단추를 누르면 이 PC 에 로그인 창이 열려요');   /* v278b: 새 서버(ens 가 있음)는 로그인이 안 돼 있어도 받아서 ①확인 ②자동 시도 ③사용자에게 요청 순서로 처리 — 옛 서버만 예전처럼 바로 안내 */
     if(sig.aborted) throw new DOMException('Aborted','AbortError');
     const ori=_szOri(plan.z);
-    const body={title:br.title,text:_nlmSrcText(br),instructions:_nlmIns(br,o),orientation:{l:'landscape',p:'portrait',s:'square'}[ori],detail:({s:'concise',n:'standard',d:'detailed'})[o.det]||'standard',style:o.nst||'auto',lang:'ko'};
+    const body={title:br.title,text:_nlmSrcText(br),instructions:_nlmIns(br,o),orientation:{l:'landscape',p:'portrait',s:'square'}[ori],detail:({s:'concise',n:'standard',d:'detailed'})[o.det]||'standard',style:o.nst||'auto',lang:'ko',ensure:true};
     let r,j;
     try{ r=await fetch(base+'/nlm-infographic',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:sig}); j=await r.json().catch(()=>({})); }
     catch(e){ if(e&&e.name==='AbortError') throw e; throw _nlmErr('server','로컬 서버에 연결하지 못했어요 — 앱에 다시 로그인해 서버를 켠 뒤 다시 그려 보세요'); }
@@ -41384,7 +41394,9 @@ ${viz?'':`<RESULT>
         s=await rr.json().catch(()=>null);
       }catch(e){ if(e&&(e.name==='AbortError'||e.nlm)) throw e; if(++miss>=8) throw _nlmErr('server','로컬 서버와 연결이 끊겼어요 — 다시 그려 주세요'); continue; }
       miss=0; if(!s) continue;
-      if(s.stage) job.stage=s.stage;
+      if(s.stage){ const was=job.stage, lg=/^login_/.test(s.stage); job.stage=s.stage;   /* v278b: 로그인 단계 */
+        if(lg&&job.rearm) job.rearm();
+        if((lg||/^login_/.test(was||''))&&was!==s.stage){ _nlmStatusPaint(true); if(s.stage==='login_ask'&&!job.lgToast){ job.lgToast=1; _showToast('_ahToast','🔑 NotebookLM 로그인이 필요해요 — 이 PC 에 열린 창에서 구글 로그인해 주세요','rgba(30,58,95,.93)'); } } }
       if(s.state==='done'&&s.png) return {b64:s.png,mime:(/^image\/(png|jpeg|webp)$/.test(s.mime||'')?s.mime:'image/png'),model:'notebooklm'};
       if(s.state==='error'){ if(s.code==='auth') _nlmStatusPaint(true); throw _nlmErr(s.code,s.err); }   /* 로그인 만료면 연결 상태 글도 바로 '만료'로 */
       if(s.state==='cancelled') throw new DOMException('Aborted','AbortError');
@@ -41395,10 +41407,17 @@ ${viz?'':`<RESULT>
     if(e.code==='auth') return '<button type="button" class="nlm-act mobile-keep" onclick="_nlmLogin()">🔑 NotebookLM 로그인</button>';
     if(['server','old','not_installed','origin','bad_request'].indexOf(e.code)>=0) return '';
     const pl=_picPlan(_picBr(box),Object.assign({},_picBoxOpt(box),{model:'pro'}));
-    return '<button type="button" class="nlm-act alt mobile-keep" onclick="_vizAct(this,\'pfb\')" title="이 그림만 Gemini 의 Nano Banana Pro 로 그려요 — Gemini API 키와 요금이 필요해요">Nano Banana Pro 로 그리기 · 약 '+_picUsd(pl.cost)+'</button>';
+    const nbl=e.code==='nb_limit'?'<button type="button" class="nlm-act mobile-keep" onclick="window.open(\'https://notebooklm.google.com/\',\'_blank\',\'noopener\')" title="NotebookLM 을 새 창으로 열어요 — 안 쓰는 노트북을 1개 이상 지운 뒤, 이 그림 상자의 [🖼 그림 그리기] 또는 [🔄 다시 그리기] 단추를 다시 눌러 주세요">📓 NotebookLM 열기 (노트북 정리)</button>':'';   /* v278c: 노트북이 한도에 꽉 찬 게 원인이면 지우러 가는 길 */
+    return nbl+'<button type="button" class="nlm-act alt mobile-keep" onclick="_vizAct(this,\'pfb\')" title="이 그림만 Gemini 의 Nano Banana Pro 로 그려요 — Gemini API 키와 요금이 필요해요">Nano Banana Pro 로 그리기 · 약 '+_picUsd(pl.cost)+'</button>';
+  }
+  function _nlmPre(){   /* v278b: NotebookLM 그림을 요청하는 순간(AI 가 설계서를 쓰는 동안) 미리 ①로그인 확인 ②풀려 있으면 자동으로 되살리기 — 창은 안 띄움(사용자에게 요청하는 건 그릴 때) */
+    return _nlmCap(false).then(c=>{
+      if(!(c&&c.up&&c.nlm&&c.nlm.ok&&c.nlm.ens!==undefined)) return false;   /* 옛 서버는 모름 */
+      return fetch(_nlmSrv()+'/nlm-ensure',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json().catch(()=>null)).then(j=>{ _nlmCapC.t=0; return !!j; });
+    }).catch(()=>false);
   }
   /* 읽기·시험용 */
-  window._vizPic={prefs:_picPrefs,save:_picSavePrefs,plan:_picPlan,prompt:_picPrompt,norm:_picNorm,parse:_picTry,rules:_picRules,szRule:_vizSzRule,resolve:_szResolve,ratio:_picRatio,tier:_picTier,fit:_picFit,call:_picCall,get:_picGet,put:_picPut,mem:_picMem,jobs:_picJobs,nlm:{cap:_nlmCap,st:_nlmStTxt,src:_nlmSrcText,ins:_nlmIns,make:_nlmMake,paint:_nlmStatusPaint,ST:_NLM_ST,reset:()=>{ _nlmCapC={t:0,v:null,p:null}; }},STY:_PIC_STY,ORI:_PIC_ORI_LAY,table:_picTable,
+  window._vizPic={prefs:_picPrefs,save:_picSavePrefs,plan:_picPlan,prompt:_picPrompt,norm:_picNorm,parse:_picTry,rules:_picRules,szRule:_vizSzRule,resolve:_szResolve,ratio:_picRatio,tier:_picTier,fit:_picFit,call:_picCall,get:_picGet,put:_picPut,mem:_picMem,jobs:_picJobs,nlm:{cap:_nlmCap,st:_nlmStTxt,src:_nlmSrcText,ins:_nlmIns,make:_nlmMake,paint:_nlmStatusPaint,pre:_nlmPre,ST:_NLM_ST,reset:()=>{ _nlmCapC={t:0,v:null,p:null}; }},STY:_PIC_STY,ORI:_PIC_ORI_LAY,table:_picTable,
     bubble:(raw,vz)=>{ const d=_addBubble('assistant',''); _renderAssistantBubble(d,raw,vz); return d; }};   /* vz 를 넘기면(예: {}) 기록·이어서 대화처럼 '새 답변이 아닌' 상자 */
   function _vizOptOk(k,v){ return v==='auto'||!!(window.BTMViz&&BTMViz.OPT&&BTMViz.OPT[k]&&BTMViz.OPT[k].some(x=>x[0]===v)); }
   /* ═══ 색상: Base(배경 바탕) · Item(포인트 색) (2026-10-21) ═══════════════════════════════════════════════
@@ -43102,6 +43121,7 @@ ${JSON.stringify(ex)}
       else if(_vmode) _vizBlock=_vR(_vmode);
       else if(_vizWanted(txt,refs)) _vizBlock=_vR('both');
     }
+    if(_vizBlock&&_vkind==='pic'&&_picO.model==='nlm'){ try{ _nlmPre(); }catch(e){} }   /* v278b: NotebookLM 그림이면 지금 미리 로그인 확인(AI 가 설계서를 쓰는 동안) */
     /* 이 섹션의 '마지막 인포그래픽 유형' 기록 — 유형(요청 문구)으로 요청한 경우만(자유롭게 쓴 요청·고치기 요청은 유형이 아니라 그대로 둠) */
     if(_vizBlock&&_vt){ _vizLastSet(_sendEid,_vt,_vmode); if(_eid===_sendEid){ const _pp=g('aiVizPanel'); if(_pp&&_pp.style.display==='flex') _vizRcRender(); } }
     _vizPend=[];
