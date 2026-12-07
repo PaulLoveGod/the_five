@@ -2152,6 +2152,7 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 .nlm-act:hover{filter:brightness(1.08)}
 .nlm-act.alt{background:#fff;color:#6d28d9}
 .ai-viz-ph .nlm-act,.ai-viz-note .nlm-act{margin-top:6px}
+.ai-viz-note.pfit{color:#475569}
 .avk-r.nst .avk-b{padding:0 8px}
 .ai-pic-ver{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:#475569}
 .ai-pic-ver button{width:22px;height:22px;padding:0;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#475569;font-size:9.5px;cursor:pointer}
@@ -40771,6 +40772,13 @@ ${viz?'':`<RESULT>
      · 무료(구글 계정 사용 한도 — 계산량 기준, 5시간마다 회복·주간 한도 · v274 에서 '하루 약 3장' 안내를 바로잡음) · 한 장에 몇 분 · 그림 속 글은 NotebookLM 이 정함(출처 금지는 지시로만)
        · Ultra 등급이 아니면 NotebookLM 워터마크 · NotebookLM 은 2026-07 'Gemini Notebook' 으로 이름이 바뀜.
      · 실패하면 상자에 까닭 + [🔑 NotebookLM 로그인] 또는 [Nano Banana Pro 로 그리기](요금이 드니 자동으로 넘기지 않음). Gemini 그림과 줄(큐)을 따로 씀. */
+  /* ═══ v279 (2026-12-07) 노트북이 한도에 꽉 차면 '내가 만든 노트북을 모두 지울까요?' 를 묻고, [네] 면 지운 뒤 이어서 그림 ═════════════════════
+     요청: "노트북이 가득차서 작업이 불가하고 삭제가 필요할 때 … 모두 삭제하겠느냐는 질문을 해주고, 네 라고 답할 경우, 자동으로 모든 노트북을 삭제한 뒤 작업을 계속 진행"
+     · _nlmMake 가 cleanup:true 를 실어 보냄 → 서버가 임시 노트북 만들기가 거절되고 '내가 만든 노트북 수 ≥ 한도' 를 확인하면 작업을 멈춰 세우고(stage nb_ask) 질문 ask{token,n,lim,shared,sample} 을 보냄.
+     · _nlmAskClean 이 질문 창(#nlmCleanDlg)을 띄움 — 바깥을 눌러도 안 닫힘, 처음 포커스는 [아니요], Esc = 아니요, [네] 는 1.2초 뒤에 눌림. 답은 _nlmAnswerClean 이 POST /nlm-nbclean 으로 전함.
+     · [네] → 서버가 '질문 때 본 내가 만든 노트북'만 하나씩 지우며(stage nb_clean · 진행 clean{total,done,fail}) 끝나면 임시 노트북을 다시 만들어 그림을 이어서 그림. 공유받은 노트북은 안 지움.
+     · [아니요]·Esc·답 없음(서버가 10분 뒤 포기)·■ 멈춤 → 아무것도 안 지움(아니요는 예전처럼 'nb_limit' 안내 + [📓 NotebookLM 열기]).
+     · 옛 서버는 cleanup 을 모르는 값으로 무시해 예전처럼 바로 'nb_limit' 안내. 서버 환경변수 BTM_NLM_NO_CLEAN=1 이면 질문 자체를 안 함. */
   /* ═══ v278c (2026-12-06) 'RPCError: The server rejected this request (resource exhausted)' 의 진짜 원인 ═════════════════════════
      NotebookLM 은 그림 한 장마다 '임시 노트북' 하나를 만들었다 지우는데, 무료 계정은 노트북이 100개까지라 100개가 이미 차 있으면 만드는 첫 단계가 상태 8 로 거절됨
      (라이브러리는 상태 3 만 '노트북 한도'로 바꿔 줘서 영어 RPCError 가 그대로 보였음). 서버가 이 경우 노트북 개수·한도를 조회해 code 'nb_limit' 로 안내하고,
@@ -40813,7 +40821,7 @@ ${viz?'':`<RESULT>
     p:'Portrait layout read top to bottom: the title at the top, then the zones stacked as horizontal bands (illustration and text alternating left and right), the table or legend near the end and the bottom line at the very bottom.',
     s:'Square layout, compact: the title at the top, then a central hero illustration with the sections arranged around it or a 2x2 grid of zones, with very short text.'
   };
-  const _NLM_STG={queued:'앞 그림이 끝나기를 기다리는 중',start:'NotebookLM 에 연결하는 중',login_check:'① NotebookLM 로그인을 확인하는 중',login_auto:'② 로그인이 풀려 있어요 — 자동으로 다시 로그인하는 중',login_ask:'③ 자동 로그인이 안 됐어요 — 열린 창에서 구글 로그인을 해 주세요',notebook:'임시 노트북을 만드는 중',source:'자료를 넣는 중',generate:'NotebookLM 이 그리는 중',download:'완성된 그림을 받는 중',cleanup:'마무리하는 중'};
+  const _NLM_STG={queued:'앞 그림이 끝나기를 기다리는 중',start:'NotebookLM 에 연결하는 중',login_check:'① NotebookLM 로그인을 확인하는 중',login_auto:'② 로그인이 풀려 있어요 — 자동으로 다시 로그인하는 중',login_ask:'③ 자동 로그인이 안 됐어요 — 열린 창에서 구글 로그인을 해 주세요',nb_ask:'노트북이 가득 차서 그릴 수 없어요 — 열린 질문에 답해 주세요',nb_clean:'노트북을 지우는 중',notebook:'임시 노트북을 만드는 중',source:'자료를 넣는 중',generate:'NotebookLM 이 그리는 중',download:'완성된 그림을 받는 중',cleanup:'마무리하는 중'};
   const _nlmSrv=()=>String(localStorage.getItem('BTMOpenAILocalServer')||'http://localhost:15050').replace(/\/+$/,'');
   let _nlmCapC={t:0,v:null,p:null}, _nlmLg=0, _nlmQ=Promise.resolve();
   const _PIC_RATIOS=[['1:1',1],['2:3',2/3],['3:2',3/2],['3:4',3/4],['4:3',4/3],['4:5',4/5],['5:4',5/4],['9:16',9/16],['16:9',16/9],['21:9',21/9]];
@@ -41028,20 +41036,121 @@ ${viz?'':`<RESULT>
     }
     throw last||new Error('그림을 만들지 못했어요');
   }
-  async function _picFit(b64,mime,W,H){   /* 받은 그림 → 정확히 W×H JPEG. 비율 차이 4% 이하는 가운데를 잘라 채우고, 더 크면 잘리지 않게 넣고 가장자리 색으로 여백을 채움 */
-    const im=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('받은 그림을 읽지 못했어요')); i.src='data:'+(mime||'image/png')+';base64,'+b64; });
-    const iw=im.naturalWidth, ih=im.naturalHeight; if(!iw||!ih) throw new Error('받은 그림이 비어 있어요');
-    const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const cx=cv.getContext('2d'); cx.imageSmoothingQuality='high';
-    const cover=Math.abs(Math.log((iw/ih)/(W/H)))<=0.04;
-    if(cover){ const s=Math.max(W/iw,H/ih), dw=iw*s, dh=ih*s; cx.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh); }
-    else{
-      const t=document.createElement('canvas'); t.width=8; t.height=8; const tx=t.getContext('2d'); tx.drawImage(im,0,0,8,8);
-      const d=tx.getImageData(0,0,8,8).data; let rr=0,gg=0,bb=0,n=0;
-      for(let y=0;y<8;y++) for(let x=0;x<8;x++){ if(x>0&&x<7&&y>0&&y<7) continue; const k=(y*8+x)*4; rr+=d[k]; gg+=d[k+1]; bb+=d[k+2]; n++; }
-      cx.fillStyle='rgb('+Math.round(rr/n)+','+Math.round(gg/n)+','+Math.round(bb/n)+')'; cx.fillRect(0,0,W,H);
-      const s=Math.min(W/iw,H/ih), dw=iw*s, dh=ih*s; cx.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);
+  /* ═══ v280 (2026-12-07) 🖼 받은 그림을 요청한 크기에 '딱' — 의미 없는 회색 여백 없이 ═══════════════════════════════════════════════
+     신고: "3:4(1200×1600)로 요청했는데 NotebookLM 이 준 9:16 그림 양옆에 의미 없는 회색 영역을 붙여 크기만 맞췄다. 요청한 크기에 딱 맞게 제작해 달라."
+     원인: NotebookLM 은 가로(≈16:9, 2752×1536)·세로(≈9:16, 1536×2752)·정사각(2048×2048) 세 모양으로만 그림 — 3:4 같은 비율은 못 그림. 예전 _picFit 은 비율이 4% 넘게 다르면
+           그림 전체를 넣고 남는 자리를 '가장자리 평균색'(내용과 섞여 회색)으로 칠했음.
+     고침(세 단계):
+       ① 요청 — 지시문에 '최종 비율 · 위아래(또는 좌우)는 비워 둠 · 배경은 하나로 이어서'를 덧붙임(_nlmRatioNote). 실제 시험 그림(12-07, 계정 무료 한도로 3장): 세로 캔버스는 잘 따르지만 비워 두는 양은 대략(요청 13% → 실제 5~6%),
+          정사각 캔버스는 가운데 카드로 모으기도(67%) 아예 무시하기도(양쪽 2단) — 그래서 ②③ 이 꼭 필요하고, 지시문은 시험해 본 두 경우(세로 캔버스·위아래 / 정사각·좌우 포스터)에서만 씀.
+       ② 받은 뒤 — 그림에서 '내용이 있는 범위'(글자·도형·카드 테두리처럼 색이 급히 바뀌는 곳이 있는 줄·칸 — _picContent)를 찾아, 비어 있는 가장자리만 잘라 정확한 비율로 맞춤(내용은 안 자르고 늘이지도 않음).
+       ③ 그래도 모자라면 — 그림 가장자리의 '실제 배경'(줄마다 그 줄의 색, 얇은 무늬는 중앙값으로 걸러냄)을 이어 붙임(회색 평균색 아님). 이때만 상자에 '정확한 비율로는 Nano Banana' 안내.
+     · NotebookLM 이 오른쪽 아래 구석에 넣는 작은 표식('Gemini Notebook')은 내용 범위에서 빼 두고(표식을 지우지 않음) — 제자리에 둠 · 창 끝에서 반쯤 잘리게 되면 통째로 들어가게 창을 밀거나 늘림(_picMarkFix) · 완전히 잘려 나가면 같은 구석에 다시 얹음. */
+  function _picImg(b64,mime){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('받은 그림을 읽지 못했어요')); i.src='data:'+(mime||'image/png')+';base64,'+b64; }); }
+  function _picContent(im,iw,ih){   /* 그림에서 '내용이 있는 범위' → {ok,x0,y0,x1,y1(원본 px·끝 제외),mark:{x0,y0,x1,y1}|null} — 색이 급히 바뀌는 곳(글자·도형·카드 테두리)이 있는 줄·칸이 내용. 매끈한 배경·그라데이션은 내용이 아님 */
+    const none={ok:false,x0:0,y0:0,x1:iw,y1:ih,mark:null};
+    const sc=Math.min(1,480/Math.max(iw,ih)), aw=Math.max(16,Math.round(iw*sc)), ah=Math.max(16,Math.round(ih*sc)); let d;
+    try{ const a=document.createElement('canvas'); a.width=aw; a.height=ah; const ax=a.getContext('2d',{willReadFrequently:true}); ax.imageSmoothingQuality='high'; ax.drawImage(im,0,0,aw,ah); d=ax.getImageData(0,0,aw,ah).data; }catch(e){ return none; }
+    const TG=34, gm=new Uint8Array(aw*ah), ed=new Uint8Array(aw*ah);
+    for(let y=0;y<ah;y++) for(let x=0;x<aw;x++){
+      const k=(y*aw+x)*4; let g=0;
+      if(x+1<aw) g=Math.abs(d[k]-d[k+4])+Math.abs(d[k+1]-d[k+5])+Math.abs(d[k+2]-d[k+6]);
+      if(y+1<ah){ const k3=k+aw*4, g2=Math.abs(d[k]-d[k3])+Math.abs(d[k+1]-d[k3+1])+Math.abs(d[k+2]-d[k3+2]); if(g2>g) g=g2; }
+      gm[y*aw+x]=g>255?255:g; if(g>TG) ed[y*aw+x]=1;
     }
-    return {url:cv.toDataURL('image/jpeg',0.92),mode:cover?'cover':'contain',nw:iw,nh:ih};
+    const vl=new Uint16Array(aw), hl=new Uint16Array(ah);   /* 긴 세로선·가로선(카드 테두리) — 칸·줄마다 가장자리 픽셀이 끊기지 않고 이어진 최대 길이(옆 칸 포함) */
+    for(let x=0;x<aw;x++){ let run=0,best=0; for(let y=0;y<ah;y++){ if(ed[y*aw+x]||(x+1<aw&&ed[y*aw+x+1])){ run++; if(run>best) best=run; } else run=0; } vl[x]=best; }
+    for(let y=0;y<ah;y++){ let run=0,best=0; for(let x=0;x<aw;x++){ if(ed[y*aw+x]||(y+1<ah&&ed[(y+1)*aw+x])){ run++; if(run>best) best=run; } else run=0; } hl[y]=best; }
+    const lx=x=>vl[x]>=ah*0.25, ly=y=>hl[y]>=aw*0.25;
+    let mark=null;   /* 오른쪽 아래 구석의 작은 표식 — 내용 범위에서 빼고 따로 기억(구석에 붙은 작은 덩어리만 · 카드 테두리 같은 긴 선은 표식이 아님) */
+    { const mx=Math.floor(aw*0.70), my=Math.floor(ah*0.975); let a0=aw,a1=-1,b0=ah,b1=-1,n=0;
+      for(let y=my;y<ah;y++) if(!ly(y)) for(let x=mx;x<aw;x++) if(ed[y*aw+x]&&!lx(x)){ n++; if(x<a0)a0=x; if(x>a1)a1=x; if(y<b0)b0=y; if(y>b1)b1=y; }
+      if(n>=3&&(a1-a0+1)<=aw*0.22&&(b1-b0+1)<=ah*0.04){
+        const xl=Math.max(0,a0-Math.round(aw*0.10)), yt=Math.max(my,b0-2);   /* 약한 가장자리까지 넓혀 표식 전체(로고+글자)를 잡음 */
+        for(let y=yt;y<ah;y++) if(!ly(y)) for(let x=xl;x<aw;x++) if(gm[y*aw+x]>16&&!lx(x)){ if(x<a0)a0=x; if(x>a1)a1=x; if(y<b0)b0=y; if(y>b1)b1=y; }
+        for(let y=Math.max(0,b0-1);y<ah;y++) for(let x=Math.max(0,a0-1);x<aw;x++) if(ed[y*aw+x]&&!lx(x)&&!ly(y)) ed[y*aw+x]=0;
+        mark={x0:Math.max(0,Math.floor(a0/sc)-3),y0:Math.max(0,Math.floor(b0/sc)-3),x1:Math.min(iw,Math.ceil((a1+1)/sc)+3),y1:Math.min(ih,Math.ceil((b1+1)/sc)+3)};
+      } }
+    const cs=new Uint32Array(aw), rs=new Uint32Array(ah);
+    for(let y=0;y<ah;y++) for(let x=0;x<aw;x++) if(ed[y*aw+x]){ cs[x]++; rs[y]++; }
+    const mc=Math.max(6,Math.round(ah*0.015)), mr=Math.max(6,Math.round(aw*0.015));
+    let x0=-1,x1=-1,y0=-1,y1=-1;
+    for(let x=0;x<aw;x++) if(cs[x]>=mc){ if(x0<0)x0=x; x1=x; }
+    for(let y=0;y<ah;y++) if(rs[y]>=mr){ if(y0<0)y0=y; y1=y; }
+    if(x0<0||y0<0) return {ok:false,x0:0,y0:0,x1:iw,y1:ih,mark};
+    return {ok:true,x0:Math.max(0,Math.floor(x0/sc)),y0:Math.max(0,Math.floor(y0/sc)),x1:Math.min(iw,Math.ceil((x1+1)/sc)),y1:Math.min(ih,Math.ceil((y1+1)/sc)),mark};
+  }
+  function _picWin(len,need,c0,c1,mg){   /* 자를 축 하나 — len: 원본 길이 · need: 목표 비율이 되려면 필요한 길이(<len) · c0..c1: 내용 범위 → 쓸 구간 {a,b}(b-a > need 이면 다른 축을 이어 붙임) */
+    const lo=Math.max(0,c0-mg), hi=Math.min(len,c1+mg);
+    if(hi-lo>=need) return {a:lo,b:hi};   /* 내용이 필요한 길이보다 큼 — 빈 곳만 덜어냄 */
+    const a=Math.min(len-need,Math.max(0,(c0+c1)/2-need/2)); return {a,b:a+need};   /* 내용이 들어감 — 내용을 가운데 둔 정확한 창 */
+  }
+  function _picEdgeFill(cx,im,sx,sy,sw,sh,dir,dx,dy,dw,dh){   /* 그림 가장자리 한 줄(2px)을 가로('h')·세로('v')로 늘려 (dx,dy,dw,dh) 칸을 칠함 — 줄마다 그 줄의 실제 색, 가장자리를 가로지르는 얇은 무늬는 중앙값으로 걸러 줄무늬가 안 생기게 */
+    const t=document.createElement('canvas'), h=dir==='h'; t.width=h?1:Math.max(8,Math.round(sw/2)); t.height=h?Math.max(8,Math.round(sh/2)):1;
+    const a=t.getContext('2d',{willReadFrequently:true}); a.imageSmoothingQuality='high';
+    if(h) a.drawImage(im,sx,sy,Math.min(2,sw),sh,0,0,1,t.height); else a.drawImage(im,sx,sy,sw,Math.min(2,sh),0,0,t.width,1);
+    try{
+      const id=a.getImageData(0,0,t.width,t.height), p=id.data, n=h?t.height:t.width, o=new Uint8ClampedArray(p.length), K=5;
+      for(let i=0;i<n;i++){ for(let c=0;c<3;c++){ const v=[]; for(let j=Math.max(0,i-K);j<=Math.min(n-1,i+K);j++) v.push(p[j*4+c]); v.sort((u,w)=>u-w); o[i*4+c]=v[v.length>>1]; } o[i*4+3]=255; }
+      id.data.set(o); a.putImageData(id,0,0);
+    }catch(e){}
+    cx.drawImage(t,0,0,t.width,t.height,dx,dy,dw,dh);
+  }
+  function _picMarkPut(cx,im,mk,W,H,s,iw,ih){   /* 잘려 나간 구석 표식을 출력의 오른쪽 아래 구석에 다시 얹음 — 표식 칸의 배경색으로 나눠(어두운 글씨) 출력 배경 위에 곱해 네모 자국이 안 남게 */
+    const mw=Math.max(1,Math.round(mk.x1-mk.x0)), mh=Math.max(1,Math.round(mk.y1-mk.y0));
+    const t=document.createElement('canvas'); t.width=mw; t.height=mh; const tx=t.getContext('2d',{willReadFrequently:true}); tx.drawImage(im,mk.x0,mk.y0,mw,mh,0,0,mw,mh);
+    let id; try{ id=tx.getImageData(0,0,mw,mh); }catch(e){ return; }
+    const p=id.data, ring=[]; for(let x=0;x<mw;x++) ring.push(x*4,((mh-1)*mw+x)*4); for(let y=0;y<mh;y++) ring.push(y*mw*4,(y*mw+mw-1)*4);
+    const med=c=>{ const v=ring.map(k=>p[k+c]).sort((u,w)=>u-w); return v[v.length>>1]; };
+    const B=[med(0),med(1),med(2)], dark=(0.299*B[0]+0.587*B[1]+0.114*B[2])<110;
+    for(let k=0;k<p.length;k+=4) for(let c=0;c<3;c++) p[k+c]=dark?Math.max(0,Math.min(255,Math.round((p[k+c]-B[c])*255/Math.max(1,255-B[c])))):Math.min(255,Math.round(p[k+c]*255/Math.max(1,B[c])));
+    tx.putImageData(id,0,0);
+    const dw=mw*s, dh=mh*s, rx=Math.max(3,(iw-mk.x1)*s), ry=Math.max(3,(ih-mk.y1)*s);
+    cx.save(); cx.globalCompositeOperation=dark?'screen':'multiply'; cx.imageSmoothingQuality='high'; cx.drawImage(t,0,0,mw,mh,W-rx-dw,H-ry-dh,dw,dh); cx.restore();
+  }
+  function _picMarkFix(a,b,m0,m1,c0,exact){   /* 창 [a,b) 한 축이 오른쪽·아래 구석 표식 [m0,m1) 의 중간에서 끝나(표식이 반쯤 잘림) → 표식이 통째로 들어가게: 크기를 지킬 수 있으면(exact · 내용 위쪽의 빈 곳만 줄어듦) 창을 밀고, 아니면 창을 늘림 → [a,b] */
+    if(!(a<m0&&b>m0&&b<m1)) return [a,b];
+    const g=m1-b;
+    return (exact&&a+g<=c0)?[a+g,m1]:[a,m1];
+  }
+  async function _picFit(b64,mime,W,H){   /* 받은 그림 → 정확히 W×H JPEG. ① 비율 차이 4% 이하: 가운데를 잘라 채움 ② 더 크면: 내용 없는 가장자리만 잘라 비율에 맞춤 ③ 그래도 남으면 그림 가장자리의 실제 배경을 이어 붙임(늘이지 않음·내용을 자르지 않음) */
+    const im=await _picImg(b64,mime), iw=im.naturalWidth, ih=im.naturalHeight; if(!iw||!ih) throw new Error('받은 그림이 비어 있어요');
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const cx=cv.getContext('2d'); cx.imageSmoothingQuality='high';
+    const rt=W/H, ri=iw/ih, res=(mode,o)=>Object.assign({url:cv.toDataURL('image/jpeg',0.92),mode,nw:iw,nh:ih,ext:0,axis:'',trim:0},o||{});
+    try{   /* 자동 맞춤이 어떤 이유로든 실패해도 이미 받은(한도·요금을 쓴) 그림을 잃지 않게 — 아래 catch 에서 가운데 자르기로 대신 */
+    const near=Math.abs(Math.log(ri/rt))<=0.04, ct=_picContent(im,iw,ih), mk=ct.mark;   /* (던지면 바깥 catch 가 받음) */
+    let sx=0,sy=0,sw=iw,sh=ih;
+    if(near){ if(ri>rt){ sw=ih*rt; sx=(iw-sw)/2; } else{ sh=iw/rt; sy=(ih-sh)/2; } }   /* 비율이 거의 같음 — 가운데를 정확한 비율로 */
+    else if(ct.ok){
+      if(rt>ri){ const w=_picWin(ih,iw/rt,ct.y0,ct.y1,Math.max(4,Math.round(ih*0.035))); sy=w.a; sh=w.b-w.a; }   /* 더 넓은 모양 — 위·아래의 빈 곳을 덜어 냄 */
+      else{ const w=_picWin(iw,ih*rt,ct.x0,ct.x1,Math.max(4,Math.round(iw*0.035))); sx=w.a; sw=w.b-w.a; }   /* 더 좁은 모양 — 좌·우의 빈 곳을 덜어 냄 */
+    }
+    if(sw<8||sh<8){ sx=0; sy=0; sw=iw; sh=ih; }
+    if(mk){   /* 표식이 창 끝에서 반쯤 잘리면 통째로 들어가게(밀거나 늘림) — 완전히 밖이면 아래에서 구석에 다시 얹음 */
+      const ex0=Math.abs(Math.log((sw/sh)/rt))<=0.003;
+      if(rt>ri){ const f=_picMarkFix(sy,sy+sh,mk.y0,mk.y1,ct.ok?ct.y0:0,ex0); sy=f[0]; sh=f[1]-f[0]; }
+      else{ const f=_picMarkFix(sx,sx+sw,mk.x0,mk.x1,ct.ok?ct.x0:0,ex0); sx=f[0]; sw=f[1]-f[0]; }
+    }
+    const trim=1-(sw*sh)/(iw*ih), r2=sw/sh; let mode=near?'cover':'crop', ext=0, axis='', s;
+    if(Math.abs(Math.log(r2/rt))<=0.003){ s=W/sw; cx.drawImage(im,sx,sy,sw,sh,0,0,W,H); if(!near&&trim<0.003) mode='cover'; }
+    else if(r2<rt){   /* 좌우를 이어 붙임 */
+      s=H/sh; const dw=sw*s, ex=(W-dw)/2; mode='extend'; axis='w'; ext=1-dw/W;
+      _picEdgeFill(cx,im,sx,sy,sw,sh,'h',0,0,Math.ceil(ex)+1,H);
+      cx.save(); cx.translate(W,0); cx.scale(-1,1); _picEdgeFill(cx,im,sx+sw-Math.min(2,sw),sy,sw,sh,'h',0,0,Math.ceil(ex)+1,H); cx.restore();   /* 오른쪽은 거울로 뒤집어 같은 함수로 칠함 */
+      cx.drawImage(im,sx,sy,sw,sh,ex,0,dw,H);
+    } else{   /* 위아래를 이어 붙임 */
+      s=W/sw; const dh=sh*s, ey=(H-dh)/2; mode='extend'; axis='h'; ext=1-dh/H;
+      _picEdgeFill(cx,im,sx,sy,sw,sh,'v',0,0,W,Math.ceil(ey)+1);
+      cx.save(); cx.translate(0,H); cx.scale(1,-1); _picEdgeFill(cx,im,sx,sy+sh-Math.min(2,sh),sw,sh,'v',0,0,W,Math.ceil(ey)+1); cx.restore();
+      cx.drawImage(im,sx,sy,sw,sh,0,ey,W,dh);
+    }
+    if(mk&&(mk.x1<=sx||mk.x0>=sx+sw||mk.y1<=sy||mk.y0>=sy+sh)) _picMarkPut(cx,im,mk,W,H,s,iw,ih);   /* 표식이 창 밖으로 잘려 나갔으면 구석에 다시 */
+    return res(mode,{ext,axis,trim});
+    }catch(e){
+      console.warn('[그림 맞춤] 자동 맞춤에 실패해 가운데 자르기로 대신해요:',e);
+      cx.setTransform(1,0,0,1,0,0); cx.globalAlpha=1; cx.globalCompositeOperation='source-over'; cx.clearRect(0,0,W,H);
+      const s=Math.max(W/iw,H/ih), dw=iw*s, dh=ih*s; cx.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh); return res('cover');
+    }
   }
   function _toPngBlob(src){ return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0); c.toBlob(b=>b?res(b):rej(new Error('PNG 로 바꾸지 못했어요')),'image/png'); }catch(e){ rej(e); } }; im.onerror=()=>rej(new Error('이미지를 읽지 못했어요')); im.src=src; }); }
   let _picDbP=null;
@@ -41156,7 +41265,23 @@ ${viz?'':`<RESULT>
       const bs=vw.querySelectorAll('button'); if(bs[0]) bs[0].disabled=!!job||c<=0; if(bs[1]) bs[1].disabled=!!job||c>=n-1;
     }
   }
-  function _picMeta(box,v){ const m=box.querySelector('.ai-pic-meta'); if(m) m.textContent=v?((v.cut?'💬 ':'🖼 ')+_picMName(v.model)+' · '+v.ratio+' · '+v.tier+' → '+v.w+'×'+v.h+(v.cut?' · '+v.cut+'컷':'')+(v.st?' · '+v.st+(v.cut?' 그림체':' 스타일'):'')+(v.fit==='contain'?' (비율을 맞추느라 가장자리를 채움)':'')+(v.at?' · '+_vizLastWhen(v.at):'')):''; }
+  function _picFitTxt(v){   /* v280: 비율을 맞추려고 한 일을 한 마디로(옛 기록의 'contain' = 가장자리 평균색으로 채웠던 것도 알아봄) */
+    if(!v) return '';
+    if(v.fit==='crop') return ' (비율을 맞추려고 빈 가장자리를 잘랐어요)';
+    if(v.fit==='extend') return ' (비율을 맞추려고 '+(v.fa==='w'?'양옆':'위아래')+'에 배경을 '+Math.max(1,Math.round((+v.fe||0)*100))+'% 이어 붙였어요)';
+    if(v.fit==='contain') return ' (비율을 맞추느라 가장자리를 채움)';
+    return '';
+  }
+  function _picFitNote(box,v){   /* v280: NotebookLM 은 가로·세로·정사각 세 모양으로만 그려서, 요청한 비율과 4% 넘게 모자라 배경을 이어 붙였으면 상자에 알리고 '정확한 비율로 꽉 채우는' 길(Nano Banana Pro · 요금 — 자동으로 넘기지 않음)을 보여 줌 */
+    let n=box.querySelector('.ai-viz-note.pfit'); const ext=(v&&v.fit==='extend')?(+v.fe||0):0;
+    if(!(ext>=0.04&&/notebooklm/i.test(String(v.model||'')))){ if(n) n.remove(); return; }
+    const st=box.querySelector('.ai-viz-stage'); if(!st) return;
+    if(!n){ n=document.createElement('div'); n.className='ai-viz-note pfit'; st.insertAdjacentElement('afterend',n); }
+    const R=_ahEsc(_nlmRatioName(v.w,v.h)), br=_picBr(box); let pl=null; try{ if(br) pl=_picPlan(br,Object.assign({},_picBoxOpt(box),{model:'pro'})); }catch(e){}
+    n.innerHTML='ℹ NotebookLM 은 가로·세로·정사각 세 모양(16:9·9:16·1:1)으로만 그려서 '+R+'('+v.w+'×'+v.h+') 로는 직접 못 그려요 — 그림 '+(v.fa==='w'?'양옆':'위아래')+'에 그림 가장자리의 실제 배경을 '+Math.round(ext*100)+'% 이어 붙여 크기를 맞췄어요(회색 여백이 아니에요). 이어 붙임 없이 꽉 채우려면 16:9·9:16·1:1 크기를 고르거나, 정확한 '+R+' 로 '
+      +(br?'<button type="button" class="nlm-act alt mobile-keep" onclick="_vizAct(this,\'pfb\')" title="이 그림만 Gemini 의 Nano Banana Pro 로 정확한 '+R+' 비율로 다시 그려요 — Gemini API 키와 요금이 필요해요(지금 그림은 ◀ ▶ 로 다시 볼 수 있어요)">Nano Banana Pro 로 그리기'+(pl?' · 약 '+_picUsd(pl.cost):'')+'</button>':'Nano Banana Pro 로 다시 그려 보세요');
+  }
+  function _picMeta(box,v){ const m=box.querySelector('.ai-pic-meta'); if(m) m.textContent=v?((v.cut?'💬 ':'🖼 ')+_picMName(v.model)+' · '+v.ratio+' · '+v.tier+' → '+v.w+'×'+v.h+(v.cut?' · '+v.cut+'컷':'')+(v.st?' · '+v.st+(v.cut?' 그림체':' 스타일'):'')+_picFitTxt(v)+(v.at?' · '+_vizLastWhen(v.at):'')):''; _picFitNote(box,v); }
   function _picShow(box){   /* 지금 버전의 그림을 보여 줌 */
     const vk=box.getAttribute('data-pid'), rec=_picMem.get(vk), v=rec&&rec.vers&&rec.vers[rec.cur||0];
     if(!v){ _picIdle(box); return; }
@@ -41174,7 +41299,10 @@ ${viz?'':`<RESULT>
     _picMeta(box,null); _picBarPaint(box);
   }
   function _picBusyTxt(job){ const s=Math.max(0,Math.round((Date.now()-job.t0)/1000)), p=job.plan;
-    if(job.nlm){ const w=job.wait||job.stage==='queued', lg=!w&&/^login_/.test(job.stage||''), ask=lg&&job.stage==='login_ask'; return (ask?'🔑 ':'🖼 ')+(w?_NLM_STG.queued+'…':(_NLM_STG[job.stage]||_NLM_STG.generate)+'… '+(s>=60?Math.floor(s/60)+'분 ':'')+(s%60)+'초')+(ask?' (이 PC 에 열린 로그인 창에서 로그인하면 저절로 이어서 그려요)':lg?' (직접 할 일은 없어요 — 로그인 창은 뜨지 않아요)':' (NotebookLM · '+_SZ_ONM[_szOri(p.z)]+' → '+p.z.W+'×'+p.z.H+' · 보통 2~5분)'); }   /* v273 · v278b: 로그인 단계 */
+    if(job.nlm){ const w=job.wait||job.stage==='queued', lg=!w&&/^login_/.test(job.stage||''), ask=lg&&job.stage==='login_ask';
+      if(!w&&job.stage==='nb_ask') return '🗑 '+_NLM_STG.nb_ask;   /* v279: 사용자의 답을 기다리는 동안(초는 안 셈) */
+      if(!w&&job.stage==='nb_clean'){ const c=job.clean||{}; return '🗑 '+_NLM_STG.nb_clean+'… '+(c.total?((c.done||0)+(c.fail||0))+'/'+c.total+'개':'')+(c.fail?' (못 지운 '+c.fail+'개)':'')+' (직접 할 일은 없어요 — 다 지우면 이어서 그려요 · ■ 로 멈출 수 있어요)'; }   /* v279: 진행 */
+      return (ask?'🔑 ':'🖼 ')+(w?_NLM_STG.queued+'…':(_NLM_STG[job.stage]||_NLM_STG.generate)+'… '+(s>=60?Math.floor(s/60)+'분 ':'')+(s%60)+'초')+(ask?' (이 PC 에 열린 로그인 창에서 로그인하면 저절로 이어서 그려요)':lg?' (직접 할 일은 없어요 — 로그인 창은 뜨지 않아요)':' (NotebookLM · '+_SZ_ONM[_szOri(p.z)]+' → '+p.z.W+'×'+p.z.H+' · 보통 2~5분)'); }   /* v273 · v278b: 로그인 단계 */
     if(job.toon) return (job.wait?'💬 앞 그림이 끝나기를 기다리는 중…':'💬 카툰을 그리는 중… '+s+'초')+' ('+p.mn+' · '+p.rt[0]+' · '+p.tier+' → '+p.z.W+'×'+p.z.H+' · '+p.n+'컷 · '+job.stn+' · 보통 30~90초)';   /* v275 */
     return (job.wait?'🖼 앞 그림이 끝나기를 기다리는 중…':'🖼 그림을 그리는 중… '+s+'초')+' ('+p.mn+' · '+p.rt[0]+' · '+p.tier+' → '+p.z.W+'×'+p.z.H+' · '+_nlmStName(job.nst)+' 스타일 · 보통 20~60초)'; }
   function _picPaint(box){
@@ -41213,7 +41341,7 @@ ${viz?'':`<RESULT>
     const o=_picBoxOpt(box), plan=_picPlan(br,o), nlm=o.model==='nlm';
     const job={ctrl:new AbortController(),t0:Date.now(),plan,wait:true,stopped:false,why:'',nlm,nst:o.nst,toon:!!o.toon,stn:o.toon?_toonStName(o.sty):''};
     _picJobs.set(vk,job);
-    _picBoxes(vk).forEach(b=>{ b.removeAttribute('data-dirty'); const pe=b.querySelector('.ai-viz-note.perr'); if(pe) pe.remove(); _picPaint(b); });
+    _picBoxes(vk).forEach(b=>{ b.removeAttribute('data-dirty'); const pe=b.querySelector('.ai-viz-note.perr'); if(pe) pe.remove(); const pf=b.querySelector('.ai-viz-note.pfit'); if(pf) pf.remove(); _picPaint(b); });
     job.tm=setInterval(()=>{ _picBoxes(vk).forEach(b=>{ const ph=b.querySelector('.ai-viz-ph'); if(ph&&b.getAttribute('data-state')==='busy') ph.textContent=_picBusyTxt(job); }); },1000);
     const prompt=nlm?'':(o.toon?_toonPrompt(br,Object.assign({},o,{W:plan.z.W,H:plan.z.H,ratio:plan.rt[0],fmt:plan.fmt})):_picPrompt(br,{det:o.det,W:plan.z.W,H:plan.z.H,ratio:plan.rt[0],nst:o.nst}));   /* v275: 카툰은 카툰 지시문 */   /* v274: 고른 스타일 */
     const run=async()=>{
@@ -41229,7 +41357,7 @@ ${viz?'':`<RESULT>
         let rec=_picMem.get(vk); if(!rec){ try{ rec=await _picGet(vk); }catch(e){} }
         rec=rec||{vk,vers:[],cur:0};
         rec.title=br.title; rec.opt=o; rec.at=Date.now();
-        rec.vers=(rec.vers||[]).concat([{u:f.url,w:plan.z.W,h:plan.z.H,model:r.model,ratio:nlm?(_SZ_ONM[_szOri(plan.z)]+' · '+_nlmStName(o.nst)):plan.rt[0],st:nlm?'':(o.toon?_toonStName(o.sty):_nlmStName(o.nst)),cut:o.toon?(br.panels||[]).length:0,tier:nlm?('원본 '+f.nw+'×'+f.nh):plan.tier,fit:f.mode,at:Date.now()}]).slice(-_PIC_MAXVER);
+        rec.vers=(rec.vers||[]).concat([{u:f.url,w:plan.z.W,h:plan.z.H,model:r.model,ratio:nlm?(_SZ_ONM[_szOri(plan.z)]+' · '+_nlmStName(o.nst)):plan.rt[0],st:nlm?'':(o.toon?_toonStName(o.sty):_nlmStName(o.nst)),cut:o.toon?(br.panels||[]).length:0,tier:nlm?('원본 '+f.nw+'×'+f.nh):plan.tier,fit:f.mode,fe:+(f.ext||0).toFixed(3),fa:f.axis||'',at:Date.now()}]).slice(-_PIC_MAXVER);
         rec.cur=rec.vers.length-1;
         _picMem.set(vk,rec);
         _picPut(rec).catch(e=>{ console.warn('[그림 인포그래픽] 기록에 저장하지 못했어요:',(e&&e.message)||e); _showToast('_ahToast','그림을 기록에 저장하지 못했어요 — 저장 공간을 확인해 주세요','rgba(180,83,9,.93)'); });
@@ -41353,7 +41481,31 @@ ${viz?'':`<RESULT>
     if(br.footer) L.push('','정리: '+br.footer);
     return L.join('\n');
   }
-  function _nlmIns(br,o){   /* NotebookLM 인포그래픽 지시문 — 한국어 · 자료 그대로 · 출처 금지 + 설계서의 구도·그림 묘사(스타일을 고르면 설계서의 그림체는 뺌) */
+  /* ═══ v280 (2026-12-07) 📐 NotebookLM 에 '최종 비율' 알려 주기 ═══════════════════════════════════════════════
+     NotebookLM 은 가로(2752×1536)·세로(1536×2752)·정사각(2048×2048) 세 가지 캔버스로만 그려서 3:4 같은 비율은 직접 못 그림.
+     그래서 ① 지시문에 '최종 비율 · 비워 둘 가장자리'를 힌트로 덧붙이고(여기), ② 받은 뒤 _picFit 이 빈 가장자리를 잘라내고, ③ 그래도 모자라면 배경을 이어 붙임.
+     시험(2026-12-07 실제 그림 3장): 세로 캔버스 + 위·아래 비우기는 잘 따르지만 비우는 양은 대략(요청 13% → 실제 5~6%), 정사각 캔버스 + 좌·우 비우기는 가운데 카드로 모으기도 하고 무시하기도 함 →
+     이 지시는 '있으면 좋은 힌트'일 뿐 크기를 정확히 맞추는 일은 _picFit 이 책임짐. 좌우 문장은 정사각 캔버스에서만 시험함(가로·세로 캔버스에서는 같은 문장을 그대로 씀). */
+  const _NLM_CANVAS={l:2752/1536,p:1536/2752,s:1};   /* 세 캔버스의 가로÷세로(2026-12-07 측정) */
+  function _nlmRatioName(W,H){   /* 목표 크기의 비율 이름 — 흔한 비율(3:4·4:5·16:9…)과 1.5% 안이면 그 이름, 아니면 약분한 값, 그것도 크면 '약 1:1.41' */
+    const r=W/H, b=_picRatio(W,H); if(Math.abs(Math.log(r/b[1]))<=0.015) return b[0];
+    const g=(x,y)=>y?g(y,x%y):x, d=g(W,H); if(W/d<=20&&H/d<=20) return (W/d)+':'+(H/d);
+    return '약 '+(r>=1?r.toFixed(2)+':1':'1:'+(1/r).toFixed(2));
+  }
+  function _nlmRatioNote(z){   /* 최종 크기 z={W,H} 가 NotebookLM 캔버스와 4% 넘게 다르면 '비워 둘 가장자리' 안내 글, 아니면 ''(정사각·거의 같은 비율·너무 극단적인 비율 포함) */
+    if(!z||!(z.W>0)||!(z.H>0)) return '';
+    const ori=_szOri(z), rc=_NLM_CANVAS[ori], rt=z.W/z.H, wide=rt>rc, b=Math.round((1-(wide?rc/rt:rt/rc))*50);   /* b: 한쪽 가장자리가 비워 둘 % */
+    if(ori==='s'||b<4||b>35) return '';
+    const R=_nlmRatioName(z.W,z.H), f=100-2*b, cvn={l:'가로로 긴 직사각형',p:'세로로 긴 직사각형',s:'정사각형'}[ori],
+      tail='- 안쪽 내용을 카드·패널·포스터 모양으로 따로 떼어 만들거나, 바깥쪽에 다른 색·그라데이션·그림자·테두리를 깔지 마세요. 화면 전체가 하나의 배경 위에 놓인 한 장의 그림이어야 합니다.';
+    if(wide) return '[화면 비율 — 꼭 지켜 주세요]\n이 그림은 최종적으로 가로:세로 = '+R+' 비율로 잘라서 씁니다. 지금 캔버스는 '+R+' 보다 세로로 더 길어서 위아래가 남습니다.\n'
+      +'- 제목·글자·그림·도형·그림자를 포함한 모든 내용은 캔버스 위쪽 '+b+'%와 아래쪽 '+b+'%를 뺀 가운데 영역(세로 '+f+'%, 가로 전체) 안에만 배치하세요. 이 가운데 영역을 '+R+' 모양으로 가로 끝까지 꽉 채우세요.\n'
+      +'- 위쪽 '+b+'%와 아래쪽 '+b+'%에는 아무것도 두지 말고, 안쪽과 똑같은 하나의 배경으로 끊김 없이 이어서 칠하세요.\n'+tail;
+    return '[화면 비율 — 꼭 지켜 주세요]\n이 그림은 최종적으로 가로:세로 = '+R+' 비율의 '+(rt<1?'세로':'가로')+' 그림으로 잘라서 씁니다. 지금 캔버스는 '+cvn+'이라 좌우가 남습니다.\n'
+      +'- 제목·글자·그림·도형·그림자를 포함한 모든 내용은 캔버스 왼쪽 '+b+'%와 오른쪽 '+b+'%를 뺀 가운데 영역(가로 '+f+'%, 세로 전체) 안에만 배치하세요. 이 가운데 영역을 위아래 끝까지 꽉 채우세요.\n'
+      +'- 왼쪽 '+b+'%와 오른쪽 '+b+'%에는 아무것도 두지 말고, 안쪽과 똑같은 하나의 배경으로 끊김 없이 이어서 칠하세요.\n'+tail;
+  }
+  function _nlmIns(br,o,z){   /* NotebookLM 인포그래픽 지시문 — 한국어 · 자료 그대로 · 출처 금지 + 설계서의 구도·그림 묘사(스타일을 고르면 설계서의 그림체는 뺌). v280: 최종 크기 z 를 주면 비율 안내(_nlmRatioNote)를 맨 끝에 덧붙임 — 앞부분이 1800자로 잘려도 안 잘림 */
     const q=s=>'“'+String(s).replace(/[“”"]/g,"'")+'”';
     const L=['이 자료로 한국어 인포그래픽 한 장을 만드세요. 제목은 '+q(br.title)+(br.subtitle?', 부제는 '+q(br.subtitle):'')+'입니다.',
       '자료에 있는 내용과 숫자만 그대로 쓰고, 자료에 없는 숫자나 사실을 지어내지 마세요. 섹션은 자료의 번호 순서대로 두세요.',
@@ -41362,12 +41514,64 @@ ${viz?'':`<RESULT>
     if((o.nst||'auto')==='auto'&&(br.style||br.palette)) L.push('그림체: '+[br.style,br.palette?'주요 색 '+br.palette:''].filter(Boolean).join(' · '));
     const vs=br.sections.filter(s=>s.visual).map(s=>s.head+' → '+s.visual);
     if(vs.length) L.push('섹션별 그림(글자로 쓰지 말고 그림으로 표현): '+vs.join(' / '));
-    const t=L.join('\n');
-    return t.length>1800?t.slice(0,1800):t;
+    const t=L.join('\n'), rn=_nlmRatioNote(z);
+    return (t.length>1800?t.slice(0,1800):t)+(rn?'\n'+rn:'');
   }
   function _nlmErr(code,msg){ const e=new Error(msg||'NotebookLM 그림을 만들지 못했어요'); e.nlm=true; e.code=code||'failed'; return e; }
   function _nlmWait(ms,sig){ return new Promise((res,rej)=>{ if(sig&&sig.aborted){ rej(new DOMException('Aborted','AbortError')); return; } const on=()=>{ clearTimeout(t); rej(new DOMException('Aborted','AbortError')); }; const t=setTimeout(()=>{ if(sig) sig.removeEventListener('abort',on); res(); },ms); if(sig) sig.addEventListener('abort',on,{once:true}); }); }
   function _nlmCancel(id){ try{ fetch(_nlmSrv()+'/nlm-cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({job:id})}).catch(()=>{}); }catch(e){} }
+  /* v279 — 노트북이 한도에 꽉 차서 임시 노트북을 못 만들 때, 서버가 작업을 멈춰 세우고(stage nb_ask) 질문(ask:{token,n,lim,shared,sample})을 보냄.
+     여기서 '내가 만든 노트북 N개를 모두 지울까요?' 를 크게 물음 — [네] 면 서버가 질문 때 본 그 노트북들만 지우고 이어서 그림, [아니요]·Esc·답 없음이면 아무것도 안 지움.
+     실수 방지: 바깥을 눌러도 안 닫힘 · 처음 포커스는 [아니요] · [네] 는 창이 뜬 뒤 1.2초 뒤에 눌림 · 그리기를 멈추면(abort) 창도 닫힘. */
+  function _nlmAskClean(job,ask,sig){   /* → 'yes' | 'no' (그리기를 멈추면 AbortError) */
+    return new Promise((res,rej)=>{
+      const old=document.getElementById('nlmCleanDlg'); if(old){ if(old._fin) old._fin('no'); else old.remove(); }   /* 앞 질문이 남아 있으면 '아니요'(안전한 쪽)로 닫음 */
+      const E=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const gone=()=>{ try{ fetch(_nlmSrv()+'/nlm-cancel',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({job:job&&job.nid})}).catch(()=>{}); }catch(e){} };   /* 질문 창을 연 채 새로 고침·닫기 → 서버 작업도 접음(아무것도 안 지움) — 대답할 사람이 없는 질문이 그림 대기열을 막지 않게 */
+      const n=Math.max(0,parseInt(ask.n,10)||0), lim=parseInt(ask.lim,10)||0, sh=Math.max(0,parseInt(ask.shared,10)||0), smp=(Array.isArray(ask.sample)?ask.sample:[]).slice(0,6), more=n-smp.length;
+      const d=document.createElement('div'); d.id='nlmCleanDlg'; d.setAttribute('role','alertdialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby','nlmCleanT'); d.setAttribute('aria-describedby','nlmCleanB');
+      d.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:100002;background:rgba(15,23,42,.58);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+      const bs='height:36px;padding:0 16px;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;';
+      d.innerHTML='<div style="background:#fff;color:#0f172a;width:100%;max-width:470px;max-height:92vh;overflow:auto;border-radius:14px;padding:18px 20px 16px;box-shadow:0 14px 44px rgba(0,0,0,.4);font-size:13.5px;line-height:1.6;text-align:left;box-sizing:border-box">'
+        +'<div id="nlmCleanT" style="font-size:16px;font-weight:800;margin-bottom:8px">📓 NotebookLM 노트북이 가득 찼어요</div>'
+        +'<div id="nlmCleanB">'
+        +'<div>내가 만든 노트북이 <b>'+n+'개</b>'+(lim?'로 한도('+lim+'개)에 꽉 차':'로 가득 차')+'서, 그림을 그릴 때 쓰는 임시 노트북을 만들 수 없어요.</div>'
+        +'<div style="margin-top:8px"><b>내가 만든 노트북 '+n+'개를 모두 지우고</b> 이어서 그림을 그릴까요?</div>'
+        +(smp.length?'<div style="margin-top:8px;padding:8px 10px;background:#f1f5f9;border-radius:8px;font-size:12px;color:#334155;word-break:break-all">지울 노트북 예: '+smp.map(t=>'「'+E(t)+'」').join(' ')+(more>0?' … 외 '+more+'개':'')+'</div>':'')
+        +'<div style="margin-top:8px;padding:8px 10px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#991b1b;font-size:12.5px"><b>⚠ 지운 노트북과 그 안의 자료·결과물은 되돌릴 수 없어요.</b> 다른 사람과 공유해 둔 노트북이면 그 사람들에게서도 사라져요. 남겨야 할 노트북이 있으면 [아니요]를 누르고 NotebookLM 에서 직접 정리해 주세요.</div>'
+        +(sh?'<div style="margin-top:6px;font-size:12px;color:#475569">공유받은 노트북 '+sh+'개는 한도에 세지 않아서 지우지 않아요.</div>':'')
+        +'</div>'
+        +'<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px">'
+        +'<button type="button" class="mobile-keep" data-a="no" style="'+bs+'border:1px solid #94a3b8;background:#fff;color:#0f172a">아니요 (지우지 않기)</button>'
+        +'<button type="button" class="mobile-keep" data-a="yes" style="'+bs+'border:1px solid #b91c1c;background:#dc2626;color:#fff">네, '+n+'개 모두 지우고 그리기</button>'
+        +'</div></div>';
+      let done=false;
+      const fin=(a,err)=>{ if(done) return; done=true; document.removeEventListener('keydown',kd,true); window.removeEventListener('pagehide',gone); if(sig) sig.removeEventListener('abort',ab); d.remove(); if(err) rej(err); else res(a); };
+      const kd=ev=>{
+        if(ev.key==='Escape'){ ev.preventDefault(); ev.stopImmediatePropagation(); fin('no'); }
+        else if(ev.key==='Tab'){ const bl=[...d.querySelectorAll('button:not([disabled])')]; if(!bl.length) return; const i=bl.indexOf(document.activeElement); ev.preventDefault(); bl[ev.shiftKey?(i<=0?bl.length-1:i-1):(i<0||i>=bl.length-1?0:i+1)].focus(); }
+      };
+      const ab=()=>fin(null,new DOMException('Aborted','AbortError')); d._fin=fin;
+      d.addEventListener('click',ev=>{ const b=ev.target&&ev.target.closest&&ev.target.closest('button[data-a]'); if(!b||b.disabled) return; ev.stopPropagation(); fin(b.getAttribute('data-a')==='yes'?'yes':'no'); });
+      if(sig){ if(sig.aborted){ rej(new DOMException('Aborted','AbortError')); return; } sig.addEventListener('abort',ab,{once:true}); }
+      document.addEventListener('keydown',kd,true); window.addEventListener('pagehide',gone);
+      document.body.appendChild(d);
+      const yes=d.querySelector('button[data-a="yes"]'), no=d.querySelector('button[data-a="no"]');
+      if(yes){ yes.disabled=true; yes.style.opacity='.55'; setTimeout(()=>{ yes.disabled=false; yes.style.opacity='1'; },1200); }
+      if(no) no.focus();
+    });
+  }
+  async function _nlmAnswerClean(job,ask,a,sig){   /* v279: 사용자의 답을 서버에 전함 — 서버는 질문의 token·개수와 같을 때만 받음. 못 전해도 서버는 답 없음으로 끝낼 뿐 아무것도 안 지움 → 서버가 돌려준 HTTP 상태(0 = 연결 못 함) */
+    const body=JSON.stringify({job:job.nid,token:ask.token,n:ask.n,answer:a==='yes'?'yes':'no'});
+    let st=0;
+    for(let i=0;i<3;i++){
+      try{ const r=await fetch(_nlmSrv()+'/nlm-nbclean',{method:'POST',headers:{'Content-Type':'application/json'},body,signal:sig}); st=r.status; if(st<500) break; }
+      catch(e){ if(e&&e.name==='AbortError') throw e; st=0; }
+      await _nlmWait(1000,sig);
+    }
+    if(a==='yes'&&st!==200) _showToast('_ahToast',(st&&st<500)?'⚠ 이미 끝난 질문이라 아무것도 지우지 않았어요 — 다시 그려 주세요':'⚠ 답을 서버에 전하지 못했어요 — 아무것도 지우지 않았어요. 다시 물어볼게요','rgba(185,28,28,.93)');
+    return st;
+  }
   async function _nlmMake(br,o,plan,job){   /* 서버에 그리기를 맡기고 2초마다 물어 완성 PNG 를 받음 → {b64,mime,model} */
     const sig=job.ctrl.signal, base=_nlmSrv();
     job.stage='start';
@@ -41378,7 +41582,7 @@ ${viz?'':`<RESULT>
     if(!c.nlm.auth&&c.nlm.ens===undefined) throw _nlmErr('auth',(c.nlm.expired?'NotebookLM 로그인이 만료됐어요':'NotebookLM 로그인이 필요해요 (처음 한 번)')+' — 아래 단추를 누르면 이 PC 에 로그인 창이 열려요');   /* v278b: 새 서버(ens 가 있음)는 로그인이 안 돼 있어도 받아서 ①확인 ②자동 시도 ③사용자에게 요청 순서로 처리 — 옛 서버만 예전처럼 바로 안내 */
     if(sig.aborted) throw new DOMException('Aborted','AbortError');
     const ori=_szOri(plan.z);
-    const body={title:br.title,text:_nlmSrcText(br),instructions:_nlmIns(br,o),orientation:{l:'landscape',p:'portrait',s:'square'}[ori],detail:({s:'concise',n:'standard',d:'detailed'})[o.det]||'standard',style:o.nst||'auto',lang:'ko',ensure:true};
+    const body={title:br.title,text:_nlmSrcText(br),instructions:_nlmIns(br,o,plan.z),orientation:{l:'landscape',p:'portrait',s:'square'}[ori],detail:({s:'concise',n:'standard',d:'detailed'})[o.det]||'standard',style:o.nst||'auto',lang:'ko',ensure:true,cleanup:true};   /* v279: cleanup — 노트북이 꽉 차면 '모두 지울까요?' 를 물어도 좋다(옛 서버는 모르는 값이라 무시) */
     let r,j;
     try{ r=await fetch(base+'/nlm-infographic',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:sig}); j=await r.json().catch(()=>({})); }
     catch(e){ if(e&&e.name==='AbortError') throw e; throw _nlmErr('server','로컬 서버에 연결하지 못했어요 — 앱에 다시 로그인해 서버를 켠 뒤 다시 그려 보세요'); }
@@ -41395,8 +41599,15 @@ ${viz?'':`<RESULT>
       }catch(e){ if(e&&(e.name==='AbortError'||e.nlm)) throw e; if(++miss>=8) throw _nlmErr('server','로컬 서버와 연결이 끊겼어요 — 다시 그려 주세요'); continue; }
       miss=0; if(!s) continue;
       if(s.stage){ const was=job.stage, lg=/^login_/.test(s.stage); job.stage=s.stage;   /* v278b: 로그인 단계 */
-        if(lg&&job.rearm) job.rearm();
+        if((lg||/^nb_/.test(s.stage))&&job.rearm) job.rearm();   /* v279: 노트북 정리를 묻고·지우는 동안도 20분 시계를 다시 잼 */
         if((lg||/^login_/.test(was||''))&&was!==s.stage){ _nlmStatusPaint(true); if(s.stage==='login_ask'&&!job.lgToast){ job.lgToast=1; _showToast('_ahToast','🔑 NotebookLM 로그인이 필요해요 — 이 PC 에 열린 창에서 구글 로그인해 주세요','rgba(30,58,95,.93)'); } } }
+      if(s.stage==='nb_clean'&&s.clean) job.clean=s.clean;   /* v279: 지우는 진행(total·done·fail) */
+      if(s.stage==='nb_ask'&&s.ask&&s.ask.token&&job.askTok!==s.ask.token){   /* v279: 노트북이 꽉 참 — 사용자에게 모두 지울지 묻고 답을 서버에 전함(같은 질문은 한 번만) */
+        job.askTok=s.ask.token;
+        const a=await _nlmAskClean(job,s.ask,sig), sc=await _nlmAnswerClean(job,s.ask,a,sig);
+        if(sc===0||sc>=500) job.askTok=null;   /* 답이 서버에 닿지 않았으면(연결 끊김·서버 오류) 다음 조회 때 같은 질문을 다시 물음 — 서버는 답을 받을 때까지 기다림 */
+        continue;
+      }
       if(s.state==='done'&&s.png) return {b64:s.png,mime:(/^image\/(png|jpeg|webp)$/.test(s.mime||'')?s.mime:'image/png'),model:'notebooklm'};
       if(s.state==='error'){ if(s.code==='auth') _nlmStatusPaint(true); throw _nlmErr(s.code,s.err); }   /* 로그인 만료면 연결 상태 글도 바로 '만료'로 */
       if(s.state==='cancelled') throw new DOMException('Aborted','AbortError');
@@ -41407,7 +41618,7 @@ ${viz?'':`<RESULT>
     if(e.code==='auth') return '<button type="button" class="nlm-act mobile-keep" onclick="_nlmLogin()">🔑 NotebookLM 로그인</button>';
     if(['server','old','not_installed','origin','bad_request'].indexOf(e.code)>=0) return '';
     const pl=_picPlan(_picBr(box),Object.assign({},_picBoxOpt(box),{model:'pro'}));
-    const nbl=e.code==='nb_limit'?'<button type="button" class="nlm-act mobile-keep" onclick="window.open(\'https://notebooklm.google.com/\',\'_blank\',\'noopener\')" title="NotebookLM 을 새 창으로 열어요 — 안 쓰는 노트북을 1개 이상 지운 뒤, 이 그림 상자의 [🖼 그림 그리기] 또는 [🔄 다시 그리기] 단추를 다시 눌러 주세요">📓 NotebookLM 열기 (노트북 정리)</button>':'';   /* v278c: 노트북이 한도에 꽉 찬 게 원인이면 지우러 가는 길 */
+    const nbl=e.code==='nb_limit'?'<button type="button" class="nlm-act mobile-keep" onclick="window.open(\'https://notebooklm.google.com/\',\'_blank\',\'noopener\')" title="NotebookLM 을 새 창으로 열어요 — 안 쓰는 노트북을 직접 지운 뒤 [🖼 그림 그리기] 또는 [🔄 다시 그리기] 단추를 다시 눌러 주세요. (그냥 다시 누르면 「내가 만든 노트북을 모두 지울까요?」를 한 번 더 물어요)">📓 NotebookLM 열기 (노트북 정리)</button>':'';   /* v278c: 노트북이 한도에 꽉 찬 게 원인이면 지우러 가는 길 */
     return nbl+'<button type="button" class="nlm-act alt mobile-keep" onclick="_vizAct(this,\'pfb\')" title="이 그림만 Gemini 의 Nano Banana Pro 로 그려요 — Gemini API 키와 요금이 필요해요">Nano Banana Pro 로 그리기 · 약 '+_picUsd(pl.cost)+'</button>';
   }
   function _nlmPre(){   /* v278b: NotebookLM 그림을 요청하는 순간(AI 가 설계서를 쓰는 동안) 미리 ①로그인 확인 ②풀려 있으면 자동으로 되살리기 — 창은 안 띄움(사용자에게 요청하는 건 그릴 때) */
@@ -41417,7 +41628,7 @@ ${viz?'':`<RESULT>
     }).catch(()=>false);
   }
   /* 읽기·시험용 */
-  window._vizPic={prefs:_picPrefs,save:_picSavePrefs,plan:_picPlan,prompt:_picPrompt,norm:_picNorm,parse:_picTry,rules:_picRules,szRule:_vizSzRule,resolve:_szResolve,ratio:_picRatio,tier:_picTier,fit:_picFit,call:_picCall,get:_picGet,put:_picPut,mem:_picMem,jobs:_picJobs,nlm:{cap:_nlmCap,st:_nlmStTxt,src:_nlmSrcText,ins:_nlmIns,make:_nlmMake,paint:_nlmStatusPaint,pre:_nlmPre,ST:_NLM_ST,reset:()=>{ _nlmCapC={t:0,v:null,p:null}; }},STY:_PIC_STY,ORI:_PIC_ORI_LAY,table:_picTable,
+  window._vizPic={prefs:_picPrefs,save:_picSavePrefs,plan:_picPlan,prompt:_picPrompt,norm:_picNorm,parse:_picTry,rules:_picRules,szRule:_vizSzRule,resolve:_szResolve,ratio:_picRatio,tier:_picTier,fit:_picFit,content:_picContent,img:_picImg,fitNote:_picFitNote,call:_picCall,get:_picGet,put:_picPut,mem:_picMem,jobs:_picJobs,nlm:{cap:_nlmCap,st:_nlmStTxt,src:_nlmSrcText,ins:_nlmIns,ratioNote:_nlmRatioNote,ratioName:_nlmRatioName,make:_nlmMake,paint:_nlmStatusPaint,pre:_nlmPre,askClean:_nlmAskClean,answerClean:_nlmAnswerClean,ST:_NLM_ST,reset:()=>{ _nlmCapC={t:0,v:null,p:null}; }},STY:_PIC_STY,ORI:_PIC_ORI_LAY,table:_picTable,
     bubble:(raw,vz)=>{ const d=_addBubble('assistant',''); _renderAssistantBubble(d,raw,vz); return d; }};   /* vz 를 넘기면(예: {}) 기록·이어서 대화처럼 '새 답변이 아닌' 상자 */
   function _vizOptOk(k,v){ return v==='auto'||!!(window.BTMViz&&BTMViz.OPT&&BTMViz.OPT[k]&&BTMViz.OPT[k].some(x=>x[0]===v)); }
   /* ═══ 색상: Base(배경 바탕) · Item(포인트 색) (2026-10-21) ═══════════════════════════════════════════════
