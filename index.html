@@ -2152,6 +2152,13 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 .nlm-act:hover{filter:brightness(1.08)}
 .nlm-act.alt{background:#fff;color:#6d28d9}
 .ai-viz-ph .nlm-act,.ai-viz-note .nlm-act{margin-top:6px}
+#aiNlmBar{display:none;flex-wrap:wrap;align-items:center;gap:3px 8px;padding:5px 11px;border-bottom:1px solid #ddd6fe;background:#f5f3ff;font-size:10.5px;color:#5b21b6;flex-shrink:0;min-width:0}
+#aiNlmBar.on{display:flex}
+#aiNlmBar b{font-weight:800;white-space:nowrap}
+#aiNlmBar .nlm-st{flex:1 1 200px;min-width:0;color:#475569;line-height:1.45}
+#aiNlmBar .nlm-st.ok{color:#047857}
+#aiNlmBar .nlm-st.warn{color:#b45309}
+#aiNlmBar .nlm-act{margin:0}
 .ai-viz-note.pfit{color:#475569}
 .avk-r.nst .avk-b{padding:0 8px}
 .ai-pic-ver{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:#475569}
@@ -9361,7 +9368,7 @@ async function runAiRadarTargetNow(){
 /* silent=true: UPDATE ALL 자동실행 시 — API Key 미설정·조회 실패해도 조용히 건너뜀 */
 async function runAiRadarSearch(silent){
   const _rp=window._resolveAiProvider?window._resolveAiProvider('aiStockRadarTarget'):{key:localStorage.getItem('BTMClaudeApiKey'),name:'Claude'};
-  if(!_rp.key){ if(!silent) alert('먼저 관리 메뉴 > 🧩 AI 공급자에서 '+_rp.name+' API Key를 설정하세요 (AI Stock Radar Target).'); return false; }
+  if(!_rp.key){ if(!silent) alert(_rp.provider==='notebooklm'?'AI Stock Radar Target 은 NotebookLM 으로 자동 실행할 수 없어요 — 관리 메뉴 > 🧩 AI 공급자에서 Claude·Gemini·ChatGPT·DeepSeek 중 하나로 바꿔 주세요.':'먼저 관리 메뉴 > 🧩 AI 공급자에서 '+_rp.name+' API Key를 설정하세요 (AI Stock Radar Target).'); return false; }
   const btn=g('aiRadarUpdateBtn');
   const origTxt=btn?btn.textContent:'';
   if(btn){ btn.textContent='⏳ 조회중…'; btn.disabled=true; }
@@ -36759,7 +36766,9 @@ const _BTM_AI_SECTIONS=[
   {id:'scriptMaker',label:'🎬 스크립트 만들기 (시황 분석 유튜브 영상 보고서·스크립트)'},
   {id:'investorStatusAi',label:'🤖 Investor Status — [업데이트] AI 상태 평가 (직전 report 의 성장 Routine 분석 · Inbody 이미지 인식은 Claude·Gemini·ChatGPT 만)'},
 ];
-const _BTM_AI_PROVIDER_LABELS={claude:'🤖 Claude','deepseek-flash':'🔷 DeepSeek(Flash)','deepseek-pro':'🔷 DeepSeek(Pro)','gemini-flash':'🔶 Gemini(Flash)','gemini-pro':'🔶 Gemini(Pro)','chatgpt-flash':'🟢 ChatGPT(Flash)','chatgpt-pro':'🟢 ChatGPT(Pro)'};
+const _BTM_AI_PROVIDER_LABELS={claude:'🤖 Claude','deepseek-flash':'🔷 DeepSeek(Flash)','deepseek-pro':'🔷 DeepSeek(Pro)','gemini-flash':'🔶 Gemini(Flash)','gemini-pro':'🔶 Gemini(Pro)','chatgpt-flash':'🟢 ChatGPT(Flash)','chatgpt-pro':'🟢 ChatGPT(Pro)',notebooklm:'📓 NotebookLM (무료)'};
+/* v281: NotebookLM 은 AI 팝업의 채팅에서만 쓸 수 있음 — 팝업 밖(이미지·PDF·구조화 글을 AI 에 맡기는) 기능의 목록에는 보여 주지 않음(저장된 값이 이미 NotebookLM 이면 그 줄만 보임) */
+const _BTM_NLM_NOT=['aiStockRadarTarget','technicalAnalysisChart','ecoPdfCalendar','btmLangGen','scriptMaker','investorStatusAi'];
 function _renderAiProviderSettings(){
   const wrap=g('aiSectionProviderList'); if(!wrap) return;
   let map={}; try{ map=JSON.parse(localStorage.getItem('BTMAiProviderMap')||'{}'); }catch(e){}
@@ -36770,7 +36779,7 @@ function _renderAiProviderSettings(){
       <span style="flex:1;font-size:11px;color:#374151;min-width:0">${s.label}</span>
       <select data-eid="${s.id}" onchange="_saveAiProviderForSection(this)"
         style="font-size:11px;padding:4px 6px;border:1px solid #e2e8f0;border-radius:6px;color:#1e293b">
-        ${opt('claude')}${opt('deepseek-flash')}${opt('deepseek-pro')}${opt('gemini-flash')}${opt('gemini-pro')}${opt('chatgpt-flash')}${opt('chatgpt-pro')}
+        ${opt('claude')}${opt('deepseek-flash')}${opt('deepseek-pro')}${opt('gemini-flash')}${opt('gemini-pro')}${opt('chatgpt-flash')}${opt('chatgpt-pro')}${(_BTM_NLM_NOT.indexOf(s.id)<0||v==='notebooklm')?opt('notebooklm'):''}
       </select>
     </div>`;
   }).join('');
@@ -37177,7 +37186,7 @@ async function _fetchClaudeBalance(){
 /* ─── AI Chat Panel ─────────────────────────────────────────────── */
 ;(function(){
   let _eid='',_hist=[],_busy=false,_editPIdx=-1;
-  let _provider='claude'; /* 'claude' | 'deepseek-flash' | 'deepseek-pro' | 'gemini-flash' | 'gemini-pro' | 'chatgpt-flash' | 'chatgpt-pro' — 이번에 열린 채팅이 쓸 AI */
+  let _provider='claude'; /* 'claude' | 'deepseek-flash' | 'deepseek-pro' | 'gemini-flash' | 'gemini-pro' | 'chatgpt-flash' | 'chatgpt-pro' | 'notebooklm'(v281 · 키 없음 — 로컬 서버를 거쳐 NotebookLM 채팅) — 이번에 열린 채팅이 쓸 AI */
   let _mode='text'; /* 'text'|'url'|'file' */
   let _attachedFile=null; /* 왼쪽 '문서/음성파일'에서 첨부한 파일 하나 {type:'image'|'pdf'|'audio'|'doc',kind,name,size,file,ex:{state,msg,n}, + 이미지·PDF 만 data(base64)·mimeType·sent}.
      이미지·PDF 는 왼쪽 칼럼 글과 따로 보관돼 둘 다 AI 에 전달됨(v123 — sent=현재 대화에 이미 실어 보냈는지). 음성·문서(v124)는 [TEXT 추출]로 글을 뽑아 왼쪽 칼럼에 넣어야 AI 에 들어감. ex=TEXT 추출 상태(state 'idle'|'run'|'done'|'err') */
@@ -37199,6 +37208,7 @@ async function _fetchClaudeBalance(){
   window._switchAiProvider=function(value){
     _provider=value;
     _renderAttachBar();   /* 첨부 표시줄의 '이 AI 는 이미지·PDF 를 못 읽어요' 경고를 새 공급자에 맞춤 */
+    try{ _nlmBarPaint(true); if(value==='notebooklm'){ _nlmPre(); _showToast('_ahToast','📓 NotebookLM 으로 대화해요 — 무료(구글 계정 사용 한도 안에서) · 왼쪽 참고 자료를 근거로 답하고, 답은 한꺼번에 와요(보통 10~40초)','rgba(30,58,95,.93)'); } }catch(e){}   /* v281 */
     let map={}; try{ map=JSON.parse(localStorage.getItem('BTMAiProviderMap')||'{}'); }catch(e){}
     map[_eid??'']=value;
     localStorage.setItem('BTMAiProviderMap', JSON.stringify(map));
@@ -37212,14 +37222,17 @@ async function _fetchClaudeBalance(){
   /* 외부에서 특정 섹션 키에 설정된 공급자·키·표시이름을 조회 (팝업을 열기 전 사전 검증용) */
   window._resolveAiProvider=function(mapKey){
     const provider=_getProviderFor(mapKey);
-    const names={claude:'Claude','deepseek-flash':'DeepSeek','deepseek-pro':'DeepSeek','gemini-flash':'Gemini','gemini-pro':'Gemini','chatgpt-flash':'ChatGPT','chatgpt-pro':'ChatGPT'};
-    const key=provider.startsWith('deepseek')?localStorage.getItem(AK_DS):provider.startsWith('gemini')?localStorage.getItem(AK_GM):provider.startsWith('chatgpt')?localStorage.getItem(AK_OA):localStorage.getItem(AK);
+    const names={claude:'Claude','deepseek-flash':'DeepSeek','deepseek-pro':'DeepSeek','gemini-flash':'Gemini','gemini-pro':'Gemini','chatgpt-flash':'ChatGPT','chatgpt-pro':'ChatGPT',notebooklm:'NotebookLM'};
+    const key=provider==='notebooklm'?'':provider.startsWith('deepseek')?localStorage.getItem(AK_DS):provider.startsWith('gemini')?localStorage.getItem(AK_GM):provider.startsWith('chatgpt')?localStorage.getItem(AK_OA):localStorage.getItem(AK);   /* NotebookLM 은 API 키가 없음(v281) */
     return {provider, key, name:names[provider]||'Claude'};
   };
+  /* v281: NotebookLM 은 AI 팝업의 채팅에서만 — 팝업 밖(headless) 기능이 NotebookLM 으로 되어 있으면 조용히 다른(요금 나가는) AI 로 넘기지 않고 분명히 알림 */
+  function _nlmNoHeadless(provider){ if(provider==='notebooklm') throw new Error('NotebookLM 은 AI 팝업의 채팅에서만 쓸 수 있어요 — 이 기능은 관리 메뉴 > 🧩 AI 공급자에서 Claude·Gemini·ChatGPT 중 하나로 바꿔 주세요.'); }
   /* 팝업 UI 없이 이미지 1장 + 프롬프트를 지정된 섹션 키의 공급자로 보내고 텍스트 응답만 받는 headless 호출
      (예: 차트 이미지 분석용) — Claude·Gemini·ChatGPT만 이미지 지원, DeepSeek은 명시적으로 막음 */
   window._runVisionPrompt=async function(mapKey, sys, imageDataUrl, userText, onRetry){
     const {provider, key, name}=window._resolveAiProvider(mapKey);
+    _nlmNoHeadless(provider);
     if(!key) throw new Error(name+' API Key가 없습니다. 관리 메뉴 > 🧩 AI 공급자에서 설정하세요.');
     if(provider.startsWith('deepseek')) throw new Error('DeepSeek은 이미지 인식을 지원하지 않습니다. 관리 메뉴 > 🧩 AI 공급자에서 이 섹션을 Claude, Gemini 또는 ChatGPT로 바꿔주세요.');
     const m=/^data:([^;]+);base64,(.+)$/.exec(imageDataUrl||'');
@@ -37257,6 +37270,7 @@ async function _fetchClaudeBalance(){
      signal(선택)로 호출부(경제일정 중단 버튼·시간 초과)가 요청을 끊을 수 있고, 끊긴 경우엔 재시도하지 않음 */
   window._runFilePrompt=async function(mapKey, sys, file, userText, onRetry, signal){
     const {provider, key, name}=window._resolveAiProvider(mapKey);
+    _nlmNoHeadless(provider);
     if(!key) throw new Error(name+' API Key가 없습니다. 관리 메뉴 > 🧩 AI 공급자에서 설정하세요.');
     if(provider.startsWith('deepseek')) throw new Error('DeepSeek은 PDF·이미지 인식을 지원하지 않습니다. 관리 메뉴 > 🧩 AI 공급자에서 이 섹션을 Claude, Gemini 또는 ChatGPT로 바꿔주세요.');
     if(!file||!file.data) throw new Error('파일 데이터 변환에 실패했습니다.');
@@ -37294,6 +37308,7 @@ async function _fetchClaudeBalance(){
   window._runTextPrompt=async function(mapKey, sys, userText, o){
     o=o||{};
     const {provider, key, name}=window._resolveAiProvider(mapKey);
+    _nlmNoHeadless(provider);
     if(!key) throw new Error(name+' API Key가 없습니다. 관리 메뉴 > 🧩 AI 공급자에서 설정하세요.');
     const msgs=[{role:'user',content:userText}];
     const isBusyErr=(e)=>(e&&(e.status===429||e.status===503))||/high demand|overloaded|unavailable|try again|rate.?limit/i.test((e&&e.message)||'');
@@ -37332,6 +37347,7 @@ async function _fetchClaudeBalance(){
     let provider, key, name;
     if(o.provider&&names[o.provider]){ provider=o.provider; name=names[provider]; key=provider.startsWith('deepseek')?localStorage.getItem(AK_DS):provider.startsWith('gemini')?localStorage.getItem(AK_GM):provider.startsWith('chatgpt')?localStorage.getItem(AK_OA):localStorage.getItem(AK); }
     else{ const r=window._resolveAiProvider(mapKey); provider=r.provider; key=r.key; name=r.name; }
+    _nlmNoHeadless(provider);
     if(!key) throw new Error(name+' API Key가 없습니다. 관리 메뉴 > 🧩 AI 공급자에서 설정하세요.');
     if(blocks.some(b=>b&&b.type==='youtube')&&!provider.startsWith('gemini')) throw new Error('YouTube 영상은 Gemini로만 직접 볼 수 있어요. 관리 메뉴 > 🧩 AI 공급자에서 Gemini 키를 설정하세요.');
     if(blocks.length&&provider.startsWith('deepseek')) throw new Error('DeepSeek은 PDF·이미지 인식을 지원하지 않습니다. 관리 메뉴 > 🧩 AI 공급자에서 Claude, Gemini 또는 ChatGPT로 바꿔주세요.');
@@ -37541,6 +37557,7 @@ async function _fetchClaudeBalance(){
      AI 응답에서 [MEMO:티커]내용[/MEMO] 블록을 파싱하여
      해당 종목의 메모장에 자동 추가 */
   async function _autoSaveStockMemos(rawReply){
+    if(_provider==='notebooklm'){ _showToast('_ahToast','📓 NotebookLM 에서는 보유종목 메모장 자동 반영을 쓰지 않아요 — API 키로 따로 글을 뽑는 기능이라서요','rgba(180,83,9,.93)'); return; }   /* v281 */
     const useGpt=_provider.startsWith('chatgpt');   /* ChatGPT로 채팅했으면 추출도 ChatGPT로 — 그 외엔 기존대로 Claude */
     const apiKey=localStorage.getItem(useGpt?AK_OA:AK);
     if(!apiKey) return;
@@ -37767,6 +37784,7 @@ Rules:
     try{ _vizToggleMark(); }catch(e){}   /* 연동 유형이 있는 섹션이면 🎨 버튼에 🔗(2026-10-21) */
     _pickSync();   /* [📝 본문에 반영]에 선택 개수(복원된 대화의 체크 상태 기준) */
     _ahBadge();
+    try{ _nlmBarPaint(true); }catch(e){}   /* v281: 콤보박스가 NotebookLM 이면 연결 상태 줄 */
     setTimeout(()=>{
       const ar=g('aiMessages'); ar.scrollTop=ar.scrollHeight;
       g('aiUserInput').focus();
@@ -37788,6 +37806,7 @@ Rules:
     g('aiMessages').innerHTML='';
     g('aiApplyBtnWrap').style.display='none';
     const key=_eid??'';
+    _nlmEnd(_sessId);   /* v281: 이 대화의 NotebookLM 노트북을 서버가 지우게 */
     _sessId='';   /* 비운 뒤의 대화는 새 기록 세션으로 (이미 나눈 대화는 [🕘 기록]에 그대로) */
     if(_chatStore[key]) _chatStore[key]={..._chatStore[key],hist:[],html:'',lastReply:'',lastResult:'',applyVisible:false,sessId:''};
     _pickSync();
@@ -37802,6 +37821,7 @@ Rules:
     g('aiApplyBtnWrap').style.display='none';
     delete _chatStore[_eid??''];
     _pickSync();
+    _nlmEnd(_sessId);   /* v281 */
     _sessId='';
     const el=g(_eid);
     const lc=g('aiLeftContent');
@@ -37862,11 +37882,11 @@ Rules:
     const a=_attachedFile;
     if(!a){ bar.style.display='none'; _xtAsk(false); return; }
     const run=!!(_xtRun&&_xtRun.a===a), other=!!(_xtRun&&_xtRun.a!==a);
-    const noRead=_sendable(a)&&String(_provider||'').startsWith('deepseek');   /* DeepSeek 은 이미지·PDF 를 못 읽음(_histToOpenAIMsgs 가 빼 버림) */
+    const _isNl=String(_provider||'')==='notebooklm', noRead=_sendable(a)&&(String(_provider||'').startsWith('deepseek')||_isNl);   /* DeepSeek 은 이미지·PDF 를 못 읽음(_histToOpenAIMsgs 가 빼 버림) · NotebookLM 도(v281) */
     let hint, cls='';
     if(run) hint=_xtRun.msg||'⌛ 글을 뽑는 중...';
     else if(a.ex&&a.ex.msg){ hint=a.ex.msg; if(a.ex.state==='err') cls='err'; }
-    else if(_sendable(a)){ if(noRead){ hint='⚠ DeepSeek 은 이미지·PDF 를 읽지 못해요'; cls='warn'; } else hint=a.sent?'대화에 전달됨 · 아래 참고 내용과 함께 분석':'다음 전송 때 아래 참고 내용과 함께 분석'; }
+    else if(_sendable(a)){ if(noRead){ hint=_isNl?'⚠ NotebookLM 은 이미지·PDF 를 직접 읽지 못해요 — [TEXT 추출]로 글을 뽑으면 그 글이 전달돼요':'⚠ DeepSeek 은 이미지·PDF 를 읽지 못해요'; cls='warn'; } else hint=a.sent?'대화에 전달됨 · 아래 참고 내용과 함께 분석':'다음 전송 때 아래 참고 내용과 함께 분석'; }
     else hint='[TEXT 추출]을 누르면 글로 뽑아 아래 칼럼에 넣어요 — AI 에는 그 글이 전달돼요';
     g('aiAttachIc').textContent=_XT_ICON[a.type]||'📎';
     g('aiAttachNm').textContent=a.name||'첨부파일';
@@ -38419,9 +38439,11 @@ Rules:
     const keyOf=pv=>pv.startsWith('deepseek')?localStorage.getItem(AK_DS):pv.startsWith('gemini')?localStorage.getItem(AK_GM):pv.startsWith('chatgpt')?localStorage.getItem(AK_OA):localStorage.getItem(AK);
     const names={claude:'Claude','gemini-flash':'Gemini','gemini-pro':'Gemini','chatgpt-flash':'ChatGPT','chatgpt-pro':'ChatGPT'};
     let pv=window._resolveAiProvider(c.eid).provider;
-    if(pv.startsWith('deepseek')){   /* DeepSeek 은 이미지·PDF 를 못 읽음 — 키가 있는 다른 AI 로 대신 */
+    if(pv.startsWith('deepseek')||pv==='notebooklm'){   /* DeepSeek·NotebookLM 은 이미지·PDF 를 못 읽음 — 키가 있는 다른 AI 로 대신(NotebookLM 은 요금이 나가는 AI 로 바뀌므로 먼저 물어봄) */
+      const _was=pv;
       pv=['gemini-flash','chatgpt-flash','claude'].find(p=>!!keyOf(p))||'';
       if(!pv) throw new Error('이미지·PDF 의 글자를 읽으려면 Claude·Gemini·ChatGPT 중 하나의 API Key 가 필요해요 — 관리 메뉴 > 🧩 AI 공급자에서 설정해 주세요.');
+      if(_was==='notebooklm'&&!confirm('NotebookLM 은 이미지·PDF 를 읽지 못해요.\n대신 '+(names[pv]||'Claude')+' 로 글자를 읽을까요?\n(그 AI 의 API 사용량·요금이 들어요)')) throw new Error('글자 읽기를 취소했어요');
     } else if(!keyOf(pv)) throw new Error((names[pv]||'Claude')+' API Key가 없습니다. 관리 메뉴 > 🧩 AI 공급자에서 설정하세요.');
     const nm=names[pv]||'Claude', what=kind==='pdf'?'PDF':'이미지';
     _xtStatus(c,`⌛ ${nm} 로 ${what}의 글자를 읽는 중...`);
@@ -41448,6 +41470,7 @@ ${viz?'':`<RESULT>
     return ['✅ NotebookLM 연결됨 — 무료 · 구글 계정 사용 한도 안에서(5시간마다 회복) · 한 장에 몇 분','ok',''];
   }
   function _nlmStatusPaint(force){   /* 패널·상자의 [data-nlm-st] 글을 지금 상태로 */
+    try{ if(_provider==='notebooklm') _nlmBarPaint(!!force); }catch(e){}   /* v281: 채팅 창 위 상태 줄도 */
     if(!force&&!document.querySelector('[data-nlm-st]')) return;
     const put=c=>{ const a=_nlmStTxt(c); document.querySelectorAll('[data-nlm-st]').forEach(el=>{ el.className='nlm-st'+(a[1]?' '+a[1]:''); el.innerHTML=_ahEsc(a[0])+a[2]; }); };
     if(_nlmCapC.v) put(_nlmCapC.v);
@@ -41523,7 +41546,7 @@ ${viz?'':`<RESULT>
   /* v279 — 노트북이 한도에 꽉 차서 임시 노트북을 못 만들 때, 서버가 작업을 멈춰 세우고(stage nb_ask) 질문(ask:{token,n,lim,shared,sample})을 보냄.
      여기서 '내가 만든 노트북 N개를 모두 지울까요?' 를 크게 물음 — [네] 면 서버가 질문 때 본 그 노트북들만 지우고 이어서 그림, [아니요]·Esc·답 없음이면 아무것도 안 지움.
      실수 방지: 바깥을 눌러도 안 닫힘 · 처음 포커스는 [아니요] · [네] 는 창이 뜬 뒤 1.2초 뒤에 눌림 · 그리기를 멈추면(abort) 창도 닫힘. */
-  function _nlmAskClean(job,ask,sig){   /* → 'yes' | 'no' (그리기를 멈추면 AbortError) */
+  function _nlmAskClean(job,ask,sig,chat){   /* chat: v281 — 채팅 질문일 때 문구만 '질문' 용으로 */   /* → 'yes' | 'no' (그리기를 멈추면 AbortError) */
     return new Promise((res,rej)=>{
       const old=document.getElementById('nlmCleanDlg'); if(old){ if(old._fin) old._fin('no'); else old.remove(); }   /* 앞 질문이 남아 있으면 '아니요'(안전한 쪽)로 닫음 */
       const E=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -41535,15 +41558,15 @@ ${viz?'':`<RESULT>
       d.innerHTML='<div style="background:#fff;color:#0f172a;width:100%;max-width:470px;max-height:92vh;overflow:auto;border-radius:14px;padding:18px 20px 16px;box-shadow:0 14px 44px rgba(0,0,0,.4);font-size:13.5px;line-height:1.6;text-align:left;box-sizing:border-box">'
         +'<div id="nlmCleanT" style="font-size:16px;font-weight:800;margin-bottom:8px">📓 NotebookLM 노트북이 가득 찼어요</div>'
         +'<div id="nlmCleanB">'
-        +'<div>내가 만든 노트북이 <b>'+n+'개</b>'+(lim?'로 한도('+lim+'개)에 꽉 차':'로 가득 차')+'서, 그림을 그릴 때 쓰는 임시 노트북을 만들 수 없어요.</div>'
-        +'<div style="margin-top:8px"><b>내가 만든 노트북 '+n+'개를 모두 지우고</b> 이어서 그림을 그릴까요?</div>'
+        +'<div>내가 만든 노트북이 <b>'+n+'개</b>'+(lim?'로 한도('+lim+'개)에 꽉 차':'로 가득 차')+'서, '+(chat?'대화를 시작할 때 쓰는 노트북을 만들 수 없어요.':'그림을 그릴 때 쓰는 임시 노트북을 만들 수 없어요.')+'</div>'
+        +'<div style="margin-top:8px"><b>내가 만든 노트북 '+n+'개를 모두 지우고</b> 이어서 '+(chat?'질문을 보낼까요?':'그림을 그릴까요?')+'</div>'
         +(smp.length?'<div style="margin-top:8px;padding:8px 10px;background:#f1f5f9;border-radius:8px;font-size:12px;color:#334155;word-break:break-all">지울 노트북 예: '+smp.map(t=>'「'+E(t)+'」').join(' ')+(more>0?' … 외 '+more+'개':'')+'</div>':'')
         +'<div style="margin-top:8px;padding:8px 10px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#991b1b;font-size:12.5px"><b>⚠ 지운 노트북과 그 안의 자료·결과물은 되돌릴 수 없어요.</b> 다른 사람과 공유해 둔 노트북이면 그 사람들에게서도 사라져요. 남겨야 할 노트북이 있으면 [아니요]를 누르고 NotebookLM 에서 직접 정리해 주세요.</div>'
         +(sh?'<div style="margin-top:6px;font-size:12px;color:#475569">공유받은 노트북 '+sh+'개는 한도에 세지 않아서 지우지 않아요.</div>':'')
         +'</div>'
         +'<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px">'
         +'<button type="button" class="mobile-keep" data-a="no" style="'+bs+'border:1px solid #94a3b8;background:#fff;color:#0f172a">아니요 (지우지 않기)</button>'
-        +'<button type="button" class="mobile-keep" data-a="yes" style="'+bs+'border:1px solid #b91c1c;background:#dc2626;color:#fff">네, '+n+'개 모두 지우고 그리기</button>'
+        +'<button type="button" class="mobile-keep" data-a="yes" style="'+bs+'border:1px solid #b91c1c;background:#dc2626;color:#fff">네, '+n+'개 모두 지우고 '+(chat?'보내기':'그리기')+'</button>'
         +'</div></div>';
       let done=false;
       const fin=(a,err)=>{ if(done) return; done=true; document.removeEventListener('keydown',kd,true); window.removeEventListener('pagehide',gone); if(sig) sig.removeEventListener('abort',ab); d.remove(); if(err) rej(err); else res(a); };
@@ -41627,8 +41650,174 @@ ${viz?'':`<RESULT>
       return fetch(_nlmSrv()+'/nlm-ensure',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json().catch(()=>null)).then(j=>{ _nlmCapC.t=0; return !!j; });
     }).catch(()=>false);
   }
+  /* ═══ v281 (2026-12-07) 📓 NotebookLM 채팅 — AI 팝업 우상단 콤보박스의 'NotebookLM' ═══════════════════════════════════════════
+     선택하고 [전송]하면 질문이 이 PC 의 로컬 서버(transcript_server.py · notebooklm-py)를 거쳐 NotebookLM 의 채팅으로 가고, 답을 받아 채팅창에 보여 줌 —
+     API 키·요금 없이 구글 계정의 NotebookLM 무료 사용 한도로 AI 를 쓰는 길. (다른 AI 와 달리 스트리밍은 없고 답이 한꺼번에 와요 · 보통 10~40초)
+     · 보내는 것: sendAIMessage 가 만든 시스템 프롬프트를 둘로 나눔 — ① 참고 자료(왼쪽 칼럼·투자 원칙·리포트 범위·웹 조회·extraSys) = NotebookLM 소스 「참고 자료」(글이 바뀔 때만 다시 올림)
+       ② 답변 지침(날짜·처리 원칙·<RESULT> 형식·인포그래픽 규칙) = 질문 앞에 붙임(길면 서버가 소스 「답변 지침」으로). 질문 = 요청 글·참조·HTML 서식 템플릿.
+       hist = 앞 대화를 줄인 글(서버가 NotebookLM 대화를 새로 시작할 때만 질문에 붙임) · prior = 이 대화의 앞선 질문 수(서버가 NotebookLM 쪽 대화와 어긋났는지 판단).
+     · 대화 = 팝업 채팅 세션(_sessId) 하나에 NotebookLM 노트북 하나(+그 안의 대화 하나). 새 대화·↺·기록 삭제 때 서버에 알려(/nlm-chat-end) 노트북을 지우게 하고,
+       30분 안 쓰면 서버가 지움([📓 열기·보관]을 누른 노트북은 안 지움 — 앱이 만든 'BTM 채팅' 노트북만 지움).
+     · 못 하는 것(보내기 전에 막거나 안내): 이미지·PDF 직접 읽기([TEXT 추출]로 글로 뽑으면 됨) · 보유종목 메모 자동 저장(API 키 기능) · 팝업 밖의 AI 호출(headless 기능은 다른 AI 를 골라야 함).
+     · 로그인: 서버가 ①확인 ②자동 로그인 ③사용자에게 요청 순서로 처리(그림과 같음). 노트북이 가득 차면 '모두 지울까요?'를 물음(그림과 같은 창 — 문구만 질문용).
+     · 시험·읽기용: window._vizPic.nlm.chat */
+  const _NLM_CSTG={queued:'앞 NotebookLM 작업이 끝나기를 기다리는 중',start:'NotebookLM 에 연결하는 중',open:'NotebookLM 에 연결하는 중',login_check:'① NotebookLM 로그인을 확인하는 중',login_auto:'② 로그인이 풀려 있어요 — 자동으로 다시 로그인하는 중',login_ask:'③ 자동 로그인이 안 됐어요 — 열린 창에서 구글 로그인을 해 주세요',nb_ask:'노트북이 가득 차서 대화를 시작할 수 없어요 — 열린 질문에 답해 주세요',nb_clean:'노트북을 지우는 중',notebook:'이 대화용 노트북을 만드는 중',reset:'앞 대화를 정리하고 새 대화로 이어 가는 중',persona:'대화 설정을 하는 중',source:'참고 자료를 NotebookLM 에 올리는 중',ask:'NotebookLM 이 답을 쓰는 중'};
+  const _nlmSids=new Set();   /* 이 페이지에서 NotebookLM 으로 질문을 보낸 대화(세션) 번호 — 새 대화·비우기·기록 삭제 때 서버에 '끝났다'고 알릴 대상 */
+  function _nlmEnd(sid){   /* 대화가 끝났다고 서버에 알림 — 그 대화의 채팅 노트북은 서버가 곧 지움(보관한 노트북은 안 지움). NotebookLM 을 쓴 대화만 */
+    if(!sid||!_nlmSids.has(sid)) return;
+    _nlmSids.delete(sid);
+    try{ fetch(_nlmSrv()+'/nlm-chat-end',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({sid})}).catch(()=>{}); }catch(e){}
+  }
+  function _nlmChatPre(){   /* 보내기 전 확인 — NotebookLM 이 못 받는 것(이미지·PDF)이 실려 가면 안내 글(없으면 ''). 입력창 글은 그대로 두고 막음 */
+    if(_pendingImages.length) return '❌ NotebookLM 은 이미지를 직접 읽지 못해요 — 입력창의 이미지를 지우거나, 위 콤보박스에서 Claude·Gemini·ChatGPT 를 골라 보내 주세요.';
+    const a=_attachedFile;
+    if(a&&_sendable(a)&&!a.sent&&!(a.ex&&a.ex.state==='done')) return '❌ NotebookLM 은 첨부한 '+(a.type==='pdf'?'PDF':'이미지')+'를 직접 읽지 못해요 — 첨부 줄의 [TEXT 추출]로 글을 뽑은 뒤 보내거나, 위 콤보박스에서 Claude·Gemini·ChatGPT 를 골라 주세요.';
+    return '';
+  }
+  function _nlmHistText(h){   /* 앞 대화(_hist) → 서버에 보낼 줄인 글 — 인포그래픽 명세는 뺌 · 최근 두 마디는 길게(3000자) 나머지는 1200자까지 · 합계 약 8000자(넘으면 오래된 것부터 뺌) */
+    const msgs=[];
+    for(const m of (h||[])){
+      if(!m||(m.role!=='user'&&m.role!=='assistant')) continue;
+      let t=typeof m.content==='string'?m.content:(Array.isArray(m.content)?m.content.filter(b=>b&&b.type==='text').map(b=>String(b.text||'')).join('\n'):'');
+      if(m.role==='assistant'){ try{ t=_vizSplit(t).text; }catch(e){} t=t.replace(/[ \t]*<br\s*\/?>[ \t]*/gi,'\n'); }   /* v281b: 결과물 안 줄바꿈(<br>)은 글로 보낼 땐 줄바꿈으로 */
+      t=t.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+      if(t) msgs.push([m.role==='user'?'사용자':'AI',t]);
+    }
+    let budget=8000; const out=[]; let cut=false;
+    for(let i=msgs.length-1;i>=0;i--){
+      const cap=i>=msgs.length-2?3000:1200;
+      let t=msgs[i][1]; if(t.length>cap) t=t.slice(0,cap)+'…';
+      if(out.length&&budget-t.length<0){ cut=true; break; }
+      out.push(msgs[i][0]+': '+t); budget-=t.length+8;
+    }
+    out.reverse();
+    return (cut?'…(앞 대화 생략)\n\n':'')+out.join('\n\n');
+  }
+  function _nlmNormalize(t){   /* NotebookLM 답(마크다운) → 이 앱 말풍선이 쓰는 모양 — <RESULT> 밖: 글머리(* +)만 '-' 로 맞추고 나머지는 _md2html 이 · <RESULT> 안: 마크다운 기호 없이(<b>·<i>·'· ' 글머리) + 줄바꿈은 <br>(v281b) — 규칙을 어기고 마크다운을 써도 결과물 상자에 ** 가 그대로 보이지 않게 */
+    t=String(t==null?'':t).replace(/\r\n?/g,'\n');
+    const outer=s=>s.replace(/^([ \t]*)[*+][ \t]+(?=\S)/gm,'$1- ');
+    const inner=s=>{
+      s=s.replace(/^[ \t]*```[a-zA-Z]*[ \t]*$\n?/gm,'');
+      s=s.replace(/^[ \t]*#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$/gm,'<b>$1</b>');
+      s=s.replace(/^([ \t]*)[*+-][ \t]+(?=\S)/gm,'$1· ');
+      s=s.replace(/\*\*([^*\n]+?)\*\*/g,'<b>$1</b>').replace(/__([^_\n]+?)__/g,'<b>$1</b>');
+      s=s.replace(/(^|[^*\w])\*([^*\s][^*\n]*?)\*(?![*\w])/g,'$1<i>$2</i>');
+      s=s.replace(/`([^`\n]+)`/g,'$1');
+      if(!/<(?:div|p|ul|ol|li)\b/i.test(s)){   /* v281b: 결과물 상자는 HTML(줄바꿈 = <br>) — 줄바꿈 글자만 있으면 한 줄로 붙어 보이고 본문에 반영해도 한 덩어리라서 <br> 로(HTML 구조로 쓴 답은 그대로) */
+        s=s.replace(/^\s+|\s+$/g,'').replace(/<br\s*\/?>[ \t]*\n/gi,'<br>').replace(/\n/g,'<br>');
+      }
+      return s;
+    };
+    const re=/(<RESULT>)([\s\S]*?)(<\/RESULT>)/gi;
+    let out='',last=0,m;
+    while((m=re.exec(t))){ out+=outer(t.slice(last,m.index))+m[1]+inner(m[2])+m[3]; last=m.index+m[0].length; }
+    return out+outer(t.slice(last));
+  }
+  function _nlmChatStTxt(c){   /* 연결 상태 → [글, 종류(ok|warn|''), 단추 html] — 채팅 입력줄 위 #aiNlmBar 에 */
+    if(!c) return ['NotebookLM 연결 확인 중…','',''];
+    if(!c.up) return ['⚠ 이 PC 의 로컬 서버가 꺼져 있어요 — 앱에 다시 로그인하면 저절로 켜져요 (또는 start_transcript_server.bat 실행)','warn',''];
+    if(!c.nlm) return ['⚠ 로컬 서버를 다시 시작해 주세요 — NotebookLM 연결을 모르는 이전 버전 서버예요','warn',''];
+    const n=c.nlm;
+    if(!n.ok) return ['⚠ 이 PC 에 notebooklm-py 가 설치돼 있지 않아요 — 명령 창에서 pip install "notebooklm-py[browser]"','warn',''];
+    if(!n.chat) return ['⚠ 로컬 서버를 다시 시작해 주세요 — NotebookLM 채팅을 모르는 이전 버전 서버예요','warn',''];
+    if(n.login==='running') return ['🔑 이 PC 에 열린 로그인 창에서 구글 계정으로 로그인해 주세요 — 끝나면 창이 저절로 닫혀요','warn',''];
+    if(!n.auth) return [(n.expired?'⚠ NotebookLM 로그인이 풀려 있어요':'⚠ NotebookLM 로그인이 필요해요 (처음 한 번)')+' — 질문을 보내면 자동으로 다시 로그인해 보고, 안 되면 로그인 창을 띄워 드려요'+(n.login==='error'&&n.msg?' — '+n.msg:''),'warn','<button type="button" class="nlm-act mobile-keep" onclick="_nlmLogin()">🔑 NotebookLM 로그인</button>'];
+    return ['✅ 연결됨 — 무료(구글 계정 사용 한도 안에서) · 왼쪽 참고 자료를 근거로 답해요(자료에 없는 질문은 “자료에 없다”고 할 수 있어요) · 답은 한꺼번에 와요','ok',''];
+  }
+  function _nlmBarPaint(force){   /* 콤보박스가 NotebookLM 이면 채팅창 위에 연결 상태 줄을 보여 줌(아니면 숨김) */
+    const bar=g('aiNlmBar'); if(!bar) return;
+    if(_provider!=='notebooklm'){ bar.classList.remove('on'); return; }
+    bar.classList.add('on');
+    const st=g('aiNlmSt');
+    const put=c=>{ if(!st||_provider!=='notebooklm') return; const a=_nlmChatStTxt(c); st.className='nlm-st'+(a[1]?' '+a[1]:''); st.innerHTML=_ahEsc(a[0])+a[2]; };
+    put(_nlmCapC.v||null);
+    _nlmCap(!!force).then(put);
+  }
+  window._nlmChatOpen=async function(){   /* [📓 열기·보관] — 이 대화의 노트북을 NotebookLM 에서 열고, 앱이 지우지 않도록 보관 처리 */
+    const sid=_sessId;
+    if(!sid||!_nlmSids.has(sid)){ _showToast('_ahToast','아직 이 대화의 NotebookLM 노트북이 없어요 — NotebookLM 으로 질문을 한 번 보낸 뒤 눌러 주세요','rgba(180,83,9,.93)'); return; }
+    let r=null,j={};
+    try{ r=await fetch(_nlmSrv()+'/nlm-chat-keep',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid})}); j=await r.json().catch(()=>({})); }
+    catch(e){ _showToast('_ahToast','로컬 서버에 연결하지 못했어요','rgba(185,28,28,.93)'); return; }
+    if(!r.ok||!/^https:\/\/(?:notebook(?:lm)?\.google\.com|notebook\.google)\//.test(String(j.url||''))){ _showToast('_ahToast',String(j.error||'노트북 주소를 받지 못했어요').slice(0,60),'rgba(185,28,28,.93)'); return; }
+    window.open(j.url,'_blank','noopener');
+    _showToast('_ahToast','📓 NotebookLM 에서 열었어요 — 이 노트북은 앱이 지우지 않고 남겨 둬요','rgba(21,128,61,.93)');
+  };
+  function _nlmChatBusyTxt(job,P){   /* 기다리는 동안 말풍선에 보여 줄 한 줄 — 단계·경과 시간 */
+    const s=Math.max(0,Math.round((Date.now()-job.t0)/1000)), tm=(s>=60?Math.floor(s/60)+'분 ':'')+(s%60)+'초', stg=job.stage||'start';
+    if(stg==='nb_ask') return '🗑 '+_NLM_CSTG.nb_ask;   /* 사용자의 답을 기다리는 동안(초는 안 셈) */
+    if(stg==='nb_clean'){ const c=job.clean||{}; return '🗑 '+_NLM_CSTG.nb_clean+'… '+(c.total?((c.done||0)+(c.fail||0))+'/'+c.total+'개':'')+(c.fail?' (못 지운 '+c.fail+'개)':'')+' (직접 할 일은 없어요 — 다 지우면 이어서 질문을 보내요 · ⏹ 로 멈출 수 있어요)'; }
+    const ask=stg==='login_ask', lg=/^login_/.test(stg), w=stg==='queued', first=/^(notebook|source|persona|reset)$/.test(stg);
+    return (ask?'🔑 ':'📓 ')+(w?_NLM_CSTG.queued+(job.pos>1?' ('+job.pos+'번째)':''):(_NLM_CSTG[stg]||_NLM_CSTG.ask))+'… '+tm
+      +(ask?' (이 PC 에 열린 로그인 창에서 로그인하면 저절로 이어서 질문해요)':lg?' (직접 할 일은 없어요 — 로그인 창은 뜨지 않아요)':first?' (대화를 처음 시작할 때나 참고 자료가 바뀔 때만 걸려요)':stg==='ask'?' (NotebookLM · 보통 10~40초)':'');
+  }
+  async function _nlmChatTurn(P,aDiv,sig){   /* NotebookLM 채팅 한 번 — 서버에 질문을 맡기고 1.5초마다 물어 답을 받음 → 정리한 답 글. 멈추면(sig) AbortError · 안 되면 e.nlm 오류(e.code = 서버가 준 까닭) */
+    const base=_nlmSrv(), job={nid:'',stage:'start',t0:Date.now(),pos:0,clean:null,askTok:null,arm:Date.now(),lgToast:0};
+    const say=()=>{ try{ aDiv.textContent=_nlmChatBusyTxt(job,P); }catch(e){} };
+    const tick=setInterval(say,1000);
+    try{
+      say();
+      const c=await _nlmCap(true), t=_nlmChatStTxt(c)[0].replace(/^[⚠✅🔑]\s*/,'');
+      if(!c.up) throw _nlmErr('server',t);
+      if(!c.nlm) throw _nlmErr('old',t);
+      if(!c.nlm.ok) throw _nlmErr('not_installed',t);
+      if(!c.nlm.chat) throw _nlmErr('old',t);
+      if(sig.aborted) throw new DOMException('Aborted','AbortError');
+      const body={sid:P.sid,q:P.q,ctx:P.ctx,rules:P.rules,hist:P.hist,prior:P.prior,title:P.title,ensure:true,cleanup:true};   /* ensure: 로그인이 없어도 받아 ①확인 ②자동 ③요청 순서로 처리 · cleanup: 노트북이 꽉 차면 '모두 지울까요?' 를 물어도 좋다 */
+      let r,j;
+      try{ r=await fetch(base+'/nlm-chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:sig}); j=await r.json().catch(()=>({})); }
+      catch(e){ if(e&&e.name==='AbortError') throw e; throw _nlmErr('server','로컬 서버에 연결하지 못했어요 — 앱에 다시 로그인해 서버를 켠 뒤 다시 보내 보세요'); }
+      if(!r.ok){ if(j.code==='auth') _nlmStatusPaint(true); const er=_nlmErr(j.code,j.error||('NotebookLM 에 질문을 보내지 못했어요 ('+r.status+')')); er.srv=true; throw er; }
+      job.nid=j.job; job.stage=j.state==='queued'?'queued':'start'; job.pos=j.pos||0; say();
+      let miss=0;
+      for(;;){
+        await _nlmWait(1500,sig);
+        let s=null;
+        try{
+          const rr=await fetch(base+'/nlm-job?job='+encodeURIComponent(job.nid),{signal:sig,cache:'no-store'});
+          if(rr.status===404) throw _nlmErr('lost','로컬 서버가 다시 시작돼 보낸 질문이 사라졌어요 — 다시 보내 주세요');
+          s=await rr.json().catch(()=>null);
+        }catch(e){ if(e&&(e.name==='AbortError'||e.nlm)) throw e; if(++miss>=8) throw _nlmErr('server','로컬 서버와 연결이 끊겼어요 — 다시 보내 주세요'); continue; }
+        miss=0; if(!s) continue;
+        job.pos=s.pos||0;
+        if(s.stage){ const was=job.stage, lg=/^login_/.test(s.stage); job.stage=s.stage;
+          if(lg||/^nb_/.test(s.stage)) job.arm=Date.now();   /* 로그인·노트북 정리를 기다리는 동안은 시간 제한 시계를 다시 잼 */
+          if((lg||/^login_/.test(was||''))&&was!==s.stage){ _nlmStatusPaint(true); if(s.stage==='login_ask'&&!job.lgToast){ job.lgToast=1; _showToast('_ahToast','🔑 NotebookLM 로그인이 필요해요 — 이 PC 에 열린 창에서 구글 로그인해 주세요','rgba(30,58,95,.93)'); } } }
+        if(s.stage==='nb_clean'&&s.clean) job.clean=s.clean;
+        say();
+        if(s.stage==='nb_ask'&&s.ask&&s.ask.token&&job.askTok!==s.ask.token){   /* 노트북이 꽉 참 — 사용자에게 모두 지울지 묻고 답을 서버에 전함(같은 질문은 한 번만) */
+          job.askTok=s.ask.token;
+          const a=await _nlmAskClean(job,s.ask,sig,true), sc=await _nlmAnswerClean(job,s.ask,a,sig);
+          if(sc===0||sc>=500) job.askTok=null;   /* 답이 서버에 닿지 않았으면 다음 조회 때 같은 질문을 다시 물음 */
+          job.arm=Date.now();
+          continue;
+        }
+        if(s.state==='done'){
+          if(typeof s.answer==='string'&&s.answer.trim()){
+            if(s.fresh&&P.prior>0) _showToast('_ahToast','📓 NotebookLM 대화를 새로 시작하면서 앞 대화 내용을 글로 알려 드렸어요','rgba(30,58,95,.93)');
+            P.res={nref:s.nref|0,turn:s.turn|0,fresh:!!s.fresh};
+            return _nlmNormalize(s.answer);
+          }
+          const er=_nlmErr('empty','NotebookLM 이 빈 답을 보냈어요 — 다시 보내 주세요'); er.srv=true; throw er;
+        }
+        if(s.state==='error'){ if(s.code==='auth') _nlmStatusPaint(true); const er=_nlmErr(s.code,s.err); er.srv=true; throw er; }
+        if(s.state==='cancelled') throw new DOMException('Aborted','AbortError');
+        if(Date.now()-job.arm>15*60000) throw _nlmErr('timeout','15분이 지나도 NotebookLM 이 답하지 않아 멈췄어요 — 잠시 뒤 다시 보내 보세요');
+      }
+    }catch(e){
+      if(job.nid&&!(e&&(e.srv||e.code==='lost'))) _nlmCancel(job.nid);   /* 멈추거나 이쪽에서 포기했으면 서버 쪽 작업도 멈춤 */
+      throw e;
+    }finally{ clearInterval(tick); try{ aDiv.textContent=''; }catch(e){} }
+  }
+  function _nlmChatErrBtns(e){   /* 채팅 실패 안내 옆 단추 — 로그인 문제면 [🔑 로그인], 노트북이 가득 찬 게 원인이면 [📓 NotebookLM 열기] */
+    if(!(e&&e.nlm)) return '';
+    if(e.code==='auth') return '<button type="button" class="nlm-act mobile-keep" onclick="_nlmLogin()">🔑 NotebookLM 로그인</button>';
+    if(e.code==='nb_limit') return '<button type="button" class="nlm-act mobile-keep" onclick="window.open(\'https://notebooklm.google.com/\',\'_blank\',\'noopener\')" title="NotebookLM 을 새 창으로 열어요 — 안 쓰는 노트북을 직접 지운 뒤 다시 보내 주세요. (그냥 다시 보내면 「내가 만든 노트북을 모두 지울까요?」를 한 번 더 물어요)">📓 NotebookLM 열기 (노트북 정리)</button>';
+    return '';
+  }
+  const _nlmChatApi={turn:_nlmChatTurn,hist:_nlmHistText,norm:_nlmNormalize,pre:_nlmChatPre,bar:_nlmBarPaint,st:_nlmChatStTxt,busy:_nlmChatBusyTxt,end:_nlmEnd,errBtns:_nlmChatErrBtns,sids:_nlmSids,STG:_NLM_CSTG};
   /* 읽기·시험용 */
-  window._vizPic={prefs:_picPrefs,save:_picSavePrefs,plan:_picPlan,prompt:_picPrompt,norm:_picNorm,parse:_picTry,rules:_picRules,szRule:_vizSzRule,resolve:_szResolve,ratio:_picRatio,tier:_picTier,fit:_picFit,content:_picContent,img:_picImg,fitNote:_picFitNote,call:_picCall,get:_picGet,put:_picPut,mem:_picMem,jobs:_picJobs,nlm:{cap:_nlmCap,st:_nlmStTxt,src:_nlmSrcText,ins:_nlmIns,ratioNote:_nlmRatioNote,ratioName:_nlmRatioName,make:_nlmMake,paint:_nlmStatusPaint,pre:_nlmPre,askClean:_nlmAskClean,answerClean:_nlmAnswerClean,ST:_NLM_ST,reset:()=>{ _nlmCapC={t:0,v:null,p:null}; }},STY:_PIC_STY,ORI:_PIC_ORI_LAY,table:_picTable,
+  window._vizPic={prefs:_picPrefs,save:_picSavePrefs,plan:_picPlan,prompt:_picPrompt,norm:_picNorm,parse:_picTry,rules:_picRules,szRule:_vizSzRule,resolve:_szResolve,ratio:_picRatio,tier:_picTier,fit:_picFit,content:_picContent,img:_picImg,fitNote:_picFitNote,call:_picCall,get:_picGet,put:_picPut,mem:_picMem,jobs:_picJobs,nlm:{cap:_nlmCap,st:_nlmStTxt,src:_nlmSrcText,ins:_nlmIns,ratioNote:_nlmRatioNote,ratioName:_nlmRatioName,make:_nlmMake,paint:_nlmStatusPaint,pre:_nlmPre,askClean:_nlmAskClean,answerClean:_nlmAnswerClean,ST:_NLM_ST,reset:()=>{ _nlmCapC={t:0,v:null,p:null}; },chat:_nlmChatApi},STY:_PIC_STY,ORI:_PIC_ORI_LAY,table:_picTable,
     bubble:(raw,vz)=>{ const d=_addBubble('assistant',''); _renderAssistantBubble(d,raw,vz); return d; }};   /* vz 를 넘기면(예: {}) 기록·이어서 대화처럼 '새 답변이 아닌' 상자 */
   function _vizOptOk(k,v){ return v==='auto'||!!(window.BTMViz&&BTMViz.OPT&&BTMViz.OPT[k]&&BTMViz.OPT[k].some(x=>x[0]===v)); }
   /* ═══ 색상: Base(배경 바탕) · Item(포인트 색) (2026-10-21) ═══════════════════════════════════════════════
@@ -43239,9 +43428,11 @@ ${JSON.stringify(ex)}
       if(_pendingRefs.length){ _showToast('_ahToast','참조한 내용에 대해 어떤 요청을 할지 입력해 주세요','rgba(180,83,9,.93)'); _focusInputEnd(); }   /* 참조만 있고 요청 글이 없으면 보내지 않음 */
       return;
     }
-    const _provNames={claude:'Claude','deepseek-flash':'DeepSeek','deepseek-pro':'DeepSeek','gemini-flash':'Gemini','gemini-pro':'Gemini','chatgpt-flash':'ChatGPT','chatgpt-pro':'ChatGPT'};
-    const key=_provider.startsWith('deepseek')?localStorage.getItem(AK_DS):_provider.startsWith('gemini')?localStorage.getItem(AK_GM):_provider.startsWith('chatgpt')?localStorage.getItem(AK_OA):localStorage.getItem(AK);
-    if(!key){ _addBubble('error','❌ '+(_provNames[_provider]||'Claude')+' API Key가 없습니다. 관리 메뉴 > 🧩 AI 공급자에서 설정하세요.'); return; }
+    const _isNlm=(_provider==='notebooklm');   /* v281: NotebookLM — API 키 없이 로컬 서버를 거쳐 NotebookLM 의 채팅으로(아래 _nlmChatTurn) */
+    const _provNames={claude:'Claude','deepseek-flash':'DeepSeek','deepseek-pro':'DeepSeek','gemini-flash':'Gemini','gemini-pro':'Gemini','chatgpt-flash':'ChatGPT','chatgpt-pro':'ChatGPT',notebooklm:'NotebookLM'};
+    const key=_isNlm?'':_provider.startsWith('deepseek')?localStorage.getItem(AK_DS):_provider.startsWith('gemini')?localStorage.getItem(AK_GM):_provider.startsWith('chatgpt')?localStorage.getItem(AK_OA):localStorage.getItem(AK);
+    if(!key&&!_isNlm){ _addBubble('error','❌ '+(_provNames[_provider]||'Claude')+' API Key가 없습니다. 관리 메뉴 > 🧩 AI 공급자에서 설정하세요.'); return; }
+    if(_isNlm){ const _np=_nlmChatPre(); if(_np){ _addBubble('error',_np); return; } }   /* 이미지·PDF 는 NotebookLM 이 못 읽음 — 입력창 글은 그대로 두고 안내 */
     /* 음성·문서 첨부는 [TEXT 추출]로 글을 뽑아 왼쪽 칼럼에 넣어야 AI 에 들어감(v124) — 아직 안 뽑았거나 뽑는 중이면 알리고 확인해서 조용히 빠지지 않게 */
     if(_attachedFile&&!_sendable(_attachedFile)&&!(_attachedFile.ex&&_attachedFile.ex.state==='done')){
       const _xtRunning=!!(_xtRun&&_xtRun.a===_attachedFile);
@@ -43344,7 +43535,7 @@ ${JSON.stringify(ex)}
        DeepSeek 은 이미지·PDF 를 못 읽어 첨부가 빠지므로(_histToOpenAIMsgs) 안내하지 않음. 보내는 중에 첨부를 해제해도 이번에 실어 보내는 것(_sendAtt)은 안내 */
     const _noteAtt=_sendAtt||(_sendable(_attachedFile)?_attachedFile:null);
     let _attNote='';
-    if(_noteAtt&&!_provider.startsWith('deepseek')){
+    if(_noteAtt&&!_provider.startsWith('deepseek')&&_provider!=='notebooklm'){
       _attNote='\n\n[첨부파일]\n사용자가 '+(_noteAtt.type==='pdf'?'PDF':'이미지')+' 파일 “'+(_noteAtt.name||'첨부파일')+'”을(를) 첨부했습니다(대화 속 사용자 메시지에 들어 있음). '
         +(leftTxt
           ?'위 [현재 참고 자료]와 이 첨부파일은 한 묶음으로 제공된 자료입니다. 요청에서 다른 대상을 특별히 지정하지 않는 한 둘 다 분석 대상으로 삼아 서로 대조·보완하며 종합해 답하세요. 한쪽만 다루거나 다른 쪽을 빠뜨리지 마세요.'
@@ -43352,13 +43543,14 @@ ${JSON.stringify(ex)}
           :'[현재 참고 자료]는 비어 있으니, 요청에서 다른 대상을 특별히 지정하지 않는 한 이 첨부파일을 요청의 기본 처리 대상으로 삼으세요.');
     }
 
+    const _ctxStr=`${leftTxt||'(없음)'}${principleCtx}${reportRangeCtx}${webSection}${extraSys}${fmtCtx}`;   /* [현재 참고 자료] 칸에 들어가는 글 — v281: NotebookLM 은 이 칸을 빼고(소스로 따로 올림) 나머지를 답변 지침으로 보냄 */
     const sys=`당신은 BTM 투자 리포트 작성을 돕는 AI 어시스턴트입니다.
 
 [오늘 날짜]
 ${_todayForAI} — 반드시 이 날짜를 "현재 시점"으로 삼아 답변하세요. 당신의 학습 데이터 시점을 현재로 착각해 과거(예: 학습 컷오프 무렵) 정보를 "최신"·"최근"이라고 답하지 마세요. 실시간 정보가 필요한데 아래 [실시간 웹 조회 데이터]가 없거나 불충분하면, 추측하지 말고 그 사실을 답변에 명시하세요.
 
 [현재 참고 자료]
-${leftTxt||'(없음)'}${principleCtx}${reportRangeCtx}${webSection}${extraSys}${fmtCtx}
+${_ctxStr}
 
 [요청 처리 기본 원칙]
 사용자가 요청에서 다른 대상을 특별히 지정하지 않는 한, 위 [현재 참고 자료]를 요청의 기본 처리 대상으로 삼으세요. "요약해줘", "다듬어줘", "분석해줘", "이어서 써줘", "정리해줘" 처럼 대상을 명시하지 않은 요청은 모두 [현재 참고 자료]에 대한 요청으로 간주하고 그 내용을 바탕으로 답하세요. [현재 참고 자료]가 "(없음)"이 아닌 이상, 처리할 대상이 없다고 답하지 마세요.${_refRule}${_attNote}
@@ -43400,6 +43592,18 @@ ${leftTxt||'(없음)'}${principleCtx}${reportRangeCtx}${webSection}${extraSys}${
       userContent=aiTxt;
     }
 
+    /* v281: NotebookLM 으로 보낼 것 — 위 sys 를 ①참고 자료(소스로 올림) ②답변 지침(질문 앞에 붙임) 으로 나눔. 질문 = 요청 글(+참조) + HTML 서식 템플릿. 앞 대화(hist)·앞선 질문 수(prior)는 서버가 NotebookLM 대화와 맞춰 보는 데 씀 */
+    let _nlmP=null;
+    if(_isNlm){
+      const _d=new Date();
+      _nlmP={sid:_sessId,
+        q:String(aiTxt||'')+(fmtCtx?'\n\n'+fmtCtx.trim():''),
+        ctx:(leftTxt+principleCtx+reportRangeCtx+webSection+extraSys).trim(),
+        rules:sys.replace('\n\n[현재 참고 자료]\n'+_ctxStr,'').replace(/\[현재 참고 자료\]/g,'소스 「참고 자료」'),
+        hist:_nlmHistText(_hist), prior:_hist.filter(m=>m&&m.role==='user').length,
+        title:(_ahSecName().slice(0,30)+' '+_ahP2(_d.getMonth()+1)+'-'+_ahP2(_d.getDate())+' '+_ahHM(_d.getTime())).trim()};
+      _nlmSids.add(_sessId);
+    }
     _hist.push({role:'user',content:userContent});
     const aDiv=_addBubble('assistant','');
     aDiv.classList.add('ai-stream-cursor');
@@ -43409,7 +43613,9 @@ ${leftTxt||'(없음)'}${principleCtx}${reportRangeCtx}${webSection}${extraSys}${
     g('aiSendWrap').style.display='none';
     g('aiStopWrap').style.display='';
     try{
-      const reply = _provider.startsWith('deepseek')
+      const reply = _isNlm
+        ? await _nlmChatTurn(_nlmP,aDiv,_abortCtrl.signal)   /* v281: 스트리밍 없이 한꺼번에 — 기다리는 동안 말풍선엔 단계·경과 시간 */
+        : _provider.startsWith('deepseek')
         ? await _streamDeepSeek(key,sys,_hist,_tgt,_abortCtrl.signal,_provider==='deepseek-pro')
         : _provider.startsWith('gemini')
         ? await _streamGemini(key,sys,_hist,_tgt,_abortCtrl.signal,_provider==='gemini-pro')
@@ -43449,13 +43655,15 @@ ${leftTxt||'(없음)'}${principleCtx}${reportRangeCtx}${webSection}${extraSys}${
         if(_sendAtt){ _sendAtt.sent=false; _renderAttachBar(); }   /* 보낸 메시지를 문맥에서 뺐으니 첨부도 '아직 안 보냄'으로 — 다음 전송 때 다시 실어 보냄 */
       } else {
         aDiv.className='ai-msg error';
-        aDiv.textContent='❌ 오류: '+e.message;
+        aDiv.textContent='❌ '+((e&&e.nlm)?'NotebookLM — ':'오류: ')+e.message;
+        if(e&&e.nlm) aDiv.insertAdjacentHTML('beforeend',_nlmChatErrBtns(e));   /* v281: 로그인 문제면 [🔑 로그인] 등 */
         _hist.pop();
         if(_sendAtt){ _sendAtt.sent=false; _renderAttachBar(); }
       }
     }finally{
       aDiv.classList.remove('ai-stream-cursor');
       _busy=false; _abortCtrl=null;
+      if(_isNlm){ try{ _nlmBarPaint(); }catch(e){} }
       g('aiSendWrap').style.display='';
       g('aiStopWrap').style.display='none';
       const ar=g('aiMessages'); ar.scrollTop=ar.scrollHeight;
@@ -44039,7 +44247,7 @@ ${leftTxt||'(없음)'}${principleCtx}${reportRangeCtx}${webSection}${extraSys}${
   }
   async function _ahDoDelete(ids){
     await _ahDel(ids);
-    ids.forEach(id=>{ _ahTxt.delete(id); if(id===_sessId) _sessId=''; Object.keys(_chatStore).forEach(k=>{ if(_chatStore[k]&&_chatStore[k].sessId===id) _chatStore[k].sessId=''; }); });
+    ids.forEach(id=>{ _ahTxt.delete(id); _nlmEnd(id); if(id===_sessId) _sessId=''; Object.keys(_chatStore).forEach(k=>{ if(_chatStore[k]&&_chatStore[k].sessId===id) _chatStore[k].sessId=''; }); });
     _showToast('_ahToast','🗑 삭제했어요');
     _ahBadge();
   }
@@ -50375,6 +50583,7 @@ window.BTMMmHist={open,close,onSave,refresh,mergeArchives,infoOf,keyOf,list:()=>
         <option value="gemini-pro">🔶 Gemini(Pro)</option>
         <option value="chatgpt-flash">🟢 ChatGPT(Flash)</option>
         <option value="chatgpt-pro">🟢 ChatGPT(Pro)</option>
+        <option value="notebooklm">📓 NotebookLM (무료)</option>
       </select>
       <button id="aiHistBtn" class="mobile-keep" onclick="_aiHistToggle()" title="이 섹션에서 AI와 나눈 과거 대화 기록 조회">🕘<span class="ah-lbl"> 기록</span></button>
       <button id="aiNewChatBtn" class="mobile-keep" onclick="_createNewChat()" title="왼쪽 자료 + 현재 대화 모두 초기화 (이전 대화는 [🕘 기록]에 남아 있어요)">＋ 새 대화</button>
@@ -50607,6 +50816,7 @@ window.BTMMmHist={open,close,onSave,refresh,mergeArchives,infoOf,keyOf,list:()=>
           <div class="atp-h"><span>💬 카툰 만들기</span><small>왼쪽 ‘현재 내용’을 AI 가 몇 컷 만화의 콘티(등장인물·장면·대사)로 쓰고, Gemini 이미지 모델(나노바나나)이 한 장의 카툰으로 그려요. 설정을 고르고 [💬 카툰 만들기]를 누르세요 — 만들어진 카툰은 인포그래픽처럼 [📝 본문에 붙여넣기]로 리포트에 넣을 수 있어요. 컷 수·대사·등장인물을 고치려면 카툰 상자의 [↪ 참조]로 요청하세요.</small><button type="button" class="atp-x mobile-keep" onclick="_toggleToonPanel()" title="닫기" aria-label="닫기">✕</button></div>
           <div id="aiToonBody"></div>
         </div>
+        <div id="aiNlmBar" class="mobile-keep"><b>📓 NotebookLM</b><span class="nlm-st" id="aiNlmSt">NotebookLM 연결 확인 중…</span><button type="button" class="nlm-act alt mobile-keep" onclick="_nlmChatOpen()" title="이 대화의 노트북을 NotebookLM 에서 열어요 — 열면 이 노트북은 앱이 지우지 않고 남겨 둬요 (그렇지 않으면 새 대화·비우기·삭제를 하거나 30분 안 쓰면 앱이 지워요)">📓 열기·보관</button></div>
         <div id="aiMessages"></div>
         <div id="aiApplyBtnWrap">
           <button id="aiApplyBtn" onclick="_applyToEditor()" title="AI 결과를 본문에 반영합니다 — 인포그래픽 이미지는 본문의 ‘인포그래픽’에, 글(인포그래픽용으로 정리한 텍스트·그 밖의 모든 결과)은 본문의 ‘텍스트’에 들어갑니다">📝 본문에 반영</button>
