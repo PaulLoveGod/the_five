@@ -4489,7 +4489,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
         <!-- ⑤ 섹션 제목 관리 -->
         <div id="apanel-section" style="display:none;padding:20px;display:flex;flex-direction:column;gap:10px">
           <div style="font-size:12px;font-weight:700;color:#1e293b;margin-bottom:2px">📋 섹션 제목·본문 관리</div>
-          <div style="font-size:11px;color:#64748b;line-height:1.6">각 섹션의 기본 제목과 본문 텍스트박스의 기본 본문(정형양식)을 변경합니다.<br>변경 내용은 <b>Create New</b> 시 적용됩니다.</div>
+          <div style="font-size:11px;color:#64748b;line-height:1.6">각 섹션의 기본 제목과 본문 텍스트박스의 기본 본문(정형양식)을 변경합니다.<br>변경 내용은 <b>Create New</b> 시 적용되고, 각 섹션 제목줄의 <b>Reset</b> 버튼으로 현재 본문을 이 기본 본문으로 되돌릴 때도 쓰입니다.</div>
           <button onclick="openSecTitleMgr()"
             style="padding:11px;background:#1e293b;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;margin-top:4px">
             📋 섹션 제목·본문 관리 열기
@@ -4585,7 +4585,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
       <button class="mx" onclick="closeSecTitleMgr()" title="닫기">✕</button>
     </div>
     <div style="padding:8px 16px 6px;font-size:11px;color:#64748b;background:#f8fafc;border-bottom:1px solid #e2e8f0;flex-shrink:0;line-height:1.6">
-      ⚠️ 여기서 수정한 제목·기본 본문은 <b>Create New</b> 할 때 적용됩니다.<br>현재 열려 있는 리포트의 제목을 바꾸려면 각 섹션 제목을 직접 클릭하여 수정하세요.<br>"└ 기본 본문"은 새 리포트 생성 시 본문 텍스트박스에 미리 채워지는 정형양식입니다.
+      ⚠️ 여기서 수정한 제목·기본 본문은 <b>Create New</b> 할 때 적용됩니다.<br>현재 열려 있는 리포트의 제목을 바꾸려면 각 섹션 제목을 직접 클릭하여 수정하세요.<br>"└ 기본 본문"은 새 리포트 생성 시 본문 텍스트박스에 미리 채워지는 정형양식입니다.<br>같은 값을 섹션 제목줄의 <b>Reset</b> 버튼(감사와 간구·나의 묵상 노트·시황·테마(+Detail)·기술적 분석·매매 전략·AI Stock Radar·Warren Kim)도 씁니다.
     </div>
     <div style="overflow-y:auto;flex:1;padding:10px 16px 6px;display:flex;flex-direction:column;gap:4px">
       <!-- 메인 -->
@@ -33234,6 +33234,7 @@ function _memoImgOvInit(){
 function _memoImgOvSync(){
   const ov=g('_memoImgOv');
   if(!ov||!_memoSelImg) return;
+  if(!_memoSelImg.isConnected){ _memoImgDeselect(); return; }   /* v288: 선택한 이미지가 문서에서 사라졌으면(지움·되돌리기·덮어쓰기) 파란 테두리도 걷음 */
   const r=_memoSelImg.getBoundingClientRect();
   ov.style.left=r.left+'px'; ov.style.top=r.top+'px';
   ov.style.width=r.width+'px'; ov.style.height=r.height+'px';
@@ -35931,6 +35932,7 @@ function _initImgResize(){
 
   function _pos(){
     if(!_ov||!_img) return;
+    if(!_img.isConnected){ _hide(); return; }   /* v288: 선택한 이미지가 (되돌리기·덮어쓰기·지우기 등으로) 문서에서 사라졌으면 핸들·버튼도 걷음 */
     const r=_img.getBoundingClientRect();
     Object.assign(_ov.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
     if(_bw) _bw.style.flexDirection=(r.width<250)?'column':'row';   /* 이미지가 좁으면 [이미지 확대]·[이미지 편집] 버튼을 위아래로 */
@@ -36101,6 +36103,81 @@ function _initImgResize(){
 
   /* ESC → 핸들 해제 */
   document.addEventListener('keydown',e=>{if(e.key==='Escape')_hide();});
+
+  /* ═══ 선택한 이미지 지우기 (2026-12-08, v288) ═══════════════════════════════════════════════════
+     요청: "텍스트박스에 이미지가 있을 때, 이미지를 선택한 상태에서 Backspace 키나 Del 키를 누르면 이미지가 삭제되게".
+     · '선택한 이미지' = 눌러서 파란 테두리·핸들이 뜬 이미지 — 일반 글칸은 위 오버레이(_img), 기술적 분석·메모 편집창은 메모 오버레이(_memoSelImg)도 같이 뜸. 둘 중 하나라도 있으면 그 이미지.
+       크롬은 이미지를 눌러도 캐럿·선택을 옮기지 않아(글칸에 포커스만 가고 캐럿은 그 전 자리 그대로) 예전엔 Backspace 가 이미지는 두고 엉뚱한 글자를 지웠음.
+     · 지우는 방법: 그 이미지를 선택 영역으로 잡고 document.execCommand('delete') — 이미지를 직접 선택해 지울 때와 같은 편집 동작이라 input 이벤트(자동 저장·그림자 상태)와 Ctrl+Z 되돌리기가 그대로 따름. 안 먹으면 직접 떼어 내고 input 이벤트를 보냄.
+     · 안전장치: ① 키가 그 이미지가 든 글칸(편집 가능한 곳)에서 올 때만 — 다른 입력칸·팝업에서 누른 키는 이미지 선택만 풀고 그냥 지나감 ② Ctrl·Alt·Meta·Shift 를 곁들인 Backspace/Delete(낱말 지우기·잘라내기 등)와 한글 조합(IME) 중인 키는 이미지를 지우지 않음(Ctrl+C 와 수식키만 누른 것은 선택 유지, 그 밖의 키는 선택을 끝냄) ③ 게스트·잠금(Published)은 못 지움 ④ 번역(영/중) 화면은 저장되는 쪽이 한국어 원본이라 지워도 저장 안 됨 → 지우지 않고 안내(이미지 편집과 같은 규칙)
+       ⑤ 글자를 치거나(조합 시작·글자 입력) 방향키·Enter·Tab 을 누르면 이미지 선택은 끝남 — 안 그러면 나중에 오타를 지우려고 누른 Backspace 가 이미지를 지움 ⑥ 지운 키를 계속 누르고 있어도 글자는 안 지움 ⑦ 읽기 전용 이미지(메모 목록·뷰어, 수정 전 말씀 박스)는 못 지움. */
+  let _delKey=null;
+  const _selImgNow=()=>{   /* 지금 선택된(핸들이 보이는) 이미지 — 일반 오버레이 우선, 없으면 메모 오버레이 */
+    if(_img&&_img.isConnected) return _img;
+    try{ if(typeof _memoSelImg!=='undefined'&&_memoSelImg&&_memoSelImg.isConnected) return _memoSelImg; }catch(_){}
+    return null;
+  };
+  const _endImgSel=()=>{ _hide(); try{ if(typeof _memoImgDeselect==='function') _memoImgDeselect(); }catch(_){} };
+  const _dropStale=()=>{   /* 선택해 둔 이미지가 문서에서 사라졌으면(덮어쓰기·되돌리기 등) 남은 파란 테두리를 걷음 */
+    if(_img&&!_img.isConnected) _hide();
+    try{ if(typeof _memoSelImg!=='undefined'&&_memoSelImg&&!_memoSelImg.isConnected&&typeof _memoImgDeselect==='function') _memoImgDeselect(); }catch(_){}
+  };
+  const _editHostOf=im=>{   /* 이미지가 든 '편집 가능한 최상위 요소'(글칸) — 편집할 수 없는 곳이면 null */
+    if(!im||!im.isContentEditable) return null;
+    let h=im.parentElement;
+    while(h&&h.parentElement&&h.parentElement.isContentEditable) h=h.parentElement;
+    return (h&&h.isContentEditable)?h:null;
+  };
+  const _imgLocked=()=>document.body.classList.contains('guest-mode')||!!document.querySelector('#report-root.published-mode');
+  function _delSelImg(im,host,e){
+    e.preventDefault(); e.stopImmediatePropagation();
+    _delKey=e.key;
+    if(typeof _btmLang!=='undefined'&&_btmLang!=='ko'){
+      if(typeof _showToast==='function') _showToast('imgDelToast','이미지 삭제는 한국어 화면에서 해 주세요 (번역 화면은 저장되지 않아요)','#b45309');
+      return;
+    }
+    let done=false;
+    try{
+      if(document.activeElement!==host) host.focus({preventScroll:true});
+      const sel=window.getSelection(), r=document.createRange();
+      r.selectNode(im); sel.removeAllRanges(); sel.addRange(r);
+      document.execCommand('delete',false,null);
+      done=!im.isConnected;
+    }catch(_){}
+    if(!done&&im.isConnected){ im.remove(); host.dispatchEvent(new Event('input',{bubbles:true})); }
+    _endImgSel();
+    if(host.id==='qtBibleDisplay'&&typeof _qtCommitFromDisplay==='function'){ try{ _qtCommitFromDisplay(); }catch(_){} }   /* 오늘의 말씀 박스는 hidden 에도 적어야 저장됨(v223) */
+    if(typeof saveData==='function') saveData();
+    if(typeof _showToast==='function') _showToast('imgDelToast','🗑 이미지를 지웠어요 — Ctrl+Z 로 되돌릴 수 있어요','rgba(30,58,95,.93)');
+  }
+  document.addEventListener('keydown',e=>{
+    if(_delKey){
+      if(e.repeat&&e.key===_delKey){ e.preventDefault(); e.stopImmediatePropagation(); return; }   /* 지운 뒤에도 키를 계속 누르고 있으면 반복 입력이 글자를 지우지 않게 */
+      if(!e.repeat) _delKey=null;   /* 새로 누른 키 — (keyup 을 놓쳤더라도) 반복 차단 해제 */
+    }
+    const im=_selImgNow();
+    if(!im){ _dropStale(); return; }
+    if(e.isComposing||e.keyCode===229) return;   /* 한글 조합 중 — 조합이 시작되면 아래 compositionstart 가 이미지 선택을 끝냄 */
+    const k=e.key;
+    if(k==='Control'||k==='Shift'||k==='Alt'||k==='Meta'||k==='AltGraph'||k==='CapsLock'||k==='NumLock'||k==='ScrollLock'||k==='Escape'||/^F\d{1,2}$/.test(k)) return;   /* 수식키만 눌렀거나 Esc(위쪽에서 따로 해제)·F키 — 이미지 선택 그대로 */
+    const mod=e.ctrlKey||e.metaKey;
+    if(mod&&!e.shiftKey&&!e.altKey&&(k==='c'||k==='C')) return;   /* Ctrl+C — 메모 편집창에서 선택한 이미지 복사(선택 유지) */
+    if((k==='Backspace'||k==='Delete')&&!mod&&!e.altKey&&!e.shiftKey){
+      const host=_editHostOf(im);
+      if(!host||_imgLocked()) return;   /* 편집할 수 없는 곳(읽기 전용 이미지)·게스트·잠금 — 아무것도 안 함 */
+      if(!host.contains(e.target)){ _endImgSel(); return; }   /* 다른 입력칸·팝업에서 누른 키 — 이미지 선택만 풀고 그냥 지나감 */
+      _delSelImg(im,host,e); return;
+    }
+    _endImgSel();   /* 그 밖의 키(글자·방향키·Enter·Tab·Ctrl+A·Ctrl+Backspace·Shift+Delete …)는 글을 고치거나 캐럿을 옮기는 동작 — 이미지 선택은 끝 */
+  },true);
+  document.addEventListener('keyup',e=>{ if(_delKey&&e.key===_delKey) _delKey=null; },true);
+  window.addEventListener('blur',()=>{ _delKey=null; });
+  document.addEventListener('compositionstart',()=>{ if(_selImgNow()) _endImgSel(); },true);   /* 한글 등 조합 입력을 시작하면 이미지 선택 끝 */
+  document.addEventListener('input',e=>{   /* 글자가 들어갔거나(입력·붙여넣기) 선택한 이미지가 사라졌으면 선택 표시를 걷음 */
+    const it=String((e&&e.inputType)||'');
+    if(it.indexOf('insert')===0&&_selImgNow()) _endImgSel();
+    _dropStale();
+  },true);
 
   /* paste: 이미지 붙여넣기 → base64 삽입 + 최대 너비 제한 */
   document.addEventListener('paste',e=>{
@@ -75280,6 +75357,133 @@ window.BTMBoxTools={IDS,NAME:Object.fromEntries(IDS.map(id=>[id,DEF[id].n])),fit
 /* ═══ BTMBOXTOOLS-JS-END ═══ */
 </script>
 <!-- BTMBOXTOOLS-JS-END -->
+<!-- BTMSECRESET-BEGIN -->
+<style>
+/* ── v289 섹션 제목줄 [Reset] — Daily Inbody 의 [Reset] 과 같은 말투, 밝은 제목줄용 옅은 윤곽선 단추. 게스트·잠금(게시)에서는 숨김(좁은 화면은 위쪽 button 규칙이 숨김) ── */
+.sec-reset-btn{flex:0 0 auto;height:18px;margin:0 0 0 auto;padding:0 7px;font-size:9.5px;font-weight:700;line-height:16px;font-family:inherit;color:var(--muted);background:transparent;border:1px solid var(--border);border-radius:3px;cursor:pointer;white-space:nowrap;letter-spacing:.1px}
+.sec-reset-btn:hover{background:rgba(100,116,139,.14);color:var(--accent2)}
+.sec-reset-btn:active{transform:translateY(.5px)}
+body.guest-mode .sec-reset-btn,#report-root.published-mode .sec-reset-btn{display:none!important}
+</style>
+<script>
+/* ═══ BTMSECRESET-JS-BEGIN ═══════════════════════════════════════════════════════
+   섹션 제목줄 [Reset] (2026-12-08, v289)
+   요청: "Daily Inbody 의 Reset 버튼 기능을 감사와 간구·나의 묵상노트·시황분석(+Detail)·테마분석(+Detail)·My Chart with AI·My trading Note·AI Stock Radar·Warren Kim 에 적용하되,
+          깨끗하게 지우는 게 아니라 '섹션 제목·본문 관리'의 '기본 본문'으로 리셋".
+   · 각 섹션 제목줄의 ✨ 앞에 [Reset] 단추를 JS 로 붙임(제목줄 모양이 섹션마다 달라 한 곳에서 처리 — 제목 span id 로 줄을 찾음). 누르면 확인창 없이 바로 그 섹션 본문을 기본 본문으로 바꾸고 곧바로 자동저장.
+   · 기본 본문 = _sstGetManaged()[키] — Create New 가 새 리포트의 본문에 넣는 값과 같은 값·같은 방식(innerHTML). 관리 패널에서 비워 둔 섹션은 Reset 하면 빈 본문.
+   · 인포그래픽 본문이 있는 섹션(BTMVz.IDS: 시황·테마(+Detail)·Warren·Radar·매매 전략)은 인포그래픽 쪽도 비우고 '텍스트' 보기로 — 새 리포트(vzBodies·vzModes 비움)와 같은 상태.
+   · 시황·테마(+Detail) 4박스는 Create New 와 똑같이 [⇕ 높이 자동 조절](BTMBoxTools.fitNew)을 실행 — 기본 본문에 맞는 높이로. 나머지 박스 높이·세로 정렬(위/가운데/아래)·행간은 그대로 둠.
+   · 실수 방지: 알림창(BTMSecDrag.toast)의 [↶ Reset 취소]로 본문·인포그래픽·보기·높이를 되돌림(약 7초). 이미 기본 본문이면 아무것도 안 바꾸고 알려만 줌(방금 리셋한 섹션을 또 누르는 더블클릭은 알림창을 그대로 둠).
+   · 게스트·잠금(게시) 화면에서는 단추가 숨고(CSS) 호출해도 거절, 번역(영/중) 화면에서는 저장되는 쪽이 한국어 원본이라 거절하고 안내.
+   · Daily Inbody 의 [Reset](resetDibContent — 비우기)은 그대로.
+═══════════════════════════════════════════════════════════════════════════════ */
+(function(){
+'use strict';
+if(window.BTMSecReset) return;
+const $=id=>document.getElementById(id);
+/* 본문 편집기 id → b: 관리 패널 '기본 본문' 키 · t: 제목줄 span id · n: 제목을 못 읽을 때 쓸 이름 · fit: 시황·테마(+Detail) — Create New 처럼 높이 자동 조절 */
+const DEF={
+  qtMemo:{b:'meditationBody',t:'stid-meditation',n:'나의 묵상 노트'},
+  prayerContent:{b:'gratitudeBody',t:'stid-gratitude',n:'감사와 간구'},
+  marketAnalysis:{b:'marketSituationBody',t:'stid-mkt-sit',n:'시황 분석',fit:1},
+  marketAnalysisDetail:{b:'marketSituationDetailBody',t:'stid-mkt-sit-detail',n:'시황 분석_Detail',fit:1},
+  sectorAnalysis:{b:'themeAnalysisBody',t:'stid-theme',n:'테마 분석',fit:1},
+  sectorAnalysisDetail:{b:'themeAnalysisDetailBody',t:'stid-theme-detail',n:'테마 분석_Detail',fit:1},
+  technicalAnalysis:{b:'techAnalysisBody',t:'stid-tech-analysis',n:'기술적 분석'},
+  tradingStrategy:{b:'tradingStrategyBody',t:'stid-trading-stg',n:'매매 전략'},
+  aiStockRadar:{b:'aiStockRadarBody',t:'stid-ai-stock-radar',n:'AI Stock Radar'},
+  warrenKim:{b:'warrenKimBody',t:'stid-warren-kim',n:'The Whispers of Warren Kim'}
+};
+const IDS=Object.keys(DEF);
+let last=null;   /* 가장 최근 리셋 {id,at} — 더블클릭 보호용 */
+const tip=id=>'이 섹션의 본문을 [관리 › 섹션 제목·본문 관리]의 "기본 본문"으로 되돌립니다 ('+(vzOf(id)?'인포그래픽 본문은 비우고 텍스트 보기로 · ':'')+'알림창에서 취소할 수 있어요)';
+const canEdit=()=>!document.body.classList.contains('guest-mode')&&!document.querySelector('#report-root.published-mode');
+const isKo=()=>!(typeof _btmLang!=='undefined'&&_btmLang!=='ko');
+const nameOf=id=>{ const s=$(DEF[id].t), x=s?(s.textContent||'').trim():''; return x||DEF[id].n; };
+const vzOf=id=>(window.BTMVz&&BTMVz.IDS.indexOf(id)>=0)?BTMVz.body(id):null;   /* 인포그래픽 본문이 있는 섹션이면 그 본문 요소 */
+function say(msg,btns){
+  const e=window.BTMSecDrag;
+  if(e&&typeof e.toast==='function') e.toast(msg,false,btns||[]);
+  else if(typeof _showToast==='function') _showToast('secResetToast',msg);
+}
+/* 비교용 정규화 — 세로 정렬 래퍼(.valign-wrap)를 걷고 HTML 로 다시 직렬화 */
+function norm(html){
+  const d=document.createElement('div'); d.innerHTML=html||'';
+  d.querySelectorAll(':scope > .valign-wrap').forEach(w=>{ while(w.firstChild) d.insertBefore(w.firstChild,w); w.remove(); });
+  return d.innerHTML;
+}
+function defaultBody(id){
+  let v=''; try{ v=_sstGetManaged()[DEF[id].b]; }catch(_){}
+  return (typeof v==='string')?v:'';
+}
+function dropRange(el){ try{ if(typeof _ftEditor!=='undefined'&&_ftEditor===el) _savedRange=null; }catch(_){} }   /* 지워진 노드를 가리키는 옛 선택 범위 정리(resetDibContent 와 같게) */
+function blockedWhy(){
+  if(!canEdit()) return '게스트·게시(잠금) 화면에서는 Reset 할 수 없어요';
+  if(!isKo()) return 'Reset 은 한국어 화면에서 해 주세요 (번역 화면에서 바꾼 내용은 저장되지 않아요)';
+  return '';
+}
+
+async function reset(id){
+  const d=DEF[id], el=$(id); if(!d||!el) return false;
+  const why=blockedWhy(); if(why){ say(why); return false; }
+  const nm=nameOf(id), html=defaultBody(id), vz=vzOf(id);
+  const vzFilled=!!vz&&(BTMVz.has(id)||BTMVz.mode(id)==='viz');
+  if(!vzFilled&&norm(el.innerHTML)===norm(html)){
+    if(last&&last.id===id&&Date.now()-last.at<6500) return true;   /* 방금 리셋했는데 또 눌림(더블클릭) — 알림창의 [↶ Reset 취소] 를 그대로 둠 */
+    say('"'+nm+'" 은(는) 이미 기본 본문이에요'); return true;
+  }
+  const snap={html:el.innerHTML,h:el.style.height,vz:vz?vz.innerHTML:null,mode:vz?BTMVz.mode(id):'text'};
+  last={id:id,at:Date.now()};
+  const al=el.dataset.valign||'';
+  el.innerHTML=html;
+  if(al) _applyValignWrap(el,al);   /* 세로 정렬(위·가운데·아래)은 사용자가 정한 대로 유지 — innerHTML 로 래퍼가 사라졌으니 다시 씌움 */
+  if(vz){
+    vz.innerHTML=''; const va=vz.dataset.valign||''; if(va) _applyValignWrap(vz,va);
+    BTMVz.show(id,'text',{silent:true});   /* 인포그래픽 보기였으면 텍스트 보기로 */
+  }
+  dropRange(el);
+  if(d.fit&&window.BTMBoxTools&&typeof BTMBoxTools.fitNew==='function'){ try{ await BTMBoxTools.fitNew([id]); }catch(e){ console.warn('[BTMSecReset.fit]',id,e); } }
+  if(typeof saveData==='function'){ try{ saveData(); }catch(_){} }
+  const hid=(el.getClientRects().length===0)?' — 지금은 가려져 있어요'+(id==='technicalAnalysis'?'(차트가 떠 있음)':''):'';   /* 기술적 분석 글칸은 차트를 조회해 두면 숨겨짐 — 눈에 안 보이는 박스가 바뀐 거라고 알려 줌 */
+  say('"'+nm+'" 을(를) 기본 본문으로 리셋했어요'+hid,[['↶ Reset 취소',()=>undo(id,snap)]]);
+  return true;
+}
+function undo(id,snap){
+  const el=$(id); if(!el||!snap) return false;
+  if(blockedWhy()) return false;   /* 그 사이 번역 화면·게스트·잠금이 됐으면 되돌리지 않음 */
+  last=null;
+  el.innerHTML=snap.html; el.style.height=snap.h||'';
+  const vz=vzOf(id);
+  if(vz&&snap.vz!==null){ vz.innerHTML=snap.vz; BTMVz.show(id,snap.mode,{silent:true}); }
+  dropRange(el);
+  if(typeof saveData==='function'){ try{ saveData(); }catch(_){} }
+  return true;
+}
+
+/* 제목줄 ✨ 앞에 [Reset] 단추 붙이기 */
+function mount(id){
+  const d=DEF[id], t=d&&$(d.t); if(!t) return false;
+  const hdr=t.closest('.section-label'); if(!hdr) return false;
+  if(hdr.querySelector('.sec-reset-btn[data-for="'+id+'"]')) return true;
+  const b=document.createElement('button');
+  b.type='button'; b.className='sec-reset-btn pdf-export-hide'; b.dataset.for=id; b.textContent='Reset'; b.title=tip(id);
+  b.setAttribute('aria-label',nameOf(id)+' 본문을 기본 본문으로 리셋');
+  const ai=hdr.querySelector('.ai-btn');
+  if(ai&&ai.parentNode) ai.parentNode.insertBefore(b,ai); else hdr.appendChild(b);
+  return true;
+}
+function init(){ IDS.forEach(id=>{ try{ mount(id); }catch(e){ console.warn('[BTMSecReset.mount]',id,e); } }); }
+document.addEventListener('click',e=>{
+  const b=e.target&&e.target.closest&&e.target.closest('.sec-reset-btn'); if(!b) return;
+  e.preventDefault(); reset(b.dataset.for);
+});
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+window.BTMSecReset={IDS,DEF,reset,undo,mount,init,defaultBody,norm};
+})();
+/* ═══ BTMSECRESET-JS-END ═══ */
+</script>
+<!-- BTMSECRESET-END -->
 <!-- BTMHB-JS-BEGIN -->
 <style>
 /* ── v228 관리 › [↵ 줄바꿈] 탭 미리보기 — 실제 텍스트 박스(.rich-editor)와 같은 13px / 줄간격 1.7 ── */
