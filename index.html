@@ -1486,6 +1486,17 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 .slp-days{display:flex;gap:3px;flex-shrink:0}
 .slp-days span{flex:1 1 0;min-width:0;text-align:center;font-size:9px;line-height:13px;color:#94a3b8;white-space:nowrap;overflow:hidden}
 .slp-days span.today{color:#1e3a5f;font-weight:800}
+/* v299: 그래프 접기 — 카드는 내용 높이로 줄고(손잡이로 정한 높이는 그대로 기억), 두 열 밑변은 BTMSecDrag 가 다시 맞춤 */
+.slp-hdr{display:flex;align-items:center;justify-content:space-between;gap:4px;padding-right:5px}
+.slp-hdr>.stid-edit{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.slp-foldbtn{flex-shrink:0;height:18px;min-height:0;padding:0 5px;font-size:10px;font-weight:700;line-height:16px;font-family:inherit;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);border-radius:5px;cursor:pointer;white-space:nowrap}
+.slp-foldbtn:hover{background:rgba(255,255,255,.3)}
+#report-root.published-mode #slpFoldBtn{pointer-events:auto;opacity:1}
+#sleepCard.slp-fold{height:auto!important;min-height:0}
+#sleepCard.slp-fold .slp-body{flex:0 0 auto}
+#sleepCard.slp-fold .slp-chart,#sleepCard.slp-fold #sleepCardGrip{display:none}
+#sleepCard.slp-fold .slp-sum{border-bottom:0;padding-bottom:0}
+@container (max-width:160px){ .slp-foldtx{display:none} }
 @container (max-width:251px){ .slp-al1{display:none} }   /* 좁아지면 총 수면과 같은 줄에 남게 '최근' → '7일' 순서로 접음 */
 @container (max-width:231px){ .slp-al2{display:none} }
 @container (max-width:190px){ .slp-body{padding-left:6px;padding-right:6px} .slp-lb{flex-basis:22px;font-size:10px} .slp-wd{display:none} .slp-avg{white-space:normal;line-height:1.3} }
@@ -1501,7 +1512,7 @@ body.guest-mode .slp-chip:hover,#report-root.published-mode .slp-chip:hover{bord
   overflow:hidden;
 }
 #keyWord{
-  width:100%;text-align:center;font-size:20px;font-weight:800;
+  width:100%;text-align:center;font-size:16px;font-weight:800;
   color:#fff;background:transparent;border:none;outline:none;
   font-family:inherit;line-height:1.4;cursor:text;
   word-break:break-word;min-height:1em;
@@ -4264,7 +4275,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.297 Updated</div>
+    <div class="auth-ver">ver.300 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -6922,7 +6933,7 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
                 <div class="kw-body">
                   <div id="keyWord" contenteditable="true"
                     onfocus="ftFocus(this)" onblur="ftBlur()" oninput="saveData()"
-                    style="width:100%;text-align:center;font-size:20px;font-weight:800;
+                    style="width:100%;text-align:center;font-size:16px;font-weight:800;
                            color:#fff;background:transparent;outline:none;font-family:inherit;
                            line-height:1.4;cursor:text;word-break:break-word;min-height:1em;"></div>
                 </div>
@@ -6930,7 +6941,7 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
               </div>
               <!-- 수면 기록 (v292) — 전날 취침·당일 기상 → 총 수면 시간 · 최근 7일 그래프. 값·그래프는 BTMSleep 이 채움(날짜·시각 칩 위의 투명 <input> 을 누르면 선택창) -->
               <div id="sleepCard" class="routine-sub-card" style="height:204px;">
-                <div class="routine-sub-hdr"><span id="stid-sleep" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ Sleep Check</span></div>
+                <div class="routine-sub-hdr slp-hdr"><span id="stid-sleep" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ Sleep Check</span><button type="button" id="slpFoldBtn" class="slp-foldbtn mobile-keep pdf-export-hide no-print" onclick="BTMSleep.fold()" title="그래프 접기" aria-label="그래프 접기" aria-expanded="true"><span class="slp-foldtx">그래프 </span>▴</button></div>
                 <div class="slp-body">
                   <div class="slp-row">
                     <span class="slp-lb" id="slpLbBed">취침</span>
@@ -8055,7 +8066,7 @@ const _LS_LABELS={
   'BTMArchive_v2':'옛 아카이브 사본(복구용 백업)','BTMIdxMemos':'지수 메모','BTMBookBodyText':'Books 본문',
   'BTMPfBackup':'포트폴리오 백업','BTMMemos':'메모(구버전 사본)','BTMBookRatings':'책 평점',
   'BTM_CUSTOM_TICKERS':'사용자 티커','btm_church_calendar':'교회력 말씀','BTMSectionTitleMgmt':'섹션 제목 관리',
-  'BTMExRate_v1':'환율 기록','BTMPublished':'Publish 상태','BTMAutoCheck_v1':'Auto Check 업체 목록',
+  'BTMExRate_v1':'환율 기록','BTMPublished':'Publish 상태','BTMAutoCheck_v1':'Auto Check 업체 목록','BTMSleepFold':'수면 그래프 접기',
   'BTMPlanner_v1':'일정 목록','BTMPlannerG_v1':'일정 구글 연결 설정',
   'BTM_printAllow_v1':'PDF/이미지 출력 허용 설정','BTMPlannerUI_v1':'일정 화면 설정','BTMPlannerWork_v1':'오늘 업무','BTMPlannerCheck_v1':'CHECK LIST(내 체크 항목)','BTMPlannerX_v1':'일정 · 계정별 캘린더 설정','BTMPlannerXC_v1':'일정 · 다른 캘린더 일정 사본(다시 받을 수 있음)','BTMPlannerMail_v1':'일정 · 이메일 주소록·발송 기록',
   'BTM_halfBreak_v1':'Shift+Enter 줄바꿈 간격 설정',
@@ -18305,11 +18316,24 @@ window.BTMSleep=(()=>{
   const HIST_MAX=62, DAY=86400000, SCALE_MIN=600;   /* h 에 두는 밤의 수 · 막대 눈금의 가장 낮은 꼭대기 = 10시간 */
   const $=id=>document.getElementById(id);
   const TXT={
-    ko:{bed:'취침',wake:'기상',total:'총 수면',dur:(h,m)=>h+'시간 '+m+'분',avgPre:'최근 ',avgMid:'7일 ',avg:'평균',none:'최근 7일 기록이 없어요',pick:'시각을 골라 주세요',bad:'기상이 취침보다 빨라요',long:'24시간이 넘어요',prev:'직전 기록',fit:'날짜 맞추기',wd:['일','월','화','수','목','금','토'],day:(md,w)=>md+' ('+w+')'},
-    en:{bed:'Bed',wake:'Wake',total:'Sleep',dur:(h,m)=>h+'h '+m+'m',avgPre:'',avgMid:'7-day ',avg:'avg',none:'No records in 7 days',pick:'Pick the times',bad:'Wake is before bed',long:'Over 24 hours',prev:'Previous',fit:'Use report date',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],day:(md,w)=>md+' '+w},
-    zh:{bed:'就寝',wake:'起床',total:'总睡眠',dur:(h,m)=>h+'小时'+m+'分',avgPre:'近',avgMid:'7天',avg:'平均',none:'近7天没有记录',pick:'请选择时间',bad:'起床早于就寝',long:'超过24小时',prev:'上次记录',fit:'改为本日',wd:['日','一','二','三','四','五','六'],day:(md,w)=>md+' 周'+w}
+    ko:{bed:'취침',wake:'기상',total:'총 수면',dur:(h,m)=>h+'시간 '+m+'분',avgPre:'최근 ',avgMid:'7일 ',avg:'평균',none:'최근 7일 기록이 없어요',pick:'시각을 골라 주세요',bad:'기상이 취침보다 빨라요',long:'24시간이 넘어요',prev:'직전 기록',fit:'날짜 맞추기',wd:['일','월','화','수','목','금','토'],day:(md,w)=>md+' ('+w+')',graph:'그래프',foldG:'그래프 접기',openG:'그래프 펴기'},
+    en:{bed:'Bed',wake:'Wake',total:'Sleep',dur:(h,m)=>h+'h '+m+'m',avgPre:'',avgMid:'7-day ',avg:'avg',none:'No records in 7 days',pick:'Pick the times',bad:'Wake is before bed',long:'Over 24 hours',prev:'Previous',fit:'Use report date',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],day:(md,w)=>md+' '+w,graph:'Graph',foldG:'Hide graph',openG:'Show graph'},
+    zh:{bed:'就寝',wake:'起床',total:'总睡眠',dur:(h,m)=>h+'小时'+m+'分',avgPre:'近',avgMid:'7天',avg:'平均',none:'近7天没有记录',pick:'请选择时间',bad:'起床早于就寝',long:'超过24小时',prev:'上次记录',fit:'改为本日',wd:['日','一','二','三','四','五','六'],day:(md,w)=>md+' 周'+w,graph:'图表',foldG:'收起图表',openG:'展开图表'}
   };
   const lang=()=>TXT[typeof _btmLang!=='undefined'?_btmLang:'ko']||TXT.ko;
+
+  /* v299: 그래프 접기 — 공간에 따라 사용자가 직접 접고 펴므로 보고서가 아니라 이 브라우저에 기억(새 보고서·다른 날짜·다시 로그인해도 유지) */
+  const FOLD_KEY='BTMSleepFold';
+  let folded=false; try{ folded=localStorage.getItem(FOLD_KEY)==='1'; }catch(_){}
+  function applyFold(){
+    const c=$('sleepCard'), b=$('slpFoldBtn'); if(!c) return;
+    c.classList.toggle('slp-fold',folded);
+    if(!b) return;
+    const T=lang(), ti=folded?T.openG:T.foldG;
+    b.innerHTML='<span class="slp-foldtx">'+T.graph+' </span>'+(folded?'▾':'▴');
+    b.title=ti; b.setAttribute('aria-label',ti); b.setAttribute('aria-expanded',String(!folded));
+  }
+  function fold(){ folded=!folded; try{ localStorage.setItem(FOLD_KEY,folded?'1':'0'); }catch(_){} applyFold(); }
 
   /* 날짜 'YYYY-MM-DD' · 시각 'HH:MM' — 계산은 UTC 로(서머타임에 흔들리지 않게) */
   const utc=(d,t)=>{ const a=d.split('-'), b=(t||'00:00').split(':'); return Date.UTC(+a[0],a[1]-1,+a[2],+b[0],+b[1]); };
@@ -18381,6 +18405,7 @@ window.BTMSleep=(()=>{
   function render(force){
     if(!$('sleepCard')) return;
     const T=lang(), r=reportDay();
+    applyFold();
     $('slpLbBed').textContent=T.bed; $('slpLbWake').textContent=T.wake;
     KEYS.forEach(k=>{
       const inp=$(INP[k]), v=S[k]||'';
@@ -18437,7 +18462,7 @@ window.BTMSleep=(()=>{
     try{ _arcReadyPromise.then(soon); }catch(_){}
     try{ matchMedia('(max-width:679px)').addEventListener('change',soon); }catch(_){}
   }
-  return {init,load,snapshot,carry,render,soon,changed,pick,key,fit,history};
+  return {init,load,snapshot,carry,render,soon,changed,pick,key,fit,fold,history};
 })();
 
 /* ─── Snowball Effect 헬퍼 ─── */
@@ -77146,11 +77171,11 @@ window.BTMIsAI={run,undo,close,show:()=>showDetail(),showDetail,snapshot,restore
 <style>
 /* ── v239 성경암송 — 나의 삶, 나의 생각 위의 독립 섹션(#bmSection) + '성경암송' 팝업 ── */
 #bmSection.bm-sc{flex-shrink:0;box-sizing:border-box;padding:0;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--panel);color:#1e293b;font-size:12px;line-height:1.5}
-/* v297: Snowball Effect 등 서브카드(.routine-sub-card / .routine-sub-hdr)와 같은 형식 — 남색 헤더 띠 + 흰 본문. 헤더 안 글자·단추는 남색 위에서 읽히게 */
-#bmSection .bm-lb{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:3px 6px;flex-shrink:0;box-sizing:border-box;min-height:29px;margin:0;padding:4px 10px;background:#1e3a5f;color:#fff;font-size:12px;font-weight:700}
+/* v297: Snowball Effect 등 서브카드(.routine-sub-card / .routine-sub-hdr)와 같은 형식 — 헤더 띠 + 흰 본문. 헤더 색은 v300 에서 짙은 초록(사용자 지정). 헤더 안 글자·단추는 어두운 바탕에서 읽히게 */
+#bmSection .bm-lb{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:3px 6px;flex-shrink:0;box-sizing:border-box;min-height:29px;margin:0;padding:4px 10px;background:#14532d;color:#fff;font-size:12px;font-weight:700}
 #bmSection .stid-edit{color:inherit;font-weight:700;white-space:nowrap;cursor:inherit}
 #bmSection .bm-lb .bm-ref{color:#fff}
-#bmSection .bm-lb .bm-ref:hover{color:#bfdbfe}
+#bmSection .bm-lb .bm-ref:hover{color:#bbf7d0}
 #bmSection .bm-lb .bm-chk{color:#e2e8f0}
 #bmSection .bm-lb .bm-nodata{color:#cbd5e1}
 #bmSection .bm-lb .bm-bt{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45)}   /* Daily Inbody [Reset] 과 같은 반투명 단추 */
