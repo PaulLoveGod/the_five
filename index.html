@@ -4275,7 +4275,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.300 Updated</div>
+    <div class="auth-ver">ver.301 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -6666,8 +6666,12 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
     <div id="memoViewer" style="display:none;flex-direction:column;flex:1;min-height:0;overflow:hidden">
       <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:#f8fafc;border-bottom:1px solid #e2e8f0;flex-shrink:0">
         <span id="memoViewerLabel" style="font-size:12px;color:#64748b;font-weight:600">메모 전체보기</span>
-        <button onclick="closeMemoView()" title="닫기"
-          style="background:#e2e8f0;border:none;border-radius:6px;padding:5px 14px;cursor:pointer;font-size:12px;font-weight:700;color:#374151;display:flex;align-items:center;gap:5px">✕ 닫기</button>
+        <div style="display:flex;gap:6px;align-items:center;margin-left:auto">
+          <button type="button" class="mobile-keep btm-mail-ic" onclick="window.BTMMail&&BTMMail.memo(_viewingMemoId)" title="이 메모를 이메일로 보내기"
+            style="background:#fff;border:1px solid #0f766e;border-radius:6px;padding:4px 13px;cursor:pointer;font-size:12px;font-weight:700;color:#0f766e;display:flex;align-items:center;gap:5px">✉ 메일</button>
+          <button onclick="closeMemoView()" title="닫기"
+            style="background:#e2e8f0;border:none;border-radius:6px;padding:5px 14px;cursor:pointer;font-size:12px;font-weight:700;color:#374151;display:flex;align-items:center;gap:5px">✕ 닫기</button>
+        </div>
       </div>
       <div id="memoViewerContent" style="flex:1;overflow-y:auto;padding:32px 40px;line-height:1.8;font-size:14px;color:#1e293b"></div>
     </div>
@@ -8068,7 +8072,7 @@ const _LS_LABELS={
   'BTM_CUSTOM_TICKERS':'사용자 티커','btm_church_calendar':'교회력 말씀','BTMSectionTitleMgmt':'섹션 제목 관리',
   'BTMExRate_v1':'환율 기록','BTMPublished':'Publish 상태','BTMAutoCheck_v1':'Auto Check 업체 목록','BTMSleepFold':'수면 그래프 접기',
   'BTMPlanner_v1':'일정 목록','BTMPlannerG_v1':'일정 구글 연결 설정',
-  'BTM_printAllow_v1':'PDF/이미지 출력 허용 설정','BTMPlannerUI_v1':'일정 화면 설정','BTMPlannerWork_v1':'오늘 업무','BTMPlannerCheck_v1':'CHECK LIST(내 체크 항목)','BTMPlannerX_v1':'일정 · 계정별 캘린더 설정','BTMPlannerXC_v1':'일정 · 다른 캘린더 일정 사본(다시 받을 수 있음)','BTMPlannerMail_v1':'일정 · 이메일 주소록·발송 기록',
+  'BTM_printAllow_v1':'PDF/이미지 출력 허용 설정','BTMPlannerUI_v1':'일정 화면 설정','BTMPlannerWork_v1':'오늘 업무','BTMPlannerCheck_v1':'CHECK LIST(내 체크 항목)','BTMPlannerX_v1':'일정 · 계정별 캘린더 설정','BTMPlannerXC_v1':'일정 · 다른 캘린더 일정 사본(다시 받을 수 있음)','BTMPlannerMail_v1':'이메일 주소록·발송 기록(일정·메모·AI)','BTMMailMode_v1':'이메일 보내는 방식(본문·txt)',
   'BTM_halfBreak_v1':'Shift+Enter 줄바꿈 간격 설정',
   'BTMBibleMem_v1':'성경암송 기록(암송 완료·복습 일정)',
   'BTMVideoDir':'동영상·음성 받기 폴더 설정','BTMVideoQuality':'영상받기 화질 기억',
@@ -15600,9 +15604,10 @@ async function mWho(){   /* 보내는 계정 주소(화면 표시용) — 실패
   try{ const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+t.t}}); if(!r.ok) return; const j=await r.json(); const p=j&&mlParse(j.email);
     if(p&&mtok===t){ t.e=p.e; mlSaveTok(); mlLoad(true); ml.me=p.e; mlPersist(); if(mlOn&&!mlBusy&&!mlStK) mlPaintSt(); } }catch(_){}   /* 기본 안내일 때만 다시 그림(보내기 실패 안내 등은 그대로) */
 }
-async function gmSend(raw){   /* 한 번만 보냄(자동 재시도 없음 — 응답만 잃은 경우 같은 메일이 두 번 갈 수 있어서) */
+const GM_SEND_BIG='https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media';   /* v301: 첨부·이미지가 커서 JSON(raw)으로 못 보내는 메일 — message/rfc822 원문 그대로 올림 */
+async function gmSend(raw,big){   /* 한 번만 보냄(자동 재시도 없음 — 응답만 잃은 경우 같은 메일이 두 번 갈 수 있어서) · big = 큰 메일의 원문(Blob) — 있으면 업로드 주소로(v301) */
   let res;
-  try{ res=await fetch(GM_SEND,{method:'POST',headers:{Authorization:'Bearer '+mtok.t,'Content-Type':'application/json'},body:JSON.stringify({raw})}); }
+  try{ res=await fetch(big?GM_SEND_BIG:GM_SEND,{method:'POST',headers:{Authorization:'Bearer '+mtok.t,'Content-Type':big?'message/rfc822':'application/json'},body:big||JSON.stringify({raw})}); }
   catch(e){ throw mErr(navigator.onLine===false?'인터넷에 연결돼 있지 않습니다 — 연결한 뒤 다시 보내 주세요':'네트워크 오류로 응답을 받지 못했습니다 — 보내졌는지 Gmail ‘보낸편지함’을 확인한 뒤 필요하면 다시 보내 주세요',{net:1}); }
   if(res.status===401){ mtok=null; mlSaveTok(); throw mErr('구글 로그인이 만료됐습니다 — 다시 [✉ 보내기]를 눌러 주세요(로그인 창이 열립니다)',{auth:1}); }
   const txt=await res.text(); let j=null; try{ j=txt?JSON.parse(txt):null; }catch(_){ j=null; }
@@ -15888,6 +15893,29 @@ function mlSwitch(){   /* [계정 바꾸기] — 계정 고르기 창 */
   mlSt('구글 계정 고르기 창에서 보낼 계정을 골라 주세요…','info');
   mReq(true).then(()=>{ mWho(); mlPaintSt(); },e=>mlFail(e));
 }
+/* v301: 메모장·AI 팝업의 이메일 창(window.BTMMail)이 같은 주소록·발송 기록(MLKEY)·Gmail 로그인·발송 함수를 쓰도록 내보내는 부분.
+   저장 구조와 로그인 토큰은 일정 메일과 하나 — 여기서 고친 주소록·기록은 일정 창의 주소록에도 그대로 보임(같은 ml 객체). 주소를 바꾸는 함수는 먼저 저장본을 다시 읽어(mlLoad(true)) 다른 탭의 변경을 덮지 않음. */
+const mailCore={
+  ready(){ if(!loaded){ try{ const c=JSON.parse(lsGet(GKEY)||'null'); if(c&&typeof c==='object') gcfg=parseG(c); }catch(_){} if(!gcfg.cid&&CID_DEFAULT) gcfg.cid=CID_DEFAULT; } mlLoad(true); },   /* 구글 연결 설정(client id) + 최신 주소록 — 일정 저장본 전체를 읽는 load() 는 부르지 않음(날짜 정리 같은 저장이 따라옴) */
+  cid:()=>validCid(gcfg.cid)?gcfg.cid:'',
+  preload(){ if(validCid(gcfg.cid)) loadGsi().catch(()=>{}); },      /* [보내기]를 눌렀을 때 로그인 창이 바로 열리도록 */
+  tokOK:()=>mTokOK(),
+  account:()=>mTokOK()?(mtok.e||''):'',
+  me:()=>ml.me,
+  login(sel){ return mReq(!!sel).then(r=>{ mWho(); return r; }); },  /* 반드시 클릭 처리 안에서 바로 부를 것(로그인 창이 열림) */
+  who:()=>mWho(),
+  send:(raw,big)=>gmSend(raw,big),
+  parse:mlParse, split:mlSplit, when:mlWhen, sorted:mlSorted, find:mlFind, name:mlName, show:mlShow, toText:mlWho,
+  log:()=>ml.log,
+  names:mlNames,
+  fav(e){ mlLoad(true); const x=mlFind(e); if(x){ x.f=x.f?0:1; mlPersist(); mlPaintCard(); } return x; },
+  rename(e,n){ mlLoad(true); const x=mlFind(e); if(x){ x.n=String(n||'').trim().slice(0,40); mlPersist(); mlPaintCard(); } return x; },
+  remove(e){ mlLoad(true); ml.ab=ml.ab.filter(y=>y.e!==e); mlPersist(); mlPaintCard(); },
+  addFav(p){ mlLoad(true); let x=mlFind(p.e); const isNew=!x; if(!x){ x={e:p.e,n:p.n,f:1,c:0,t:0,a:Date.now()}; ml.ab.push(x); } else { x.f=1; if(p.n&&!x.n) x.n=p.n; } mlPersist(); mlPaintCard(); return {x,isNew}; },
+  record:(to,sub,w,id)=>{ const t=mlRecord(to,sub,w,id); mlPaintCard(); return t; },
+  b64:mlB64, b64url:mlB64url, wrap:mlWrap, hdr:mlHdrEnc,
+  MAX_TO:ML_MAX_TO, WEB_MAX:ML_WEB_MAX, KEY:MLKEY
+};
 const mlT={ get ml(){ return ml; }, set ml(v){ ml=v; }, get mtok(){ return mtok; }, set mtok(v){ mtok=v; }, get mlTo(){ return mlTo; }, set mlTo(v){ mlTo=v; }, get mlOn(){ return mlOn; }, get mlBusy(){ return mlBusy; }, get mlSubAuto(){ return mlSubAuto; }, get mlRen(){ return mlRen; }, get mlSid(){ return mlSid; }, get mlNewLog(){ return mlNewLog; }, mlDrafts, mlNames, mlNewDlg, mlAdopt, mlMine,
   mlParse, mlSplit, mlLoad, mlPersist, mlRecord, mlSorted, mlForm, mlRows, mlAutoSub, mlText, mlHtml, mlMime, mlB64, mlB64url, mlHdrEnc, mlPack, mlWebUrl, mlTimeKo, mlWhen, mTokOK, gmSend, mlPaintCard, mlPaintBook, mlPaintSum, mlPaintSt, mlEsc, mlView, mlKey, mlAcOpen,
   MLKEY, MLTKEY, GM_SCOPE, GM_SEND, ML_MAX_TO,
@@ -15939,7 +15967,7 @@ window.addEventListener('storage',e=>{
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&opened){ const M=(window.BTMMin&&BTMMin.isMin)?BTMMin.isMin:null, w=$('plnDlg'); if(M&&M('plnModal')) return;   /* v260: 최소화한 창은 Esc 로 닫지 않음 */ if(wvIsOpen()&&!(M&&M('plnWv'))){ wvClose(); return; }   /* v269: 전체 보기 창이 맨 위 */ if(xEvIsOpen()&&!(M&&M('plnXEv'))){ xHide(); return; } if(xOpen){ xMenu(false); return; }   /* v261: 다른 캘린더 자세히 창 → 계정별 캘린더 패널 순으로 먼저 닫음 */ if(ckIsOpen()&&w&&w.classList.contains('on')&&!(M&&M('plnDlg'))){ if(!mlEsc()) closeDlg(); return; } if(ckIsOpen()&&!(M&&M('plnCk'))){ ckClose(); return; }   /* v263: CHECK LIST 위에 연 일정 창 → CHECK LIST 순으로 */ if(wkIsOpen()&&!(M&&M('plnWk'))) wkClose(); else if(w&&w.classList.contains('on')&&!(M&&M('plnDlg'))){ if(!mlEsc()) closeDlg(); } else close();   /* v265: 이메일 화면이면 자동완성 → 이름 고치기 → 일정 화면 순 */ } });
 
-window.BTMPlanner={open,close,dkInput,dlgPin,togglePin,mlOpen,mlClose,mlSend,mlWeb,mlSwitch,mlReuse,mlSubReset,ckOpen,ckClose,ckSave,ckCancel,ckClick,ckNameEv,wvOpen,wvClose,wvEdit,xMenu,xClick,xChange,xShow,xHide,sync:o=>sync(o||{}),syncClick,chipClick,connect,disconnect,saveCid,applyCal,newCal,copyCal,toggleSet,toggleClr,pickColor,pickPri,pickKind,dlgShare,toggleWf,wfSave,wfDef,wfMail,wfView,wfUnshare,pickPrColor,setPrColor,panel,panelClick,splitDown,splitKey,splitReset,wkOpen,wkClose,wkSave,wkCancel,wkClick,wkNameEv,
+window.BTMPlanner={mail:mailCore,open,close,dkInput,dlgPin,togglePin,mlOpen,mlClose,mlSend,mlWeb,mlSwitch,mlReuse,mlSubReset,ckOpen,ckClose,ckSave,ckCancel,ckClick,ckNameEv,wvOpen,wvClose,wvEdit,xMenu,xClick,xChange,xShow,xHide,sync:o=>sync(o||{}),syncClick,chipClick,connect,disconnect,saveCid,applyCal,newCal,copyCal,toggleSet,toggleClr,pickColor,pickPri,pickKind,dlgShare,toggleWf,wfSave,wfDef,wfMail,wfView,wfUnshare,pickPrColor,setPrColor,panel,panelClick,splitDown,splitKey,splitReset,wkOpen,wkClose,wkSave,wkCancel,wkClick,wkNameEv,
   month,today,setView,monthPick,onMonthPick,openNew,openDlg,closeDlg,edit:id=>openDlg({id}),cancelEdit:closeDlg,submit,dlgDelete,dlgDone,dlgCancel,del,addTodo,enter,assign,pickDate,onPick,calClick,todoClick,listClick,toggleMemo,timeInput,showDay,goDay,sortToggle,toggleDone,toggleCancel,tkToggle,unassign,onLogout,
   _t:{ x:xT, ml:mlT, wv:{ get cur(){ return wvCur; }, wvFit, wvOpen, wvClose, wvEdit, wvIsOpen, FS:[WV_FS_MIN,WV_FS_MAX] }, pin:{ pnTop, ckCmp, pinBtn, ckPin, togglePin, get dlgPn(){ return dlgPn; } }, ck:{ get cks(){ return cks; }, set cks(v){ cks=v; }, get ckName(){ return ckName; }, get ckSent(){ return ckSent; }, ckDesc, syncCheck, isCkEv, ckLinked, ckLoad, ckPersist, renderCheck, ckIcon, CKKEY }, reconcile, dkRoll, dkRollOne, dkApply, dkPin, dkAuto, verifyMissing, tGone, get editDk(){ return editDk; }, get busy(){ return !!busyP; }, get items(){ return items; }, set items(v){ items=v; }, get tomb(){ return tomb; }, get ttomb(){ return ttomb; }, get gcfg(){ return gcfg; }, get st(){ return st; }, get tst(){ return tst; }, get tok(){ return tok; }, set tok(v){ tok=v; },
        get ui(){ return ui; }, get vm(){ return vm; }, set vm(v){ vm=v; }, get dragId(){ return dragId; }, get editId(){ return editId; }, get tkAsked(){ return tkAsked; }, set tkAsked(v){ tkAsked=!!v; },
@@ -34250,6 +34278,7 @@ function renderMemoList(){
         <button onclick="toggleMemoPin('${m.id}')" title="${m.pinned?'고정 해제':'상단 고정'}" style="border:none;background:transparent;cursor:pointer;font-size:16px;padding:2px;color:${pinCol};transition:color .15s" onmouseover="this.style.color='#0f766e'" onmouseout="this.style.color='${pinCol}'">📌</button>
         <button onclick="editMemo('${m.id}')" title="수정" style="border:none;background:transparent;cursor:pointer;font-size:15px;padding:2px;color:#6b7280" onmouseover="this.style.color='#1e40af'" onmouseout="this.style.color='#6b7280'">✏️</button>
         <button onclick="copyMemo('${m.id}')" title="내용 복사" style="border:none;background:transparent;cursor:pointer;font-size:15px;padding:2px;color:#6b7280;line-height:1" onmouseover="this.style.color='#0891b2'" onmouseout="this.style.color='#6b7280'"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+        <button class="mobile-keep btm-mail-ic" onclick="window.BTMMail&&BTMMail.memo('${m.id}')" title="이메일 보내기" aria-label="이 메모를 이메일로 보내기" style="border:none;background:transparent;cursor:pointer;padding:2px;color:#6b7280;line-height:1" onmouseover="this.style.color='#0f766e'" onmouseout="this.style.color='#6b7280'"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></button>
         <button onclick="deleteMemo('${m.id}')" title="삭제" style="border:none;background:transparent;cursor:pointer;font-size:14px;padding:2px;color:#6b7280;font-weight:700" onmouseover="this.style.color='#dc2626'" onmouseout="this.style.color='#6b7280'">✕</button>
       </div>
     </div>`;
@@ -34429,6 +34458,7 @@ function _applyPdfQuality(){
 /* ── LOG OUT — 로그인 화면으로 복귀 ── */
 function doLogout(){
   try{ if(window.BTMPlanner) BTMPlanner.onLogout(); }catch(_){}   /* v202: 일정 창 닫고 구글 토큰 지움 */
+  try{ if(window.BTMMail) BTMMail.onLogout(); }catch(_){}         /* v301: 이메일 창 닫고 쓰던 메일 버림 */
   _authMode=null;
   document.body.classList.remove('guest-mode','member-mode');
   const ab=g('adminMenuBtn'); if(ab) ab.style.display='none';
@@ -39479,6 +39509,25 @@ Rules:
     if(typeof saveData==='function') saveData();
     el.style.outline='2px solid #10b981';
     setTimeout(()=>{ el.style.outline=''; closeAIChat(); },1400);
+  };
+
+  /* v301: [저장(본문에 반영·메모장에 저장)] 옆 ✉ — 그 저장 단추가 넣을 내용을 그대로 이메일로(window.BTMMail). side: 'left' 왼쪽 참고 자료(글) · 'result' 오른쪽에서 ☑ 체크한 결과물(글·인포그래픽, 메모장 저장과 같은 HTML).
+     같은 AI 팝업(섹션)·같은 쪽에서 다시 열면 쓰던 받는 사람·제목이 남음(key). 저장·반영은 하지 않고 채팅 상태도 바꾸지 않음. */
+  window._aiMail=function(side){
+    if(!window.BTMMail){ alert('메일 기능을 불러오지 못했어요 — 화면을 새로 고쳐 주세요'); return; }
+    let html='', what='';
+    if(side==='left'){
+      const lc=g('aiLeftContent'), t=lc?_lcPlain(lc).replace(/\u00a0/g,' ').trim():'';
+      if(!t){ _showToast('_ahToast','왼쪽 칸에 보낼 내용이 없어요'); return; }
+      html=_escHtml(t).replace(/\n/g,'<br>'); what='자료';
+    } else {
+      const all=_pickCollect(), picks=all.filter(it=>it.k==='v'?!!it.src:!!String(it.html||'').trim());
+      if(!picks.length){ _showToast('_ahToast',all.length?'체크한 인포그래픽이 아직 그려지는 중이거나 이미지를 만들지 못했어요':'보낼 AI 결과를 ☑ 로 체크해 주세요'); return; }
+      html=_pickMemoHtml(picks); what='분석 결과';
+    }
+    const name=_ahSecName(), date=todayStr(), key=(_eid||'chat');
+    BTMMail.open({key:'ai:'+key+':'+side, logId:'ai:'+key, kind:'ai', label:name+' · '+what,
+      subject:('[AI] '+name+' '+what+' — '+date).slice(0,200), title:name+' '+what, head:['날짜: '+date], html, pre:true, fileBase:'AI_'+name+'_'+date});
   };
 
   /* v276: 한 섹션(eid)에 '그 섹션으로 정해진' 결과물(picks)을 반영 — 예전 _applyToEditor 의 본문 반영 부분을 섹션별로 나눈 것(기본 한 곳이면 예전과 똑같이 동작).
@@ -51770,6 +51819,7 @@ window.BTMMmHist={open,close,onSave,refresh,mergeArchives,infoOf,keyOf,list:()=>
         <div id="aiLeftContent" contenteditable="true"
           placeholder="텍스트를 직접 입력하거나 붙여넣기 하세요."></div>
         <div id="aiLeftApplyBtnWrap">
+          <div class="ai-applyrow">
           <button id="aiLeftApplyBtn" class="mobile-keep" onclick="_applyLeftToEditor()">📝 본문에 반영</button>
           <div id="aiLeftApplyDlg">
             <span>반영 방식:</span>
@@ -51782,6 +51832,8 @@ window.BTMMmHist={open,close,onSave,refresh,mergeArchives,infoOf,keyOf,list:()=>
               </div>
             </div>
             <button id="aiLeftApplyCancelBtn" class="mobile-keep" onclick="_cancelLeftApplyDlg()">취소</button>
+          </div>
+          <button type="button" id="aiLeftMailBtn" class="ai-mailbtn mobile-keep" onclick="_aiMail('left')" title="왼쪽 칸의 내용을 이메일로 보내기 — 본문으로 또는 txt 파일 첨부" aria-label="왼쪽 칸의 내용을 이메일로 보내기"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></button>
           </div>
         </div>
         <!-- 파일을 이 패널 위로 끌고 오면 뜨는 안내 틀(v125) — 놓으면 파일이 첨부됨. 이벤트는 통과(pointer-events:none)하고 JS(_dzInit)가 .dz-on 으로 켬 -->
@@ -51904,6 +51956,7 @@ window.BTMMmHist={open,close,onSave,refresh,mergeArchives,infoOf,keyOf,list:()=>
         <div id="aiNlmBar" class="mobile-keep"><b>📓 NotebookLM</b><span class="nlm-st" id="aiNlmSt">NotebookLM 연결 확인 중…</span><button type="button" class="nlm-act alt mobile-keep" onclick="_nlmChatOpen()" title="이 대화의 노트북을 NotebookLM 에서 열어요 — 열면 이 노트북은 앱이 지우지 않고 남겨 둬요 (그렇지 않으면 새 대화·비우기·삭제를 하거나 30분 안 쓰면 앱이 지워요)">📓 열기·보관</button></div>
         <div id="aiMessages"></div>
         <div id="aiApplyBtnWrap">
+          <div class="ai-applyrow">
           <button id="aiApplyBtn" onclick="_applyToEditor()" title="AI 결과를 본문에 반영합니다 — 인포그래픽 이미지는 본문의 ‘인포그래픽’에, 글(인포그래픽용으로 정리한 텍스트·그 밖의 모든 결과)은 본문의 ‘텍스트’에 들어갑니다">📝 본문에 반영</button>
           <div id="aiApplyDlg">
             <span>반영 방식:</span>
@@ -51916,6 +51969,8 @@ window.BTMMmHist={open,close,onSave,refresh,mergeArchives,infoOf,keyOf,list:()=>
               </div>
             </div>
             <button id="aiApplyCancelBtn" class="mobile-keep" onclick="_cancelApplyDlg()">취소</button>
+          </div>
+          <button type="button" id="aiMailBtn" class="ai-mailbtn mobile-keep" onclick="_aiMail('result')" title="체크(☑ 반영)한 AI 결과를 이메일로 보내기 — 본문으로 또는 txt 파일 첨부" aria-label="체크한 AI 결과를 이메일로 보내기"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></button>
           </div>
         </div>
         <div id="aiInputArea">
@@ -84761,6 +84816,651 @@ setTimeout(updateBadge,0);
 })();
 </script>
 <!-- BTMCMP-JS-END -->
+<!-- BTMMAIL-START (v301) — 메모장 메모·AI 팝업의 내용을 이메일로 보내기. 주소록·발송 기록·Gmail 로그인은 [일정] 이메일(BTMPlanner.mail)과 하나 -->
+<style id="btmMailStyle">
+/* ═══ 메모·AI 결과 이메일 (v301) ═══  왼쪽 주소록 · 오른쪽 받는 사람/제목/보내는 방식/미리보기 */
+#btmMailModal{display:none;position:fixed;inset:0;z-index:100200;background:rgba(0,0,0,.58);align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
+#btmMailModal.on{display:flex}
+#btmMailModal *{box-sizing:border-box}
+#btmMailModal input,#btmMailModal textarea{pointer-events:auto!important;font-family:inherit;color:#0f172a;outline:none}
+#btmMailModal .bml-box{width:min(1080px,98vw);height:min(820px,95vh);display:flex;flex-direction:column;overflow:hidden;background:#fff;border-radius:14px;box-shadow:0 10px 60px rgba(0,0,0,.42)}
+#btmMailModal .bml-hd{flex:none;display:flex;align-items:center;gap:10px;padding:13px 18px;background:#0f766e;color:#fff;font-size:15px;font-weight:700}
+#btmMailModal #bmlTitle{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#btmMailModal .bml-bd{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#btmMailModal .bml-ab{display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid #e2e8f0;background:#f8fafc}
+#btmMailModal .bml-abh{padding:13px 14px 8px;font-size:13.5px;font-weight:800;color:#0f172a}
+#btmMailModal .bml-abh small{display:block;margin-top:2px;font-size:11px;font-weight:600;color:#94a3b8;line-height:1.4}
+#btmMailModal .bml-abs{padding:0 12px 6px}
+#btmMailModal #bmlFind{width:100%;height:34px;padding:0 10px;border:1px solid #cbd5e1;border-radius:9px;font-size:12.5px;background:#fff}
+#btmMailModal #bmlFind:focus{border-color:#0f766e}
+#btmMailModal #bmlBook{flex:1 1 auto;min-height:0;overflow:auto;padding:0 9px 12px}
+#btmMailModal .bml-g{display:flex;align-items:center;gap:6px;padding:9px 6px 5px;font-size:11.5px;font-weight:800;color:#64748b}
+#btmMailModal .bml-g .n{min-width:18px;height:16px;padding:0 5px;border-radius:8px;background:#e2e8f0;color:#475569;font-size:10px;line-height:16px;text-align:center}
+#btmMailModal .bml-r{display:flex;align-items:center;gap:6px;padding:6px;border:1px solid transparent;border-radius:9px;cursor:pointer;user-select:none}
+#btmMailModal .bml-r:hover{background:#fff;border-color:#e2e8f0}
+#btmMailModal .bml-r.on{background:#ecfdf5;border-color:#99f6e4}
+#btmMailModal .bml-r .st{flex:none;width:26px;height:26px;padding:0;border:none;border-radius:6px;background:transparent;color:#cbd5e1;font-size:16px;line-height:26px;text-align:center;cursor:pointer}
+#btmMailModal .bml-r .st:hover{background:#fef3c7;color:#f59e0b}
+#btmMailModal .bml-r .st.f{color:#f59e0b}
+#btmMailModal .bml-r .tx{flex:1;min-width:0}
+#btmMailModal .bml-r .nm,#btmMailModal .bml-r .em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#btmMailModal .bml-r .nm{font-size:13px;font-weight:700;color:#0f172a}
+#btmMailModal .bml-r .em{font-size:11px;color:#64748b}
+#btmMailModal .bml-r .ck{flex:none;width:14px;color:#0f766e;font-size:13px;font-weight:900;text-align:center}
+#btmMailModal .bml-r .ab{flex:none;display:flex;gap:1px;opacity:0;transition:opacity .12s}
+#btmMailModal .bml-r:hover .ab,#btmMailModal .bml-r:focus-within .ab{opacity:1}
+#btmMailModal .bml-r .ab button{width:24px;height:24px;padding:0;border:none;border-radius:6px;background:transparent;font-size:12px;cursor:pointer}
+#btmMailModal .bml-r .ab button:hover{background:#e2e8f0}
+@media(hover:none){ #btmMailModal .bml-r .ab{opacity:.8} }
+#btmMailModal .bml-rn{width:100%;height:27px;padding:0 8px;border:1px solid #0f766e;border-radius:7px;font-size:13px;font-weight:700}
+#btmMailModal .bml-em{margin:2px 6px 8px;padding:9px 11px;border:1px dashed #cbd5e1;border-radius:9px;font-size:11.5px;line-height:1.6;color:#94a3b8}
+
+#btmMailModal .bml-c{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;overflow:auto;padding:15px 20px 10px}
+#btmMailModal .bml-rw{display:grid;grid-template-columns:74px minmax(0,1fr);gap:10px;align-items:start;min-width:0;flex:none}
+#btmMailModal .bml-rw[hidden]{display:none}
+#btmMailModal .bml-rw.grow{flex:1 1 auto;min-height:230px;grid-template-rows:minmax(0,1fr)}
+#btmMailModal .bml-l{padding-top:10px;font-size:12.5px;font-weight:800;color:#334155;white-space:nowrap}
+#btmMailModal .bml-w{position:relative;min-width:0}
+#btmMailModal #bmlTo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:40px;max-height:104px;overflow:auto;padding:4px 8px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;cursor:text}
+#btmMailModal #bmlTo:focus-within{border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.14)}
+#btmMailModal .bml-ch{display:inline-flex;align-items:center;gap:5px;max-width:100%;height:28px;padding:0 3px 0 11px;border-radius:14px;background:#ccfbf1;color:#115e59;font-size:13px;font-weight:700;cursor:default}
+#btmMailModal .bml-ch .t,#btmMailModal .bml-ch small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#btmMailModal .bml-ch small{font-size:11px;font-weight:600;color:#0f766e;opacity:.8}
+#btmMailModal .bml-ch button{flex:none;width:22px;height:22px;padding:0;border:none;border-radius:50%;background:transparent;color:#0f766e;font-size:11px;line-height:22px;text-align:center;cursor:pointer}
+#btmMailModal .bml-ch button:hover{background:#99f6e4}
+#btmMailModal #bmlIn{flex:1 1 180px;min-width:140px;height:30px;padding:0 4px;border:none;background:transparent;font-size:14px;box-shadow:none}
+#btmMailModal #bmlAc{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;max-height:240px;overflow:auto;padding:4px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;box-shadow:0 10px 30px rgba(15,23,42,.2)}
+#btmMailModal #bmlAc.on{display:block}
+#btmMailModal .bml-ai{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;font-size:13px;cursor:pointer}
+#btmMailModal .bml-ai.sel,#btmMailModal .bml-ai:hover{background:#f0fdfa}
+#btmMailModal .bml-ai i{flex:none;width:16px;font-style:normal;text-align:center;font-size:12px}
+#btmMailModal .bml-ai i.sf{color:#f59e0b}
+#btmMailModal .bml-ai .nm{font-weight:700;color:#0f172a;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#btmMailModal .bml-ai .em{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#64748b}
+#btmMailModal .bml-sb{display:flex;gap:6px;min-width:0}
+#btmMailModal #bmlSub,#btmMailModal #bmlFile{flex:1;min-width:0;width:100%;height:40px;padding:0 13px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;font-weight:700;background:#fff}
+#btmMailModal #bmlSub:focus,#btmMailModal #bmlFile:focus{border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.14)}
+#btmMailModal #bmlSubRe{flex:none;width:40px;height:40px;padding:0;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#475569;font-size:16px;cursor:pointer}
+#btmMailModal #bmlSubRe:hover{background:#f1f5f9}
+#btmMailModal .bml-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+#btmMailModal .bml-mode label{display:flex;gap:8px;align-items:flex-start;padding:8px 11px;border:1.5px solid #cbd5e1;border-radius:10px;background:#fff;cursor:pointer;font-size:13px;font-weight:800;color:#0f172a;line-height:1.35}
+#btmMailModal .bml-mode label.on{border-color:#0f766e;background:#f0fdfa}
+#btmMailModal .bml-mode input{flex:none;margin:2px 0 0;width:14px;height:14px;accent-color:#0f766e}
+#btmMailModal .bml-mode small{display:block;font-size:11px;font-weight:500;color:#64748b}
+#btmMailModal .bml-fo{display:flex;flex-direction:column;gap:6px;min-width:0}
+#btmMailModal .bml-ck{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#475569;cursor:pointer}
+#btmMailModal .bml-ck input{width:14px;height:14px;accent-color:#0f766e}
+#btmMailModal .bml-box2{display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;border:1px solid #cbd5e1;border-radius:12px;overflow:hidden;background:#fff}
+#btmMailModal #bmlMsg{flex:none;width:100%;height:70px;min-height:44px;max-height:240px;resize:vertical;padding:10px 13px;border:none;font-size:13.5px;line-height:1.6;background:#fff}
+#btmMailModal #bmlPv{flex:1 1 auto;min-height:0;overflow:auto;padding:10px 13px 14px;border-top:1px dashed #cbd5e1;background:#f8fafc}
+#btmMailModal .bml-pvh{font-size:12px;font-weight:800;color:#0f766e;margin-bottom:7px;line-height:1.5}
+#btmMailModal .bml-pvh small{font-weight:600;color:#94a3b8}
+#btmMailModal .bml-card{background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:11px 14px;font-size:13px;line-height:1.7;color:#1e293b;word-break:break-word;overflow-x:auto}
+#btmMailModal .bml-card img{max-width:100%!important;height:auto!important}
+#btmMailModal .bml-card ul,#btmMailModal .bml-card ol{padding-left:22px}
+#btmMailModal .bml-card table{border-collapse:collapse;max-width:100%}
+#btmMailModal .bml-card td,#btmMailModal .bml-card th{border:1px solid #cbd5e1;padding:4px 8px;vertical-align:top}
+#btmMailModal .bml-card.pre{white-space:pre-wrap}
+#btmMailModal .bml-att{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#btmMailModal .bml-att span{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:11.5px;font-weight:700;color:#475569}
+#btmMailModal #bmlLog{flex:none;font-size:11.5px;color:#64748b;line-height:1.7}
+#btmMailModal #bmlLog:empty{display:none}
+#btmMailModal #bmlLog .it{display:inline-block;margin-right:10px}
+#btmMailModal .bml-lk{border:none;background:none;padding:0 0 0 5px;color:#0f766e;font-size:11.5px;font-weight:700;cursor:pointer;text-decoration:underline}
+#btmMailModal .bml-ft{flex:none;display:flex;align-items:center;gap:10px;padding:10px 18px 13px;border-top:1px solid #e2e8f0;background:#fff}
+#btmMailModal #bmlSt{flex:1;min-width:0;font-size:12px;line-height:1.5;color:#475569}
+#btmMailModal #bmlSt.info{color:#1d4ed8}
+#btmMailModal #bmlSt.ok{color:#047857}
+#btmMailModal #bmlSt.warn{color:#b45309}
+#btmMailModal #bmlSt.err{color:#b91c1c;font-weight:700}
+#btmMailModal #bmlSt a{color:inherit;text-decoration:underline;font-weight:800}
+#btmMailModal .bml-b{flex:none;height:38px;padding:0 16px;border-radius:9px;border:1.5px solid #0f766e;background:#fff;color:#0f766e;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+#btmMailModal .bml-b.pri{background:#0f766e;color:#fff;min-width:110px}
+#btmMailModal .bml-b.gray{border-color:#cbd5e1;color:#475569}
+#btmMailModal .bml-b:disabled{opacity:.55;cursor:default}
+@media(max-width:760px){
+  #btmMailModal{padding:4px}
+  #btmMailModal .bml-box{width:100%;height:98vh}
+  #btmMailModal .bml-bd{display:flex;flex-direction:column;overflow:auto}
+  #btmMailModal .bml-c{order:1;overflow:visible;flex:none;padding:12px}
+  #btmMailModal .bml-ab{order:2;flex:none;border-right:none;border-top:1px solid #e2e8f0;max-height:300px}
+  #btmMailModal .bml-rw{grid-template-columns:minmax(0,1fr);gap:4px}
+  #btmMailModal .bml-l{padding-top:0}
+  #btmMailModal .bml-rw.grow{flex:none;min-height:0}
+  #btmMailModal .bml-box2{height:340px}
+  #btmMailModal .bml-mode{grid-template-columns:minmax(0,1fr)}
+  #btmMailModal .bml-ft{flex-wrap:wrap;justify-content:flex-end;padding:8px 10px 10px}
+  #btmMailModal #bmlSt{flex:1 1 100%}
+}
+#btmMailToast{white-space:normal!important;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.5}
+@media print{#btmMailModal,#btmMailToast{display:none!important}}
+/* 메모장 ✉ 단추 · AI 팝업의 [저장] 옆 ✉ 단추 */
+.ai-applyrow{display:flex;gap:6px;align-items:stretch;min-width:0}
+.ai-applyrow>#aiApplyBtn,.ai-applyrow>#aiLeftApplyBtn{flex:1 1 0;width:auto;min-width:0;word-break:keep-all}
+@media(max-width:480px){ .ai-applyrow{gap:4px} .ai-applyrow>.ai-mailbtn{width:30px} #aiApplyBtnWrap,#aiLeftApplyBtnWrap{padding-left:6px;padding-right:6px} }
+.ai-applyrow>#aiApplyDlg,.ai-applyrow>#aiLeftApplyDlg{flex:1 1 0;min-width:0;flex-wrap:wrap}
+.ai-applyrow>#aiLeftApplyDlg{margin-top:0}
+.ai-mailbtn{flex:none;width:36px;min-height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid #10b981;border-radius:8px;background:#fff;color:#047857;cursor:pointer;transition:background .12s,color .12s}
+.ai-mailbtn:hover{background:#10b981;color:#fff}
+#aiChatModal .ai-mailbtn{display:inline-flex!important}
+body.guest-mode #aiChatModal .ai-mailbtn,body.guest-mode .btm-mail-ic{display:none!important}
+</style>
+<script>
+/* ═══ 메모·AI 결과 이메일 보내기 (v301, 2026-12-15) ═══
+   요청: 메모장의 메모마다, AI 팝업의 [저장(본문에 반영·메모장에 저장)] 옆에서 바로 메일 — 내용을 본문으로 / txt 파일로 만들어 첨부 중 선택, 받는 사람은 기억해 골라 넣기.
+   · 주소록·발송 기록·Gmail 로그인·발송 = [일정] 이메일(window.BTMPlanner.mail) 그대로 — 저장본 'BTMPlannerMail_v1' 하나라 어느 쪽에서 보내도 같은 주소록에 쌓임.
+   · BTMMail.memo(id) — 메모 하나 / BTMMail.open({key,logId,label,subject,title,head,html,pre,fileBase}) — 그 밖의 내용(AI 팝업은 _aiMail).
+     html = 저장되는 내용 그대로(이미지 포함), pre=true 면 줄바꿈·빈칸이 그대로 보이는 글(메모·AI 결과 — 저장 칸이 pre-wrap).
+   · 본문으로 보내기: HTML + 글. 붙여 넣은 이미지(data:)는 cid 첨부로 본문 안에 보이게(Gmail 은 data: 이미지를 지움).
+   · txt 파일로 첨부: UTF-8(BOM)·CRLF .txt + (선택) 이미지 파일. 원문이 4MB 를 넘으면 Gmail 업로드 주소로, 한 통 20MB 까지.
+   · [Gmail 창으로 열기]: 받는 사람·제목·글만 채움(이미지·첨부는 못 담음 — txt 는 내려받아 직접 첨부). 주소가 너무 길면 앞부분만 채우고 전체 글은 클립보드에.
+   · 창은 바깥을 눌러도 닫지 않음([일정] 창과 같은 규칙). Esc: 자동완성 → 이름 고치기 → 창. */
+(function(){
+'use strict';
+if(window.BTMMail) return;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const core=()=>(window.BTMPlanner&&BTMPlanner.mail)||null;
+const MODE_KEY='BTMMailMode_v1';
+const MAX_BYTES=20*1024*1024, BIG_BYTES=4*1024*1024, URL_MAX=7500, IMG_MAX=1.5*1024*1024, IMG_W=1600;
+const CRLF='\r\n', BOM='\uFEFF';
+
+let src=null, to=[], subAuto=true, mode='body', busy=false, ac=[], acI=-1, ren='', bookQ='', stK='', bound=false, saveT=null;
+const drafts=new Map();
+
+const isGuest=()=>{ if(document.body.classList.contains('guest-mode')) return true; try{ return typeof _authMode!=='undefined'&&_authMode==='guest'; }catch(_){ return false; } };
+const isOpen=()=>{ const m=$('btmMailModal'); return !!(m&&m.classList.contains('on')); };
+const toast=(m,bg)=>{ try{ if(typeof window._showToast!=='function') return; window._showToast('btmMailToast',m,bg||'rgba(21,128,61,.93)'); const t=$('btmMailToast'); if(t&&m.length>30){ clearTimeout(t._tid); t._tid=setTimeout(()=>{ t.style.opacity='0'; },4200); } }catch(_){} };   /* 긴 안내는 오래 */
+const fmtSize=n=>n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
+const rand=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function lastMode(){ try{ return localStorage.getItem(MODE_KEY)==='txt'?'txt':'body'; }catch(_){ return 'body'; } }
+function saveMode(m){ try{ localStorage.setItem(MODE_KEY,m); }catch(_){} }
+
+/* ───── 내용 다루기 ───── */
+/* 화면에 붙지 않는 문서로 읽음 — 이미지를 받아 오거나 스크립트를 돌리지 않음. 입력 칸·스크립트·이벤트 속성은 버림 */
+function cleanDoc(html){
+  const d=new DOMParser().parseFromString('<!DOCTYPE html><body>'+String(html||''),'text/html');
+  d.body.querySelectorAll('script,style,iframe,object,embed,link,meta,base,form,input,button,select,textarea,video,audio,svg,math,template,noscript').forEach(e=>e.remove());   /* svg 는 Gmail 이 지움 — 인포그래픽은 PNG/JPEG 이미지라 영향 없음 */
+  d.body.querySelectorAll('*').forEach(el=>{ [...el.attributes].forEach(a=>{ const n=a.name.toLowerCase(); if(n.indexOf('on')===0||((n==='href'||n==='src'||n==='xlink:href')&&/^\s*(javascript|vbscript):/i.test(a.value))) el.removeAttribute(a.name); }); });
+  d.body.querySelectorAll('img').forEach(i=>{ if(!/^\s*(data:image\/|https?:\/\/)/i.test(i.getAttribute('src')||'')) i.remove(); });   /* 메모 화면(_sanitizeMemoHtml)과 같이 — 그림 자료나 웹 주소가 아닌 것은 뺌 */
+  return d;
+}
+function htmlToText(html,pre){
+  const d=cleanDoc(html); let out='';
+  const atStart=()=>!out||out.charAt(out.length-1)==='\n';
+  const nl=()=>{ if(!atStart()) out+='\n'; };
+  const walk=(n,inPre)=>{
+    if(n.nodeType===3){
+      let t=n.nodeValue;
+      if(/^\s*$/.test(t)&&n.parentNode&&/^(TABLE|THEAD|TBODY|TFOOT|TR|UL|OL)$/.test(n.parentNode.nodeName)) return;   /* 표·목록 태그 사이의 꾸밈 줄바꿈 */
+      if(!inPre){ t=t.replace(/[\t\r\n ]+/g,' '); if(atStart()) t=t.replace(/^ /,''); }
+      out+=t.replace(/\u00a0/g,' ').replace(/\r/g,''); return;
+    }
+    if(n.nodeType!==1) return;
+    const tag=n.tagName;
+    if(tag==='BR'){ out+='\n'; return; }
+    if(tag==='IMG'){ const u=n.getAttribute('src')||''; out+='[이미지'+(/^https?:/i.test(u)?': '+u:(n.getAttribute('alt')?': '+n.getAttribute('alt'):''))+']'; return; }
+    if(tag==='HR'){ nl(); out+='────────────\n'; return; }
+    const block=/^(DIV|P|LI|UL|OL|H[1-6]|PRE|BLOCKQUOTE|TABLE|THEAD|TBODY|TFOOT|TR|SECTION|ARTICLE|HEADER|FOOTER|CAPTION|FIGURE|DL|DT|DD)$/.test(tag);
+    if(block) nl();
+    if(tag==='LI'){ const p=n.parentElement; out+=(p&&p.tagName==='OL')?((Array.prototype.indexOf.call(p.children,n)+1)+'. '):'• '; }
+    if((tag==='TD'||tag==='TH')&&n.previousElementSibling) out+=' | ';
+    const inner=inPre||tag==='PRE'||/pre/.test((n.style&&n.style.whiteSpace)||'');
+    n.childNodes.forEach(c=>walk(c,inner));
+    if(tag==='A'){ const h=n.getAttribute('href')||''; if(/^https?:/i.test(h)&&(n.textContent||'').indexOf(h)<0) out+=' ('+h+')'; }
+    if(block) nl();
+  };
+  d.body.childNodes.forEach(c=>walk(c,!!pre));
+  return out.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').replace(/^\n+|\s+$/g,'');
+}
+const imgSrcs=html=>[...cleanDoc(html).body.querySelectorAll('img')].map(i=>i.getAttribute('src')||'');
+const isData=u=>/^data:image\//i.test(u||'');
+function safeName(s){ return String(s||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().replace(/^\.+|[. ]+$/g,'').slice(0,60).trim()||'내용'; }
+function fileName(){ let v=safeName(($('bmlFile')||{}).value||((src&&src.fileBase)||'')); if(!/\.txt$/i.test(v)) v+='.txt'; return v; }
+function txtOf(s){   /* 첨부 파일 내용 — 제목·날짜 줄 뒤에 본문 */
+  const L=[]; if(s.title) L.push(s.title); if(s.head&&s.head.length) L.push(s.head.join(' · '));
+  if(L.length) L.push('────────────────────────','');
+  L.push(s.text);
+  return L.join('\n');
+}
+const txtBytes=s=>new Blob([BOM+txtOf(s).replace(/\r?\n/g,CRLF)]).size;
+
+/* 메일 본문 HTML — 바깥 틀은 글꼴만 정하고 내용은 저장되는 그대로(표에는 선을 넣음) */
+const FONT="font-family:'Apple SD Gothic Neo','Malgun Gothic','맑은 고딕',sans-serif;";
+function styleForMail(d){
+  d.body.querySelectorAll('table').forEach(t=>{ t.style.borderCollapse='collapse'; t.style.maxWidth='100%'; });
+  d.body.querySelectorAll('td,th').forEach(c=>{ c.style.border='1px solid #cbd5e1'; c.style.padding='4px 8px'; c.style.verticalAlign='top'; });
+  d.body.querySelectorAll('img').forEach(i=>{ const w=i.style.width; i.removeAttribute('height'); i.setAttribute('style','max-width:100%;height:auto;display:block;margin:4px 0'+(/px$/.test(w)?';width:'+w:'')); });
+}
+function wrapHtml(msg,inner,pre){
+  return '<div style="'+FONT+'font-size:14px;line-height:1.7;color:#1e293b">'
+    +(msg?'<div style="margin:0 0 '+(inner?'18px':'0')+';white-space:pre-wrap">'+esc(msg)+'</div>':'')
+    +(inner?'<div style="'+(pre?'white-space:pre-wrap;':'')+'word-break:break-word">'+inner+'</div>':'')+'</div>';
+}
+
+/* ───── MIME ───── */
+function partText(type,content){ const c=core(); return {h:['Content-Type: text/'+type+'; charset=UTF-8','Content-Transfer-Encoding: base64'],b:c.wrap(c.b64(content))}; }
+function multi(sub,parts,extra){
+  const bd='btm_'+sub.charAt(0)+'_'+rand();
+  return {h:['Content-Type: multipart/'+sub+'; boundary="'+bd+'"'+(extra||'')],b:parts.map(p=>'--'+bd+CRLF+p.h.join(CRLF)+CRLF+CRLF+p.b).join(CRLF)+CRLF+'--'+bd+'--'};
+}
+function encName(n){ const c=core(); return /^[\x20-\x7e]*$/.test(n)?n.replace(/["\\]/g,'_'):'=?UTF-8?B?'+c.b64(n)+'?='; }   /* 한글 파일 이름 — Gmail 이 붙이는 방식(RFC 2047) */
+function partFile(mime,name,b64,cid){
+  const c=core(), n=encName(name);
+  const h=['Content-Type: '+mime+(mime==='text/plain'?'; charset=UTF-8':'')+'; name="'+n+'"',
+    'Content-Disposition: '+(cid?'inline':'attachment')+'; filename="'+n+'"','Content-Transfer-Encoding: base64'];
+  if(cid) h.push('Content-ID: <'+cid+'>');
+  return {h,b:c.wrap(b64)};
+}
+/* data: 이미지 → {mime,b64,ext}. 큰 것(1.5MB↑)만 가로 1600px 까지 줄여 PNG, 그래도 크면 JPEG */
+function parseData(u){
+  const m=/^data:(image\/[a-z0-9.+-]+)((?:;[^;,]*)*),([\s\S]*)$/i.exec(u||''); if(!m) return null;
+  const mime=m[1].toLowerCase(); let b64;
+  try{ b64=/;base64/i.test(m[2])?m[3].replace(/\s+/g,''):core().b64(decodeURIComponent(m[3])); }catch(_){ return null; }
+  return {mime,b64,ext:({'image/jpeg':'jpg','image/jpg':'jpg','image/png':'png','image/gif':'gif','image/webp':'webp','image/svg+xml':'svg','image/bmp':'bmp'})[mime]||'img'};
+}
+function loadImg(u){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('이미지를 읽지 못했어요')); i.src=u; }); }
+async function fitImage(u){
+  const p=parseData(u); if(!p) return null;
+  if(p.b64.length*0.75<=IMG_MAX||/gif|svg/.test(p.mime)) return p;
+  try{
+    const img=await loadImg(u), w=img.naturalWidth||0, h=img.naturalHeight||0; if(!w||!h) return p;
+    const k=Math.min(1,IMG_W/w), cv=document.createElement('canvas'); cv.width=Math.round(w*k); cv.height=Math.round(h*k);
+    const x=cv.getContext('2d'); x.drawImage(img,0,0,cv.width,cv.height);
+    let q=parseData(cv.toDataURL('image/png'));
+    if(!q||q.b64.length*0.75>IMG_MAX){ x.globalCompositeOperation='destination-over'; x.fillStyle='#ffffff'; x.fillRect(0,0,cv.width,cv.height); q=parseData(cv.toDataURL('image/jpeg',0.9)); }
+    return (q&&q.b64.length<p.b64.length)?q:p;
+  }catch(_){ return p; }
+}
+/* 보낼 내용(pk) → RFC 822 원문 */
+async function buildMime(pk){
+  const c=core(), s=pk.s;
+  let body;
+  if(pk.mode==='txt'){
+    const note=pk.msg||'첨부 파일을 확인해 주세요. (📎 '+pk.fname+')';
+    const parts=[multi('alternative',[partText('plain',note.replace(/\r?\n/g,CRLF)),partText('html','<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>'+wrapHtml(note,'')+'</body></html>')])];
+    parts.push(partFile('text/plain',pk.fname,c.b64(BOM+txtOf(s).replace(/\r?\n/g,CRLF))));
+    if(pk.imgAtt){ let n=0; for(const u of s.imgs.filter(isData)){ const p=await fitImage(u); if(p) parts.push(partFile(p.mime,'이미지_'+(++n)+'.'+p.ext,p.b64)); } }
+    body=multi('mixed',parts);
+  } else {
+    const d=cleanDoc(s.html), inline=[];
+    let n=0;
+    for(const img of [...d.body.querySelectorAll('img')]){
+      const u=img.getAttribute('src')||'';
+      if(isData(u)){
+        const p=await fitImage(u);
+        if(!p){ img.replaceWith(d.createTextNode('[이미지]')); continue; }
+        const cid='btm'+(++n)+'.'+rand()+'@btm';
+        img.setAttribute('src','cid:'+cid); inline.push(partFile(p.mime,'image'+n+'.'+p.ext,p.b64,cid));
+      }   /* 그 밖(웹 주소)은 그대로 — 나머지 주소는 cleanDoc 이 이미 뺌 */
+    }
+    styleForMail(d);
+    const text=(pk.msg?pk.msg+'\n\n':'')+s.text;
+    const alt=multi('alternative',[partText('plain',text.replace(/\r?\n/g,CRLF)),partText('html','<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>'+wrapHtml(pk.msg,d.body.innerHTML,s.pre)+'</body></html>')]);
+    body=inline.length?multi('related',[alt,...inline],'; type="multipart/alternative"'):alt;
+  }
+  return ['To: '+pk.to.join(','+CRLF+' '),'Subject: '+c.hdr(pk.sub),'MIME-Version: 1.0',...body.h,'',body.b,''].join(CRLF);
+}
+
+/* ───── 창 만들기 ───── */
+function ensure(){
+  let m=$('btmMailModal'); if(m) return m;
+  m=document.createElement('div'); m.id='btmMailModal'; m.className='no-print';
+  m.innerHTML='<div class="bml-box" role="dialog" aria-modal="true" aria-labelledby="bmlTitle">'
+    +'<div class="bml-hd"><span id="bmlTitle">✉ 이메일 보내기</span><button type="button" class="mx" id="bmlX" title="닫기">✕</button></div>'
+    +'<div class="bml-bd">'
+    +'<aside class="bml-ab"><div class="bml-abh">📒 주소록<small>눌러서 받는 사람에 넣고 빼요 · [일정] 메일과 같은 주소록</small></div>'
+    +'<div class="bml-abs"><input type="text" id="bmlFind" placeholder="찾기 · 새 주소 Enter → ★ 추가" autocomplete="off" aria-label="주소록 찾기·추가"></div><div id="bmlBook"></div></aside>'
+    +'<div class="bml-c">'
+    +'<div class="bml-rw"><label class="bml-l" for="bmlIn">받는 사람</label><div class="bml-w"><div id="bmlTo"><input type="text" id="bmlIn" inputmode="email" autocomplete="off" spellcheck="false" aria-label="받는 사람 이메일 주소"></div><div id="bmlAc" role="listbox"></div></div></div>'
+    +'<div class="bml-rw"><label class="bml-l" for="bmlSub">제목</label><div class="bml-sb"><input type="text" id="bmlSub" maxlength="200" autocomplete="off"><button type="button" class="mobile-keep" id="bmlSubRe" title="자동 제목으로 되돌리기">↺</button></div></div>'
+    +'<div class="bml-rw"><span class="bml-l">보내는 방식</span><div class="bml-mode" role="radiogroup" aria-label="보내는 방식">'
+    +'<label><input type="radio" name="bmlMode" value="body"><span>본문으로 보내기<small>내용을 메일 본문에 그대로</small></span></label>'
+    +'<label><input type="radio" name="bmlMode" value="txt"><span>txt 파일로 첨부<small>내용을 .txt 문서로 만들어 첨부</small></span></label></div></div>'
+    +'<div class="bml-rw" id="bmlFileRow" hidden><label class="bml-l" for="bmlFile">파일 이름</label><div class="bml-fo"><input type="text" id="bmlFile" maxlength="70" autocomplete="off"><label class="bml-ck" id="bmlImgL"><input type="checkbox" id="bmlImgAtt" checked><span id="bmlImgT">이미지도 파일로 함께 첨부</span></label></div></div>'
+    +'<div class="bml-rw grow"><label class="bml-l" for="bmlMsg">함께 쓸 말</label><div class="bml-box2"><textarea id="bmlMsg" placeholder="(선택) 인사말이나 전할 말 — 비워 두어도 됩니다"></textarea><div id="bmlPv"></div></div></div>'
+    +'<div id="bmlLog"></div>'
+    +'</div></div>'
+    +'<div class="bml-ft"><div id="bmlSt" role="status"></div>'
+    +'<button type="button" class="bml-b gray mobile-keep" id="bmlCancel">닫기</button>'
+    +'<button type="button" class="bml-b mobile-keep" id="bmlWeb" title="Gmail 작성 창(새 탭)에 받는 사람·제목·본문을 채워서 엽니다 — 거기서 직접 [보내기]">Gmail 창으로 열기</button>'
+    +'<button type="button" class="bml-b pri mobile-keep" id="bmlSend" title="로그인한 Gmail 계정으로 바로 보냅니다">✉ 보내기</button></div>'
+    +'</div>';
+  document.body.appendChild(m);
+  bind();
+  return m;
+}
+function bind(){
+  if(bound) return; bound=true;
+  const m=$('btmMailModal'), box=$('bmlTo'), inp=$('bmlIn'), acB=$('bmlAc'), bk=$('bmlBook'), fd=$('bmlFind'), sub=$('bmlSub'), msg=$('bmlMsg'), file=$('bmlFile'), lg=$('bmlLog'), st=$('bmlSt');
+  $('bmlX').addEventListener('click',()=>close());
+  $('bmlCancel').addEventListener('click',()=>close());
+  $('bmlSend').addEventListener('click',send);
+  $('bmlWeb').addEventListener('click',web);
+  $('bmlSubRe').addEventListener('click',()=>{ sub.value=src?src.subject:''; subAuto=true; sub.focus(); saveSoon(); });
+  m.querySelectorAll('input[name="bmlMode"]').forEach(r=>r.addEventListener('change',()=>{ if(!r.checked) return; mode=r.value; saveMode(mode); paintMode(); paintPv(); saveSoon(); }));
+  $('bmlImgAtt').addEventListener('change',()=>{ paintPv(); saveSoon(); });
+  file.addEventListener('input',()=>{ paintPv(); saveSoon(); });
+  msg.addEventListener('input',saveSoon);
+  sub.addEventListener('input',()=>{ subAuto=!!src&&sub.value===src.subject; saveSoon(); });
+  box.addEventListener('click',toClick);
+  inp.addEventListener('keydown',inKey);
+  inp.addEventListener('input',()=>{ acUpdate(); saveSoon(); });
+  inp.addEventListener('focus',acUpdate);
+  inp.addEventListener('paste',inPaste);
+  inp.addEventListener('blur',inBlur);
+  inp.addEventListener('compositionend',()=>setTimeout(acUpdate,0));
+  acB.addEventListener('mousedown',e=>{ const r=e.target.closest&&e.target.closest('[data-e]'); if(!r) return; e.preventDefault(); acPick(r.getAttribute('data-e')); });   /* mousedown — 입력 칸의 blur 보다 먼저 */
+  bk.addEventListener('click',bookClick);
+  bk.addEventListener('keydown',bookKey);
+  bk.addEventListener('focusout',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('bml-rn')) renDone(t,true); });
+  bk.addEventListener('compositionend',e=>{ const t=e.target; if(t&&t._pend){ t._pend=0; setTimeout(()=>renDone(t,true),0); } });
+  fd.addEventListener('input',()=>{ bookQ=fd.value||''; paintBook(); });
+  fd.addEventListener('keydown',findKey);
+  fd.addEventListener('compositionend',()=>{ bookQ=fd.value||''; paintBook(); if(fd._pend){ fd._pend=0; setTimeout(findEnter,0); } });
+  lg.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button[data-i]'); if(b) reuse(+b.getAttribute('data-i')); });
+  st.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-a="switch"]'); if(b) switchAccount(); });
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||!isOpen()) return;
+    if(window.BTMMin&&BTMMin.isMin&&BTMMin.isMin('btmMailModal')) return;          /* 최소화한 창은 Esc 로 닫지 않음 */
+    if(e.target&&e.target!==document.body&&e.target!==document.documentElement&&!m.contains(e.target)) return;   /* 다른 창에서 누른 Esc */
+    e.preventDefault(); e.stopPropagation();
+    if(e.isComposing||e.keyCode===229) return;
+    if(e.target===fd&&fd.value){ fd.value=''; bookQ=''; paintBook(); return; }
+    if(e.target&&e.target.classList&&e.target.classList.contains('bml-rn')){ renDone(e.target,false); return; }
+    if(acOpen()){ acHide(); return; }
+    close();
+  },true);
+  window.addEventListener('storage',e=>{ const c=core(); if(c&&e.key===c.KEY&&isOpen()){ c.ready(); paintTo(); paintBook(); paintLog(); } });
+}
+
+/* ───── 그리기 ───── */
+function paintTo(){
+  const c=core(), box=$('bmlTo'), inp=$('bmlIn'); if(!c||!box) return;
+  box.querySelectorAll('.bml-ch').forEach(x=>x.remove());
+  const fr=document.createDocumentFragment();
+  to.forEach(e=>{ const n=c.name(e), s=document.createElement('span'); s.className='bml-ch'; s.setAttribute('data-e',e); s.title=n?n+' <'+e+'>':e;
+    s.innerHTML='<span class="t">'+esc(n||e)+'</span>'+(n?'<small>'+esc(e)+'</small>':'')+'<button type="button" class="mobile-keep" data-a="rm" title="받는 사람에서 빼기" aria-label="'+esc(e)+' 빼기">✕</button>'; fr.appendChild(s); });
+  box.insertBefore(fr,inp);
+  inp.placeholder=to.length?'주소 더 넣기 (Enter)':'이메일 주소 입력 후 Enter — 여러 명은 쉼표로';
+  paintBookSel(); saveSoon();
+}
+function bookRow(a){
+  const c=core(), on=to.indexOf(a.e)>=0, r=ren===a.e, meta=[];
+  if(a.n||r) meta.push(a.e);
+  if(a.c) meta.push(a.c+'회 · '+c.when(a.t)); else if(!a.n&&!r) meta.push(a.f?'즐겨찾기':'보낸 적 없음');
+  return '<div class="bml-r'+(on?' on':'')+'" data-e="'+esc(a.e)+'" title="'+esc((on?'눌러서 받는 사람에서 빼기':'눌러서 받는 사람에 넣기')+' — '+(a.n?a.n+' <'+a.e+'>':a.e))+'">'
+    +'<button type="button" class="st mobile-keep'+(a.f?' f':'')+'" data-a="fav" title="'+(a.f?'즐겨찾기 해제':'즐겨찾기에 추가')+'">'+(a.f?'★':'☆')+'</button>'
+    +'<div class="tx">'+(r?'<input type="text" class="bml-rn" maxlength="40" value="'+esc(a.n)+'" placeholder="이름 (예: 홍길동, 팀장님)" data-e="'+esc(a.e)+'" aria-label="'+esc(a.e)+' 이름">':'<div class="nm">'+esc(a.n||a.e)+'</div>')+'<div class="em">'+esc(meta.join(' · '))+'</div></div>'
+    +'<span class="ck">'+(on?'✓':'')+'</span>'
+    +'<span class="ab"><button type="button" class="mobile-keep" data-a="ren" title="이름 붙이기·고치기(내 화면에만 — 메일에는 주소만 갑니다)">✏️</button><button type="button" class="mobile-keep" data-a="del" title="주소록에서 지우기">🗑</button></span></div>';
+}
+function paintBook(){
+  const c=core(), box=$('bmlBook'); if(!c||!box) return;
+  const q=bookQ.trim().toLowerCase(), hit=a=>!q||a.e.indexOf(q)>=0||(!!a.n&&a.n.toLowerCase().indexOf(q)>=0);
+  const {fav,rec}=c.sorted(), F=fav.filter(hit), R=rec.filter(hit);
+  let h='<div class="bml-g">★ 즐겨찾기 <span class="n">'+fav.length+'</span></div>';
+  h+=F.length?F.map(bookRow).join(''):'<div class="bml-em">'+(q?'찾는 주소가 없어요.':'아래 기록의 ☆ 를 누르거나, 위 칸에 주소를 적고 Enter 를 누르면 즐겨찾기에 둘 수 있어요.')+'</div>';
+  h+='<div class="bml-g">🕘 보낸 주소 기록 <span class="n">'+rec.length+'</span></div>';
+  h+=R.length?R.map(bookRow).join(''):'<div class="bml-em">'+(q?'찾는 주소가 없어요.':'메일을 보내면 받는 사람 주소가 여기에 자동으로 기록돼요(최근에 보낸 순).')+'</div>';
+  box.innerHTML=h;
+  if(ren){ const ri=box.querySelector('input.bml-rn'); if(ri) setTimeout(()=>{ try{ ri.focus(); ri.select(); }catch(_){} },0); }
+}
+function paintBookSel(){ const box=$('bmlBook'); if(!box) return; box.querySelectorAll('.bml-r[data-e]').forEach(r=>{ const on=to.indexOf(r.getAttribute('data-e'))>=0; r.classList.toggle('on',on); const k=r.querySelector('.ck'); if(k) k.textContent=on?'✓':''; }); }
+function paintMode(){
+  const m=$('btmMailModal'); if(!m||!src) return;
+  m.querySelectorAll('input[name="bmlMode"]').forEach(r=>{ r.checked=r.value===mode; r.closest('label').classList.toggle('on',r.checked); });
+  $('bmlFileRow').hidden=mode!=='txt';
+  const n=src.imgs.filter(isData).length, il=$('bmlImgL');
+  il.style.display=n?'':'none'; $('bmlImgT').textContent='이미지 '+n+'장도 파일로 함께 첨부 (txt 에는 이미지를 담을 수 없어요)';
+}
+function paintPv(){
+  const box=$('bmlPv'); if(!box||!src) return;
+  if(mode==='txt'){
+    const nm=fileName(), n=$('bmlImgAtt').checked?src.imgs.filter(isData).length:0;
+    box.innerHTML='<div class="bml-pvh">📎 첨부할 파일 미리보기 <small>— '+esc(nm)+' · '+fmtSize(txtBytes(src))+'</small></div><div class="bml-card pre"></div>'
+      +'<div class="bml-att"><span>📄 '+esc(nm)+'</span>'+(n?'<span>🖼 이미지 '+n+'장</span>':'')+'</div>';
+    box.querySelector('.bml-card').textContent=txtOf(src);
+  } else {
+    box.innerHTML='<div class="bml-pvh">📄 메일 본문 미리보기 <small>— 저장되는 내용 그대로'+(src.imgs.filter(isData).length?' · 이미지도 본문에 보여요':'')+'</small></div><div class="bml-card'+(src.pre?' pre':'')+'"></div>';
+    box.querySelector('.bml-card').innerHTML=cleanDoc(src.html).body.innerHTML;
+  }
+}
+const mine=()=>{ const c=core(); return (c&&src&&src.logId)?c.log().filter(x=>x.id===src.logId):[]; };
+function paintLog(){
+  const c=core(), el=$('bmlLog'); if(!c||!el) return;
+  const L=mine().slice(0,3), all=c.log();
+  el.innerHTML=L.length?'📨 '+(src.kind==='memo'?'이 메모':'이 AI 결과')+'를 보낸 기록 — '+L.map(x=>'<span class="it" title="'+esc(x.to.join(', ')+(x.s?' · 제목: '+x.s:''))+'">'+esc(c.when(x.t))+' → '+esc(c.toText(x.to))+(x.w==='web'?' (Gmail 창)':'')+'<button type="button" class="bml-lk mobile-keep" data-i="'+all.indexOf(x)+'" title="그때 받은 사람을 받는 사람에 다시 넣기">같은 사람에게</button></span>').join(''):'';
+}
+function setSt(m,kind,html){ stK=kind||''; const el=$('bmlSt'); if(!el) return; el.className=kind||''; el.innerHTML=html?m:esc(m); }
+function paintSt(){
+  const c=core(); if(!c) return;
+  if(!c.cid()){ setSt('바로 보내기는 구글 연결([일정] 창의 ⚙ 연결 설정) 뒤에 — 지금은 [Gmail 창으로 열기]로 보낼 수 있어요.','warn'); return; }
+  if(c.tokOK()){ setSt('보내는 계정: <b>'+esc(c.account()||'로그인한 Gmail 계정')+'</b> <button type="button" class="bml-lk mobile-keep" data-a="switch">계정 바꾸기</button>','',true); return; }
+  const me=c.me();
+  setSt((me?'보내는 계정: <b>'+esc(me)+'</b> · ':'')+'[✉ 보내기]를 누르면 구글 로그인 창이 열려요'+(me?'.':' — 처음 한 번 ‘Gmail 로 메일 보내기’ 권한을 허용해 주세요.'),'',true);
+}
+function setBusy(on,label,m){
+  busy=!!on; const b=$('bmlSend'), w=$('bmlWeb'); if(b){ b.disabled=busy; b.textContent=busy?(label||'⏳ 보내는 중…'):'✉ 보내기'; } if(w) w.disabled=busy; if(on&&m) setSt(m,'info');
+}
+function fail(e){
+  if(!e||e.quiet) return;
+  if(e.api){ setSt('⚠ 이 구글 클라우드 프로젝트에서 Gmail API 가 아직 꺼져 있어요 — <a href="'+esc(e.url)+'" target="_blank" rel="noopener noreferrer">Gmail API 사용 설정 열기</a>에서 [사용]을 누른 뒤(반영까지 1~2분) 다시 보내 주세요. 지금 바로 보내려면 [Gmail 창으로 열기].','err',true); return; }
+  setSt('⚠ '+(e.message||String(e)),'err');
+}
+
+/* ───── 받는 사람·자동완성·주소록 ───── */
+function addList(list){
+  const c=core(), bad=[];
+  list.forEach(x=>{ const p=c.parse(x); if(!p){ bad.push(x); return; } if(p.n&&!c.name(p.e)) c.names.set(p.e,p.n); if(to.indexOf(p.e)>=0) return; if(to.length>=c.MAX_TO){ bad.push(x); return; } to.push(p.e); });
+  paintTo(); return bad;
+}
+function commit(){   /* 입력 중인 글 → 받는 사람. 틀린 조각이 있으면 칸에 남기고 false */
+  const c=core(), inp=$('bmlIn'); if(!inp) return true;
+  const raw=inp.value.trim(); if(!raw) return true;
+  const bad=addList(c.split(raw)); inp.value=bad.join(', ');
+  if(bad.length){ setSt('⚠ 이메일 주소 형식이 아니에요: '+bad.join(', ')+(to.length>=c.MAX_TO?' (받는 사람은 '+c.MAX_TO+'명까지)':''),'err'); return false; }
+  paintSt(); return true;
+}
+function toClick(ev){
+  const t=ev.target; if(!t||!t.closest) return;
+  const rm=t.closest('[data-a="rm"]');
+  if(rm){ const ch=rm.closest('.bml-ch'), e=ch&&ch.getAttribute('data-e'); to=to.filter(x=>x!==e); paintTo(); }
+  const inp=$('bmlIn'); if(inp&&t!==inp) inp.focus();
+}
+function inKey(ev){
+  if(ev.isComposing||ev.keyCode===229) return;
+  const inp=ev.target, k=ev.key, v=inp.value.trim();
+  if(k==='ArrowDown'||k==='ArrowUp'){ if(ac.length){ ev.preventDefault(); acI=(acI+(k==='ArrowDown'?1:-1)+ac.length)%ac.length; acPaint(); } return; }
+  if(k==='Enter'){ ev.preventDefault(); if(acOpen()&&acI>=0){ acPick(ac[acI]); return; } if(v){ commit(); acHide(); } return; }
+  if((k===','||k===';')&&v){ ev.preventDefault(); commit(); acHide(); return; }
+  if(k==='Tab'&&v){ if(acOpen()&&acI>=0&&!ev.shiftKey){ ev.preventDefault(); acPick(ac[acI]); return; } commit(); acHide(); return; }
+  if(k==='Backspace'&&!inp.value&&to.length){ to.pop(); paintTo(); }
+}
+function inPaste(ev){
+  const t=(ev.clipboardData&&ev.clipboardData.getData('text'))||'';
+  if(!/[,;\n]/.test(t)&&(t.match(/@/g)||[]).length<2) return;   /* 주소 하나는 그냥 붙여넣기 */
+  ev.preventDefault(); const inp=$('bmlIn'), c=core(); if(!inp||!c) return;
+  const bad=addList(c.split((inp.value+' '+t).trim())); inp.value=bad.join(', ');
+  if(bad.length) setSt('⚠ 이메일 주소 형식이 아니에요: '+bad.join(', '),'err'); else paintSt();
+  acHide();
+}
+function inBlur(){ setTimeout(()=>{ const a=document.activeElement; if(a&&a.id==='bmlIn') return; acHide(); const inp=$('bmlIn'), c=core(); if(isOpen()&&c&&inp&&inp.value.trim()&&c.split(inp.value).every(x=>!!c.parse(x))) commit(); },120); }
+const acOpen=()=>{ const a=$('bmlAc'); return !!(a&&a.classList.contains('on')); };
+function acUpdate(){
+  const c=core(), inp=$('bmlIn'), q=String((inp&&inp.value)||'').trim().toLowerCase();
+  if(!c||!q||/[,;]/.test(q)){ acHide(); return; }
+  const {fav,rec}=c.sorted();
+  ac=fav.concat(rec).filter(a=>to.indexOf(a.e)<0&&(a.e.indexOf(q)>=0||(!!a.n&&a.n.toLowerCase().indexOf(q)>=0))).slice(0,8).map(a=>a.e);
+  acI=ac.length?0:-1; acPaint();
+}
+function acPaint(){
+  const c=core(), box=$('bmlAc'); if(!box) return;
+  if(!ac.length){ box.classList.remove('on'); box.innerHTML=''; return; }
+  box.innerHTML=ac.map((e,i)=>{ const a=c.find(e)||{e,n:'',f:0}; return '<div class="bml-ai'+(i===acI?' sel':'')+'" data-e="'+esc(e)+'" role="option" aria-selected="'+(i===acI)+'">'+(a.f?'<i class="sf">★</i>':'<i>🕘</i>')+'<span class="nm">'+esc(a.n||e)+'</span>'+(a.n?'<span class="em">'+esc(e)+'</span>':'')+'</div>'; }).join('');
+  box.classList.add('on');
+  const sel=box.querySelector('.sel'); if(sel){ try{ sel.scrollIntoView({block:'nearest'}); }catch(_){} }
+}
+function acHide(){ ac=[]; acI=-1; const box=$('bmlAc'); if(box){ box.classList.remove('on'); box.innerHTML=''; } }
+function acPick(e){ const c=core(); if(!e||!c) return; if(to.indexOf(e)<0&&to.length<c.MAX_TO) to.push(e); const inp=$('bmlIn'); if(inp){ inp.value=''; inp.focus(); } acHide(); paintTo(); paintSt(); }
+function bookClick(ev){
+  const c=core(), t=ev.target; if(!c||!t||!t.closest) return;
+  const r=t.closest('.bml-r[data-e]'); if(!r||t.closest('input.bml-rn')) return;
+  const e=r.getAttribute('data-e'), b=t.closest('button[data-a]');
+  if(b){ const a=b.getAttribute('data-a'), x=c.find(e); if(!x) return;
+    if(a==='fav'){ const y=c.fav(e); paintBook(); setSt(y&&y.f?'★ '+c.show(e)+' — 즐겨찾기에 넣었어요':'☆ '+c.show(e)+' — 즐겨찾기에서 뺐어요','ok'); }
+    else if(a==='ren'){ ren=e; paintBook(); }
+    else if(a==='del'){ if(!confirm('주소록에서 지울까요?\n\n'+(x.n?x.n+' <'+e+'>':e)+'\n\n(이미 보낸 메일과 발송 기록은 그대로 남아요 · [일정] 메일의 주소록에서도 지워져요)')) return; c.remove(e); paintBook(); paintTo(); }
+    return;
+  }
+  const i=to.indexOf(e); if(i>=0) to.splice(i,1); else if(to.length<c.MAX_TO) to.push(e); else { setSt('⚠ 받는 사람은 '+c.MAX_TO+'명까지예요.','err'); return; }
+  paintTo(); paintSt();
+}
+function renDone(inp,ok){ const e=inp&&inp.getAttribute('data-e'); if(!e||ren!==e) return; ren=''; if(ok) core().rename(e,inp.value); paintBook(); paintTo(); }
+function bookKey(ev){ const t=ev.target; if(!t||!t.classList||!t.classList.contains('bml-rn')) return; if(ev.isComposing||ev.keyCode===229){ if(ev.key==='Enter') t._pend=1; return; } if(ev.key==='Enter'){ ev.preventDefault(); renDone(t,true); } }
+function findEnter(){
+  const c=core(), inp=$('bmlFind'); if(!c||!inp) return; const v=inp.value.trim(); if(!v) return;
+  const p=c.parse(v);
+  if(!p){   /* 주소가 아니면 찾은 첫 주소를 받는 사람에 */
+    const q=v.toLowerCase(), {fav,rec}=c.sorted(), hit=fav.concat(rec).find(a=>a.e.indexOf(q)>=0||(!!a.n&&a.n.toLowerCase().indexOf(q)>=0));
+    if(!hit){ setSt('⚠ 주소록에 없고 이메일 주소 형식도 아니에요: '+v,'err'); return; }
+    if(to.indexOf(hit.e)<0&&to.length<c.MAX_TO) to.push(hit.e);
+    inp.value=''; bookQ=''; paintTo(); paintBook(); paintSt(); return;
+  }
+  const {x,isNew}=c.addFav(p); inp.value=''; bookQ=''; paintBook();
+  setSt('★ '+(x.n?x.n+' <'+x.e+'>':x.e)+(isNew?' — 즐겨찾기에 추가했어요 (줄을 누르면 받는 사람에 들어가요)':' — 즐겨찾기에 넣었어요'),'ok');
+}
+function findKey(ev){ const t=ev.target; if(ev.isComposing||ev.keyCode===229){ if(ev.key==='Enter') t._pend=1; return; } if(ev.key==='Enter'){ ev.preventDefault(); findEnter(); } }
+function reuse(i){ const c=core(), x=c&&c.log()[i]; if(!x) return; x.to.forEach(e=>{ if(to.indexOf(e)<0&&to.length<c.MAX_TO) to.push(e); }); paintTo(); }
+
+/* ───── 열기·닫기 ───── */
+function saveDraft(){
+  clearTimeout(saveT); if(!src||!isOpen()) return;
+  drafts.set(src.key,{to:to.slice(),auto:subAuto,sub:$('bmlSub').value,msg:$('bmlMsg').value,inp:$('bmlIn').value,mode,file:$('bmlFile').value,imgAtt:$('bmlImgAtt').checked});
+}
+function saveSoon(){ clearTimeout(saveT); saveT=setTimeout(saveDraft,250); }
+function show(){ const m=ensure(); m.classList.add('on'); }
+function open(s){
+  if(isGuest()) return false;
+  const c=core(); if(!c){ alert('메일 기능을 불러오지 못했어요 — 화면을 새로 고쳐 주세요'); return false; }
+  if(busy){ show(); return false; }   /* 보내는 중에는 내용을 바꾸지 않음 */
+  const html=String(s.html||''), text=htmlToText(html,!!s.pre), imgs=imgSrcs(html);
+  if(!text.trim()&&!imgs.length){ toast('보낼 내용이 없어요','rgba(180,83,9,.93)'); return false; }
+  saveDraft(); c.ready(); ensure();
+  src=Object.assign({},s,{html,text,imgs});
+  const d=drafts.get(src.key);
+  to=d?d.to.slice():[]; subAuto=d?d.auto:true; ren=''; bookQ=''; mode=d?d.mode:lastMode(); acHide();
+  $('bmlSub').value=(d&&!d.auto)?d.sub:src.subject;
+  $('bmlMsg').value=d?d.msg:'';
+  $('bmlIn').value=d?d.inp:'';
+  $('bmlFind').value='';
+  $('bmlFile').value=(d&&d.file)||(safeName(src.fileBase)+'.txt');
+  $('bmlImgAtt').checked=d?d.imgAtt!==false:true;
+  const t=$('bmlTitle'); t.textContent='✉ 이메일 보내기'+(src.label?' · '+src.label:''); t.title=t.textContent;
+  show(); setBusy(false);
+  paintTo(); paintMode(); paintPv(); paintBook(); paintLog(); paintSt();
+  const pv=$('bmlPv'); if(pv) pv.scrollTop=0;
+  c.preload();
+  if(c.tokOK()&&!c.account()) Promise.resolve(c.who()).then(()=>{ if(isOpen()&&!busy&&!stK) paintSt(); }).catch(()=>{});
+  setTimeout(()=>{ const f=to.length?$('bmlMsg'):$('bmlIn'); if(f&&isOpen()){ try{ f.focus({preventScroll:true}); }catch(_){} } },40);
+  return true;
+}
+function close(skipDraft){
+  if(!isOpen()) return;
+  if(!skipDraft) saveDraft(); else clearTimeout(saveT);
+  acHide(); ren='';
+  $('btmMailModal').classList.remove('on');
+}
+function memo(id){
+  let m=null; try{ m=_loadMemos().find(x=>x.id===id); }catch(_){}
+  if(!m){ toast('메모를 찾을 수 없어요','rgba(180,83,9,.93)'); return false; }
+  const html=m.html?String(m.content||''):esc(m.content||'').replace(/\n/g,'<br>');
+  const first=(htmlToText(html,true).split('\n').find(l=>l.trim()&&l.indexOf('[이미지')!==0)||'').trim();
+  const title=String(m.title||'').trim(), date=String(m.date||'');
+  const head=[]; if(date) head.push('날짜: '+date); if(m.category) head.push('카테고리: '+m.category);
+  if(m.ticker||m.stockName) head.push('종목: '+(m.stockName&&m.ticker&&m.stockName!==m.ticker?m.stockName+' ('+m.ticker+')':(m.stockName||m.ticker)));
+  return open({key:'memo:'+m.id, logId:'memo:'+m.id, kind:'memo', label:title||first.slice(0,30)||date||'메모',
+    subject:('[메모] '+(title||first.slice(0,40)||date)).slice(0,200), title, head, html, pre:true,
+    fileBase:'메모_'+(title||first.slice(0,20)||'내용')+(date?'_'+date:'')});
+}
+
+/* ───── 보내기 ───── */
+function pack(){
+  if(!src) return {err:'⚠ 보낼 내용이 없어요.'};
+  if(!to.length) return {err:'⚠ 받는 사람 이메일 주소를 입력해 주세요.'};
+  const sub=($('bmlSub').value.trim()||src.subject).slice(0,200);
+  const msg=$('bmlMsg').value.replace(/\r\n/g,'\n').replace(/\s+$/,'').slice(0,20000);
+  return {s:src,to:to.slice(),sub,msg,mode,fname:fileName(),imgAtt:$('bmlImgAtt').checked};
+}
+function send(){
+  const c=core(); if(!c||busy||!isOpen()) return;
+  if(!commit()) return;                                   /* 입력 중인 주소도 받는 사람으로 */
+  const pk=pack(); if(pk.err){ setSt(pk.err,'err'); return; }
+  if(!c.cid()){ setSt('⚠ 바로 보내려면 먼저 [일정] 창의 ⚙ 연결 설정에서 구글을 연결해 주세요 — 지금은 [Gmail 창으로 열기]로 보낼 수 있어요.','warn'); return; }
+  if(c.tokOK()){ go(pk); return; }
+  setBusy(true,'⏳ 로그인 중…','구글 로그인 창에서 계정을 고르고 ‘Gmail 로 메일 보내기’ 권한을 허용해 주세요…');
+  c.login(false).then(()=>{   /* 로그인 창은 이 클릭 안에서 바로 열림 */
+    if(!isOpen()||src!==pk.s){ setBusy(false); toast('메일 창을 닫아서 보내지 않았어요','rgba(180,83,9,.93)'); return; }   /* 로그인하는 사이 닫았으면(로그아웃 포함) 보내지 않음 */
+    go(pk);
+  },e=>{ setBusy(false); fail(e); });
+}
+async function go(pk){
+  const c=core();
+  setBusy(true,'⏳ 보내는 중…',pk.s.imgs.length?'이미지를 준비해 Gmail 로 보내는 중…':'Gmail 로 보내는 중…');
+  try{
+    const mime=await buildMime(pk);
+    if(mime.length>MAX_BYTES) throw new Error('메일이 너무 커요('+fmtSize(mime.length)+' — 한 통 '+fmtSize(MAX_BYTES)+'까지). 이미지를 줄이거나 ‘txt 파일로 첨부’에서 이미지 첨부를 꺼 주세요.');
+    if(mime.length>BIG_BYTES) await c.send(null,new Blob([mime],{type:'message/rfc822'})); else await c.send(c.b64url(mime));
+    setBusy(false); done(pk,'api');
+  }catch(e){ setBusy(false); fail(e); }
+}
+function done(pk,w){
+  const c=core();
+  c.record(pk.to,pk.sub,w,pk.s.logId||'');
+  drafts.delete(pk.s.key);
+  if(isOpen()&&src&&src.key===pk.s.key){ $('bmlMsg').value=''; $('bmlIn').value=''; to=[]; close(true); }
+  else if(isOpen()){ paintBook(); paintLog(); }
+  toast(w==='web'?'✉ Gmail 창(새 탭)에 채워 열었어요 — 그 창에서 [보내기]를 눌러 주세요'+(pk.mode==='txt'?' (내려받은 txt 파일 첨부)':(pk.s.imgs.length?' (이미지는 담기지 않았어요)':'')):'✉ '+c.toText(pk.to)+'에게 메일을 보냈어요');
+}
+function webUrl(pk,body){
+  const q=new URLSearchParams({view:'cm',fs:'1',tf:'1',to:pk.to.join(','),su:pk.sub,body});
+  const me=core().me(); if(me) q.set('authuser',me);
+  return 'https://mail.google.com/mail/?'+q.toString();
+}
+function download(name,text){
+  const b=new Blob([BOM+text.replace(/\r?\n/g,CRLF)],{type:'text/plain;charset=utf-8'}), u=URL.createObjectURL(b), a=document.createElement('a');
+  a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+function web(){   /* Gmail 작성 창(새 탭) — 받는 사람·제목·글만. 로그인·API 없이 되는 길 */
+  const c=core(); if(!c||busy||!isOpen()) return;
+  if(!commit()) return;
+  const pk=pack(); if(pk.err){ setSt(pk.err,'err'); return; }
+  const full=pk.mode==='txt'
+    ? (pk.msg?pk.msg+'\n\n':'')+'(첨부: '+pk.fname+' — 방금 내려받은 파일을 이 메일에 첨부해 주세요)'
+    : (pk.msg?pk.msg+'\n\n':'')+pk.s.text;
+  let body=full, cut=false, url=webUrl(pk,body);
+  while(url.length>URL_MAX&&body.length>200){ cut=true; body=body.slice(0,Math.floor(body.length*0.8)); url=webUrl(pk,body+'\n…(내용이 길어 줄였어요 — 전체 글은 클립보드에서 붙여 넣으세요)'); }
+  if(cut){ try{ navigator.clipboard.writeText(full).catch(()=>{}); }catch(_){} }
+  let w=null; try{ w=window.open(url,'_blank'); }catch(_){ w=null; }
+  if(!w){ setSt('⚠ 새 탭이 차단됐어요 — <a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">여기를 눌러 Gmail 작성 창 열기</a>'+(pk.mode==='txt'?' (txt 파일은 [Gmail 창으로 열기]를 다시 눌러 내려받기)':''),'warn',true); return; }
+  try{ w.opener=null; }catch(_){}
+  if(pk.mode==='txt') download(pk.fname,txtOf(pk.s));
+  done(pk,'web');
+  if(cut) toast('내용이 길어 앞부분만 채웠어요 — 전체 글은 클립보드에 복사해 뒀으니 본문에 붙여 넣으세요 (Ctrl+V)','rgba(180,83,9,.93)');
+}
+function switchAccount(){
+  const c=core(); if(!c||!c.cid()||busy) return;
+  setSt('구글 계정 고르기 창에서 보낼 계정을 골라 주세요…','info');
+  c.login(true).then(()=>{ Promise.resolve(c.who()).finally(paintSt); },e=>fail(e));
+}
+function onLogout(){ if(isOpen()) close(true); drafts.clear(); src=null; to=[]; busy=false; }
+
+window.BTMMail={open,memo,close:()=>close(),onLogout,
+  _t:{ get src(){ return src; }, get to(){ return to; }, set to(v){ to=v; }, get mode(){ return mode; }, get busy(){ return busy; }, drafts, htmlToText, cleanDoc, buildMime, pack, txtOf, fileName, safeName, fitImage, parseData, webUrl, isOpen, MAX_BYTES, BIG_BYTES, URL_MAX,
+    send, web, paintSt, reset(){ drafts.clear(); busy=false; if(isOpen()) close(true); src=null; to=[]; try{ localStorage.removeItem(MODE_KEY); }catch(_){} } }};
+})();
+</script>
+<!-- BTMMAIL-END -->
 <!-- BTMMIN-START (v260) — 팝업창 최소화 · 하단 바. 모든 팝업창(메뉴·도구줄·알림 제외)의 머리줄 ✕ 옆에 [─] 를 넣고, 누르면 창을 숨기고 맨 아래 바에 제목만 남김 -->
 <style id="btmMinStyle">
 /* ═══ 팝업창 최소화 · 하단 바 (v260) ═══
@@ -84831,7 +85531,7 @@ const OPEN_FN=[['openAIChat','aiChatModal'],['openMemoModal','memoModal'],['open
   ['openSecTitleMgr','secTitleMgrModal'],['openAiRadarTargetModal','aiRadarTargetModal'],['openAiRadarHistory','aiRadarHistModal'],['openNewsFlash','newsFlashModal'],['openAddEcoModal','addEcoModal'],
   ['openCatManager','catManagerModal'],['openAutoCheck','acModal'],['openMscModal','mscModal'],['openPdfQualityModal','pdfQualityModal'],['openQuoteEditor','qeModal'],['showArchiveChart','archiveChartModal'],['_tsChartNoteOpen','tsChartNotePopup']];
 const OPEN_OBJ=[['BTMPlanner','open','plnModal'],['BTMPlanner','openNew','plnDlg'],['BTMPlanner','openDlg','plnDlg'],['BTMPlanner','edit','plnDlg'],['BTMPlanner','wkOpen','plnWk'],['BTMPlanner','ckOpen','plnCk'],['BTMPlanner','xShow','plnXEv'],['BTMBible','open','bmOv'],['BTMMmHist','open','mmHistModal'],
-  ['BTMIsAI','showDetail','isAiModal'],['BTMIsAI','show','isAiModal'],['BTMImgEd','open','imgEdModal'],['BTMVideo','open','vsModal'],['BTMScript','openMaker','scMakerModal'],['BTMScript','openHistory','scHistModal']];
+  ['BTMIsAI','showDetail','isAiModal'],['BTMIsAI','show','isAiModal'],['BTMImgEd','open','imgEdModal'],['BTMMail','open','btmMailModal'],['BTMMail','memo','btmMailModal'],['BTMVideo','open','vsModal'],['BTMScript','openMaker','scMakerModal'],['BTMScript','openHistory','scHistModal']];
 
 const TOGGLE_FN=[['_tsChartNoteToggle','tsChartNotePopup']];
 const cands=new Set();            /* 팝업 후보 요소 */
