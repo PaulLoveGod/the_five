@@ -1455,32 +1455,37 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 }
 .sb-sel.ok{background:#dcfce7;color:#166534;}
 .sb-sel.not-ok{background:#fee2e2;color:#991b1b;}
-/* ── 수면 기록 카드 (v292, BTMSleep) — Snowball Effect 위. 날짜·시각 칩 위에 투명한 <input> 을 겹쳐 눌러서 고름 ── */
-#sleepCard{ container-type:inline-size; min-height:150px; }
-.slp-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:3px;padding:6px 10px 6px 8px;overflow:hidden}
-.slp-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;flex-shrink:0;min-height:26px}   /* v305: 26px = 줄 오른쪽 글이 2줄(25px)일 때를 위한 높이. v308: 글이 한 줄이 됐지만 그래프 높이·카드 모양이 안 바뀌게 그대로 둠 */
-.slp-lb{flex:0 0 28px;font-size:11px;font-weight:700;color:#475569;white-space:nowrap}
-.slp-chip{position:relative;display:flex;align-items:center;justify-content:center;height:var(--cell-h,21px);min-width:0;padding:0 1px;border:1px solid var(--border);border-radius:5px;background:var(--input-bg);color:var(--text);font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;overflow:clip}   /* v308: 가로를 절반으로 줄여 칸이 40·32px — 글자 10px·좌우 여백 1px (전엔 11.5px·3px) */
-.slp-date{flex:0 0 40px}   /* v308: 전엔 남는 폭을 나눠 약 80px(날짜)·64px(시각) → 가로 50% */
-.slp-time{flex:0 0 32px}
+/* ── 수면 기록 카드 (v292, BTMSleep) — Snowball Effect 위. 날짜·시각 칩 위에 투명한 <input> 을 겹쳐 눌러서 고름 ──
+   v311: 오늘 수면(#slpTot)·주간 평균(#slpAvg) 글을 헤더('■ Sleep Check' 줄) 오른쪽 한 줄로 옮기고 시간은 7.5h 꼴(소수 한 자리 + h). 몸통엔 칩 두 줄 + 그래프만 남아 카드가 낮아짐.
+   칸은 줄(.slp-row) 래퍼 없이 .slp-body(그리드)에 곧바로 놓고 칸 이름(grid-area)으로 배치하며, 카드 폭(컨테이너 쿼리 slpcard)에 따라 둘:
+     254px~   헤더 한 줄 [■ Sleep Check ········ 오늘 수면 7.5h  주간 평균 7.3h] / 몸통 [글자][날짜][시각][그래프 = 칩 두 줄 높이]
+     ~253px   헤더 두 줄(제목 + [그래프 ▴] 접기 단추 / 아래 오른쪽에 두 글) / 몸통은 칩 두 줄 + 맨 아래 그래프 — 접기 단추는 이때만 보임
+   (v309 까지 있던 '넓음 356px~'(글이 그래프 오른쪽 끝) · '보통 254~355px'(글이 칩 아래 줄) 배치는 글이 헤더로 가며 없어짐.)
+   날짜 칸·시각 칸 가로는 --slp-cw 하나로 정해 늘 같음(v309 — 전엔 40·32px). */
+#sleepCard{ container-name:slpcard; container-type:inline-size; min-height:min-content; }   /* 높이는 내용대로. 열 밑변 싱크가 높이를 정해도 내용보다 낮아지지는 않음 */
+.slp-body{--slp-lbw:28px;--slp-cw:40px;flex:1;min-height:0;display:grid;align-items:center;column-gap:4px;row-gap:8px;padding:8px 10px 8px 8px;overflow:hidden;grid-template-columns:minmax(var(--slp-lbw),max-content) var(--slp-cw) var(--slp-cw) minmax(0,1fr);grid-template-rows:var(--cell-h,21px) var(--cell-h,21px);grid-template-areas:"lb1 d1 t1 ch" "lb2 d2 t2 ch"}
+#slpLbBed{grid-area:lb1}#slpChipBd{grid-area:d1}#slpChipBt{grid-area:t1}
+#slpLbWake{grid-area:lb2}#slpChipWd{grid-area:d2}#slpChipWt{grid-area:t2}
+#slpChart{grid-area:ch}
+.slp-lb{font-size:11px;font-weight:700;color:#475569;white-space:nowrap}
+.slp-chip{position:relative;display:flex;align-items:center;justify-content:center;height:var(--cell-h,21px);min-width:0;padding:0 1px;border:1px solid var(--border);border-radius:5px;background:var(--input-bg);color:var(--text);font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;overflow:clip}   /* v308: 가로를 절반으로 줄여 칸이 40px — 글자 10px·좌우 여백 1px (전엔 11.5px·3px). v309: 가로는 그리드 칸(--slp-cw)이 정함 */
 .slp-chip.ph{color:#94a3b8;font-weight:500}
 .slp-chip:hover{border-color:var(--accent2)}
 .slp-chip:focus-within{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.25)}
 .slp-chip>input[type]{position:absolute;left:0;top:0;width:100%;height:100%;min-height:0;box-sizing:border-box;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
-.slp-sum{flex-shrink:0;height:0;border-bottom:1px dashed var(--border)}   /* v305: 총 수면·평균이 취침·기상 줄 오른쪽으로 옮겨가서 구분선만 남음 */
-/* v305: 취침 줄 오른쪽 = 오늘 수면(#slpTot), 기상 줄 오른쪽 = 주간 평균(#slpAvg). v308: 이름(작게)+값(굵게)을 한 줄로 — 칩 줄의 남는 폭을 쓰고 오른쪽 끝에 붙임 */
-.slp-inf{flex:1 1 auto;min-width:0;text-align:right;white-space:nowrap;font-size:10px;line-height:13px;color:#475569}
-.slp-inf b{font-size:12px;font-weight:800}
-.slp-tot b{color:#1e3a5f}
-.slp-warn{color:#b45309;font-weight:700}
-.slp-warn.mut{color:#94a3b8;font-weight:500}
-.slp-note{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-shrink:0;font-size:10px;color:#94a3b8}
+/* v311: 헤더 오른쪽 한 줄 — #slpTot(오늘 수면) · #slpAvg(주간 평균). 이름(작게) + 값(굵게, 7.5h 꼴). 남색 헤더 위라 글자는 밝게(평균 값은 그래프의 점선처럼 노란색). 폭이 모자라면 두 글이 줄바꿈되며 오른쪽 맞춤 */
+.slp-hinf{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;column-gap:8px;min-width:0;margin-left:auto;font-weight:500}
+.slp-inf{white-space:nowrap;font-size:10px;line-height:18px;color:rgba(255,255,255,.75)}
+.slp-inf b{font-size:12px;font-weight:800;color:#fff}
+.slp-avg b{color:#fcd34d}
+.slp-inf b.mut{color:rgba(255,255,255,.5);font-weight:700}   /* --.-h : 아직 값이 없음(시각을 안 골랐거나 최근 7일 기록이 없음) — 이유는 글에 올리면 뜨는 설명(title) */
+.slp-warn{color:#fcd34d;font-weight:700}   /* 기상이 취침보다 빨라요 · 24시간이 넘어요 */
+.slp-note{grid-column:1/-1;margin-top:-5px;display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:10px;color:#94a3b8}   /* 칩 두 줄 아래 한 줄(그리드 줄 사이 8px − 5px = 3px) */
 .slp-note:empty{display:none}
 .slp-fit{padding:0 6px;height:16px;font-size:9.5px;font-weight:700;line-height:14px;font-family:inherit;color:#1e3a5f;background:#fff;border:1px solid #cbd5e1;border-radius:9px;cursor:pointer}
 .slp-fit:hover{background:#eff6ff;border-color:#93c5fd}
-.slp-avg b{color:#b45309}
-.slp-avg .slp-none{color:#94a3b8}
-.slp-chart{flex:1 1 0;min-height:44px;display:flex;flex-direction:column}
+/* v309: 그래프 — 그리드 칸(두 줄 높이)을 꽉 채움. 칩 위쪽 끝 ~ 아래 칩 아래쪽 끝(21+8+21 = 50px). 자체 컨테이너(slpch)라 그래프 폭이 좁으면 막대 위 시간 글자를 숨김. v311: 글이 헤더로 가서 칩 오른쪽 끝까지가 그래프(폭 = 카드 폭 − 약 146px) */
+.slp-chart{container-name:slpch;container-type:inline-size;align-self:stretch;min-height:0;margin:0 0 0 6px;display:flex;flex-direction:column}
 .slp-plot{flex:1;min-height:0;position:relative;display:flex;gap:3px;margin-top:11px;border-bottom:1px solid var(--border)}
 .slp-avgline{position:absolute;left:0;right:0;border-top:1px dashed #f59e0b;z-index:1;pointer-events:none}
 .slp-col{flex:1 1 0;min-width:0;position:relative}
@@ -1491,22 +1496,29 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 .slp-days{display:flex;gap:3px;flex-shrink:0}
 .slp-days span{flex:1 1 0;min-width:0;text-align:center;font-size:9px;line-height:13px;color:#94a3b8;white-space:nowrap;overflow:hidden}
 .slp-days span.today{color:#1e3a5f;font-weight:800}
-/* v299: 그래프 접기 — 카드는 내용 높이로 줄고(손잡이로 정한 높이는 그대로 기억), 두 열 밑변은 BTMSecDrag 가 다시 맞춤 */
-.slp-hdr{display:flex;align-items:center;justify-content:space-between;gap:4px;padding-right:5px}
+/* v299: 그래프 접기. v309: 그래프가 맨 아래로 내려가는 좁은 카드(<254px)에서만 뜻이 있어 그때만 단추를 보여 줌. v311: 헤더가 [제목][오늘 수면·주간 평균(.slp-hinf)][접기 단추] 셋 — flex-wrap 이라 한 줄에 안 들어가면 글이 다음 줄(오른쪽 맞춤)로 내려감 */
+.slp-hdr{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px}
 .slp-hdr>.stid-edit{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .slp-foldbtn{flex-shrink:0;height:18px;min-height:0;padding:0 5px;font-size:10px;font-weight:700;line-height:16px;font-family:inherit;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);border-radius:5px;cursor:pointer;white-space:nowrap}
 .slp-foldbtn:hover{background:rgba(255,255,255,.3)}
 #report-root.published-mode #slpFoldBtn{pointer-events:auto;opacity:1}
-#sleepCard.slp-fold{height:auto!important;min-height:0}
-#sleepCard.slp-fold .slp-body{flex:0 0 auto}
-#sleepCard.slp-fold .slp-chart,#sleepCard.slp-fold #sleepCardGrip{display:none}
-#sleepCard.slp-fold .slp-sum{display:none}
-@container (max-width:160px){ .slp-foldtx{display:none} }
 .slp-wd{display:none}   /* v308: 날짜 칸이 40px 로 줄어 요일 (월) 이 들어갈 자리가 없음 — 마크업은 그대로 두니, 칸을 다시 넓히면 이 줄만 지우면 요일이 돌아옴 */
-@container (max-width:239px){ .slp-row{min-height:0;row-gap:1px} .slp-inf{flex:1 0 100%} }   /* 칩 줄 오른쪽에 '오늘 수면 7시간 10분'(약 105px) 한 줄이 안 들어가는 폭부터는 각 줄 바로 아래 한 줄로 내려감 */
-@container (max-width:190px){ .slp-body{padding-left:6px;padding-right:6px} .slp-lb{flex-basis:22px;font-size:10px} }
-@container (max-width:150px){ .slp-inf{white-space:normal} }   /* 아주 좁으면 한 줄을 고집하지 않고 줄바꿈(글을 잘라 내지는 않음) */
-@container (max-width:160px){ .slp-bar>span{display:none} }
+@container slpcard (width >= 254px){ .slp-foldbtn{display:none} }
+@container slpcard (width <= 160px){ .slp-foldtx{display:none} }
+@container slpcard (width < 254px){   /* 좁음: 그래프 옆에 둘 폭이 없음(남는 폭 < 108px — 막대 칸이 요일 글자 9px 보다 좁아짐) → 그래프는 맨 아래(칩 덩어리 아래 전체 폭, 58px). 헤더는 두 줄: [제목 ····· 접기 단추] / [오늘 수면 · 주간 평균] */
+  .slp-foldbtn{order:2;margin-left:auto}
+  .slp-hinf{order:3;flex:1 0 100%}
+  .slp-body{row-gap:0;grid-template-rows:var(--cell-h,21px) auto auto auto;grid-template-areas:"lb1 d1 t1 ." "lb2 d2 t2 ." "nt nt nt nt" "ch ch ch ch"}   /* 줄 사이 간격은 직접(row-gap 은 비어 있는 안내 줄에도 붙으므로 0) */
+  #slpLbWake,#slpChipWd,#slpChipWt{margin-top:8px}
+  .slp-note{grid-area:nt;margin-top:3px}
+  .slp-chart{height:58px;margin:8px 0 0;border-top:1px dashed var(--border)}
+  #sleepCard.slp-fold .slp-chart{display:none}
+}
+@container slpcard (width <= 190px){ .slp-body{--slp-lbw:22px;padding-left:6px;padding-right:6px} .slp-lb{font-size:10px} }
+@container slpcard (width <= 150px){ .slp-inf{white-space:normal} }   /* 아주 좁으면 한 줄을 고집하지 않고 줄바꿈(글을 잘라 내지는 않음) */
+@container slpch (width < 128px){ .slp-bar>span{display:none} }   /* 그래프 폭 128px 미만: 막대 칸 간격이 19px 아래라 '5:45'(약 17px) 글자가 이웃과 붙음 */
+.slp-days i{font-style:normal}.slp-days u{display:none;text-decoration:none}   /* 영어 요일(Mon)은 3글자 — 그래프가 좁으면(<156px, 칸 19px 미만) 첫 글자(M)만 (v309) */
+@container slpch (width < 156px){ .slp-days i{display:none} .slp-days u{display:inline} }
 body.guest-mode #sleepCard input,#report-root.published-mode #sleepCard input{pointer-events:none!important}
 body.guest-mode .slp-fit,#report-root.published-mode .slp-fit{display:none!important}
 body.guest-mode .slp-chip:hover,#report-root.published-mode .slp-chip:hover{border-color:var(--border)}
@@ -4281,7 +4293,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.308 Updated</div>
+    <div class="auth-ver">ver.311 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -5815,7 +5827,8 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
 #plnModal .pln-wi .ac button:hover{background:#e2e8f0;opacity:1}
 #plnModal .pln-wi.ed{border-color:#0f766e;box-shadow:0 0 0 2px rgba(15,118,110,.18)}
 /* v225: 칸 안 칩 목록 = 스크롤 상자 — 일정(막대 줄+칩)이 4줄을 넘으면 오른쪽에 가는 스크롤바. 정확한 최대 높이는 fitCal 이 칸마다 정함(기본 4줄 = 4×20-2 = 78px) */
-#plnModal .pln-cl{display:flex;flex-direction:column;gap:2px;min-height:0;max-height:78px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+/* v310: 위 v225 의 '4줄·78px 상한'은 없앰 — 칩 목록은 칸의 남은 높이(날짜 줄·막대 줄 아래 ~ 칸 맨 아래)를 전부 채우는 스크롤 상자. 창을 키워 칸이 커지면 스크롤 상자·스크롤바도 칸 맨 아래까지 커지고, 일정이 그 안에 다 안 들어갈 때만 스크롤바가 생김 */
+#plnModal .pln-cl{display:flex;flex-direction:column;gap:2px;flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
 #plnModal .pln-cl::-webkit-scrollbar{width:7px}
 #plnModal .pln-cl::-webkit-scrollbar-track{background:#e8edf3;border-radius:4px}
 #plnModal .pln-cl::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:4px}
@@ -6949,27 +6962,19 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
                 </div>
                 <div id="kwCardGrip" class="text-bot-grip" onclick="event.stopPropagation()" title="드래그하여 크기 조절">⠿</div>
               </div>
-              <!-- 수면 기록 (v292) — 전날 취침·당일 기상 → 총 수면 시간 · 최근 7일 그래프. 값·그래프는 BTMSleep 이 채움(날짜·시각 칩 위의 투명 <input> 을 누르면 선택창) -->
-              <div id="sleepCard" class="routine-sub-card" style="height:204px;">
-                <div class="routine-sub-hdr slp-hdr"><span id="stid-sleep" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ Sleep Check</span><button type="button" id="slpFoldBtn" class="slp-foldbtn mobile-keep pdf-export-hide no-print" onclick="BTMSleep.fold()" title="그래프 접기" aria-label="그래프 접기" aria-expanded="true"><span class="slp-foldtx">그래프 </span>▴</button></div>
+              <!-- 수면 기록 (v292) — 전날 취침·당일 기상 → 오늘 수면 시간 · 최근 7일 그래프. 값·그래프는 BTMSleep 이 채움(날짜·시각 칩 위의 투명 <input> 을 누르면 선택창). v309: 칸을 .slp-body(그리드)에 곧바로 두고 CSS 칸 이름으로 배치 — 그래프(#slpChart)가 칩과 오른쪽 글 사이로 들어가고, 카드 높이는 내용에 맞음(고정 높이·손잡이 없음). v311: 오늘 수면(#slpTot)·주간 평균(#slpAvg)은 헤더 오른쪽(.slp-hinf)으로 옮김 — 시간은 7.5h 꼴 -->
+              <div id="sleepCard" class="routine-sub-card">
+                <div class="routine-sub-hdr slp-hdr"><span id="stid-sleep" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ Sleep Check</span><span class="slp-hinf"><span id="slpTot" class="slp-tot slp-inf"></span><span id="slpAvg" class="slp-avg slp-inf"></span></span><button type="button" id="slpFoldBtn" class="slp-foldbtn mobile-keep pdf-export-hide no-print" onclick="BTMSleep.fold()" title="그래프 접기" aria-label="그래프 접기" aria-expanded="true"><span class="slp-foldtx">그래프 </span>▴</button></div>
                 <div class="slp-body">
-                  <div class="slp-row">
-                    <span class="slp-lb" id="slpLbBed">취침</span>
-                    <span class="slp-chip slp-date"><span id="slpBdTxt"></span><input type="date" id="slpBd" class="pdf-export-hide" aria-label="취침 날짜" title="눌러서 취침 날짜 선택" onclick="BTMSleep.pick(event,this)" onkeydown="BTMSleep.key(event,this)" onchange="BTMSleep.changed(this)"></span>
-                    <span class="slp-chip slp-time"><span id="slpBtTxt"></span><input type="time" id="slpBt" class="pdf-export-hide" aria-label="취침 시각" title="눌러서 취침 시각 선택" onclick="BTMSleep.pick(event,this)" onkeydown="BTMSleep.key(event,this)" onchange="BTMSleep.changed(this)"></span>
-                    <span id="slpTot" class="slp-tot slp-inf"></span>
-                  </div>
-                  <div class="slp-row">
-                    <span class="slp-lb" id="slpLbWake">기상</span>
-                    <span class="slp-chip slp-date"><span id="slpWdTxt"></span><input type="date" id="slpWd" class="pdf-export-hide" aria-label="기상 날짜" title="눌러서 기상 날짜 선택" onclick="BTMSleep.pick(event,this)" onkeydown="BTMSleep.key(event,this)" onchange="BTMSleep.changed(this)"></span>
-                    <span class="slp-chip slp-time"><span id="slpWtTxt"></span><input type="time" id="slpWt" class="pdf-export-hide" aria-label="기상 시각" title="눌러서 기상 시각 선택" onclick="BTMSleep.pick(event,this)" onkeydown="BTMSleep.key(event,this)" onchange="BTMSleep.changed(this)"></span>
-                    <span id="slpAvg" class="slp-avg slp-inf"></span>
-                  </div>
+                  <span class="slp-lb" id="slpLbBed">취침</span>
+                  <span class="slp-chip slp-date" id="slpChipBd"><span id="slpBdTxt"></span><input type="date" id="slpBd" class="pdf-export-hide" aria-label="취침 날짜" title="눌러서 취침 날짜 선택" onclick="BTMSleep.pick(event,this)" onkeydown="BTMSleep.key(event,this)" onchange="BTMSleep.changed(this)"></span>
+                  <span class="slp-chip slp-time" id="slpChipBt"><span id="slpBtTxt"></span><input type="time" id="slpBt" class="pdf-export-hide" aria-label="취침 시각" title="눌러서 취침 시각 선택" onclick="BTMSleep.pick(event,this)" onkeydown="BTMSleep.key(event,this)" onchange="BTMSleep.changed(this)"></span>
+                  <span class="slp-lb" id="slpLbWake">기상</span>
+                  <span class="slp-chip slp-date" id="slpChipWd"><span id="slpWdTxt"></span><input type="date" id="slpWd" class="pdf-export-hide" aria-label="기상 날짜" title="눌러서 기상 날짜 선택" onclick="BTMSleep.pick(event,this)" onkeydown="BTMSleep.key(event,this)" onchange="BTMSleep.changed(this)"></span>
+                  <span class="slp-chip slp-time" id="slpChipWt"><span id="slpWtTxt"></span><input type="time" id="slpWt" class="pdf-export-hide" aria-label="기상 시각" title="눌러서 기상 시각 선택" onclick="BTMSleep.pick(event,this)" onkeydown="BTMSleep.key(event,this)" onchange="BTMSleep.changed(this)"></span>
                   <div id="slpNote" class="slp-note"></div>
-                  <div class="slp-sum" aria-hidden="true"></div>
                   <div id="slpChart" class="slp-chart"></div>
                 </div>
-                <div id="sleepCardGrip" class="text-bot-grip pdf-export-hide" onclick="event.stopPropagation()" title="드래그하여 크기 조절">⠿</div>
               </div>
               <!-- Snowball Effect -->
               <div id="sbCard" class="routine-sub-card" style="height:116px;"
@@ -9034,9 +9039,9 @@ function _sizeOutside(e){
 const _VALIGN_IDS=['qtBibleDisplay','qtMemo','myLifeContent','prayerContent','footprintContent','marketAnalysis','sectorAnalysis','marketAnalysisDetail','sectorAnalysisDetail','tradingStrategy','warrenKim','aiStockRadar','technicalAnalysis','dibContent','myLifeContent__vz','marketAnalysis__vz','sectorAnalysis__vz','marketAnalysisDetail__vz','sectorAnalysisDetail__vz','warrenKim__vz','aiStockRadar__vz','tradingStrategy__vz'];
 /* 새로 생긴 박스(v197) — 저장본에 세로 정렬 값이 아예 없는 옛 기록은 시황·테마 분석처럼 '가운데'로 보임(저장본에 값이 있으면 그 값 — 위쪽 정렬도 그대로) */
 const _VALIGN_CENTER_NEW=['marketAnalysisDetail','sectorAnalysisDetail'];
-const _BOX_HEIGHT_IDS=['qtBibleDisplay','qtMemo','myLifeContent','prayerContent','footprintContent','marketAnalysis','sectorAnalysis','marketAnalysisDetail','sectorAnalysisDetail','tradingStrategy','warrenKim','aiStockRadar','technicalAnalysis','sbCard','kwCard','dibCard','sleepCard','investorStatusNote','watchlistNote','bmSection','praySection'];
+const _BOX_HEIGHT_IDS=['qtBibleDisplay','qtMemo','myLifeContent','prayerContent','footprintContent','marketAnalysis','sectorAnalysis','marketAnalysisDetail','sectorAnalysisDetail','tradingStrategy','warrenKim','aiStockRadar','technicalAnalysis','sbCard','kwCard','dibCard','investorStatusNote','watchlistNote','bmSection','praySection'];   /* v309: 'sleepCard'(수면 기록)는 내용 높이라 뺌 — 옛 저장본에 들어 있는 그 높이는 무시 */
 /* Snowball / Key-Word / Daily Inbody 카드 너비(가로 자유 리사이즈) 저장 대상 */
-const _BOX_FLEX_IDS=['sbCard','kwCard','dibCard','sleepCard'];
+const _BOX_FLEX_IDS=['sbCard','kwCard','dibCard'];
 function _applyValignWrap(el, align){
   /* 기존 valign-wrap 제거 — DOM 이동으로 wrap 안팎 모든 내용 보존 */
   const exist=el.querySelector(':scope > .valign-wrap');
@@ -12524,7 +12529,7 @@ window.closeAutoCheck=function(){ const m=g('acModal'); if(m) m.style.display='n
      · 모양: 완료(.dn) = 취소선 없이 회색(#94a3b8) 글자 · 취소(.dn.cx) = 취소선 + 같은 회색 · 월간 달력 칩·막대(.pln-ch.dn) = 회색 글자 + 더 옅은 회색 배경 #e9edf2(색 지정한 일정의 인라인 색은 !important 로 덮음) — 취소한 칩도 같은 회색에 취소선.
    v225 요청: "월 달력에 일정이 많으면 하단에 '+2건 더보기' 로 나오는데 그렇게 하지 말고, 갯수가 4개를 초과하면 날짜 칸 우측에 스크롤바를 만들어 스크롤로 볼 수 있게 · 해당 창을 업데이트할 때마다 스크롤이 맨 위로 올라가 있게"
      · '+N건 더보기'(.pln-more·addMore)와 fitCal 이 넘치는 칩을 지우던 동작을 없앰. 하루짜리 칩은 전부 DOM 에 두고, 칸 안 칩 목록(.pln-cl)이 스크롤 상자(overflow-y:auto, 가는 7px 스크롤바 — ::-webkit-scrollbar, 파이어폭스는 scrollbar-width:thin):
-       한 번에 보이는 줄 수 = min(CAL_VIS=4, 칸 높이에 들어가는 줄 수) — 칸의 일정(막대 줄 + 칩)이 그 줄 수를 넘을 때만 스크롤바가 생김(4개까지는 없음). 칩 목록의 max-height = (한 번에 보이는 줄 수 − 막대 줄 수, 최소 1줄) × 20 − 2 px (fitCal 이 칸마다 정함, 기본 CSS 는 4줄 78px).
+       한 번에 보이는 줄 수 = min(CAL_VIS=4 [v310: 상한 삭제 — 지금은 칩 목록이 칸 남은 높이를 전부 채움], 칸 높이에 들어가는 줄 수) — 칸의 일정(막대 줄 + 칩)이 그 줄 수를 넘을 때만 스크롤바가 생김(4개까지는 없음). 칩 목록의 max-height = (한 번에 보이는 줄 수 − 막대 줄 수, 최소 1줄) × 20 − 2 px (fitCal 이 칸마다 정함, 기본 CSS 는 4줄 78px).
      · 여러 날 일정 막대(.pln-mb)는 v221 처럼 칸 맨 위에 고정(스크롤하지 않음) — 막대 줄 빈 칸 .pln-sp 를 스크롤 상자 밖(칸의 직계 자식, 날짜 줄 바로 아래)으로 옮겨 칩만 그 아래에서 스크롤. 칸이 낮아 막대 줄이 (들어가는 줄 수−1)을 넘으면 아래 줄 막대는 감추지 않고 걸친 칸마다 흐린 칩(↳)으로 바꿔 그 칸 스크롤 목록 맨 앞에 넣음. 칸 아래 안쪽 여백 3px 은 0 으로(들어가는 줄 수 계산이 칸 높이 소수점에 흔들려 4번째 줄이 모자라 보이지 않게).
      · 맨 위로: renderCal 이 칸을 새로 만들 때마다(월 이동·보기 전환·[오늘]·일정 추가/수정/삭제·구글에서 내용이 바뀐 동기화·창 크기 변경) 스크롤은 맨 위. 단 render()(자동 동기화가 15초·60초마다 부름)는 renderMain(true)=quiet 로 달력 내용·크기 서명(grid._sig)이 그대로면 다시 그리지 않음 — 보던 스크롤이 튀지 않게. 창을 열 때·[🔄]는 내용이 같아도 calTop() 으로 모든 칸 목록을 맨 위로.
      · 칸 안 목록의 스크롤바를 누르거나 끌어도 '새 일정' 창이 열리지 않게: calClick 이 스크롤바 자리 직접 클릭(onSb)과 스크롤바에서 시작한 누름 뒤의 click(sbDown, document mousedown/mouseup 캡처)을 걸러냄.
@@ -12643,7 +12648,7 @@ const CAL_NAME='BTM 일정';
 const CID_DEFAULT='';                       /* 배포 파일에 클라이언트 ID 를 미리 넣어 두려면 여기에(비밀값 아님) — 비워 두면 일정 창 [연결 설정]에서 붙여넣음 */
 const WIN_BACK=90, WIN_FWD=730;             /* 동기화 창: 오늘−90일 ~ +730일 */
 const REC_BACK=7, REC_FWD=60;               /* 반복 일정의 날짜별 항목은 이 범위만 앱에 가져옴(매일 반복이 수백 줄이 되지 않게) */
-const POLL_MS=60000, TPOLL_MS=15000, CHIP_H=20, CAL_VIS=4;   /* 창이 열려 있는 동안: 전체 동기화 60초마다 · Tasks 만 15초마다 */
+const POLL_MS=60000, TPOLL_MS=15000, CHIP_H=20;   /* 창이 열려 있는 동안: 전체 동기화 60초마다 · Tasks 만 15초마다 */
 const DEF_SP=0.42, DEF_SF=0.2;                          /* 왼쪽 위(일정 미정) 구역의 기본 높이 비율 */
 const PM_OK=['','maxTop','maxBot','maxFin','minTop','minBot','minFin'];
 const MIN_F=0.1;                              /* 왼쪽 패널 세 구역이 각각 차지하는 비율의 아래 한계(v222) */
@@ -13634,7 +13639,7 @@ function renderCal(quiet){
 }
 function calTop(){ const g=$('plnGrid'); if(g) g.querySelectorAll('.pln-cl').forEach(e=>{ e.scrollTop=0; }); }   /* 달력 칸 안 목록의 스크롤을 전부 맨 위로(v225) */
 function onSb(ev,el){ if(!el||el.offsetWidth<=el.clientWidth) return false; const r=el.getBoundingClientRect(); return ev.clientX>=r.left+el.clientWidth-0.5; }   /* 칸 안 목록의 세로 스크롤바 자리를 눌렀나 */
-function fitCal(){   /* 칸 높이에 맞게 '한 번에 보이는 줄 수'를 정해 칸 안 칩 목록(.pln-cl)의 최대 높이를 맞춤(v225) — 넘치는 칩은 지우지 않고 목록 안 스크롤로. 한 번에 보이는 줄 수 = min(CAL_VIS, 칸에 들어가는 줄 수), 막대가 차지하는 줄(.pln-sp)은 그중에서 빼되 칩 목록은 최소 1줄(v221: 막대 줄은 최대 줄 수-1). 막대 줄이 너무 많으면 아래 줄 막대는 걸친 칸마다 흐린 칩으로 바꿔 그 칸 목록 맨 앞에. 칸이 보이지 않을 때(높이 0)는 건너뜀 */
+function fitCal(){   /* 칸 높이에 맞게 '한 번에 보이는 줄 수'를 정해 칸 안 칩 목록(.pln-cl)의 최대 높이를 맞춤(v225) — 넘치는 칩은 지우지 않고 목록 안 스크롤로. 한 번에 보이는 줄 수 = min(상한 없음(v310), 칸에 들어가는 줄 수), 막대가 차지하는 줄(.pln-sp)은 그중에서 빼되 칩 목록은 최소 1줄(v221: 막대 줄은 최대 줄 수-1). 막대 줄이 너무 많으면 아래 줄 막대는 걸친 칸마다 흐린 칩으로 바꿔 그 칸 목록 맨 앞에. 칸이 보이지 않을 때(높이 0)는 건너뜀 */
   const grid=$('plnGrid'); if(!grid) return;
   const cells=[...grid.querySelectorAll('.pln-cell')], weeks=Math.ceil(cells.length/7), bw=[];
   for(let w=0;w<weeks;w++) bw.push([]);
@@ -13643,7 +13648,7 @@ function fitCal(){   /* 칸 높이에 맞게 '한 번에 보이는 줄 수'를 �
     const row=cells.slice(w*7,w*7+7), c0=row[0]; if(!c0) continue;
     const H=c0.getBoundingClientRect().height; if(!H) continue;
     const cs=getComputedStyle(c0), inner=H-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0)-(parseFloat(cs.borderTopWidth)||0)-(parseFloat(cs.borderBottomWidth)||0);
-    const fit=Math.max(2,Math.floor((inner-c0.querySelector('.pln-dn').offsetHeight)/CHIP_H+1e-6)), cap=Math.min(CAL_VIS,fit), maxLanes=fit-1;
+    const fit=Math.max(2,Math.floor((inner-c0.querySelector('.pln-dn').offsetHeight)/CHIP_H+1e-6)), maxLanes=fit-1;   /* v310: 한 번에 보이는 줄 수 상한(CAL_VIS=4)을 없앰 — 막대 줄 수 제한(fit-1)만 남음 */
     const vis=[0,0,0,0,0,0,0], hid=[[],[],[],[],[],[],[]];
     bw[w].forEach(b=>{
       const ln=+b.getAttribute('data-lane'), x0=+b.getAttribute('data-c0'), x1=+b.getAttribute('data-c1');
@@ -13662,7 +13667,7 @@ function fitCal(){   /* 칸 높이에 맞게 '한 번에 보이는 줄 수'를 �
         if(inc) after(':scope>.pln-ch.pnd,:scope>.pln-ch.dk:not(.dn)',inc);                 /* v262: 미완료 Daily Check 칩 바로 아래(v266: 📌 칩만 있으면 그 아래) */
         if(dn){ const f=cl.querySelector('.pln-ch.dn'); if(f) f.insertAdjacentHTML('beforebegin',dn); else cl.insertAdjacentHTML('beforeend',dn); }
       }
-      cl.style.maxHeight=(Math.max(1,cap-vis[c])*CHIP_H-2)+'px';
+      /* v310: 칩 목록 높이는 CSS(flex:1 1 0)가 칸의 남은 높이로 채움 — 인라인 max-height 없음 */
       cl.scrollTop=0;
     });
   }
@@ -18357,7 +18362,11 @@ function _initRoutineSync(){
    · 그래프: 모든 Archive 의 기록 + 화면의 값을 '기상 날짜'로 합침(이어받은 같은 밤은 한 번만 셈). 같은 날짜가 여럿이면 가장 나중에 고친 값.
    · 게스트·게시(잠금)·좁은 화면(<680px)에서는 보기만.
    · v308: 날짜·시각 칸은 가로 50%(40·32px, 요일은 숨김), 오른쪽 글은 한 줄 — 취침 줄 '오늘 수면 7시간 10분' · 기상 줄 '주간 평균 7시간 18분'
-     (이름 바꿈: 총 수면→오늘 수면, 최근 7일 평균→주간 평균. 영·중도 같이: Today's sleep/Weekly avg · 今日睡眠/周平均). */
+     (이름 바꿈: 총 수면→오늘 수면, 최근 7일 평균→주간 평균. 영·중도 같이: Today's sleep/Weekly avg · 今日睡眠/周平均).
+   · v309: 그래프를 취침·기상 칩과 오른쪽 글 사이로 줄여 넣음 — 카드는 내용 높이(손잡이·저장 높이 없음: _BOX_HEIGHT_IDS 에서 뺌), 날짜·시각 칸 가로 40px 로 같게.
+     배치 3가지는 카드 폭으로(넓음 356~ / 보통 254~355 / 좁음 ~253 — 좁음에서만 [그래프 ▴] 접기 단추). 자세한 건 CSS 주석 '수면 기록 카드' 참고.
+   · v311: '오늘 수면'·'주간 평균' 글(#slpTot·#slpAvg)을 헤더('■ Sleep Check' 줄) 오른쪽 한 줄로 옮김 — 값은 소수 한 자리 + h(7시간 30분 → 7.5h, hr()). 값이 없으면 --.-h(이유는 title).
+     몸통엔 칩 두 줄 + 그래프만 남고 배치는 둘(254px~ 그래프가 칩 오른쪽 / ~253px 그래프 맨 아래 + 헤더 두 줄 + 접기 단추). 그래프 막대의 설명(title)은 예전처럼 '7시간 30분'. */
 window.BTMSleep=(()=>{
   'use strict';
   const KEYS=['bd','bt','wd','wt'], INP={bd:'slpBd',bt:'slpBt',wd:'slpWd',wt:'slpWt'};
@@ -18448,7 +18457,8 @@ window.BTMSleep=(()=>{
   const md=d=>(+d.slice(5,7))+'/'+(+d.slice(8));
   const wday=d=>new Date(utc(d)).getUTCDay();
   const dayLabel=(T,d)=>T.day(md(d),T.wd[wday(d)]);
-  const dur=(T,m)=>T.dur(Math.floor(m/60),m%60);
+  const dur=(T,m)=>T.dur(Math.floor(m/60),m%60);   /* '7시간 30분' — 글에 올리면 뜨는 설명(title)·막대 설명에만 씀 */
+  const hr=m=>(Math.round(m/6)/10).toFixed(1)+'h', NOH='--.-h';   /* v311: 헤더 글의 시간 = 소수 한 자리 + h (7시간 30분 → 7.5h, 14시간 45분 → 14.8h; 6분 = 0.1h 단위로 반올림, 정확히 반이면 올림). 세 나라말 모두 같음. 값이 없을 땐 --.-h */
   const hm=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
   function render(force){
     if(!$('sleepCard')) return;
@@ -18463,22 +18473,25 @@ window.BTMSleep=(()=>{
       else box.textContent=v||'--:--';
       inp.parentElement.classList.toggle('ph',!v);
     });
-    const m=minutes(S);
-    $('slpTot').innerHTML=okMin(m)?('<span class="slp-k">'+T.total+'</span> <b>'+dur(T,m)+'</b>'):('<span class="slp-warn'+(m===null?' mut':'')+'">'+(m===null?T.pick:(m<=0?T.bad:T.long))+'</span>');
+    const m=minutes(S), kt='<span class="slp-k">'+T.total+'</span> ';   /* v311: 오늘 수면 — 헤더 오른쪽. 값이 없으면 '--.-h'(이유는 title), 계산이 안 되면(기상이 더 빠름·24시간 넘음) 그 안내 글 */
+    $('slpTot').innerHTML=okMin(m)?(kt+'<b>'+hr(m)+'</b>'):(m===null?(kt+'<b class="mut">'+NOH+'</b>'):('<span class="slp-warn">'+(m<=0?T.bad:T.long)+'</span>'));
+    $('slpTot').title=okMin(m)?dur(T,m):(m===null?T.pick:'');
     $('slpNote').innerHTML=(S.wd&&S.wd<r)?('<span>'+T.prev+'</span>'+(canEdit()?'<button type="button" class="slp-fit pdf-export-hide" onclick="BTMSleep.fit()" title="취침·기상 날짜를 이 보고서 날짜('+md(r)+')에 맞춰요 — 시각은 그대로">'+T.fit+'</button>':'')):'';
     drawChart(T,r);
   }
+  const wk=w=>w.length>1?'<i>'+w+'</i><u>'+w.charAt(0)+'</u>':w;   /* v309: 한 글자 요일(한·중)은 그대로, 'Mon' 은 <i>전체</i><u>첫 글자</u> — 어느 쪽을 보일지는 CSS(그래프 폭) */
   function drawChart(T,r){   /* 보고서 날짜(그보다 늦게 일어났으면 그 날짜)까지의 7일 */
     const end=(S.wd&&S.wd>r)?S.wd:r, map=history();
     const days=[]; for(let i=6;i>=0;i--) days.push(addDays(end,-i));
     const got=days.map(d=>map[d]).filter(Boolean);
     const avg=got.length?Math.round(got.reduce((a,x)=>a+x.min,0)/got.length):0;
     const top=Math.max(SCALE_MIN,...got.map(x=>x.min)), pct=v=>(v/top*100).toFixed(1)+'%';
-    $('slpAvg').innerHTML=got.length?('<span class="slp-k">'+T.avg+'</span> <b>'+dur(T,avg)+'</b>'):('<span class="slp-none">'+T.none+'</span>');
+    $('slpAvg').innerHTML='<span class="slp-k">'+T.avg+'</span> <b'+(got.length?'':' class="mut"')+'>'+(got.length?hr(avg):NOH)+'</b>';   /* v311: 주간 평균 — 기록이 없으면 --.-h(이유는 title) */
+    $('slpAvg').title=got.length?dur(T,avg):T.none;
     $('slpChart').innerHTML='<div class="slp-plot">'+(got.length?'<i class="slp-avgline" style="bottom:'+pct(avg)+'"></i>':'')
       +days.map(d=>{ const x=map[d], tip=dayLabel(T,d)+(x?' · '+dur(T,x.min)+' ('+x.bt+' → '+x.wt+')':'');
         return '<div class="slp-col'+(x?'':' none')+(d===S.wd?' cur':'')+'" title="'+tip+'">'+(x?'<div class="slp-bar" style="height:'+pct(x.min)+'"><span>'+hm(x.min)+'</span></div>':'')+'</div>'; }).join('')
-      +'</div><div class="slp-days">'+days.map(d=>'<span'+(d===r?' class="today"':'')+'>'+T.wd[wday(d)]+'</span>').join('')+'</div>';
+      +'</div><div class="slp-days">'+days.map(d=>'<span'+(d===r?' class="today"':'')+'>'+wk(T.wd[wday(d)])+'</span>').join('')+'</div>';
   }
 
   /* ── 입력 ── */
@@ -35986,7 +35999,6 @@ window.addEventListener('DOMContentLoaded',async ()=>{
   _ini('_initBoxFreeResize(dib)',()=>_initBoxFreeResize('dibCardGrip','dibCard'));
   _ini('_initBoxFreeResize(kw)',()=>_initBoxFreeResize('kwCardGrip','kwCard',false));
   _ini('_initBoxFreeResize(sb)',()=>_initBoxFreeResize('sbCardGrip','sbCard',false));
-  _ini('_initBoxFreeResize(sleep)',()=>_initBoxFreeResize('sleepCardGrip','sleepCard',false));
   _ini('BTMSleep.init',()=>{ if(window.BTMSleep) BTMSleep.init(); });   /* 수면 기록(v292) */
   /* 묵상·삶·Footprints 하단 드래그 핸들 (밑변만 이동, 아래 항목 위치 연동) */
   _ini('_initTextBotResize(qtMemo)',()=>_initTextBotResize('qtMemoGrip',    'qtMemo'));
