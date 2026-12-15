@@ -26,7 +26,8 @@
   --shadow:0 2px 6px rgba(0,0,0,0.08);
   --radius:8px;
   --input-bg:#f3f4f6;
-  --cell-h:21px;   /* v306: 한 줄짜리 칸(수면 기록 칩·Snowball 표 칸) 높이 */
+  --cell-h:21px;   /* v306: 한 줄짜리 칸(수면 기록 칩) 높이 — v308 부터 Snowball 표는 아래 --sb-row-h 로 따로 */
+  --sb-row-h:10.5px;   /* v308: Snowball 표 한 행의 높이 = v306 의 21px 의 절반 (행 높이는 '최소'라, 글이 줄바꿈되거나 카드가 넓어져 글자가 커지면 그만큼만 늘어남) */
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
@@ -1397,11 +1398,12 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 .snowball-tbl{
   width:100%;border-collapse:collapse;table-layout:fixed;
 }
-.snowball-tbl tr{height:var(--cell-h,21px);}   /* v306: 30px → 수면 기록 칩(취침 날짜)과 같은 21px */
+.snowball-tbl tr{height:var(--sb-row-h,10.5px);}   /* v308: 21px(v306) → 절반 10.5px */
 .snowball-tbl td{
   border:1px solid var(--border);
-  padding:0 3px;text-align:center;vertical-align:middle;   /* v306: 위아래 여백 0 — 카드 보통 폭에선 2줄로 꺾인 목표도 21px 안에 들어감 */
-  height:var(--cell-h,21px);overflow:hidden;
+  padding:0 3px;text-align:center;vertical-align:middle;   /* v306: 위아래 여백 0 */
+  height:var(--sb-row-h,10.5px);overflow:hidden;
+  line-height:1.2;   /* v308: body 의 1.55 를 물려받으면 6px 글자도 한 줄이 9.8px 라 10.5px 행에 안 들어감 */
 }
 /* Snowball 목표 셀 — contenteditable (입력+서식+줄바꿈) */
 .sb-cell-editor{
@@ -1411,7 +1413,7 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
   font-family:inherit;
   color:var(--text);font-weight:600;
   box-sizing:border-box;
-  min-height:1.4em;cursor:text;
+  min-height:1.2em;line-height:1.2;cursor:text;   /* v308: 1.4em → 1.2em (행 높이 절반) */
   word-break:break-word;white-space:pre-wrap;
 }
 .sb-cell-editor:empty::before{
@@ -1443,7 +1445,7 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 #sbTableWrap:focus{ outline:none; }
 .sb-sel{
   display:block;width:100%;border:none;outline:none;
-  min-height:0;height:calc(var(--cell-h,21px) - 3px);   /* v306: 칸 21px 안에 알약 18px(위아래 1px 씩 남김) */
+  min-height:0;height:max(calc(var(--sb-row-h,10.5px) - 2px),1.25em);   /* v308: 칸 10.5px 안에 알약 8.5px(위아래 .5px 씩). 카드가 넓어져 글자가 커지면(1.25em) 알약도 글자만큼 커져 글자가 잘리지 않음 */
   padding:0 2px;line-height:1.2;
   font-size:clamp(6px, 2.3cqw, 11.5px); /* 카드 너비에 비례, 최대 11.5px */
   font-weight:700;
@@ -1454,22 +1456,21 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 .sb-sel.ok{background:#dcfce7;color:#166534;}
 .sb-sel.not-ok{background:#fee2e2;color:#991b1b;}
 /* ── 수면 기록 카드 (v292, BTMSleep) — Snowball Effect 위. 날짜·시각 칩 위에 투명한 <input> 을 겹쳐 눌러서 고름 ── */
-#sleepCard{ container-type:inline-size; min-height:150px; --slp-inf:74px; }
+#sleepCard{ container-type:inline-size; min-height:150px; }
 .slp-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:3px;padding:6px 10px 6px 8px;overflow:hidden}
-.slp-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;flex-shrink:0;min-height:26px}   /* v305: 줄 오른쪽에 총 수면·평균이 들어와 2줄 글(25px)이 들어갈 높이를 늘 확보 → 글이 1줄↔2줄 바뀌어도 아래 그래프가 안 흔들림 */
+.slp-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;flex-shrink:0;min-height:26px}   /* v305: 26px = 줄 오른쪽 글이 2줄(25px)일 때를 위한 높이. v308: 글이 한 줄이 됐지만 그래프 높이·카드 모양이 안 바뀌게 그대로 둠 */
 .slp-lb{flex:0 0 28px;font-size:11px;font-weight:700;color:#475569;white-space:nowrap}
-.slp-chip{position:relative;display:flex;align-items:center;justify-content:center;height:var(--cell-h,21px);min-width:0;padding:0 3px;border:1px solid var(--border);border-radius:5px;background:var(--input-bg);color:var(--text);font-size:clamp(10px,4.4cqw,11.5px);font-weight:600;white-space:nowrap;overflow:hidden;overflow:clip}
-.slp-date{flex:1.25 1 0}
-.slp-time{flex:1 1 0}
+.slp-chip{position:relative;display:flex;align-items:center;justify-content:center;height:var(--cell-h,21px);min-width:0;padding:0 1px;border:1px solid var(--border);border-radius:5px;background:var(--input-bg);color:var(--text);font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;overflow:clip}   /* v308: 가로를 절반으로 줄여 칸이 40·32px — 글자 10px·좌우 여백 1px (전엔 11.5px·3px) */
+.slp-date{flex:0 0 40px}   /* v308: 전엔 남는 폭을 나눠 약 80px(날짜)·64px(시각) → 가로 50% */
+.slp-time{flex:0 0 32px}
 .slp-chip.ph{color:#94a3b8;font-weight:500}
 .slp-chip:hover{border-color:var(--accent2)}
 .slp-chip:focus-within{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.25)}
 .slp-chip>input[type]{position:absolute;left:0;top:0;width:100%;height:100%;min-height:0;box-sizing:border-box;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
 .slp-sum{flex-shrink:0;height:0;border-bottom:1px dashed var(--border)}   /* v305: 총 수면·평균이 취침·기상 줄 오른쪽으로 옮겨가서 구분선만 남음 */
-/* v305: 취침 줄 오른쪽 = 총 수면(#slpTot), 기상 줄 오른쪽 = 최근 7일 평균(#slpAvg) — 작은 이름 + 굵은 값의 두 줄, 폭은 --slp-inf 로 두 줄이 같아 칩 오른쪽 끝이 맞음 */
-.slp-inf{flex:0 0 var(--slp-inf);min-width:0;text-align:right;font-size:10px;line-height:12px;color:#475569;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
-.slp-inf .slp-k{display:block}
-.slp-inf b{display:block;white-space:nowrap;font-size:12px;line-height:13px;font-weight:800}
+/* v305: 취침 줄 오른쪽 = 오늘 수면(#slpTot), 기상 줄 오른쪽 = 주간 평균(#slpAvg). v308: 이름(작게)+값(굵게)을 한 줄로 — 칩 줄의 남는 폭을 쓰고 오른쪽 끝에 붙임 */
+.slp-inf{flex:1 1 auto;min-width:0;text-align:right;white-space:nowrap;font-size:10px;line-height:13px;color:#475569}
+.slp-inf b{font-size:12px;font-weight:800}
 .slp-tot b{color:#1e3a5f}
 .slp-warn{color:#b45309;font-weight:700}
 .slp-warn.mut{color:#94a3b8;font-weight:500}
@@ -1501,9 +1502,10 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 #sleepCard.slp-fold .slp-chart,#sleepCard.slp-fold #sleepCardGrip{display:none}
 #sleepCard.slp-fold .slp-sum{display:none}
 @container (max-width:160px){ .slp-foldtx{display:none} }
-@container (max-width:249px){ .slp-wd{display:none} }   /* v305: 오른쪽 글자 칸이 생겨 날짜 칸이 좁아지므로 요일부터 접음 */
-@container (max-width:224px){ .slp-row{min-height:0;row-gap:1px} .slp-inf{flex:1 0 100%;white-space:normal} .slp-inf .slp-k,.slp-inf b{display:inline} .slp-wd{display:inline} }   /* 더 좁으면 총 수면·평균은 각 줄 바로 아래 한 줄로 내려가고(요일 복귀) */
-@container (max-width:190px){ .slp-body{padding-left:6px;padding-right:6px} .slp-lb{flex-basis:22px;font-size:10px} .slp-wd{display:none} }
+.slp-wd{display:none}   /* v308: 날짜 칸이 40px 로 줄어 요일 (월) 이 들어갈 자리가 없음 — 마크업은 그대로 두니, 칸을 다시 넓히면 이 줄만 지우면 요일이 돌아옴 */
+@container (max-width:239px){ .slp-row{min-height:0;row-gap:1px} .slp-inf{flex:1 0 100%} }   /* 칩 줄 오른쪽에 '오늘 수면 7시간 10분'(약 105px) 한 줄이 안 들어가는 폭부터는 각 줄 바로 아래 한 줄로 내려감 */
+@container (max-width:190px){ .slp-body{padding-left:6px;padding-right:6px} .slp-lb{flex-basis:22px;font-size:10px} }
+@container (max-width:150px){ .slp-inf{white-space:normal} }   /* 아주 좁으면 한 줄을 고집하지 않고 줄바꿈(글을 잘라 내지는 않음) */
 @container (max-width:160px){ .slp-bar>span{display:none} }
 body.guest-mode #sleepCard input,#report-root.published-mode #sleepCard input{pointer-events:none!important}
 body.guest-mode .slp-fit,#report-root.published-mode .slp-fit{display:none!important}
@@ -4279,7 +4281,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.307 Updated</div>
+    <div class="auth-ver">ver.308 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -18353,16 +18355,18 @@ function _initRoutineSync(){
      h = 지난 밤 기록 {기상 날짜:[bd,bt,wt,t]} — Create New 때 직전 값을 접어 넣으므로 Archive 에 저장하지 않은 날도 그래프에 남음.
    · Create New: 직전에 입력한 날짜·시각을 그대로 이어받음(carry). 화면이 가장 최근 리포트면 화면 값, 아니면 최신 Archive 값(Daily Inbody 와 같은 원칙).
    · 그래프: 모든 Archive 의 기록 + 화면의 값을 '기상 날짜'로 합침(이어받은 같은 밤은 한 번만 셈). 같은 날짜가 여럿이면 가장 나중에 고친 값.
-   · 게스트·게시(잠금)·좁은 화면(<680px)에서는 보기만. */
+   · 게스트·게시(잠금)·좁은 화면(<680px)에서는 보기만.
+   · v308: 날짜·시각 칸은 가로 50%(40·32px, 요일은 숨김), 오른쪽 글은 한 줄 — 취침 줄 '오늘 수면 7시간 10분' · 기상 줄 '주간 평균 7시간 18분'
+     (이름 바꿈: 총 수면→오늘 수면, 최근 7일 평균→주간 평균. 영·중도 같이: Today's sleep/Weekly avg · 今日睡眠/周平均). */
 window.BTMSleep=(()=>{
   'use strict';
   const KEYS=['bd','bt','wd','wt'], INP={bd:'slpBd',bt:'slpBt',wd:'slpWd',wt:'slpWt'};
   const HIST_MAX=62, DAY=86400000, SCALE_MIN=600;   /* h 에 두는 밤의 수 · 막대 눈금의 가장 낮은 꼭대기 = 10시간 */
   const $=id=>document.getElementById(id);
   const TXT={
-    ko:{bed:'취침',wake:'기상',total:'총 수면',dur:(h,m)=>h+'시간 '+m+'분',avgPre:'최근 ',avgMid:'7일 ',avg:'평균',none:'최근 7일 기록이 없어요',pick:'시각을 골라 주세요',bad:'기상이 취침보다 빨라요',long:'24시간이 넘어요',prev:'직전 기록',fit:'날짜 맞추기',wd:['일','월','화','수','목','금','토'],day:(md,w)=>md+' ('+w+')',graph:'그래프',foldG:'그래프 접기',openG:'그래프 펴기'},
-    en:{bed:'Bed',wake:'Wake',total:'Sleep',dur:(h,m)=>h+'h '+m+'m',avgPre:'',avgMid:'7-day ',avg:'avg',none:'No records in 7 days',pick:'Pick the times',bad:'Wake is before bed',long:'Over 24 hours',prev:'Previous',fit:'Use report date',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],day:(md,w)=>md+' '+w,graph:'Graph',foldG:'Hide graph',openG:'Show graph'},
-    zh:{bed:'就寝',wake:'起床',total:'总睡眠',dur:(h,m)=>h+'小时'+m+'分',avgPre:'近',avgMid:'7天',avg:'平均',none:'近7天没有记录',pick:'请选择时间',bad:'起床早于就寝',long:'超过24小时',prev:'上次记录',fit:'改为本日',wd:['日','一','二','三','四','五','六'],day:(md,w)=>md+' 周'+w,graph:'图表',foldG:'收起图表',openG:'展开图表'}
+    ko:{bed:'취침',wake:'기상',total:'오늘 수면',dur:(h,m)=>h+'시간 '+m+'분',avg:'주간 평균',none:'최근 7일 기록이 없어요',pick:'시각을 골라 주세요',bad:'기상이 취침보다 빨라요',long:'24시간이 넘어요',prev:'직전 기록',fit:'날짜 맞추기',wd:['일','월','화','수','목','금','토'],day:(md,w)=>md+' ('+w+')',graph:'그래프',foldG:'그래프 접기',openG:'그래프 펴기'},
+    en:{bed:'Bed',wake:'Wake',total:"Today's sleep",dur:(h,m)=>h+'h '+m+'m',avg:'Weekly avg',none:'No records in 7 days',pick:'Pick the times',bad:'Wake is before bed',long:'Over 24 hours',prev:'Previous',fit:'Use report date',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],day:(md,w)=>md+' '+w,graph:'Graph',foldG:'Hide graph',openG:'Show graph'},
+    zh:{bed:'就寝',wake:'起床',total:'今日睡眠',dur:(h,m)=>h+'小时'+m+'分',avg:'周平均',none:'近7天没有记录',pick:'请选择时间',bad:'起床早于就寝',long:'超过24小时',prev:'上次记录',fit:'改为本日',wd:['日','一','二','三','四','五','六'],day:(md,w)=>md+' 周'+w,graph:'图表',foldG:'收起图表',openG:'展开图表'}
   };
   const lang=()=>TXT[typeof _btmLang!=='undefined'?_btmLang:'ko']||TXT.ko;
 
@@ -18455,7 +18459,7 @@ window.BTMSleep=(()=>{
       const inp=$(INP[k]), v=S[k]||'';
       if(force||document.activeElement!==inp) inp.value=v;   /* 입력 중인 칸의 값은 건드리지 않음 */
       const box=$(INP[k]+'Txt');
-      if(k[1]==='d'){ const d=v||defDay(k); box.innerHTML=md(d)+'<span class="slp-wd">'+T.day('',T.wd[wday(d)])+'</span>'; }   /* 좁으면 요일(.slp-wd)은 접음 */
+      if(k[1]==='d'){ const d=v||defDay(k); box.innerHTML=md(d)+'<span class="slp-wd">'+T.day('',T.wd[wday(d)])+'</span>'; }   /* 요일(.slp-wd)은 날짜 칸이 40px 로 좁아져 CSS 로 숨김(v308) */
       else box.textContent=v||'--:--';
       inp.parentElement.classList.toggle('ph',!v);
     });
@@ -18470,7 +18474,7 @@ window.BTMSleep=(()=>{
     const got=days.map(d=>map[d]).filter(Boolean);
     const avg=got.length?Math.round(got.reduce((a,x)=>a+x.min,0)/got.length):0;
     const top=Math.max(SCALE_MIN,...got.map(x=>x.min)), pct=v=>(v/top*100).toFixed(1)+'%';
-    $('slpAvg').innerHTML=got.length?('<span class="slp-k">'+T.avgPre+T.avgMid+T.avg+'</span> <b>'+dur(T,avg)+'</b>'):('<span class="slp-none">'+T.none+'</span>');
+    $('slpAvg').innerHTML=got.length?('<span class="slp-k">'+T.avg+'</span> <b>'+dur(T,avg)+'</b>'):('<span class="slp-none">'+T.none+'</span>');
     $('slpChart').innerHTML='<div class="slp-plot">'+(got.length?'<i class="slp-avgline" style="bottom:'+pct(avg)+'"></i>':'')
       +days.map(d=>{ const x=map[d], tip=dayLabel(T,d)+(x?' · '+dur(T,x.min)+' ('+x.bt+' → '+x.wt+')':'');
         return '<div class="slp-col'+(x?'':' none')+(d===S.wd?' cur':'')+'" title="'+tip+'">'+(x?'<div class="slp-bar" style="height:'+pct(x.min)+'"><span>'+hm(x.min)+'</span></div>':'')+'</div>'; }).join('')
@@ -18551,7 +18555,7 @@ function _sbTblResizeStart(e){
   const startH = tbl.getBoundingClientRect().height;
   function onMove(ev){
     const y = ev.touches ? ev.touches[0].clientY : ev.clientY;
-    const newH = Math.max(36, startH + (y - startY));
+    const newH = Math.max(20, startH + (y - startY));   /* v308: 36 → 20 — 표 기본 높이가 약 22px 로 줄어, 36 이면 끌기 시작하자마자 36px 로 튀어 오름 */
     tbl.style.height = newH+'px';
   }
   function onUp(){
