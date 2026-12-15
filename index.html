@@ -27,7 +27,8 @@
   --radius:8px;
   --input-bg:#f3f4f6;
   --cell-h:21px;   /* v306: 한 줄짜리 칸(수면 기록 칩) 높이 — v308 부터 Snowball 표는 아래 --sb-row-h 로 따로 */
-  --sb-row-h:10.5px;   /* v308: Snowball 표 한 행의 높이 = v306 의 21px 의 절반 (행 높이는 '최소'라, 글이 줄바꿈되거나 카드가 넓어져 글자가 커지면 그만큼만 늘어남) */
+  --sb-row-h:18.25px;   /* v312: Snowball 표 한 행의 최소 높이 — 두 행 18.25px × 2 + 테두리 1px = 표 37.5px = 화면에 저장돼 있던 표 높이(75px)의 50%. 글이 줄바꿈되거나 카드가 넓어져 글자가 커지면 그만큼만 늘어남.
+                          (v308 에서 10.5px 로 줄였지만 저장된 표 높이(인라인 style)가 덮어써서 표는 그대로였음 → applyData 에서 옛 저장 높이를 한 번 절반으로) */
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
@@ -1398,18 +1399,18 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 .snowball-tbl{
   width:100%;border-collapse:collapse;table-layout:fixed;
 }
-.snowball-tbl tr{height:var(--sb-row-h,10.5px);}   /* v308: 21px(v306) → 절반 10.5px */
+.snowball-tbl tr{height:var(--sb-row-h,18.25px);}   /* v312: 행 최소 18.25px × 2 + 테두리 1px = 37.5px (v308 의 10.5px 는 저장된 표 높이에 가려 안 보였음) */
 .snowball-tbl td{
   border:1px solid var(--border);
-  padding:0 3px;text-align:center;vertical-align:middle;   /* v306: 위아래 여백 0 */
-  height:var(--sb-row-h,10.5px);overflow:hidden;
-  line-height:1.2;   /* v308: body 의 1.55 를 물려받으면 6px 글자도 한 줄이 9.8px 라 10.5px 행에 안 들어감 */
+  padding:1px 3px;text-align:center;vertical-align:middle;   /* v312: 위아래 여백 1px — OK/NOT OK 알약이 칸을 거의 채우되 선에 붙지는 않게 */
+  height:var(--sb-row-h,18.25px);overflow:hidden;
+  line-height:1.2;   /* v308: body 의 1.55 를 물려받지 않게 */
 }
 /* Snowball 목표 셀 — contenteditable (입력+서식+줄바꿈) */
 .sb-cell-editor{
   width:100%;border:none;outline:none;background:transparent;
   text-align:center;
-  font-size:clamp(6px,2.3cqw,11.5px);
+  font-size:var(--sb-fs,clamp(6px,2.3cqw,11.5px));   /* v313: --sb-fs(.snowball-tbl 인라인 style) = 서식박스 크기 칸으로 정한 표 글자 크기. 없으면 예전처럼 카드 너비에 비례(자동) */
   font-family:inherit;
   color:var(--text);font-weight:600;
   box-sizing:border-box;
@@ -1444,10 +1445,12 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 /* sbTableWrap focus outline 제거 */
 #sbTableWrap:focus{ outline:none; }
 .sb-sel{
+  /* v312: OK/NOT OK 알약을 수정 전(v305) 모양으로 되돌림 — padding 2px·줄 높이 normal·글자 크기/굵기/둥글기/색 그대로. v306·v308 에서 줄였던 높이(height)·padding 0 2px·line-height 1.2 는 뺌.
+     달라진 건 둘뿐: ① display:block(글줄 아래 틈 없이 칸 가운데) ② min-height:0 — 전역 select{min-height:30px} 때문에 알약이 30px 이면 표를 절반 높이로 줄일 수 없음 → 알약 높이는 글자+위아래 2px(약 16px) */
   display:block;width:100%;border:none;outline:none;
-  min-height:0;height:max(calc(var(--sb-row-h,10.5px) - 2px),1.25em);   /* v308: 칸 10.5px 안에 알약 8.5px(위아래 .5px 씩). 카드가 넓어져 글자가 커지면(1.25em) 알약도 글자만큼 커져 글자가 잘리지 않음 */
-  padding:0 2px;line-height:1.2;
-  font-size:clamp(6px, 2.3cqw, 11.5px); /* 카드 너비에 비례, 최대 11.5px */
+  min-height:0;
+  padding:2px;
+  font-size:var(--sb-fs,clamp(6px, 2.3cqw, 11.5px)); /* 카드 너비에 비례, 최대 11.5px — v313: 서식박스로 표 글자 크기(--sb-fs)를 정했으면 그 크기(목표 글자와 같이) */
   font-weight:700;
   cursor:pointer;border-radius:4px;text-align:center;
   -webkit-appearance:none;appearance:none;
@@ -4293,7 +4296,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.311 Updated</div>
+    <div class="auth-ver">ver.313 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -8573,6 +8576,16 @@ function _positionFormatToolbar(){
   tb.style.right='auto';
   tb.style.width=rect.width+'px';
   tb.style.display='flex';
+  /* v313: Snowball 카드 안(목표 칸·표·위/아래 메모) — 칸 폭(약 90px)·카드 폭(약 280~400px)으로 쪼그라들면 오른쪽 단추(행간·삭제 등)가 배경 없이 삐져나오거나 화면 밖으로 잘렸음.
+     툴바 본래 폭(약 514px) 이상으로 펴서 카드 왼쪽에 맞추고, 화면 오른쪽 끝을 넘으면 왼쪽으로 당김. 다른 박스의 배치는 그대로 */
+  const _sbCard=el.closest?el.closest('#sbCard'):null;
+  if(_sbCard){
+    tb.style.width='max-content';
+    const _nat=tb.offsetWidth, _cr=_sbCard.getBoundingClientRect(), _vw=document.documentElement.clientWidth||innerWidth;
+    const _w=Math.max(_cr.width,_nat);
+    tb.style.width=_w+'px';
+    tb.style.left=Math.max(4,Math.min(_cr.left,_vw-_w-4))+'px';
+  }
 
   const tbH=tb.offsetHeight||34; /* display:flex 후 실측 높이 */
   /* 위쪽 한계 = 최상단 고정 메인 메뉴바(.main-btn-bar, z-index 8900 > 툴바 8850)의 아래 끝 — 스크롤로 텍스트박스가 화면 위쪽으로 올라가 "텍스트박스 위"
@@ -8594,6 +8607,7 @@ function ftFocus(el){
   ftUpdateState();
   _syncValignBtns();
   _ftSyncLineH();   /* 툴바 행간 표시를 이 박스의 실제 행간으로 */
+  _sbSyncSizeBox();   /* v313: Snowball 표(표 선택·목표 칸)면 크기 칸에 표 글자 크기를 보여 주고 안내 말풍선을 바꿈 */
   /* 서식 툴바 표시 및 위치 조정 */
   _positionFormatToolbar();
   /* 스크롤 시 툴바 위치 재계산 */
@@ -8921,6 +8935,8 @@ function fmtCmd(cmd,val=null){
     else if(cmd==='removeFormat'&&typeof _tsTextFmtReset==='function') _tsTextFmtReset();
     return;
   }
+  /* v313: Snowball 표를 골랐거나 목표 칸에 커서만 있을 때(=크기 칸이 표 전체에 적용되는 상황) [삭제]는 표 글자 크기를 자동(카드 너비 비례)으로 되돌림. 글자를 선택했으면 아래 execCommand 그대로 */
+  if(cmd==='removeFormat'&&_sbTableSizeTarget()){ _sbSetFont('',{flatten:true}); return; }
   if(!_ensureEditorFocus()) return;
   _trimTrailingBlock();
   document.execCommand(cmd,false,val);
@@ -8986,6 +9002,8 @@ function applyFontSizePx(px){
     if(typeof _tsTextFmtApply==='function') _tsTextFmtApply({fontSize:px});
     return;
   }
+  /* v313: Snowball 표 — 표를 골랐거나 목표 칸에 커서만 있으면(글자를 선택하지 않았으면) 표 안 글자 전체(목표 4칸 + OK/NOT OK)의 크기로 저장. 글자를 선택했으면 아래처럼 그 부분만 */
+  if(_sbTableSizeTarget()){ _sbSetFont(px,{flatten:true,fit:true}); return; }
   _ensureEditorFocus();
   document.execCommand('fontSize',false,'7');
   const _newSpans=[];
@@ -9015,6 +9033,7 @@ function applyFontSizePx(px){
     }catch(e){}
   }
   ftUpdateState();
+  if(input) input.value=px;   /* v313: 크기 칸에서 Enter 로 적용하면 편집창으로 포커스가 돌아가며 ftFocus(→ _sbSyncSizeBox)가 이 칸을 표 글자 크기로 되돌려 놓을 수 있어, 방금 입력한 값을 다시 보여 줌(다른 편집창에서는 같은 값을 다시 쓰는 것뿐) */
 }
 function toggleSizeDropdown(btn){
   const dd=g('ftSizeDropdown');
@@ -18538,6 +18557,82 @@ function _sbTblClick(){
   const wrap=g('sbTableWrap');
   if(wrap){ wrap.focus(); ftFocus(wrap); }
 }
+/* ─── v313: Snowball 표 안 글자 크기 — 서식박스(#formatToolbar)의 크기 칸으로 조절 ───
+   '표 안 글자' = 목표 이름 4칸(.sb-cell-editor) + OK/NOT OK 알약 4개(.sb-sel). 둘 다 CSS 가 font-size:var(--sb-fs, clamp(…cqw…)) 라서
+   .snowball-tbl 의 인라인 style 에 --sb-fs 를 두면 표 전체가 그 크기, 없으면 예전처럼 카드 너비에 비례(자동).
+   · 표를 골랐을 때(파란 테두리) / 목표 칸에 커서만 있고 글자를 선택하지 않았을 때 → 크기 칸 값 = 표 전체 글자 크기 (저장: snowball.tblFont, Create New 가 이어받음)
+   · 목표 칸의 글자를 선택했을 때 → 예전처럼 그 부분만(execCommand + <span style="font-size">)
+   · 표 전체 크기를 줄 땐 칸 안 글자 일부에 따로 준 크기(span)는 걷어 냄 — 안 그러면 그 부분만 안 바뀜. [삭제] = 표 글자 크기를 자동으로 되돌림
+   · 글자를 키워 표가 카드(sbCard)보다 커지면 카드 높이를 그만큼 늘림(줄이지는 않음 — 줄이려면 카드 오른쪽 아래 ⠿ 핸들) */
+const _SB_FS_MIN=6, _SB_FS_MAX=200;
+const _SB_TIP='표 안 글자 크기(px) — Enter로 적용 · 목표 칸의 글자를 선택하면 그 부분만, 선택하지 않으면 표 전체(OK/NOT OK 포함)';
+function _sbTbl(){ return document.querySelector('#sbCard .snowball-tbl'); }
+function _sbGetFont(){   /* 정해 둔 표 글자 크기(px) — 자동이면 '' */
+  const t=_sbTbl(); if(!t) return '';
+  const v=parseFloat(t.style.getPropertyValue('--sb-fs'));
+  return v>0?v:'';
+}
+function _sbEffFont(){   /* 지금 화면에서 목표 칸 글자가 실제로 쓰는 크기(px) */
+  const e=g('sb-t0'); return e?(parseFloat(getComputedStyle(e).fontSize)||0):0;
+}
+function _sbInTableEditor(){   /* 서식박스가 붙어 있는 곳이 Snowball 표(표 전체 선택 또는 목표 칸)인가 */
+  const ed=_ftEditor;
+  return !!(ed&&ed.classList&&(ed.id==='sbTableWrap'||ed.classList.contains('sb-cell-editor')));
+}
+function _sbTableSizeTarget(){   /* 크기 칸이 '표 전체 글자'에 적용되는 상황인가(표를 골랐거나, 목표 칸에 글자 선택 없이 커서만 있음) */
+  if(!_sbInTableEditor()) return false;
+  const ed=_ftEditor;
+  if(ed.id==='sbTableWrap') return true;
+  const sel=window.getSelection();
+  const live=(ed===document.activeElement||ed.contains(document.activeElement))&&sel&&sel.rangeCount>0;   /* 칸에 포커스가 있으면 지금 선택, 서식박스(크기 칸)로 포커스가 넘어갔으면 그 직전에 저장해 둔 선택 */
+  const r=live?sel.getRangeAt(0):_savedRange;
+  return !(r&&!r.collapsed&&ed.contains(r.commonAncestorContainer)&&String(r).length>0);
+}
+function _sbFlattenSizes(){   /* 목표 칸 안 글자 일부에 따로 준 크기(<span style="font-size">·<font size>)를 걷어 내 표 크기가 모든 글자에 먹게 */
+  ['sb-t0','sb-t1','sb-t2','sb-t3'].forEach(id=>{
+    const e=g(id); if(!e) return;
+    e.querySelectorAll('[style]').forEach(x=>{
+      if(!x.style.fontSize) return;
+      x.style.removeProperty('font-size');
+      if(!x.getAttribute('style')) x.removeAttribute('style');
+    });
+    e.querySelectorAll('font[size]').forEach(f=>f.removeAttribute('size'));
+  });
+}
+function _sbFitCard(){   /* 표가 카드보다 커져 아래가 잘리면(스크롤바는 숨겨져 있음) 카드 높이를 그만큼 늘림 */
+  const card=g('sbCard'), wrap=g('sbTableWrap'); if(!card||!wrap) return;
+  const over=wrap.scrollHeight-wrap.clientHeight;
+  if(over>1) card.style.height=Math.ceil(card.offsetHeight+over)+'px';
+}
+function _sbSetFont(px,opt){   /* px: 숫자(6~200) — 그 밖(빈 값 등)이면 자동. opt: {flatten,fit,save:false(불러오기 때)} */
+  opt=opt||{};
+  const t=_sbTbl(); if(!t) return;
+  const n=Math.round(parseFloat(px)*100)/100;
+  if(n>=_SB_FS_MIN&&n<=_SB_FS_MAX) t.style.setProperty('--sb-fs',n+'px'); else t.style.removeProperty('--sb-fs');
+  if(!t.getAttribute('style')) t.removeAttribute('style');
+  if(opt.flatten) _sbFlattenSizes();
+  if(opt.fit) _sbFitCard();
+  _sbSyncSizeBox();
+  if(opt.save!==false){ saveData(); if(_ftEditor) _positionFormatToolbar(); }
+}
+function _sbSyncSizeBox(){   /* 서식박스 크기 칸: Snowball 표에 붙어 있으면 표 글자 크기를 보여 주고 안내 말풍선을 표용으로, 아니면 원래대로 */
+  const inp=g('ftSizeInput'); if(!inp) return;
+  if(inp._ttDef===undefined){
+    inp._ttDef=inp.title;
+    /* ftFocus 를 안 거치고 서식박스가 마인드맵·텍스트 상자 같은 다른 편집창으로 옮겨 간 경우에도, 마우스를 올릴 때 그 자리에 맞는 안내가 뜨게 */
+    inp.addEventListener('mouseover',()=>{ const t=_sbInTableEditor()?_SB_TIP:inp._ttDef; if(inp.title!==t) inp.title=t; });
+  }
+  const on=_sbInTableEditor();
+  inp.title=on?_SB_TIP:inp._ttDef;
+  if(on){
+    if(inp._valDef===undefined) inp._valDef=inp.value;   /* 표를 떠날 때 되돌릴 원래 값(다른 편집창에서 마지막으로 쓴 크기, 없으면 빈 칸) */
+    const fs=_sbEffFont();
+    if(fs>0){ inp.value=Math.round(fs); inp._valSet=inp.value; }   /* 크기 칸에 포커스가 남은 채 [삭제]·▾ 프리셋을 눌러도 바뀐 크기가 보이게(Enter 로 적용한 직후엔 같은 값) */
+  }else if(inp._valDef!==undefined){
+    if(inp.value===inp._valSet) inp.value=inp._valDef;   /* 표가 써 둔 숫자가 그대로면 원래 값으로 — 그 사이 다른 곳에서 새로 쓴 값이면 건드리지 않음 */
+    inp._valDef=undefined; inp._valSet=undefined;
+  }
+}
 /* Snowball 목표 셀 위아래 정렬 (td vertical-align) */
 function _applySbCellValign(align){
   const vMap={top:'top',center:'middle',bottom:'bottom'};
@@ -18568,7 +18663,7 @@ function _sbTblResizeStart(e){
   const startH = tbl.getBoundingClientRect().height;
   function onMove(ev){
     const y = ev.touches ? ev.touches[0].clientY : ev.clientY;
-    const newH = Math.max(20, startH + (y - startY));   /* v308: 36 → 20 — 표 기본 높이가 약 22px 로 줄어, 36 이면 끌기 시작하자마자 36px 로 튀어 오름 */
+    const newH = Math.max(36, startH + (y - startY));   /* v312: 표 기본 높이(행 최소 18.25px × 2 + 1px = 37.5px)보다 낮게 저장해 봐야 효과가 없으므로 최소 36 (v308 에서 20 으로 낮췄던 것을 되돌림) */
     tbl.style.height = newH+'px';
   }
   function onUp(){
@@ -19347,6 +19442,8 @@ function collectData(opt){   /* opt.mmSaved: 마인드맵은 화면의 수정본
       below:g('sb-below')?.innerHTML||'',
       tblValign:(g('sbTableWrap')||{}).dataset?.valign||'center',
       tblHeight:document.querySelector('.snowball-tbl')?.style.height||'',
+      tblHeightV:2,   /* v312: 표 높이 저장 방식 버전 — 이게 없는(v311 이전) 저장본의 높이는 불러올 때 한 번 절반으로 줄임(applyData) */
+      tblFont:_sbGetFont(),   /* v313: 서식박스로 정한 표 안 글자 크기(px) — 자동(카드 너비 비례)이면 '' */
       cellValign:g('sb-t0')?.dataset.valign||'top',
     },
     sleep:(window.BTMSleep?BTMSleep.snapshot():undefined),   /* 수면 기록(v292) — 취침·기상 날짜·시각 + 지난 밤 기록 */
@@ -20538,9 +20635,17 @@ function applyData(d){
     const blEl=g('sb-below'); if(blEl) blEl.innerHTML=_sb.below||'';
     _applySbTblValign(_sb.tblValign||'top');
     if(_sb.cellValign&&_sb.cellValign!=='top') _applySbCellValign(_sb.cellValign);
+    _sbSetFont(_sb.tblFont,{save:false});   /* v313: 표 글자 크기 — 저장본에 없으면 자동으로(앞 리포트 값이 남지 않게) */
     if(_sb.tblHeight){
       const _tbl=document.querySelector('.snowball-tbl');
-      if(_tbl) _tbl.style.height=_sb.tblHeight;
+      if(_tbl){
+        /* v312: 저장된 표 높이는 인라인 style 이라 CSS 행 높이보다 우선함 — 그래서 v306·v308 에서 행 높이를 줄여도 표는 그대로(75px)였음.
+           tblHeightV 가 없는(옛) 저장본은 불러올 때 한 번 50% 로 줄임(75px → 37.5px, 내용이 더 높으면 내용 높이까지만). 새로 저장하면 tblHeightV:2 가 붙어 다시 줄지 않음.
+           항상 '불러온 데이터' 기준으로 계산해서, 같은 데이터를 두 번 적용해도 결과가 같음 */
+        let _h=_sb.tblHeight; const _n=parseFloat(_h);
+        if(_sb.tblHeightV!==2 && _n>0) _h=(Math.round(_n*50)/100)+'px';
+        _tbl.style.height=_h;
+      }
     }
   }
   try{ if(window.BTMSleep) BTMSleep.load(d.sleep); }catch(e){ console.warn('[수면 기록] 복원 실패:',e); }   /* v292 — 언어 전환(자동 저장)보다 먼저 */
@@ -20769,6 +20874,8 @@ async function confirmNewReport(){
   /* Daily Inbody Check — 이미지·글을 새 리포트로 이어받음(2026-10-12 요청 — 예전엔 비웠음). 화면이 가장 최근 리포트(저장돼 있거나 아직 저장 전인 새 리포트)면 화면의 내용을
      (Reset 으로 비워 뒀다면 비운 채로), 지난 리포트를 보고 있었다면 가장 최근에 저장된 리포트의 내용을 씀 — 포트폴리오·매매일지 등 다른 이월 항목이 '최신 archive 기준'인 것과 같은 원칙 */
   const _dibCarry = (!allArcs.length || (cur.reportDate||'') >= allArcs[0].date) ? (cur.dibContent||'') : (_latestArcData.dibContent||'');
+  /* Snowball 표 글자 크기(v313) — 서식박스로 정해 둔 크기를 새 리포트도 그대로 이어받음(Daily Inbody 와 같은 원칙: 화면이 가장 최근 리포트면 화면 값, 지난 리포트를 보고 있었다면 가장 최근에 저장된 리포트의 값) */
+  const _sbFontCarry = (!allArcs.length || (cur.reportDate||'') >= allArcs[0].date) ? ((cur.snowball&&cur.snowball.tblFont)||'') : ((_latestArcData.snowball&&_latestArcData.snowball.tblFont)||'');
   /* 수면 기록(v292) — 직전에 입력한 취침·기상 날짜·시각을 그대로 이어받고, 지난 밤 기록을 접어 넣음(Daily Inbody 와 같은 원칙) */
   const _slpCarry = window.BTMSleep ? BTMSleep.carry(cur.sleep, _latestArcData.sleep, !allArcs.length || (cur.reportDate||'') >= allArcs[0].date) : cur.sleep;
   const fresh = {
@@ -20800,6 +20907,7 @@ async function confirmNewReport(){
       titles: _hasRecentSnowball ? recentSnowballTitles : [_sstDef.snowballGoal1,_sstDef.snowballGoal2,_sstDef.snowballGoal3,_sstDef.snowballGoal4],
       statuses:['NOT OK','NOT OK','NOT OK','NOT OK'],
       tblValign:'top',
+      tblFont:_sbFontCarry,   /* v313 */
       /* 목표 아래 메모: 직전(최신) archive 내용 그대로 유지 */
       below: _latestArcData.snowball?.below !== undefined ? _latestArcData.snowball.below : '',
     },
@@ -32370,6 +32478,22 @@ function _expBottom(doc){
   }
   return null;
 }
+/* v312: Snowball 의 OK/NOT OK 알약(<select class="sb-sel">) — PDF·이미지로 저장하면 글자가 알약 밑으로 밀려 잘려 찍히던 문제.
+   원인: html2canvas 1.4.1 은 <select>·<input> 글자를 '내용 상자 맨 위 + 기본 글꼴(16px) 기준선' 에 찍음(글꼴 크기·세로 가운데를 안 읽음) → 알약이 옛 30px 일 땐 우연히 가운데로 보였지만, 낮은 알약(약 14px)에선 글자가 알약 밑으로 내려가 잘림.
+   고침: 저장용 복제본에서만 같은 글꼴·색·모서리·크기의 <div> 로 바꿔 글자를 가운데에 놓음(화면의 <select> 는 그대로). _h2cExport 의 onclone 에서 부름 */
+function _h2cSbPills(doc){
+  const w=doc&&doc.defaultView; if(!w) return;
+  doc.querySelectorAll('select.sb-sel').forEach(sel=>{
+    const cs=w.getComputedStyle(sel), h=sel.getBoundingClientRect().height, o=sel.options&&sel.options[sel.selectedIndex>=0?sel.selectedIndex:0];
+    const d=doc.createElement('div'), s=d.style;
+    d.className=sel.className; d.textContent=o?o.text:(sel.value||'');
+    s.display='flex'; s.alignItems='center'; s.justifyContent='center'; s.boxSizing='border-box'; s.width='100%'; s.minHeight='0'; s.overflow='hidden'; s.whiteSpace='nowrap'; s.lineHeight='1.2';
+    if(h>0) s.height=h+'px';
+    s.paddingTop='0'; s.paddingBottom='0'; s.paddingLeft=cs.paddingLeft; s.paddingRight=cs.paddingRight;
+    s.fontFamily=cs.fontFamily; s.fontSize=cs.fontSize; s.fontWeight=cs.fontWeight; s.color=cs.color; s.backgroundColor=cs.backgroundColor; s.borderRadius=cs.borderRadius;
+    sel.parentNode.replaceChild(d,sel);
+  });
+}
 /* html2canvas(el,opts) 대신 부름 — 같은 옵션을 받되 캔버스 높이를 내용 끝에 맞춤(재지 못하면 예전처럼 opts.height) */
 async function _h2cExport(el,opts){
   const sc=opts.scale||1, base=opts.height||el.scrollHeight;
@@ -32379,6 +32503,7 @@ async function _h2cExport(el,opts){
   o.onclone=function(doc){
     try{ if(window.BTMPfCols) BTMPfCols.prepareClone(doc); }catch(_){}   /* v271: 숨긴 포트폴리오 칼럼은 저장물에서 통째로 뺌(띠·[−] 단추·알약 없이) */
     try{ if(window.BTMPrayer) BTMPrayer.prepareClone(doc); }catch(_){}   /* v302: 기도 노트의 입력칸은 글로(입력칸 글자가 잘려 찍힘) */
+    try{ _h2cSbPills(doc); }catch(_){}   /* v312: Snowball OK/NOT OK 알약의 글자가 알약 밑으로 밀려 잘려 찍힘 */
     try{ if(typeof oc==='function') oc.apply(this,arguments); }
     finally{
       let b=null; try{ b=_expBottom(doc); }catch(_){}
