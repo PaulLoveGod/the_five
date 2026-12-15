@@ -26,6 +26,7 @@
   --shadow:0 2px 6px rgba(0,0,0,0.08);
   --radius:8px;
   --input-bg:#f3f4f6;
+  --cell-h:21px;   /* v306: 한 줄짜리 칸(수면 기록 칩·Snowball 표 칸) 높이 */
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
@@ -1396,11 +1397,11 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 .snowball-tbl{
   width:100%;border-collapse:collapse;table-layout:fixed;
 }
-.snowball-tbl tr{height:30px;}
+.snowball-tbl tr{height:var(--cell-h,21px);}   /* v306: 30px → 수면 기록 칩(취침 날짜)과 같은 21px */
 .snowball-tbl td{
   border:1px solid var(--border);
-  padding:2px 3px;text-align:center;vertical-align:middle;
-  height:30px;overflow:hidden;
+  padding:0 3px;text-align:center;vertical-align:middle;   /* v306: 위아래 여백 0 — 카드 보통 폭에선 2줄로 꺾인 목표도 21px 안에 들어감 */
+  height:var(--cell-h,21px);overflow:hidden;
 }
 /* Snowball 목표 셀 — contenteditable (입력+서식+줄바꿈) */
 .sb-cell-editor{
@@ -1441,8 +1442,9 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 /* sbTableWrap focus outline 제거 */
 #sbTableWrap:focus{ outline:none; }
 .sb-sel{
-  width:100%;border:none;outline:none;
-  padding:2px;
+  display:block;width:100%;border:none;outline:none;
+  min-height:0;height:calc(var(--cell-h,21px) - 3px);   /* v306: 칸 21px 안에 알약 18px(위아래 1px 씩 남김) */
+  padding:0 2px;line-height:1.2;
   font-size:clamp(6px, 2.3cqw, 11.5px); /* 카드 너비에 비례, 최대 11.5px */
   font-weight:700;
   cursor:pointer;border-radius:4px;text-align:center;
@@ -1452,28 +1454,30 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 .sb-sel.ok{background:#dcfce7;color:#166534;}
 .sb-sel.not-ok{background:#fee2e2;color:#991b1b;}
 /* ── 수면 기록 카드 (v292, BTMSleep) — Snowball Effect 위. 날짜·시각 칩 위에 투명한 <input> 을 겹쳐 눌러서 고름 ── */
-#sleepCard{ container-type:inline-size; min-height:150px; }
+#sleepCard{ container-type:inline-size; min-height:150px; --slp-inf:74px; }
 .slp-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:3px;padding:6px 10px 6px 8px;overflow:hidden}
-.slp-row{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.slp-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;flex-shrink:0;min-height:26px}   /* v305: 줄 오른쪽에 총 수면·평균이 들어와 2줄 글(25px)이 들어갈 높이를 늘 확보 → 글이 1줄↔2줄 바뀌어도 아래 그래프가 안 흔들림 */
 .slp-lb{flex:0 0 28px;font-size:11px;font-weight:700;color:#475569;white-space:nowrap}
-.slp-chip{position:relative;display:flex;align-items:center;justify-content:center;height:21px;min-width:0;padding:0 3px;border:1px solid var(--border);border-radius:5px;background:var(--input-bg);color:var(--text);font-size:clamp(10px,4.4cqw,11.5px);font-weight:600;white-space:nowrap;overflow:hidden;overflow:clip}
+.slp-chip{position:relative;display:flex;align-items:center;justify-content:center;height:var(--cell-h,21px);min-width:0;padding:0 3px;border:1px solid var(--border);border-radius:5px;background:var(--input-bg);color:var(--text);font-size:clamp(10px,4.4cqw,11.5px);font-weight:600;white-space:nowrap;overflow:hidden;overflow:clip}
 .slp-date{flex:1.25 1 0}
 .slp-time{flex:1 1 0}
 .slp-chip.ph{color:#94a3b8;font-weight:500}
 .slp-chip:hover{border-color:var(--accent2)}
 .slp-chip:focus-within{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.25)}
 .slp-chip>input[type]{position:absolute;left:0;top:0;width:100%;height:100%;min-height:0;box-sizing:border-box;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
-.slp-sum{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:4px;flex-shrink:0;min-height:19px;white-space:nowrap;border-bottom:1px dashed var(--border);padding-bottom:3px}
-.slp-tot{font-size:11px;color:#475569}
-.slp-tot b{font-size:13px;font-weight:800;color:#1e3a5f;margin-left:1px}
+.slp-sum{flex-shrink:0;height:0;border-bottom:1px dashed var(--border)}   /* v305: 총 수면·평균이 취침·기상 줄 오른쪽으로 옮겨가서 구분선만 남음 */
+/* v305: 취침 줄 오른쪽 = 총 수면(#slpTot), 기상 줄 오른쪽 = 최근 7일 평균(#slpAvg) — 작은 이름 + 굵은 값의 두 줄, 폭은 --slp-inf 로 두 줄이 같아 칩 오른쪽 끝이 맞음 */
+.slp-inf{flex:0 0 var(--slp-inf);min-width:0;text-align:right;font-size:10px;line-height:12px;color:#475569;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.slp-inf .slp-k{display:block}
+.slp-inf b{display:block;white-space:nowrap;font-size:12px;line-height:13px;font-weight:800}
+.slp-tot b{color:#1e3a5f}
 .slp-warn{color:#b45309;font-weight:700}
 .slp-warn.mut{color:#94a3b8;font-weight:500}
 .slp-note{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-shrink:0;font-size:10px;color:#94a3b8}
 .slp-note:empty{display:none}
 .slp-fit{padding:0 6px;height:16px;font-size:9.5px;font-weight:700;line-height:14px;font-family:inherit;color:#1e3a5f;background:#fff;border:1px solid #cbd5e1;border-radius:9px;cursor:pointer}
 .slp-fit:hover{background:#eff6ff;border-color:#93c5fd}
-.slp-avg{margin-left:auto;font-size:10px;color:#475569;white-space:nowrap}   /* v295: 총 수면과 같은 줄 오른쪽 — 정 좁으면 아랫줄 오른쪽 */
-.slp-avg b{color:#b45309;font-size:10.5px}
+.slp-avg b{color:#b45309}
 .slp-avg .slp-none{color:#94a3b8}
 .slp-chart{flex:1 1 0;min-height:44px;display:flex;flex-direction:column}
 .slp-plot{flex:1;min-height:0;position:relative;display:flex;gap:3px;margin-top:11px;border-bottom:1px solid var(--border)}
@@ -1495,11 +1499,11 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 #sleepCard.slp-fold{height:auto!important;min-height:0}
 #sleepCard.slp-fold .slp-body{flex:0 0 auto}
 #sleepCard.slp-fold .slp-chart,#sleepCard.slp-fold #sleepCardGrip{display:none}
-#sleepCard.slp-fold .slp-sum{border-bottom:0;padding-bottom:0}
+#sleepCard.slp-fold .slp-sum{display:none}
 @container (max-width:160px){ .slp-foldtx{display:none} }
-@container (max-width:251px){ .slp-al1{display:none} }   /* 좁아지면 총 수면과 같은 줄에 남게 '최근' → '7일' 순서로 접음 */
-@container (max-width:231px){ .slp-al2{display:none} }
-@container (max-width:190px){ .slp-body{padding-left:6px;padding-right:6px} .slp-lb{flex-basis:22px;font-size:10px} .slp-wd{display:none} .slp-avg{white-space:normal;line-height:1.3} }
+@container (max-width:249px){ .slp-wd{display:none} }   /* v305: 오른쪽 글자 칸이 생겨 날짜 칸이 좁아지므로 요일부터 접음 */
+@container (max-width:224px){ .slp-row{min-height:0;row-gap:1px} .slp-inf{flex:1 0 100%;white-space:normal} .slp-inf .slp-k,.slp-inf b{display:inline} .slp-wd{display:inline} }   /* 더 좁으면 총 수면·평균은 각 줄 바로 아래 한 줄로 내려가고(요일 복귀) */
+@container (max-width:190px){ .slp-body{padding-left:6px;padding-right:6px} .slp-lb{flex-basis:22px;font-size:10px} .slp-wd{display:none} }
 @container (max-width:160px){ .slp-bar>span{display:none} }
 body.guest-mode #sleepCard input,#report-root.published-mode #sleepCard input{pointer-events:none!important}
 body.guest-mode .slp-fit,#report-root.published-mode .slp-fit{display:none!important}
@@ -4275,7 +4279,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.304 Updated</div>
+    <div class="auth-ver">ver.307 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -6951,14 +6955,16 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
                     <span class="slp-lb" id="slpLbBed">취침</span>
                     <span class="slp-chip slp-date"><span id="slpBdTxt"></span><input type="date" id="slpBd" class="pdf-export-hide" aria-label="취침 날짜" title="눌러서 취침 날짜 선택" onclick="BTMSleep.pick(event,this)" onkeydown="BTMSleep.key(event,this)" onchange="BTMSleep.changed(this)"></span>
                     <span class="slp-chip slp-time"><span id="slpBtTxt"></span><input type="time" id="slpBt" class="pdf-export-hide" aria-label="취침 시각" title="눌러서 취침 시각 선택" onclick="BTMSleep.pick(event,this)" onkeydown="BTMSleep.key(event,this)" onchange="BTMSleep.changed(this)"></span>
+                    <span id="slpTot" class="slp-tot slp-inf"></span>
                   </div>
                   <div class="slp-row">
                     <span class="slp-lb" id="slpLbWake">기상</span>
                     <span class="slp-chip slp-date"><span id="slpWdTxt"></span><input type="date" id="slpWd" class="pdf-export-hide" aria-label="기상 날짜" title="눌러서 기상 날짜 선택" onclick="BTMSleep.pick(event,this)" onkeydown="BTMSleep.key(event,this)" onchange="BTMSleep.changed(this)"></span>
                     <span class="slp-chip slp-time"><span id="slpWtTxt"></span><input type="time" id="slpWt" class="pdf-export-hide" aria-label="기상 시각" title="눌러서 기상 시각 선택" onclick="BTMSleep.pick(event,this)" onkeydown="BTMSleep.key(event,this)" onchange="BTMSleep.changed(this)"></span>
+                    <span id="slpAvg" class="slp-avg slp-inf"></span>
                   </div>
                   <div id="slpNote" class="slp-note"></div>
-                  <div class="slp-sum"><span id="slpTot" class="slp-tot"></span><span id="slpAvg" class="slp-avg"></span></div>
+                  <div class="slp-sum" aria-hidden="true"></div>
                   <div id="slpChart" class="slp-chart"></div>
                 </div>
                 <div id="sleepCardGrip" class="text-bot-grip pdf-export-hide" onclick="event.stopPropagation()" title="드래그하여 크기 조절">⠿</div>
@@ -18454,7 +18460,7 @@ window.BTMSleep=(()=>{
       inp.parentElement.classList.toggle('ph',!v);
     });
     const m=minutes(S);
-    $('slpTot').innerHTML=okMin(m)?(T.total+' <b>'+dur(T,m)+'</b>'):('<span class="slp-warn'+(m===null?' mut':'')+'">'+(m===null?T.pick:(m<=0?T.bad:T.long))+'</span>');
+    $('slpTot').innerHTML=okMin(m)?('<span class="slp-k">'+T.total+'</span> <b>'+dur(T,m)+'</b>'):('<span class="slp-warn'+(m===null?' mut':'')+'">'+(m===null?T.pick:(m<=0?T.bad:T.long))+'</span>');
     $('slpNote').innerHTML=(S.wd&&S.wd<r)?('<span>'+T.prev+'</span>'+(canEdit()?'<button type="button" class="slp-fit pdf-export-hide" onclick="BTMSleep.fit()" title="취침·기상 날짜를 이 보고서 날짜('+md(r)+')에 맞춰요 — 시각은 그대로">'+T.fit+'</button>':'')):'';
     drawChart(T,r);
   }
@@ -18464,7 +18470,7 @@ window.BTMSleep=(()=>{
     const got=days.map(d=>map[d]).filter(Boolean);
     const avg=got.length?Math.round(got.reduce((a,x)=>a+x.min,0)/got.length):0;
     const top=Math.max(SCALE_MIN,...got.map(x=>x.min)), pct=v=>(v/top*100).toFixed(1)+'%';
-    $('slpAvg').innerHTML=got.length?('<span class="slp-al1">'+T.avgPre+'</span><span class="slp-al2">'+T.avgMid+'</span>'+T.avg+' <b>'+dur(T,avg)+'</b>'):('<span class="slp-none">'+T.none+'</span>');
+    $('slpAvg').innerHTML=got.length?('<span class="slp-k">'+T.avgPre+T.avgMid+T.avg+'</span> <b>'+dur(T,avg)+'</b>'):('<span class="slp-none">'+T.none+'</span>');
     $('slpChart').innerHTML='<div class="slp-plot">'+(got.length?'<i class="slp-avgline" style="bottom:'+pct(avg)+'"></i>':'')
       +days.map(d=>{ const x=map[d], tip=dayLabel(T,d)+(x?' · '+dur(T,x.min)+' ('+x.bt+' → '+x.wt+')':'');
         return '<div class="slp-col'+(x?'':' none')+(d===S.wd?' cur':'')+'" title="'+tip+'">'+(x?'<div class="slp-bar" style="height:'+pct(x.min)+'"><span>'+hm(x.min)+'</span></div>':'')+'</div>'; }).join('')
@@ -75585,6 +75591,9 @@ window.BTMVideo={open:openStudio,close:closeStudio,coName,isOpen:()=>!!(_ov&&_ov
    · 버튼은 마우스를 올렸을 때 보임(키보드로 입력을 시작하면 첫 줄을 가리지 않게 숨기고, 마우스를 다시 움직이면 보임 — 터치 화면은 박스를 누르면 보임).
    · 게스트·Published(잠금) 화면·모바일 폭(<680px)에서는 버튼을 안 보임. 인포그래픽 보기인 섹션은 행간 조절을 빼고 오른쪽 두 아이콘만 보임
      (2026-10-21 BTMBOXTOOLS-JS — [행간 − 1.7 + ↺ | ⇕ 높이 자동 조절 · 🗑 삭제], 클릭 처리는 BTMBoxTools.fit/del). 수정 요령: 이 블록(표식 BTMLH-JS-BEGIN~END)과 BTMLH-CSS 블록만 고치면 됨
+   · v307: 행간 − / + 를 누른 채 1.0·3.0 끝에 닿으면 반복을 멈춤(step) · ↺ 도 반복을 멈춤(reset) — 끝에서 단추가 비활성이 되면 mouseup 이 안 와서 타이머가 계속 돌며 ↺ 로 되돌린 값을 다시 깎던 문제
+   · v307(2026-12-15): '기도 노트' 목록(#pryList)도 등록 — 줄·응답 칸·상세 글이 이 요소의 line-height 를 따름(기본 1.5 = #praySection 의 행간). 알약은 목록 안쪽 오른쪽 위(= 열 머리줄 바로 아래 줄)·삭제 아이콘 없음·⇕ = 목록이 다 보이는 높이로(최대 600px, BTMBoxTools.fit → fitPray).
+     행간이 바뀌면 BTMPrayer 가 응답 칸(textarea) 높이를 다시 맞춤(px 로 박혀 있어서). 팝업(#prayModal)은 그대로.
    · v246(2026-11-25): '성경암송' 박스 본문(#bmWidget)도 등록 — 구절 줄(.bm-tx)이 이 요소의 line-height 를 따름(기본 1.65). 알약은 본문 안쪽 오른쪽 위(제목 줄 단추를 가리지 않게)·삭제 아이콘 없음·⇕ = 손잡이로 정한 높이 풀기(BTMBoxTools.fit)
 ════════════════════════════════════════════════════════════════════════════ */
 (function(){
@@ -75593,7 +75602,7 @@ if(window.BTMBoxLH) return;
 const LS='BTMBoxLineH', MIN=1, MAX=3, STEP=0.1;
 const BOXES=[['qtBibleDisplay','오늘의 말씀'],['qtMemo','나의 묵상 노트'],['prayerContent','감사와 간구'],['dibContent','Daily Inbody Check'],['keyWord','Key-Word'],['sb-above','Snowball 위 메모'],['sb-below','Snowball 아래 메모'],
   ['myLifeContent','나의 삶, 나의 생각'],['footprintContent','Footprints in Books'],['watchlistNote','관심 종목 메모'],['investorStatusNote','Investor Status 메모'],
-  ['marketAnalysis','시황 분석'],['marketAnalysisDetail','시황 분석_Detail'],['sectorAnalysis','테마 분석'],['sectorAnalysisDetail','테마 분석_Detail'],['warrenKim','The Whispers of Warren Kim'],['aiStockRadar','AI Stock Radar'],['technicalAnalysis','기술적 분석'],['tradingStrategy','매매 전략'],['bmWidget','성경암송']];
+  ['marketAnalysis','시황 분석'],['marketAnalysisDetail','시황 분석_Detail'],['sectorAnalysis','테마 분석'],['sectorAnalysisDetail','테마 분석_Detail'],['warrenKim','The Whispers of Warren Kim'],['aiStockRadar','AI Stock Radar'],['technicalAnalysis','기술적 분석'],['tradingStrategy','매매 전략'],['bmWidget','성경암송'],['pryList','기도 노트']];
 const IDS=BOXES.map(b=>b[0]), NAME=Object.fromEntries(BOXES);
 const SEL=IDS.map(id=>'#'+id).join(',');
 const $=id=>document.getElementById(id);
@@ -75682,8 +75691,12 @@ function build(){
   return pill;
 }
 function stopHold(){ clearTimeout(holdT); clearInterval(holdI); holdT=0; holdI=0; }
-function step(d){ if(!cur) return; set(cur.id,r2(curVal(cur)+d*STEP)); }
-function reset(){ if(cur) set(cur.id,0); }
+function step(d){   /* v307: 끝(1.0·3.0)에 닿으면 누르고 있던 반복을 멈춤 — 그 순간 − / + 가 비활성이 되는데, 비활성 단추는 마우스 이벤트(mouseup)를 안 보내 반복 타이머가 안 풀리고 계속 돌아서 ↺ 로 되돌린 값을 다시 깎아 먹었음 */
+  if(!cur) return; const v=curVal(cur), nv=clamp(r2(v+d*STEP));
+  if(Math.abs(nv-v)>0.001) set(cur.id,nv);
+  if(nv<=MIN+0.001||nv>=MAX-0.001) stopHold();
+}
+function reset(){ stopHold(); if(cur) set(cur.id,0); }
 function refresh(){   /* 버튼 표시(값·색·비활성)를 지금 박스 상태로 */
   if(!pill||!cur) return;
   const x=Number(cur.dataset.lh), custom=x>0, v=custom?x:defRatio(cur);
@@ -75696,9 +75709,9 @@ function refresh(){   /* 버튼 표시(값·색·비활성)를 지금 박스 상
   pill.classList.toggle('viz',viz);   /* 인포그래픽 보기 — 행간 조절은 빼고 두 아이콘만 */
   if(bf){ bf.disabled=!T; bf.title=viz?'인포그래픽에 맞게 높이 자동 조절':'내용에 맞게 높이 자동 조절 — 짧으면 줄이고 넘치면 늘려요'; }
   if(bd){ const why=T?T.whyNot(cur.id):'삭제 기능을 불러오지 못했어요', tip=(!why&&T&&T.tip)?T.tip(cur.id):''; bd.disabled=!!why; bd.title=why||('이 텍스트박스 삭제'+(tip?' ('+tip+')':'')+' — Create New 로 새 리포트를 만들어도 숨김이 그대로 유지돼요'); }
-  if(cur.id==='bmWidget'){   /* v246 성경암송 박스 — 삭제 대상이 아니라 휴지통 아이콘을 빼고 [행간 | ⇕] 만. ⇕ 은 손잡이(⠿)로 정한 높이를 풀어 내용만큼으로 */
+  if(cur.id==='bmWidget'||cur.id==='pryList'){   /* v246 성경암송·v307 기도 노트 — 삭제 대상이 아니라 휴지통 아이콘을 빼고 [행간 | ⇕] 만. ⇕ 은 성경암송 = 손잡이(⠿)로 정한 높이를 풀어 내용만큼으로, 기도 노트 = 목록이 다 보이는 높이로 */
     if(bd) bd.style.display='none';
-    if(bf) bf.title='내용에 맞게 높이 자동 조절 — 손잡이(⠿)로 늘리거나 줄인 높이를 풀어 내용만큼으로 되돌려요';
+    if(bf) bf.title=cur.id==='pryList'?'기도 목록이 다 보이도록 높이 자동 조절 — 짧으면 줄이고 길면 늘려요(최대 600px, 더 길면 목록을 굴려 봐요)':'내용에 맞게 높이 자동 조절 — 손잡이(⠿)로 늘리거나 줄인 높이를 풀어 내용만큼으로 되돌려요';
   }else if(bd) bd.style.display='';
   pill.title=(NAME[cur.id]||'텍스트박스')+' 본문 행간격 — 한 번 정하면 Create New·다시 로그인해도 유지돼요';
 }
@@ -75715,8 +75728,9 @@ function place(){
   const bar=document.querySelector('.main-btn-bar'), top0=(bar&&getComputedStyle(bar).display!=='none')?Math.max(0,bar.getBoundingClientRect().bottom):0;
   if(r.bottom<top0+14||r.top>innerHeight-12||r.right<8||r.left>innerWidth-8){ pill.style.visibility='hidden'; return; }   /* 박스가 화면 밖 */
   let x=Math.max(4,Math.min(innerWidth-pw-6,r.right-pw-8)), y;
-  if(r.height<46&&cur.id!=='bmWidget'){ y=r.top-ph-2; if(y<top0+2) y=r.bottom+2; }   /* 한 줄짜리 작은 박스(Key-Word·Snowball 메모)는 바로 위에 */
-  else y=Math.max(r.top+(cur.id==='bmWidget'?3:5),top0+3);                              /* 보통 박스는 안쪽 오른쪽 위(스크롤로 윗부분이 가려지면 메뉴바 밑에 붙어 따라옴) */
+  const inner=cur.id==='bmWidget'||cur.id==='pryList';   /* 성경암송·기도 노트는 본문 안쪽 위(제목 줄 단추를 가리지 않게) */
+  if(r.height<46&&!inner){ y=r.top-ph-2; if(y<top0+2) y=r.bottom+2; }   /* 한 줄짜리 작은 박스(Key-Word·Snowball 메모)는 바로 위에 */
+  else y=Math.max(r.top+(inner?3:5),top0+3);                              /* 보통 박스는 안쪽 오른쪽 위(스크롤로 윗부분이 가려지면 메뉴바 밑에 붙어 따라옴) */
   y=Math.max(top0+2,Math.min(y,innerHeight-ph-4));
   pill.style.left=x+'px'; pill.style.top=y+'px'; pill.style.visibility='visible';
 }
@@ -75905,9 +75919,26 @@ function fitBible(say){   /* v246: 성경암송 박스(#bmSection) — 글 상�
   say('"성경암송" 높이를 내용에 맞췄어요 ('+h0+' → '+h1+'px)',[['되돌리기',()=>{ sc.style.height=prev; try{ saveData(); }catch(_){} }]]);
   return true;
 }
+const PRAY_FIT_MAX=600;
+function fitPray(say){   /* v307: 기도 노트 박스(#praySection) — 목록이 스크롤 없이 다 보이는 높이로(기본 240px 고정이라 기도가 적으면 남고 많으면 스크롤). 해마다 쌓이는 목록이라 화면보다 길어지지 않게 PRAY_FIT_MAX 까지만 — 나머지는 목록을 굴려 봄. 높이는 손잡이(⠿)와 같은 경로(boxHeights.praySection)로 저장 */
+  const sc=$('praySection'); if(!sc||!canEdit()) return false;
+  if(sc.classList.contains('pry-fold')){ say('"기도 노트" 접혀 있어서 높이를 맞출 수 없어요 — 펼친 뒤 눌러 주세요'); return false; }
+  const prev=sc.style.height, h0=Math.round(sc.getBoundingClientRect().height);
+  if(!(h0>20)){ say('"기도 노트" 높이를 잴 수 없어요 — 화면에 보이지 않는 상태예요'); return false; }
+  const full=measure(sc), need=Math.min(full,PRAY_FIT_MAX), capped=full>PRAY_FIT_MAX;
+  sc.style.height=need+'px';
+  const got=sc.getBoundingClientRect().height;
+  if(Math.abs(got-need)>0.5) sc.style.height=Math.max(0,Math.round(need+(need-got)))+'px';   /* 박스 모델 차이가 있으면 한 번 보정 */
+  const h1=Math.round(sc.getBoundingClientRect().height), undo=()=>{ sc.style.height=prev; if(sc.getAttribute('style')==='') sc.removeAttribute('style'); };
+  if(Math.abs(h1-h0)<=1){ undo(); say('"기도 노트" 이미 내용에 맞는 높이예요'+(capped?' (목록이 길어 최대 '+PRAY_FIT_MAX+'px)':'')); return true; }
+  try{ if(typeof saveData==='function') saveData(); }catch(_){}
+  say('"기도 노트" 높이를 내용에 맞췄어요 ('+h0+' → '+h1+'px'+(capped?' — 목록이 길어 최대 '+PRAY_FIT_MAX+'px, 나머지는 목록을 굴려 보세요':'')+')',[['되돌리기',()=>{ undo(); try{ saveData(); }catch(_){} }]]);
+  return true;
+}
 async function fit(id,opt){
   const quiet=!!(opt&&opt.quiet), say=(m,b)=>{ if(!quiet) toast(m,b); };   /* quiet: 알림창 없이 조용히 — Create New 가 새 리포트의 박스를 맞출 때(fitNew) */
   if(id==='bmWidget') return fitBible(say);   /* v246 */
+  if(id==='pryList') return fitPray(say);     /* v307 */
   const d=DEF[id], ed=$(id); if(!d||!ed||REC.has(id)||!canEdit()) return false;
   if(ed.closest('.vz-wrap.vz-on')){   /* 인포그래픽 보기 — 인포그래픽 이미지에 맞춤 */
     if(typeof window._vizFitBox!=='function') return false;
@@ -85508,22 +85539,25 @@ window.BTMMail={open,memo,close:()=>close(),onLogout,
 #praySection .pry-add button{flex:none;height:26px;min-height:0;padding:0 10px;border-radius:6px;border:1px solid #14532d;background:#14532d;color:#fff;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
 #praySection .pry-list{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin}
 #praySection .pry-colh,#praySection .pry-row{display:grid;grid-template-columns:18px 42px minmax(0,1fr) minmax(0,1.15fr);column-gap:6px;align-items:start}
-#praySection .pry-colh{position:sticky;top:0;z-index:1;background:var(--panel);font-size:10px;font-weight:700;color:#94a3b8;padding:1px 0 2px;border-bottom:1px solid #e2e8f0}
-#praySection .pry-row{padding:4px 0;border-bottom:1px solid #f1f5f9}
+#praySection .pry-colh{position:sticky;top:0;z-index:1;background:var(--panel);font-size:10px;line-height:15px;font-weight:700;color:#94a3b8;padding:1px 0 2px;border-bottom:1px solid #e2e8f0}   /* 머리줄은 행간 알약(v307)을 따르지 않고 고정 */
+#praySection .pry-row{padding:calc(.2222 * 1lh) 0;border-bottom:1px solid #f1f5f9}   /* v307: 위아래 여백도 행간에 비례(기본 행간 1.5 에서 4px) — 행간 알약의 − + 가 줄 사이 간격에 눈에 띄게 */
 #praySection .pry-row:last-child{border-bottom:none}
 #praySection .pry-ck,#prayModal .pry-ck{display:inline-flex;align-items:center;justify-content:center;flex:none;width:17px;height:17px;min-height:0;margin:2px 0 0;padding:0;box-sizing:border-box;border-radius:50%;border:1.5px solid #94a3b8;background:#fff;color:#fff;font-size:11px;font-weight:900;line-height:1;cursor:pointer;font-family:inherit}
 #praySection .done .pry-ck,#praySection .pry-row.done .pry-ck,#prayModal .prm-it.done .pry-ck{background:#16a34a;border-color:#16a34a}
-#praySection .pry-d{font-size:11px;font-weight:700;color:#14532d;padding-top:2px;white-space:nowrap}
+#praySection .pry-ckw{display:flex;align-items:center;box-sizing:border-box;font-size:12.5px;line-height:inherit;height:calc(1lh + 1px);padding-top:1px}   /* v307: ✓ 가 제목 첫 줄의 세로 가운데에 오도록 — 제목 줄 높이(12.5px × 행간)만큼의 칸 안에서 가운데 */
+#praySection .pry-ckw .pry-ck{margin:0}
+#praySection .pry-d{font-size:11px;font-weight:700;color:#14532d;padding-top:calc(.06818lh + .875px);white-space:nowrap}   /* v307: 위 여백은 기본 행간(1.5)에서 예전 그대로 2px — 행간이 바뀌면 제목 첫 줄 세로 가운데에 맞게 따라감 */
 #praySection .pry-t{display:flex;align-items:flex-start;gap:3px;min-width:0;padding-top:1px;cursor:pointer;font-size:12.5px;font-weight:600;color:#0f172a;outline:none}
 #praySection .pry-t .tx{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
 #praySection .pry-t:hover .tx{text-decoration:underline}
 #praySection .pry-t:focus-visible{outline:2px solid #2563eb;outline-offset:1px;border-radius:3px}
-#praySection .pry-car{flex:none;font-style:normal;font-size:10px;color:#94a3b8;margin-top:1px}
+#praySection .pry-car{flex:none;font-style:normal;font-size:10px;color:#94a3b8;margin-top:calc(.125lh - .875px)}   /* v307: 위 여백은 기본 행간(1.5)에서 예전 그대로 1px — 행간이 바뀌면 제목 첫 줄 가운데에 맞게 따라감 */
 #praySection .pry-ans{display:flex;flex-wrap:wrap;gap:3px 4px;align-items:flex-start;min-width:0}
-#praySection .pry-adw{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;height:22px;padding:0 5px;overflow:clip;border:1px solid transparent;border-radius:5px;font-size:11px;font-weight:700;color:#14532d;white-space:nowrap;cursor:pointer}
+#praySection .pry-adw{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;height:calc(1lh + 6px);padding:0 5px;overflow:clip;border:1px solid transparent;border-radius:5px;font-size:12px;line-height:max(calc(1lh * .8889),12px);font-weight:700;color:#14532d;white-space:nowrap;cursor:pointer}   /* v307: 응답일 칩 높이 = 응답 칸 한 줄 높이(기본 22px, 행간 따라감) — 글자는 그대로 11px(.pry-adt). line-height 안의 lh 는 부모(목록)의 줄 높이 */
+#praySection .pry-adt{font-size:11px}
 #praySection .pry-adw[hidden]{display:none}
 #praySection .pry-adw input.pry-ad{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer}   /* 겹친 date 입력란은 min-height:0 (v296 함정) */
-#praySection textarea.pry-how{flex:1 1 100px;width:auto;min-width:0;height:22px;min-height:22px;max-height:96px;padding:2px 6px;border:1px solid #e2e8f0;border-radius:5px;background:#f8fafc;font-size:12px;font-family:inherit;line-height:16px;resize:none;overflow-y:auto;scrollbar-width:none;color:#0f172a}
+#praySection textarea.pry-how{flex:1 1 100px;width:auto;min-width:0;height:calc(1lh + 6px);min-height:calc(1lh + 6px);max-height:calc(5.625lh + 6px);padding:2px 6px;border:1px solid #e2e8f0;border-radius:5px;background:#f8fafc;font-size:12px;font-family:inherit;line-height:max(calc(1lh * .8889),12px);   /* 기본(1.5)에서 16px — 행간 1.0 에서도 글자 크기(12px)보다 좁아져 줄이 겹치지 않게 */resize:none;overflow-y:auto;scrollbar-width:none;color:#0f172a}
 #praySection .pry-row.done textarea.pry-how{border-color:transparent;background:transparent}
 #praySection .pry-ans .pry-adw:hover,#praySection .pry-ans .pry-adw:focus-within,#praySection .pry-ans textarea.pry-how:hover,#praySection .pry-ans textarea.pry-how:focus{border-color:#cbd5e1;background:#fff;outline:none}
 /* 응답받은 기도 — 약간 진한 회색 글씨 */
@@ -85531,7 +85565,7 @@ window.BTMMail={open,memo,close:()=>close(),onLogout,
 #praySection .pry-row.done .pry-t{font-weight:500}
 #praySection .pry-how-p{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;min-width:0}
 #praySection .pry-ad-p{font-weight:700;color:#14532d;margin-right:4px;white-space:nowrap}
-#praySection .pry-more{grid-column:2 / -1;margin:4px 0 1px;padding:6px 9px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;font-size:11.5px;line-height:1.55;color:#334155}
+#praySection .pry-more{grid-column:2 / -1;margin:4px 0 1px;padding:6px 9px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;font-size:11.5px;line-height:inherit;color:#334155}   /* v307: 상세 글도 목록 행간을 따름 */
 #praySection .pry-meta{font-size:10.5px;color:#64748b}
 #praySection .pry-kv{margin-top:4px}
 #praySection .pry-kv b{display:block;font-size:10.5px;color:#14532d}
@@ -85638,6 +85672,7 @@ body.guest-mode #praySection .pry-guest{display:block}
    · 응답 받음(done) = ✓ 를 누르거나, 비어 있던 응답 칸을 적으면(응답일 = 오늘) · 응답일을 고르면. 응답일을 지우면 풀림.
    · 높이 = 기본 240px(기도가 늘어도 그대로, 목록만 스크롤 — 두 열 밑단이 흔들리지 않게). 손잡이로 바꾸면 리포트의 boxHeights.praySection · 섹션 끌어 옮기기 'pray'(성장 Routine 두 열 안) · 게스트는 내용 숨김 · 휴대폰 폭·Publish 카드는 보기만(팝업은 입력 가능).
    · (v304) 카드의 '새 기도 제목' 입력 줄은 평소 숨김 — 제목 줄의 [+ 추가] 로 펼치고, [완료]·Enter 로 추가하면 다시 숨김(비어 있으면 그냥 닫힘 · Esc 는 닫기만, 쓰던 글은 남김). 팝업의 입력 칸은 그대로.
+   · (v307) 카드 목록(#pryList)에 행간 알약(BTMBoxLH — [행간 − 1.5 + ↺ | ⇕])이 붙음: 줄·응답 칸·상세 글·줄 위아래 여백이 목록의 line-height 를 따르고(기본 1.5), ✓·날짜·▸ 는 제목 첫 줄의 세로 가운데에 맞춤(lh 단위). 행간이 바뀌면 응답 칸 높이를 다시 맞춤(MutationObserver). 팝업은 그대로.
    · 팝업은 바깥을 눌러도 닫지 않음. Esc: 입력 칸에서 나옴 → 팝업 닫기. 쓰는 대로 자동 저장. */
 (function(){
 'use strict';
@@ -85712,7 +85747,7 @@ function metaHtml(it){
 const moreHtml=it=>'<div class="pry-more"><div class="pry-mi">'+metaHtml(it)+'</div><div class="pry-acts pdf-export-hide no-print"><button type="button" class="pry-lk mobile-keep" data-a="edit">✏️ 자세히 쓰기</button><button type="button" class="pry-lk del mobile-keep" data-a="del">🗑 삭제</button></div></div>';
 function rowHtml(it){
   const on=cardOpen.has(it.id);
-  return '<div class="pry-row'+(it.done?' done':'')+'" data-id="'+esc(it.id)+'">'+ckHtml(it)
+  return '<div class="pry-row'+(it.done?' done':'')+'" data-id="'+esc(it.id)+'"><span class="pry-ckw">'+ckHtml(it)+'</span>'
     +'<span class="pry-d" title="'+full(it.d)+' 에 적은 기도">'+md(it.d)+'</span>'
     +'<span class="pry-t" data-a="toggle" role="button" tabindex="0" aria-expanded="'+(on?'true':'false')+'" title="눌러서 상세 내용 '+(on?'접기':'펼치기')+'"><span class="tx">'+esc(nameOf(it))+'</span><i class="pry-car" aria-hidden="true">'+(on?'▾':'▸')+'</i></span>'
     +'<span class="pry-ans"><span class="pry-adw"'+(it.done?'':' hidden')+' title="'+adTitle(it)+'"><span class="pry-adt">'+md(it.ad)+'</span><input type="date" class="pry-ad" data-k="ad" value="'+(it.done?it.ad:'')+'" aria-label="응답받은 날"></span>'
@@ -85729,7 +85764,11 @@ function reveal(row){
   const top=rr.top-lr.top-(h?h.offsetHeight:0), over=rr.bottom-lr.bottom;
   if(top<0) l.scrollTop+=top; else if(over>0) l.scrollTop+=Math.min(top,over);
 }
-function grow(t){ if(!t||!t.offsetParent) return; t.style.height='22px'; const h=t.scrollHeight+2; if(h>24) t.style.height=Math.min(96,h)+'px'; }
+function grow(t){   /* 응답 칸 높이 — 한 줄 높이(줄 높이+여백·테두리 6px)에서 시작해 글이 넘치면 늘림. v307: 줄 높이는 행간 알약이 바꾸므로 고정 22px 가 아니라 계산된 값 */
+  if(!t||!t.offsetParent) return;
+  const cs=getComputedStyle(t), one=Math.round(parseFloat(cs.lineHeight)||16)+6, mx=parseFloat(cs.maxHeight)||96;
+  t.style.height=one+'px'; const h=t.scrollHeight+2; if(h>one+2) t.style.height=Math.min(mx,h)+'px';
+}
 function growAll(){ const b=$('pryList'); if(b) b.querySelectorAll('textarea.pry-how').forEach(grow); }
 /* 개수 — 제목 줄의 빈 칸에. 칸이 좁으면 짧은 말로(제목 N개… → 제목 N…), 그래도 넘치면 제목 줄 안에서 한 줄 내려 씀(폰). v304: [+ 추가] 단추가 들어와 빈 칸이 줄었음 */
 const statText=(c,lv)=>lv===2?'제목 '+c.all+' · 응답 '+c.done+' · 기도 중 '+c.open:lv===1?'제목 '+c.all+'개 · 응답 '+c.done+'개 · 기도 중 '+c.open+'개':'기도 제목 '+c.all+'개 · 응답 '+c.done+'개 · 기도 중 '+c.open+'개';
@@ -86007,7 +86046,7 @@ function prepareClone(doc){
   const box=doc&&doc.getElementById('pryList'); if(!box) return;
   const st=doc.getElementById('pryStat'); if(st){ st.classList.remove('wrap'); st.textContent=statText(counts(),0); }   /* 저장물엔 단추가 없어 자리가 넉넉함 */
   const L=list(filter);
-  box.innerHTML=L.length?COLH+L.map(it=>'<div class="pry-row'+(it.done?' done':'')+'"><span class="pry-ck">'+(it.done?'✓':'')+'</span><span class="pry-d">'+md(it.d)+'</span>'
+  box.innerHTML=L.length?COLH+L.map(it=>'<div class="pry-row'+(it.done?' done':'')+'"><span class="pry-ckw"><span class="pry-ck">'+(it.done?'✓':'')+'</span></span><span class="pry-d">'+md(it.d)+'</span>'
     +'<span class="pry-t"><span class="tx">'+esc(nameOf(it))+'</span></span>'
     +'<span class="pry-ans">'+(it.done&&it.ad?'<span class="pry-ad-p">'+md(it.ad)+'</span>':'')+'<span class="pry-how-p">'+esc(it.how)+'</span></span>'
     +(cardOpen.has(it.id)?'<div class="pry-more">'+metaHtml(it)+'</div>':'')+'</div>').join(''):'<div class="pry-empty">'+(items.length?'':'아직 기도 제목이 없어요')+'</div>';
@@ -86036,6 +86075,8 @@ function init(){
   load(); bindCard(sec); applyFold(); render();
   if(window.ResizeObserver){ let w=0; new ResizeObserver(en=>{ const n=Math.round(en[0].contentRect.width); if(n&&n!==w){ w=n; growAll(); paintCounts(); } }).observe(sec); }
   lastGuest=isGuest();
+  /* v307: 행간 알약(BTMBoxLH 'pryList')이 목록의 line-height 를 바꾸면 응답 칸 높이를 다시 맞춤(칸 높이가 px 로 박혀 있어서). 알약이 뜰 때마다 행간을 잠깐 바꿨다 되돌려 읽으므로 '실제 값이 달라졌을 때만' */
+  { const l=$('pryList'); if(l&&window.MutationObserver){ let seen=getComputedStyle(l).lineHeight; new MutationObserver(()=>{ const v=getComputedStyle(l).lineHeight; if(v===seen) return; seen=v; growAll(); }).observe(l,{attributes:true,attributeFilter:['style','data-lh']}); } }
   new MutationObserver(()=>{ const g=isGuest(); if(g===lastGuest) return; lastGuest=g; if(g){ if(isOpen()) close(); dropDraft(); } else render(); }).observe(document.body,{attributes:true,attributeFilter:['class']});
 }
 window.BTMPrayer={open,close:()=>close(),render,onLogout,prepareClone,snapshot,restore,
