@@ -1406,6 +1406,11 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
   height:var(--sb-row-h,18.25px);overflow:hidden;
   line-height:1.2;   /* v308: body 의 1.55 를 물려받지 않게 */
 }
+/* v315: 표 높이를 직접 정한 상태(인라인 height — 끌기 띠로 끈 값·불러온 저장값)에서는 행 최소 높이(--sb-row-h 18.25px)를 풀고 두 행을 반반(50%)으로 — 그래야 기본(37.5px)보다 낮게도 줄일 수 있음
+   (내용이 허락하는 만큼: 기본 글자·카드 276px 면 ≈25.5px = 목표 칸 10.55 + 알약 칸 14). 인라인 height 가 없으면(기본) 위 규칙 그대로 37.5px.
+   37.5px 로 정해도 모양은 기본과 똑같음(행 18.25px·알약 여백 3.63px). 속성 선택자라 저장·불러오기·Create New 는 따로 손댈 것 없음 */
+.snowball-tbl[style*="height"] tr{ height:50%; }
+.snowball-tbl[style*="height"] td{ height:0; }
 /* Snowball 목표 셀 — contenteditable (입력+서식+줄바꿈) */
 .sb-cell-editor{
   width:100%;border:none;outline:none;background:transparent;
@@ -1433,14 +1438,22 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 /* Snowball 표 선택 상자 */
 #sb-tbl-box{ position:relative;flex-shrink:0; }
 .snowball-tbl.sb-tbl-focus{ outline:2px solid #3b82f6;outline-offset:2px;border-radius:2px; }
-/* 표 높이 드래그 핸들 */
+/* 표 높이 드래그 핸들 (v315) — 표 아래 테두리에 겹쳐 놓은 '끌기 띠'(#sb-tbl-drag). absolute 라 자리를 차지하지 않고(카드·메모 칸 크기 그대로), 표 아랫선 2px 안쪽 ~ 6px 바깥을 덮음.
+   평소엔 투명(그래도 마우스는 받음 — 커서가 ↕ 로 바뀜) · 표에 마우스를 올리면 가운데 막대가 · 띠에 올리거나 끄는 동안엔 막대가 파랗게 + 아랫선 위에 파란 선.
+   예전(v314 까지)엔 표를 '선택'(셀 테두리 1~3px 를 클릭)해야만 나타나는 display:none 손잡이라 있는 줄 모르는 일이 많았고, 끌어 키워도 카드(116px 고정)에 가려 잘렸음 */
 .sb-tbl-drag-handle{
-  display:none;height:10px;cursor:ns-resize;
-  align-items:center;justify-content:center;
-  color:#94a3b8;font-size:11px;letter-spacing:3px;
-  user-select:none;margin-top:1px;
+  position:absolute;left:0;right:0;bottom:-6px;height:8px;z-index:3;
+  cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;
+  color:#94a3b8;opacity:0;transition:opacity .12s;
 }
-#sb-tbl-box.selected .sb-tbl-drag-handle{ display:flex; }
+.sb-tbl-drag-handle::before{ content:'';position:absolute;left:0;right:0;top:1px;height:2px;border-radius:1px;background:#3b82f6;opacity:0;transition:opacity .12s; }
+.sb-tbl-drag-handle::after{ content:'';position:absolute;left:50%;top:3px;width:24px;height:3px;margin-left:-12px;border-radius:2px;background:currentColor; }
+#sb-tbl-box:hover .sb-tbl-drag-handle,#sb-tbl-box.selected .sb-tbl-drag-handle,.sb-tbl-drag-handle.on{ opacity:1; }
+.sb-tbl-drag-handle:hover,.sb-tbl-drag-handle.on{ color:#3b82f6; }
+.sb-tbl-drag-handle:hover::before,.sb-tbl-drag-handle.on::before{ opacity:1; }
+@media (hover:none){ .sb-tbl-drag-handle{ opacity:.7; } }   /* 터치 기기엔 '올려 보기'가 없으니 늘 흐리게 */
+body.guest-mode .sb-tbl-drag-handle,#report-root.published-mode .sb-tbl-drag-handle{ display:none!important; }
+@media(max-width:679px){ .sb-tbl-drag-handle{ display:none!important; } }
 #sb-tbl-box.selected .snowball-tbl{ outline:2px solid #3b82f6;outline-offset:2px; }
 /* sbTableWrap focus outline 제거 */
 #sbTableWrap:focus{ outline:none; }
@@ -1459,9 +1472,9 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 .sb-sel.ok{background:#dcfce7;color:#166534;}
 .sb-sel.not-ok{background:#fee2e2;color:#991b1b;}
 /* ── 수면 기록 카드 (v292, BTMSleep) — Snowball Effect 위. 날짜·시각 칩 위에 투명한 <input> 을 겹쳐 눌러서 고름 ──
-   v311: 오늘 수면(#slpTot)·주간 평균(#slpAvg) 글을 헤더('■ Sleep Check' 줄) 오른쪽 한 줄로 옮기고 시간은 7.5h 꼴(소수 한 자리 + h). 몸통엔 칩 두 줄 + 그래프만 남아 카드가 낮아짐.
+   v311: 오늘 수면(#slpTot)·주간 평균(#slpAvg) 글을 헤더('■ Sleep Check' 줄) 오른쪽으로 옮김(v314: 시간은 '7시간 30분' 꼴 — v311 은 7.5h 꼴이었음. 글이 길어 좁은 카드에선 헤더가 두 줄). 몸통엔 칩 두 줄 + 그래프만 남아 카드가 낮아짐.
    칸은 줄(.slp-row) 래퍼 없이 .slp-body(그리드)에 곧바로 놓고 칸 이름(grid-area)으로 배치하며, 카드 폭(컨테이너 쿼리 slpcard)에 따라 둘:
-     254px~   헤더 한 줄 [■ Sleep Check ········ 오늘 수면 7.5h  주간 평균 7.3h] / 몸통 [글자][날짜][시각][그래프 = 칩 두 줄 높이]
+     254px~   헤더 한 줄 [■ Sleep Check ···· 오늘 수면 7시간 30분  주간 평균 7시간 18분](카드가 좁으면 글이 둘째 줄 오른쪽으로 내려가 두 줄) / 몸통 [글자][날짜][시각][그래프 = 칩 두 줄 높이]
      ~253px   헤더 두 줄(제목 + [그래프 ▴] 접기 단추 / 아래 오른쪽에 두 글) / 몸통은 칩 두 줄 + 맨 아래 그래프 — 접기 단추는 이때만 보임
    (v309 까지 있던 '넓음 356px~'(글이 그래프 오른쪽 끝) · '보통 254~355px'(글이 칩 아래 줄) 배치는 글이 헤더로 가며 없어짐.)
    날짜 칸·시각 칸 가로는 --slp-cw 하나로 정해 늘 같음(v309 — 전엔 40·32px). */
@@ -1476,12 +1489,12 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 .slp-chip:hover{border-color:var(--accent2)}
 .slp-chip:focus-within{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.25)}
 .slp-chip>input[type]{position:absolute;left:0;top:0;width:100%;height:100%;min-height:0;box-sizing:border-box;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
-/* v311: 헤더 오른쪽 한 줄 — #slpTot(오늘 수면) · #slpAvg(주간 평균). 이름(작게) + 값(굵게, 7.5h 꼴). 남색 헤더 위라 글자는 밝게(평균 값은 그래프의 점선처럼 노란색). 폭이 모자라면 두 글이 줄바꿈되며 오른쪽 맞춤 */
+/* v311: 헤더 오른쪽 한 줄 — #slpTot(오늘 수면) · #slpAvg(주간 평균). 이름(작게) + 값(굵게, 7시간 30분 꼴). 남색 헤더 위라 글자는 밝게(평균 값은 그래프의 점선처럼 노란색). 폭이 모자라면 두 글이 줄바꿈되며 오른쪽 맞춤 */
 .slp-hinf{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;column-gap:8px;min-width:0;margin-left:auto;font-weight:500}
 .slp-inf{white-space:nowrap;font-size:10px;line-height:18px;color:rgba(255,255,255,.75)}
 .slp-inf b{font-size:12px;font-weight:800;color:#fff}
 .slp-avg b{color:#fcd34d}
-.slp-inf b.mut{color:rgba(255,255,255,.5);font-weight:700}   /* --.-h : 아직 값이 없음(시각을 안 골랐거나 최근 7일 기록이 없음) — 이유는 글에 올리면 뜨는 설명(title) */
+.slp-inf b.mut{color:rgba(255,255,255,.5);font-weight:700}   /* --시간 --분 : 아직 값이 없음(시각을 안 골랐거나 최근 7일 기록이 없음) — 이유는 글에 올리면 뜨는 설명(title) */
 .slp-warn{color:#fcd34d;font-weight:700}   /* 기상이 취침보다 빨라요 · 24시간이 넘어요 */
 .slp-note{grid-column:1/-1;margin-top:-5px;display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:10px;color:#94a3b8}   /* 칩 두 줄 아래 한 줄(그리드 줄 사이 8px − 5px = 3px) */
 .slp-note:empty{display:none}
@@ -4296,7 +4309,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.313 Updated</div>
+    <div class="auth-ver">ver.316 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -6965,7 +6978,7 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
                 </div>
                 <div id="kwCardGrip" class="text-bot-grip" onclick="event.stopPropagation()" title="드래그하여 크기 조절">⠿</div>
               </div>
-              <!-- 수면 기록 (v292) — 전날 취침·당일 기상 → 오늘 수면 시간 · 최근 7일 그래프. 값·그래프는 BTMSleep 이 채움(날짜·시각 칩 위의 투명 <input> 을 누르면 선택창). v309: 칸을 .slp-body(그리드)에 곧바로 두고 CSS 칸 이름으로 배치 — 그래프(#slpChart)가 칩과 오른쪽 글 사이로 들어가고, 카드 높이는 내용에 맞음(고정 높이·손잡이 없음). v311: 오늘 수면(#slpTot)·주간 평균(#slpAvg)은 헤더 오른쪽(.slp-hinf)으로 옮김 — 시간은 7.5h 꼴 -->
+              <!-- 수면 기록 (v292) — 전날 취침·당일 기상 → 오늘 수면 시간 · 최근 7일 그래프. 값·그래프는 BTMSleep 이 채움(날짜·시각 칩 위의 투명 <input> 을 누르면 선택창). v309: 칸을 .slp-body(그리드)에 곧바로 두고 CSS 칸 이름으로 배치 — 그래프(#slpChart)가 칩과 오른쪽 글 사이로 들어가고, 카드 높이는 내용에 맞음(고정 높이·손잡이 없음). v311: 오늘 수면(#slpTot)·주간 평균(#slpAvg)은 헤더 오른쪽(.slp-hinf)으로 옮김 — v314: 시간은 7시간 30분 꼴 -->
               <div id="sleepCard" class="routine-sub-card">
                 <div class="routine-sub-hdr slp-hdr"><span id="stid-sleep" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ Sleep Check</span><span class="slp-hinf"><span id="slpTot" class="slp-tot slp-inf"></span><span id="slpAvg" class="slp-avg slp-inf"></span></span><button type="button" id="slpFoldBtn" class="slp-foldbtn mobile-keep pdf-export-hide no-print" onclick="BTMSleep.fold()" title="그래프 접기" aria-label="그래프 접기" aria-expanded="true"><span class="slp-foldtx">그래프 </span>▴</button></div>
                 <div class="slp-body">
@@ -7001,8 +7014,9 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
                         <td><select id="sb-s3" class="sb-sel not-ok" onchange="_sbStatusChange(this);saveData()"><option value="NOT OK">NOT OK</option><option value="OK">OK</option></select></td>
                       </tr>
                     </table>
-                    <div id="sb-tbl-drag" class="sb-tbl-drag-handle"
-                         onmousedown="_sbTblResizeStart(event)" onclick="event.stopPropagation()">⠿</div>
+                    <div id="sb-tbl-drag" class="sb-tbl-drag-handle pdf-export-hide no-print" role="separator" aria-orientation="horizontal" aria-label="표 높이 조절"
+                         title="위아래로 끌어 표 높이 조절 · 더블클릭: 기본 높이"
+                         onmousedown="_sbTblResizeStart(event)" ontouchstart="_sbTblResizeStart(event)" ondblclick="_sbTblResetH(event)" onclick="event.stopPropagation()"></div>
                   </div>
                   <div id="sb-below" class="sb-text-area" contenteditable="true"
                        onfocus="ftFocus(this)" onblur="ftBlur()" oninput="saveData()"></div>
@@ -18384,8 +18398,10 @@ function _initRoutineSync(){
      (이름 바꿈: 총 수면→오늘 수면, 최근 7일 평균→주간 평균. 영·중도 같이: Today's sleep/Weekly avg · 今日睡眠/周平均).
    · v309: 그래프를 취침·기상 칩과 오른쪽 글 사이로 줄여 넣음 — 카드는 내용 높이(손잡이·저장 높이 없음: _BOX_HEIGHT_IDS 에서 뺌), 날짜·시각 칸 가로 40px 로 같게.
      배치 3가지는 카드 폭으로(넓음 356~ / 보통 254~355 / 좁음 ~253 — 좁음에서만 [그래프 ▴] 접기 단추). 자세한 건 CSS 주석 '수면 기록 카드' 참고.
-   · v311: '오늘 수면'·'주간 평균' 글(#slpTot·#slpAvg)을 헤더('■ Sleep Check' 줄) 오른쪽 한 줄로 옮김 — 값은 소수 한 자리 + h(7시간 30분 → 7.5h, hr()). 값이 없으면 --.-h(이유는 title).
-     몸통엔 칩 두 줄 + 그래프만 남고 배치는 둘(254px~ 그래프가 칩 오른쪽 / ~253px 그래프 맨 아래 + 헤더 두 줄 + 접기 단추). 그래프 막대의 설명(title)은 예전처럼 '7시간 30분'. */
+   · v311: '오늘 수면'·'주간 평균' 글(#slpTot·#slpAvg)을 헤더('■ Sleep Check' 줄) 오른쪽 한 줄로 옮김 — (값은 7.5h 꼴이었으나 v314 에서 '7시간 30분' 꼴로 바뀜 — 아래).
+     몸통엔 칩 두 줄 + 그래프만 남고 배치는 둘(254px~ 그래프가 칩 오른쪽 / ~253px 그래프 맨 아래 + 헤더 두 줄 + 접기 단추). 그래프 막대의 설명(title)은 예전처럼 '7시간 30분'.
+   · v314: 헤더의 시간 표기를 '0시간 0분' 꼴로 — 7시간 30분 → '7시간 30분', 정각은 '7시간 0분', 값이 없으면 '--시간 --분'(en 7h 30m · --h --m / zh 7小时30分 · --小时--分 — T.dur). v311 의 소수 시간(7.5h, hr())은 없앰 — 되살리지 말 것.
+     글이 길어져 카드가 좁으면 헤더가 두 줄(제목 / 아래 오른쪽에 두 글)이 됨 — 정상. 값이 정확해져 헤더 글의 설명(title)은 값이 없을 때(이유)만 둠. 막대 위 작은 시간(hm, 7:30)은 막대 폭이 좁아 그대로. */
 window.BTMSleep=(()=>{
   'use strict';
   const KEYS=['bd','bt','wd','wt'], INP={bd:'slpBd',bt:'slpBt',wd:'slpWd',wt:'slpWt'};
@@ -18476,8 +18492,8 @@ window.BTMSleep=(()=>{
   const md=d=>(+d.slice(5,7))+'/'+(+d.slice(8));
   const wday=d=>new Date(utc(d)).getUTCDay();
   const dayLabel=(T,d)=>T.day(md(d),T.wd[wday(d)]);
-  const dur=(T,m)=>T.dur(Math.floor(m/60),m%60);   /* '7시간 30분' — 글에 올리면 뜨는 설명(title)·막대 설명에만 씀 */
-  const hr=m=>(Math.round(m/6)/10).toFixed(1)+'h', NOH='--.-h';   /* v311: 헤더 글의 시간 = 소수 한 자리 + h (7시간 30분 → 7.5h, 14시간 45분 → 14.8h; 6분 = 0.1h 단위로 반올림, 정확히 반이면 올림). 세 나라말 모두 같음. 값이 없을 땐 --.-h */
+  const dur=(T,m)=>T.dur(Math.floor(m/60),m%60);   /* '7시간 30분' — v314: 헤더의 시간 표기와 막대 설명(title)에 씀(정각은 '7시간 0분') */
+  const NOH=T=>T.dur('--','--');   /* v314: 값이 없을 때의 자리 표시 — '--시간 --분'(ko) · '--h --m'(en) · '--小时--分'(zh). v311 의 소수 시간(hr(): 7.5h)은 폐지 — 되살리지 말 것 */
   const hm=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
   function render(force){
     if(!$('sleepCard')) return;
@@ -18492,9 +18508,9 @@ window.BTMSleep=(()=>{
       else box.textContent=v||'--:--';
       inp.parentElement.classList.toggle('ph',!v);
     });
-    const m=minutes(S), kt='<span class="slp-k">'+T.total+'</span> ';   /* v311: 오늘 수면 — 헤더 오른쪽. 값이 없으면 '--.-h'(이유는 title), 계산이 안 되면(기상이 더 빠름·24시간 넘음) 그 안내 글 */
-    $('slpTot').innerHTML=okMin(m)?(kt+'<b>'+hr(m)+'</b>'):(m===null?(kt+'<b class="mut">'+NOH+'</b>'):('<span class="slp-warn">'+(m<=0?T.bad:T.long)+'</span>'));
-    $('slpTot').title=okMin(m)?dur(T,m):(m===null?T.pick:'');
+    const m=minutes(S), kt='<span class="slp-k">'+T.total+'</span> ';   /* v311: 오늘 수면 — 헤더 오른쪽. v314: 값은 '7시간 30분' 꼴. 값이 없으면 '--시간 --분'(이유는 title), 계산이 안 되면(기상이 더 빠름·24시간 넘음) 그 안내 글 */
+    $('slpTot').innerHTML=okMin(m)?(kt+'<b>'+dur(T,m)+'</b>'):(m===null?(kt+'<b class="mut">'+NOH(T)+'</b>'):('<span class="slp-warn">'+(m<=0?T.bad:T.long)+'</span>'));
+    $('slpTot').title=m===null?T.pick:'';   /* v314: 값 자체가 정확한 '7시간 30분' 이라 같은 글을 되풀이하던 설명은 뺌 — 값이 없을 때만 이유를 보여 줌 */
     $('slpNote').innerHTML=(S.wd&&S.wd<r)?('<span>'+T.prev+'</span>'+(canEdit()?'<button type="button" class="slp-fit pdf-export-hide" onclick="BTMSleep.fit()" title="취침·기상 날짜를 이 보고서 날짜('+md(r)+')에 맞춰요 — 시각은 그대로">'+T.fit+'</button>':'')):'';
     drawChart(T,r);
   }
@@ -18505,8 +18521,8 @@ window.BTMSleep=(()=>{
     const got=days.map(d=>map[d]).filter(Boolean);
     const avg=got.length?Math.round(got.reduce((a,x)=>a+x.min,0)/got.length):0;
     const top=Math.max(SCALE_MIN,...got.map(x=>x.min)), pct=v=>(v/top*100).toFixed(1)+'%';
-    $('slpAvg').innerHTML='<span class="slp-k">'+T.avg+'</span> <b'+(got.length?'':' class="mut"')+'>'+(got.length?hr(avg):NOH)+'</b>';   /* v311: 주간 평균 — 기록이 없으면 --.-h(이유는 title) */
-    $('slpAvg').title=got.length?dur(T,avg):T.none;
+    $('slpAvg').innerHTML='<span class="slp-k">'+T.avg+'</span> <b'+(got.length?'':' class="mut"')+'>'+(got.length?dur(T,avg):NOH(T))+'</b>';   /* v311: 주간 평균 — v314: '7시간 18분' 꼴, 기록이 없으면 '--시간 --분'(이유는 title) */
+    $('slpAvg').title=got.length?'':T.none;
     $('slpChart').innerHTML='<div class="slp-plot">'+(got.length?'<i class="slp-avgline" style="bottom:'+pct(avg)+'"></i>':'')
       +days.map(d=>{ const x=map[d], tip=dayLabel(T,d)+(x?' · '+dur(T,x.min)+' ('+x.bt+' → '+x.wt+')':'');
         return '<div class="slp-col'+(x?'':' none')+(d===S.wd?' cur':'')+'" title="'+tip+'">'+(x?'<div class="slp-bar" style="height:'+pct(x.min)+'"><span>'+hm(x.min)+'</span></div>':'')+'</div>'; }).join('')
@@ -18655,28 +18671,77 @@ function _applySbTblValign(align){
   below.style.minHeight = align==='bottom' ? '6px' : '';
   wrap.dataset.valign = align;
 }
-/* Snowball 표 높이 드래그 리사이즈 */
+/* ─── v315: Snowball 표 높이 — 표 아래 테두리의 끌기 띠(#sb-tbl-drag)를 위아래로 끌어 조절 ───
+   · 띠: 표 아랫선에 겹친 투명한 absolute 요소(CSS .sb-tbl-drag-handle) — 표를 '선택'하지 않아도 늘 잡힘. 마우스를 표에 올리면 가운데 막대가 나타나고 띠에 올리면 ↕ 커서 + 파란 선.
+     (v314 까지는 표를 선택해야만 보이는 손잡이였고, 끌어 키우면 카드(116px 고정)에 가려져 잘렸음 — v312 의 '저장된 높이가 CSS 를 덮음' 과는 별개)
+   · 범위: 내용이 허락하는 가장 낮은 높이(카드 폭·글자 크기에 따라 달라짐 — 기본 글자·카드 276px 면 ≈25.5px) ~ 400px. 아래로 끌면 키우고 위로 끌면 줄임.
+     기본 높이(CSS 행 높이 2줄 = 37.5px)에서 ±2px 안이면 기본으로 달라붙어 인라인 height 를 지움(저장값 ''). 띠 더블클릭 = 기본 높이로.
+   · 카드(#sbCard)는 표가 변한 만큼 '같이' 늘고 줄어듦 — 표가 카드에 잘리지 않고, 끌어 줄이면 원래 카드 높이로 돌아옴. 카드에 따로 준 여유 높이는 그대로 둠(변화량만 더하고 뺌).
+     카드 높이가 변하면 열 밑변 싱크(BTMSecDrag 의 ResizeObserver)가 Daily Inbody 를 따라오게 함 — 카드 오른쪽 아래 ⠿ 로 줄인 것과 같은 길
+   · 저장: 끌기를 마칠 때 saveData() → collectData 가 snowball.tblHeight(+tblHeightV:2)·boxHeights.sbCard 를 함께 저장(Create New 가 이어받음)
+   · 게스트·게시(잠금)·폭 679px 이하(휴대폰)에서는 띠를 숨김(CSS) · PDF/이미지 저장·인쇄에서도 숨김(pdf-export-hide no-print) */
+const _SB_TBL_MAX=400, _SB_TBL_SNAP=2;
+function _sbTblSetH(t,h){   /* h: 숫자(px) 또는 null(=기본 높이). 표 높이를 바꾸고 카드가 변한 만큼 따라가게 함 → 바뀐 뒤 실제 표 높이(px) */
+  const card=g('sbCard'), h0=t.getBoundingClientRect().height, c0=card?card.getBoundingClientRect().height:0;
+  if(h===null) t.style.removeProperty('height'); else t.style.height=(Math.round(h*100)/100)+'px';
+  if(!t.getAttribute('style')) t.removeAttribute('style');
+  const h1=t.getBoundingClientRect().height;
+  if(card&&Math.abs(h1-h0)>0.01){
+    card.style.height=(Math.round(Math.max(72,c0+(h1-h0))*100)/100)+'px';
+    _sbFitCard();   /* 반올림·메모 칸 최소 높이 때문에 아직 1px 넘게 잘리면 그만큼만 더 */
+  }
+  return h1;
+}
+function _sbTblY(ev){ const p=(ev.touches&&ev.touches[0])||(ev.changedTouches&&ev.changedTouches[0])||ev; return p.clientY; }
 function _sbTblResizeStart(e){
-  e.preventDefault(); e.stopPropagation();
-  const startY = e.touches ? e.touches[0].clientY : e.clientY;
-  const tbl = document.querySelector('.snowball-tbl');
-  const startH = tbl.getBoundingClientRect().height;
+  if(e.type==='mousedown'&&e.button!==0) return;   /* 오른쪽·가운데 단추는 그대로(메뉴 등) */
+  const t=_sbTbl(); if(!t) return;
+  e.preventDefault(); e.stopPropagation();   /* 글자 선택·포커스 이동·표 선택(카드 onclick)으로 번지지 않게 */
+  const hd=g('sb-tbl-drag'), y0=_sbTblY(e), h0=t.getBoundingClientRect().height;
+  /* 기본 높이(인라인 height 없음)와 내용이 허락하는 최저 높이를 한 번 재어 둠 — 재는 동안 화면은 안 그려짐 */
+  const keep=t.style.height;
+  t.style.removeProperty('height'); const hDef=t.getBoundingClientRect().height;
+  t.style.height='1px'; const hMin=Math.ceil(t.getBoundingClientRect().height*100)/100;
+  if(keep) t.style.height=keep; else t.style.removeProperty('height');
+  if(!t.getAttribute('style')) t.removeAttribute('style');
+  const hMax=Math.max(_SB_TBL_MAX,h0);   /* 이미 더 큰 저장값이 있으면 그 아래로 막지는 않음 */
+  /* 끄는 동안: ↕ 커서 고정·글자 선택 막기 + 아래 메모 칸 위를 지날 때 뜨는 행간 알약(#lhPill)이 표를 가리지 않게 숨김(끝나면 이 style 째 지워 원래대로) */
+  const cur=document.createElement('style'); cur.id='_sbTblResizeCursor'; cur.textContent='*{cursor:ns-resize!important;user-select:none!important} #lhPill{display:none!important}';
+  document.head.appendChild(cur);
+  if(hd) hd.classList.add('on');
+  let moved=false;
   function onMove(ev){
-    const y = ev.touches ? ev.touches[0].clientY : ev.clientY;
-    const newH = Math.max(36, startH + (y - startY));   /* v312: 표 기본 높이(행 최소 18.25px × 2 + 1px = 37.5px)보다 낮게 저장해 봐야 효과가 없으므로 최소 36 (v308 에서 20 으로 낮췄던 것을 되돌림) */
-    tbl.style.height = newH+'px';
+    if(ev.cancelable) ev.preventDefault();   /* 터치로 끌 때 페이지가 같이 스크롤되지 않게 */
+    const dy=_sbTblY(ev)-y0;
+    if(Math.abs(dy)>=3) moved=true;
+    const h=Math.min(hMax,Math.max(hMin,h0+dy));
+    _sbTblSetH(t,Math.abs(h-hDef)<=_SB_TBL_SNAP?null:h);
   }
   function onUp(){
-    saveData();
     document.removeEventListener('mousemove',onMove);
     document.removeEventListener('mouseup',onUp);
     document.removeEventListener('touchmove',onMove);
     document.removeEventListener('touchend',onUp);
+    document.removeEventListener('touchcancel',onUp);
+    cur.remove();
+    if(hd) hd.classList.remove('on');
+    if(moved){
+      /* 끌고 나면 따라오는 click 이 (마우스를 놓은 자리에 따라) 표 선택·메모 칸 포커스로 번지므로 한 번만 막음 */
+      const kill=ev=>{ ev.stopPropagation(); ev.preventDefault(); };
+      window.addEventListener('click',kill,true); setTimeout(()=>window.removeEventListener('click',kill,true),0);
+      saveData();
+    }
   }
   document.addEventListener('mousemove',onMove);
   document.addEventListener('mouseup',onUp);
   document.addEventListener('touchmove',onMove,{passive:false});
   document.addEventListener('touchend',onUp);
+  document.addEventListener('touchcancel',onUp);
+}
+function _sbTblResetH(e){   /* 끌기 띠 더블클릭 → 기본 높이로(카드도 그만큼 되돌림) */
+  if(e){ if(e.preventDefault) e.preventDefault(); if(e.stopPropagation) e.stopPropagation(); }
+  const t=_sbTbl(); if(!t||!t.style.height) return;
+  _sbTblSetH(t,null); saveData();
 }
 /* archive에서 가장 최근 Snowball 제목 배열 반환 */
 function _getRecentSnowballTitles(){
@@ -85679,7 +85744,7 @@ window.BTMMail={open,memo,close:()=>close(),onLogout,
 #praySection .pry-add input:focus{border-color:#14532d;outline:none}
 #praySection .pry-add button{flex:none;height:26px;min-height:0;padding:0 10px;border-radius:6px;border:1px solid #14532d;background:#14532d;color:#fff;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
 #praySection .pry-list{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin}
-#praySection .pry-colh,#praySection .pry-row{display:grid;grid-template-columns:18px 42px minmax(0,1fr) minmax(0,1.15fr);column-gap:6px;align-items:start}
+#praySection .pry-colh,#praySection .pry-row{display:grid;grid-template-columns:18px 42px minmax(0,1fr);column-gap:6px;align-items:start}   /* v316: 제목이 오른쪽 응답 열과 나뉘지 않고 가로 한 단으로 길게 — 응답은 아래 .pry-ans(응답 받음일 때만, 제목 밑 한 줄) */
 #praySection .pry-colh{position:sticky;top:0;z-index:1;background:var(--panel);font-size:10px;line-height:15px;font-weight:700;color:#94a3b8;padding:1px 0 2px;border-bottom:1px solid #e2e8f0}   /* 머리줄은 행간 알약(v307)을 따르지 않고 고정 */
 #praySection .pry-row{padding:calc(.2222 * 1lh) 0;border-bottom:1px solid #f1f5f9}   /* v307: 위아래 여백도 행간에 비례(기본 행간 1.5 에서 4px) — 행간 알약의 − + 가 줄 사이 간격에 눈에 띄게 */
 #praySection .pry-row:last-child{border-bottom:none}
@@ -85693,7 +85758,8 @@ window.BTMMail={open,memo,close:()=>close(),onLogout,
 #praySection .pry-t:hover .tx{text-decoration:underline}
 #praySection .pry-t:focus-visible{outline:2px solid #2563eb;outline-offset:1px;border-radius:3px}
 #praySection .pry-car{flex:none;font-style:normal;font-size:10px;color:#94a3b8;margin-top:calc(.125lh - .875px)}   /* v307: 위 여백은 기본 행간(1.5)에서 예전 그대로 1px — 행간이 바뀌면 제목 첫 줄 가운데에 맞게 따라감 */
-#praySection .pry-ans{display:flex;flex-wrap:wrap;gap:3px 4px;align-items:flex-start;min-width:0}
+#praySection .pry-ans{display:flex;flex-wrap:wrap;gap:3px 4px;align-items:flex-start;min-width:0;grid-column:3;margin-top:3px}   /* v316: 제목과 같은 칸에 맞춰 제목 바로 밑 한 줄로 길게(응답일 칩 + 응답 글) */
+#praySection .pry-row:not(.done) .pry-ans{display:none}   /* v316: 응답 줄은 평소엔 숨김 — ✓(응답 받음)로 표시하면 나타남. 다시 풀어도 적어 둔 글은 지워지지 않고 숨겨져 있다가 다시 ✓ 하면 나타남 */
 #praySection .pry-adw{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;height:calc(1lh + 6px);padding:0 5px;overflow:clip;border:1px solid transparent;border-radius:5px;font-size:12px;line-height:max(calc(1lh * .8889),12px);font-weight:700;color:#14532d;white-space:nowrap;cursor:pointer}   /* v307: 응답일 칩 높이 = 응답 칸 한 줄 높이(기본 22px, 행간 따라감) — 글자는 그대로 11px(.pry-adt). line-height 안의 lh 는 부모(목록)의 줄 높이 */
 #praySection .pry-adt{font-size:11px}
 #praySection .pry-adw[hidden]{display:none}
@@ -85704,7 +85770,7 @@ window.BTMMail={open,memo,close:()=>close(),onLogout,
 /* 응답받은 기도 — 약간 진한 회색 글씨 */
 #praySection .pry-row.done .pry-d,#praySection .pry-row.done .pry-t,#praySection .pry-row.done .pry-adw,#praySection .pry-row.done textarea.pry-how,#praySection .pry-row.done .pry-ad-p,#praySection .pry-row.done .pry-how-p,#praySection .pry-row.done .pry-more,#praySection .pry-row.done .pry-kv b{color:#6b7280}
 #praySection .pry-row.done .pry-t{font-weight:500}
-#praySection .pry-how-p{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;min-width:0}
+#praySection .pry-how-p{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;min-width:0;flex:1 1 100px}   /* v316: 저장물 복제본 — 화면의 응답 칸처럼 날짜 칩 옆 남는 폭을 차지(긴 글이 칩 밑 줄로 내려가지 않게) */
 #praySection .pry-ad-p{font-weight:700;color:#14532d;margin-right:4px;white-space:nowrap}
 #praySection .pry-more{grid-column:2 / -1;margin:4px 0 1px;padding:6px 9px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;font-size:11.5px;line-height:inherit;color:#334155}   /* v307: 상세 글도 목록 행간을 따름 */
 #praySection .pry-meta{font-size:10.5px;color:#64748b}
@@ -85729,10 +85795,8 @@ body.guest-mode #praySection .pry-guest{display:block}
 #report-root.published-mode #praySection .pry-add,#report-root.published-mode #praySection .pry-addbt,#report-root.published-mode #praySection .pry-hint,#report-root.published-mode #praySection .pry-lk.del,#report-root.published-mode #pryGrip{display:none!important}
 @media(max-width:679px){ #praySection .pry-add,#praySection .pry-addbt,#praySection .pry-lk.del,#praySection .pry-hint,#prayModal .pry-hint{display:none!important} #praySection .pry-ck,#praySection .pry-adw,#praySection .pry-adw input{pointer-events:none!important} }
 @container (max-width:340px){ #praySection .pry-lb{padding-left:8px;padding-right:8px} #praySection .pry-bt{padding:0 5px} }   /* v304: [+ 추가] 가 늘어난 만큼 좁은 카드에서 제목 줄이 3줄이 되지 않게 */
-@container (max-width:430px){
+@container (max-width:430px){   /* v316: 3칸 격자·응답 줄 위치는 모든 폭 공통이라 기본 규칙으로 옮김 — 좁을 땐 머리줄과 [크게 보기] 글자만 뺌 */
   #praySection .pry-colh{display:none}
-  #praySection .pry-row{grid-template-columns:18px 42px minmax(0,1fr)}
-  #praySection .pry-ans{grid-column:3;margin-top:3px}
   #praySection .pry-big span{display:none}
 }
 @media print{#praySection .pry-seg,#praySection .pry-btg,#praySection .pry-add,#pryGrip{display:none!important}}
@@ -85871,14 +85935,14 @@ function since(it){
   if(it.done){ if(!isDate(it.ad)) return '응답 받음'; const n=dayNo(it.ad)-dayNo(it.d); return '응답 '+md(it.ad)+(n>0?' · '+n+'일 만에':(n===0?' · 당일':'')); }
   const n=dayNo(today())-dayNo(it.d); return n>0?'기도 중 · '+(n+1)+'일째':'기도 중 · 오늘 시작';
 }
-const ckTitle=it=>it.done?'응답 표시 풀기':'응답 받음으로 표시 — 응답일은 오늘(고칠 수 있어요)';
+const ckTitle=it=>it.done?'응답 표시 풀기':'응답 받음으로 표시 — 제목 밑에 응답 줄이 열리고 응답일은 오늘(고칠 수 있어요)';
 const phHow=it=>it.done?'어떻게 응답되었나요?':'응답을 적어 주세요';
 function emptyHtml(f,card){
   if(f==='open') return items.length?'기도 중인 제목이 없어요 — 모두 응답받았어요 🙏':'아직 기도 제목이 없어요';
   if(f==='done') return '아직 응답받은 기도가 없어요<br><span class="pry-hint">왼쪽 ○ 를 누르거나 응답을 적으면 여기에 모여요</span>';
   return '아직 기도 제목이 없어요<br><span class="pry-hint">'+(card?'위쪽 [+ 추가] 를 눌러 적으면':'위 칸에 적고 Enter 를 누르면')+' 오늘 날짜로 기록돼요</span>';
 }
-const COLH='<div class="pry-colh" aria-hidden="true"><span></span><span>날짜</span><span>기도 제목</span><span>응답 (언제 · 어떻게)</span></div>';
+const COLH='<div class="pry-colh" aria-hidden="true"><span></span><span>날짜</span><span>기도 제목</span></div>';
 const adTitle=it=>'응답받은 날 '+full(it.ad)+' — 눌러서 고치기';
 const ckHtml=it=>'<button type="button" class="pry-ck mobile-keep" data-a="ck" aria-pressed="'+(it.done?'true':'false')+'" title="'+ckTitle(it)+'" aria-label="'+ckTitle(it)+'">'+(it.done?'✓':'')+'</button>';
 function metaHtml(it){
@@ -85938,7 +86002,7 @@ function refreshRow(id){
     r.classList.toggle('done',!!it.done);
     const ck=r.querySelector('.pry-ck'); if(ck){ ck.textContent=it.done?'✓':''; ck.setAttribute('aria-pressed',it.done?'true':'false'); ck.title=ckTitle(it); ck.setAttribute('aria-label',ckTitle(it)); }
     const w=r.querySelector('.pry-adw'); if(w){ w.hidden=!it.done; w.title=adTitle(it); w.querySelector('.pry-adt').textContent=it.done?md(it.ad):''; const ad=w.querySelector('.pry-ad'); if(document.activeElement!==ad) ad.value=it.done?it.ad:''; }
-    const how=r.querySelector('.pry-how'); if(how){ how.placeholder=phHow(it); if(document.activeElement!==how&&how.value!==it.how) how.value=it.how; grow(how); }   /* 날짜 칩이 생기면 폭이 줄어 줄 수가 달라짐 */
+    const how=r.querySelector('.pry-how'); if(how){ how.placeholder=phHow(it); if(document.activeElement!==how&&how.value!==it.how) how.value=it.how; grow(how); }   /* 날짜 칩이 생기면 폭이 줄어 줄 수가 달라짐 · v316: 응답 줄은 숨겨져 있을 땐 grow() 가 건너뛰므로(offsetParent 없음) 위에서 .done 을 먼저 켠 이 순간에 높이를 다시 잼 */
     const mi=r.querySelector('.pry-mi'); if(mi) mi.innerHTML=metaHtml(it);
   }
   if(isOpen()) popRefresh(id);
@@ -86001,7 +86065,7 @@ function bindCard(sec){
     if(act==='toggle'){ const on=!cardOpen.has(it.id); if(on) cardOpen.add(it.id); else cardOpen.delete(it.id); render(); const r=rowEl(it.id), t=r&&r.querySelector('.pry-t'); if(t) t.focus({preventScroll:true}); if(on) reveal(r); }
     else if(act==='edit') window.BTMPrayer.open(it.id);
     else if(act==='del') remove(it.id);
-    else if(act==='ck'){ ckDown=''; if(!cardWritable()) return; setDone(it,!it.done); refreshRow(it.id); }
+    else if(act==='ck'){ ckDown=''; if(!cardWritable()) return; setDone(it,!it.done); refreshRow(it.id); if(it.done) reveal(rowEl(it.id)); }   /* v316: 방금 열린 응답 줄이 목록 아래 밖으로 밀려 안 보이지 않게 — 필요한 만큼만 목록을 굴림(풀 때·이미 보일 땐 그대로) */
   });
   sec.addEventListener('keydown',e=>{
     const t=e.target;
@@ -86042,7 +86106,7 @@ function popBody(it){
     +'<label class="prm-f">왜 이 기도를 드리나요? (상세 내용)<textarea data-k="why" class="big" maxlength="'+LIM.why+'" placeholder="이 기도 제목을 적게 된 이유, 지금 상황, 바라는 것…">'+esc(it.why)+'</textarea></label>'
     +'</div><div class="prm-col ans">'
     +'<div class="prm-f2"><label class="prm-chk"><input type="checkbox" data-k="done"'+(it.done?' checked':'')+'> 응답 받음</label><label class="prm-f">응답받은 날<input type="date" data-k="ad" value="'+(it.done?it.ad:'')+'"></label></div>'
-    +'<label class="prm-f">어떻게 응답되었나요? (한 줄)<textarea data-k="how" rows="1" maxlength="'+LIM.how+'" placeholder="카드의 ‘응답’ 칸에 보이는 한 줄">'+esc(it.how)+'</textarea></label>'
+    +'<label class="prm-f">어떻게 응답되었나요? (한 줄)<textarea data-k="how" rows="1" maxlength="'+LIM.how+'" placeholder="카드에서 제목 밑 한 줄로 보여요">'+esc(it.how)+'</textarea></label>'
     +'<label class="prm-f">응답 상세<textarea data-k="more" class="big" maxlength="'+LIM.more+'" placeholder="어떤 과정과 방식으로 응답되었는지, 감사한 점…">'+esc(it.more)+'</textarea></label>'
     +'</div><div class="prm-foot"><span>쓰는 대로 자동 저장돼요</span><button type="button" class="prm-del mobile-keep" data-a="del">🗑 이 기도 삭제</button></div></div>';
 }
@@ -86189,7 +86253,7 @@ function prepareClone(doc){
   const L=list(filter);
   box.innerHTML=L.length?COLH+L.map(it=>'<div class="pry-row'+(it.done?' done':'')+'"><span class="pry-ckw"><span class="pry-ck">'+(it.done?'✓':'')+'</span></span><span class="pry-d">'+md(it.d)+'</span>'
     +'<span class="pry-t"><span class="tx">'+esc(nameOf(it))+'</span></span>'
-    +'<span class="pry-ans">'+(it.done&&it.ad?'<span class="pry-ad-p">'+md(it.ad)+'</span>':'')+'<span class="pry-how-p">'+esc(it.how)+'</span></span>'
+    +(it.done&&(it.ad||it.how)?'<span class="pry-ans">'+(it.ad?'<span class="pry-ad-p">'+md(it.ad)+'</span>':'')+'<span class="pry-how-p">'+esc(it.how)+'</span></span>':'')   /* v316: 응답 줄은 응답 받은 줄에만 — 화면과 같게(응답 안 받은 줄의 숨은 글은 저장물에도 안 나감) */
     +(cardOpen.has(it.id)?'<div class="pry-more">'+metaHtml(it)+'</div>':'')+'</div>').join(''):'<div class="pry-empty">'+(items.length?'':'아직 기도 제목이 없어요')+'</div>';
 }
 
