@@ -1237,6 +1237,7 @@ body.guest-mode .guest-mask{color:transparent!important;-webkit-text-fill-color:
 .qt-entry-date{font-size:11px;color:#0369a1;font-weight:700}
 .qt-entry-range{font-size:11px;color:#0891b2;font-weight:600}
 .qt-entry-text{font-size:12px;color:#334155;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.qt-entry-img{display:block;max-width:100%;height:auto;margin-top:8px;border:1px solid #e2e8f0;border-radius:6px;background:#fff}
 #colorSwatches span{
   display:block;aspect-ratio:1;border-radius:3px;cursor:pointer;
   border:1px solid transparent;transition:transform .1s;
@@ -4340,7 +4341,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.327 Updated</div>
+    <div class="auth-ver">ver.328 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -5141,6 +5142,9 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     <div id="mbtnBQ" class="mbtn-menu">
       <button onclick="openBooksModal();_closeMBtnMenus()">📖 Books</button>
       <button onclick="openQtMeditationModal();_closeMBtnMenus()">Q.T 묵상</button>
+      <button onclick="openSecLogModal('mylife');_closeMBtnMenus()">나의 삶, 나의 생각</button>
+      <button onclick="openSecLogModal('gratitude');_closeMBtnMenus()">감사와 간구</button>
+      <button onclick="openSecLogModal('warren');_closeMBtnMenus()">The Whispers of Warren Kim</button>
     </div>
   </div>
   <button id="plnMenuBtn" class="btn mobile-keep" style="background:#1f6f8b" onclick="BTMPlanner.open()" title="일정 / To Do List — 날짜 미정 To Do 를 달력에 끌어다 놓고, 구글 캘린더(폰)와 양방향 동기화">일정</button>
@@ -5185,6 +5189,18 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
       <button class="mx" onclick="closeQtMeditationModal()" title="닫기">✕</button>
     </div>
     <div id="qtMedContent" style="padding:16px;min-height:200px"></div>
+  </div>
+</div>
+
+<!-- ═══════ 섹션 기록 MODAL — 나의 삶, 나의 생각 · 감사와 간구 · The Whispers of Warren Kim ═══════ -->
+<div id="secLogModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;overflow-y:auto">
+  <div style="max-width:760px;margin:36px auto 60px;background:#fff;border-radius:12px;box-shadow:0 8px 40px rgba(0,0,0,.3);overflow:hidden">
+    <div style="background:#0c4a6e;color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px">
+      <button id="secLogBackBtn" class="mobile-keep" onclick="renderSecLogMonths()" style="display:none;background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:12px">← 목록으로</button>
+      <span id="secLogTitle" style="font-weight:700;font-size:15px;flex:1"></span>
+      <button class="mx" onclick="closeSecLogModal()" title="닫기">✕</button>
+    </div>
+    <div id="secLogContent" style="padding:16px;min-height:200px"></div>
   </div>
 </div>
 
@@ -23215,6 +23231,155 @@ async function showQtByMonth(month){
     `;
   }catch(err){
     content.innerHTML='<div style="padding:20px;color:#ef4444">오류: '+err.message+'</div>';
+  }
+}
+
+/* ═══════════════════════════════════════
+   섹션 기록 팝업 — 나의 삶, 나의 생각 · 감사와 간구 · The Whispers of Warren Kim (v328)
+   ─ Q.T 묵상 팝업과 같은 흐름: 월 목록 → 월 클릭 → 일별 기록. 창 하나(#secLogModal)를 kind 로 바꿔 씀
+   ─ Archive 의 그 섹션 글 + 사진·인포그래픽(vzBodies). 관리 › 섹션 관리의 '기본 본문'만 있는 날은 '작성 안 함'
+═══════════════════════════════════════ */
+const _SECLOG_KINDS={
+  mylife:   {key:'myLifeContent', tpl:'myLifeBody',    icon:'💭', name:'나의 삶, 나의 생각'},
+  gratitude:{key:'prayerContent', tpl:'gratitudeBody', icon:'🙏', name:'감사와 간구'},
+  warren:   {key:'warrenKim',     tpl:'warrenKimBody', icon:'💬', name:'The Whispers of Warren Kim'},
+};
+let _secLogKind='mylife';
+
+async function openSecLogModal(kind){
+  if(!_SECLOG_KINDS[kind]) return;
+  _secLogKind=kind;
+  g('secLogModal').style.display='block';
+  g('secLogContent').innerHTML='<div style="text-align:center;padding:40px;color:#94a3b8;font-size:13px">📖 불러오는 중...</div>';
+  await renderSecLogMonths();
+}
+function closeSecLogModal(){
+  g('secLogModal').style.display='none';
+}
+function _secLogEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* 월 목록을 만들 때는 사진의 긴 base64 를 짧게 줄여 읽음 — 있는지·같은지만 보면 되는데 수백 일치 인포그래픽을 통째로 해석하면 느림 */
+function _secLogSlim(html){ return html?String(html).replace(/(;base64,)([A-Za-z0-9+\/=]{200,})/g,(m,head,data)=>head+data.length+'/'+data.slice(-80)):html; }
+
+/* 저장된 HTML → {text, imgs}. 줄 모양은 화면(pre-wrap)과 같게. DOMParser 문서라 스크립트 실행·이미지 로드가 없음 */
+function _secLogRead(html){
+  const out={text:'',imgs:[]};
+  if(!html) return out;
+  let s='';
+  const br=()=>{ if(s && !s.endsWith('\n')) s+='\n'; };
+  const walk=node=>node.childNodes.forEach(c=>{
+    if(c.nodeType===3){ s+=c.nodeValue; return; }
+    if(c.nodeType!==1) return;
+    const t=c.tagName;
+    if(t==='BR'){ s+='\n'; return; }
+    if(t==='IMG'){ const src=c.getAttribute('src')||''; if(/^(data:image\/|https?:|blob:)/i.test(src)) out.imgs.push(src); return; }
+    if(t==='STYLE'||t==='SCRIPT') return;
+    const block=/^(DIV|P|LI|TR|H[1-6]|BLOCKQUOTE|UL|OL|TABLE|PRE|HR)$/.test(t);
+    if(block) br();
+    walk(c);
+    if(t==='TD'||t==='TH') s+=' ';
+    if(block) br();
+  });
+  walk(new DOMParser().parseFromString(String(html),'text/html').body);
+  out.text=s.replace(/\r/g,'').replace(/\u00a0/g,' ').replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
+  return out;
+}
+/* 비교용 — 머리표(ㆍ·•→)와 공백을 뺀 글 */
+function _secLogNorm(line){ return line.replace(/[ㆍ·•→\s]/g,''); }
+/* 기본 본문(내장 기본값 + 지금 관리에 저장된 값)의 줄·이미지 — 이것만 있는 날은 쓴 것이 아님 */
+function _secLogTemplate(kind,slim){
+  const key=_SECLOG_KINDS[kind].tpl, lines=new Set(), imgs=new Set();
+  [_SST_DEFS[key], _sstGetManaged()[key]].forEach(html=>{
+    const r=_secLogRead(slim?_secLogSlim(html):html);
+    r.text.split('\n').forEach(l=>{ const n=_secLogNorm(l); if(n) lines.add(n); });
+    r.imgs.forEach(x=>imgs.add(x));
+  });
+  return {lines,imgs};
+}
+/* 레코드 하나의 그 섹션 기록 — 쓴 것이 없으면 null */
+function _secLogEntry(rec,kind,tpl,slim){
+  const key=_SECLOG_KINDS[kind].key, d=rec.data||{};
+  const read=h=>_secLogRead(slim?_secLogSlim(h):h);
+  const main=read(d[key]), vz=read(d.vzBodies&&d.vzBodies[key]);
+  const imgs=[...new Set(main.imgs.concat(vz.imgs))].filter(x=>!tpl.imgs.has(x));
+  const text=[main.text, vz.text===main.text?'':vz.text].filter(Boolean).join('\n\n');
+  const mine=text.split('\n').map(_secLogNorm).filter(n=>n&&!tpl.lines.has(n)).join('');
+  if(!imgs.length && mine.length<=2) return null;   /* Q.T 묵상과 같은 기준(3자 이상) */
+  /* 머리표만 있는 빈 줄은 빼고 보여 줌 */
+  const shown=text.split('\n').filter(l=>!/^\s*[ㆍ·•→]+\s*$/.test(l)).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  return {date:rec.date, text:shown, imgs};
+}
+/* 날짜 오름차순. month('YYYY-MM')를 주면 그 달만(사진 원본까지), 안 주면 목록용(사진은 있는지만) */
+async function _secLogEntries(kind,month){
+  const all=await getAllArchives(), slim=!month, tpl=_secLogTemplate(kind,slim);
+  return all.filter(r=>!month||r.date.startsWith(month)).map(r=>_secLogEntry(r,kind,tpl,slim)).filter(Boolean)
+    .sort((a,b)=>a.date.localeCompare(b.date));
+}
+
+async function renderSecLogMonths(){
+  const kind=_secLogKind, K=_SECLOG_KINDS[kind];
+  g('secLogTitle').textContent=`${K.icon} ${K.name} 기록`;
+  g('secLogBackBtn').style.display='none';
+  const content=g('secLogContent');
+  try{
+    const entries=await _secLogEntries(kind);
+    if(kind!==_secLogKind) return;   /* 그 사이 다른 메뉴를 열었으면 버림 */
+    const monthMap={};
+    entries.forEach(e=>{ const mo=e.date.slice(0,7); (monthMap[mo]=monthMap[mo]||[]).push(e.date); });
+    const months=Object.keys(monthMap).sort((a,b)=>b.localeCompare(a));   /* 최신순 */
+    if(!months.length){
+      content.innerHTML=`<div style="text-align:center;padding:60px;color:#94a3b8;font-size:13px">📭 저장된 ${K.name} 기록이 없습니다.<br><span style="font-size:11px;margin-top:4px;display:block">Save 또는 Publish 하면 ‘${K.name}’ 칸에 쓴 내용이 여기에 쌓입니다.</span></div>`;
+      return;
+    }
+    content.innerHTML=`
+      <div style="margin-bottom:10px;font-size:12px;color:#64748b">총 <b>${months.length}</b>개월 ${K.name} 기록</div>
+      ${months.map(mo=>{
+        const [y,m]=mo.split('-'), days=monthMap[mo];
+        const rangeStr=days.length===1?days[0]:`${days[0]} ~ ${days[days.length-1]}`;
+        return `<div class="book-item qt-month-item" data-month="${mo}" onclick="showSecLogByMonth(this.dataset.month)">
+          <div style="flex:1;min-width:0">
+            <div class="book-title">📅 ${y}년 ${parseInt(m)}월</div>
+            <div style="font-size:10px;color:#94a3b8;margin-top:2px">${rangeStr}</div>
+          </div>
+          <span class="book-count" style="background:#e0f2fe;color:#0369a1;flex-shrink:0">${days.length}일 기록</span>
+          <span class="book-arrow" style="flex-shrink:0">›</span>
+        </div>`;
+      }).join('')}
+    `;
+  }catch(e){
+    content.innerHTML='<div style="padding:20px;color:#ef4444">오류: '+_secLogEsc(e.message)+'</div>';
+  }
+}
+
+async function showSecLogByMonth(month){
+  const kind=_secLogKind, K=_SECLOG_KINDS[kind];
+  const [y,m]=month.split('-');
+  const label=`${y}년 ${parseInt(m)}월`;
+  g('secLogTitle').textContent=`📅 ${label} ${K.name}`;
+  g('secLogBackBtn').style.display='';
+  const content=g('secLogContent');
+  content.innerHTML='<div style="text-align:center;padding:30px;color:#94a3b8;font-size:13px">불러오는 중...</div>';
+  try{
+    const entries=await _secLogEntries(kind,month);
+    if(kind!==_secLogKind) return;
+    if(!entries.length){
+      content.innerHTML=`<div style="text-align:center;padding:40px;color:#94a3b8;font-size:13px">이 월의 ${K.name} 기록이 없습니다.</div>`;
+      return;
+    }
+    content.innerHTML=`
+      <div style="margin-bottom:14px;font-size:12px;color:#64748b">
+        <b>${_secLogEsc(label)}</b> — 총 <b>${entries.length}</b>일 기록
+      </div>
+      ${entries.map(e=>`
+        <div class="qt-entry">
+          <div class="qt-entry-header"><span class="qt-entry-date">📅 ${e.date}</span></div>
+          ${e.text?`<div class="qt-entry-text">${_secLogEsc(e.text)}</div>`:''}
+          ${e.imgs.map(src=>`<img class="qt-entry-img" loading="lazy" alt="" src="${_secLogEsc(src)}">`).join('')}
+        </div>
+      `).join('')}
+    `;
+  }catch(err){
+    content.innerHTML='<div style="padding:20px;color:#ef4444">오류: '+_secLogEsc(err.message)+'</div>';
   }
 }
 
@@ -87593,7 +87758,7 @@ const NO_MIN='#authModal,#memoImgLightbox,#formatToolbar,.format-toolbar,.main-b
 const COMP={tsMgPopup:['tsMgOverlay']};
 /* 다시 열면(툴바 단추 등) 자동으로 복원할 열기 함수 → 창 id.  window 함수 / 객체 메서드 */
 const OPEN_FN=[['openAIChat','aiChatModal'],['openMemoModal','memoModal'],['openAdminPanel','adminModal'],['openArchiveViewer','archiveModal'],['openBooksModal','booksModal'],
-  ['openBookBodyModal','bookBodyModal'],['openQtMeditationModal','qtMeditationModal'],['openReportQuery','reportQueryModal'],['createNewReport','newReportModal'],['openBtmLangGenModal','btmLangGenModal'],
+  ['openBookBodyModal','bookBodyModal'],['openQtMeditationModal','qtMeditationModal'],['openSecLogModal','secLogModal'],['openReportQuery','reportQueryModal'],['createNewReport','newReportModal'],['openBtmLangGenModal','btmLangGenModal'],
   ['openScriptMaker','scMakerModal'],['openScriptHistory','scHistModal'],['openVideoStudio','vsModal'],['openFpSearch','fpSearchModal'],['searchArchivesUI','archiveSearchModal'],
   ['openSecTitleMgr','secTitleMgrModal'],['openAiRadarTargetModal','aiRadarTargetModal'],['openAiRadarHistory','aiRadarHistModal'],['openNewsFlash','newsFlashModal'],['openAddEcoModal','addEcoModal'],
   ['openCatManager','catManagerModal'],['openAutoCheck','acModal'],['openMscModal','mscModal'],['openPdfQualityModal','pdfQualityModal'],['openQuoteEditor','qeModal'],['showArchiveChart','archiveChartModal'],['_tsChartNoteOpen','tsChartNotePopup']];
