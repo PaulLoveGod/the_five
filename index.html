@@ -1238,6 +1238,12 @@ body.guest-mode .guest-mask{color:transparent!important;-webkit-text-fill-color:
 .qt-entry-range{font-size:11px;color:#0891b2;font-weight:600}
 .qt-entry-text{font-size:12px;color:#334155;line-height:1.7;white-space:pre-wrap;word-break:break-word}
 .qt-entry-img{display:block;max-width:100%;height:auto;margin-top:8px;border:1px solid #e2e8f0;border-radius:6px;background:#fff}
+/* 일별 기록 머리줄 + 우상단 정렬 단추 (v330) — BOOKS / Q.T 팝업 */
+.dayhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:12px;color:#64748b}
+.daysort{display:inline-flex;align-self:center;flex-shrink:0;margin-left:auto;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden}
+.daysort button{border:0;margin:0;background:#fff;color:#64748b;font-family:inherit;font-size:11px;font-weight:700;line-height:1.4;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.daysort button+button{border-left:1px solid #cbd5e1}
+.daysort button.on{background:#334155;color:#fff;cursor:default}
 #colorSwatches span{
   display:block;aspect-ratio:1;border-radius:3px;cursor:pointer;
   border:1px solid transparent;transition:transform .1s;
@@ -4341,7 +4347,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.329 Updated</div>
+    <div class="auth-ver">ver.330 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -22452,6 +22458,47 @@ function closeArchiveViewer(){
   document.getElementById('archiveDeleteBtn').style.display='none';
 }
 
+/* ═══════════════════════════════════════
+   일별 기록 정렬 (v330) — BOOKS / Q.T 메뉴의 팝업들
+   ─ 일별 화면 우상단 [↑ 오름차순 | ↓ 내림차순]. 메뉴마다 따로 기억(localStorage BTMDaySort_v1)
+   ─ 누른 적 없는 메뉴는 원래 순서 그대로(def)
+═══════════════════════════════════════ */
+const _DAYSORT_KEY='BTMDaySort_v1';
+function _daySortGet(menu,def){
+  try{ const v=JSON.parse(localStorage.getItem(_DAYSORT_KEY)||'{}')[menu]; return v==='asc'||v==='desc'?v:def; }catch{ return def; }
+}
+function _daySortSave(menu,dir){
+  let m={};   /* 저장값이 깨져 있으면 새로 씀 */
+  try{ const v=JSON.parse(localStorage.getItem(_DAYSORT_KEY)||'{}'); if(v&&typeof v==='object') m=v; }catch{}
+  try{ m[menu]=dir; localStorage.setItem(_DAYSORT_KEY,JSON.stringify(m)); }catch{}
+}
+/* bbt = 본문 TEXT 화면의 책 제목(그 화면은 다시 그림, 나머지는 .daylist 순서만 뒤집음) */
+function _daySortHtml(menu,dir,bbt){
+  const escA=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return `<div class="daysort" data-menu="${menu}"${bbt!=null?` data-bbt="${escA(bbt)}"`:''}>`+
+    [['asc','↑ 오름차순','오래된 날짜부터'],['desc','↓ 내림차순','최신 날짜부터']].map(([d,label,tip])=>
+      `<button type="button" class="mobile-keep${d===dir?' on':''}" data-dir="${d}" title="${tip}" aria-pressed="${d===dir}" onmousedown="event.preventDefault()" onclick="event.stopPropagation();_daySortClick(this)">${label}</button>`).join('')+
+    `</div>`;
+}
+function _daySortClick(btn){
+  if(btn.classList.contains('on')) return;
+  const box=btn.closest('.daysort'), menu=box.dataset.menu, dir=btn.dataset.dir, bbt=box.dataset.bbt;
+  if(bbt!=null){
+    const a=document.activeElement;
+    if(a&&a.id==='bbtTitleInput') a.blur();   /* 쓰던 제목 먼저 저장 */
+    const byTime=_bbtCurrentView==='byTime';
+    const cur=byTime?_bbtViewList(_bbtGetEntries(bbt),'desc')[_bbtSelectedTimeIdx]:null;
+    _daySortSave(menu,dir);
+    if(cur) _bbtSelectedTimeIdx=Math.max(0,_bbtViewList(_bbtGetEntries(bbt),'desc').findIndex(e=>e._origIdx===cur._origIdx));   /* 고른 기록 유지 */
+    showBookBodyTexts(bbt);
+    return;
+  }
+  _daySortSave(menu,dir);
+  const list=box.closest('#booksContent,#qtMedContent,#secLogContent')?.querySelector('.daylist');
+  if(list) [...list.children].reverse().forEach(el=>list.appendChild(el));
+  box.querySelectorAll('button').forEach(b=>{ const on=b.dataset.dir===dir; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+}
+
 /* ──────────────────────────────────────────────────────
    BOOKS MODAL — 도서 기록 뷰어
    ────────────────────────────────────────────────────── */
@@ -22581,6 +22628,7 @@ function _startEditAllBookBodyText(bookTitle){
   const box=g('bbtSingleBox');
   if(!box) return;
   box.contentEditable='true';
+  const ds=g('booksContent').querySelector('.daysort'); if(ds) ds.style.visibility='hidden';   /* 고치는 중에 순서를 바꾸면 쓰던 글이 사라짐 */
   box.style.outline='2px solid #3b82f6';
   box.style.background='#fff';
   box.style.cursor='text';
@@ -22599,6 +22647,7 @@ function _saveEditAllBookBodyText(bookTitle){
   const box=g('bbtSingleBox'); if(!box) return;
   const updated=_bbtParseText(box.innerText);
   if(!updated.length){alert('유효한 항목이 없습니다. (각 항목은 "📅 YYYY-MM-DD" 줄로 시작해야 합니다)');return;}
+  if(_daySortGet('books','asc')==='desc') updated.reverse();   /* 내림차순 화면에서 고쳤으면 저장 순서(오래된 것부터)로 되돌림 */
   const map=_bbtLoad();
   map[bookTitle]=updated;
   _bbtSave(map);
@@ -22614,7 +22663,7 @@ function _cancelEditAllBookBodyText(bookTitle){
 async function downloadBookBodyTextFile(bookTitle){
   const entries=_bbtGetEntries(bookTitle);
   if(!entries.length){alert('다운로드할 내용이 없습니다.');return;}
-  const text=_bbtComposeText(entries);
+  const text=_bbtComposeText(_bbtViewList(entries,'asc'));
   const safeName=String(bookTitle).replace(/[\\/:*?"<>|]/g,'_').trim()||'본문TEXT';
   const fileName=`${safeName}_본문TEXT.txt`;
 
@@ -22660,7 +22709,7 @@ function _deleteSelectedBookBodyText(bookTitle){
   const map=_bbtLoad();
   const entries=map[bookTitle];
   if(!entries||!entries.length) return;
-  const sorted=_bbtSortedByTime(entries);
+  const sorted=_bbtViewList(entries,'desc');
   const sel=sorted[_bbtSelectedTimeIdx];
   if(!sel) return;
   if(!confirm(`선택한 시각(${_bbtFullLabel(sel)})에 저장된 본문 TEXT를 삭제하시겠습니까?\n\n이 작업은 되돌릴 수 없습니다.`)) return;
@@ -22679,6 +22728,12 @@ function _bbtSortedByTime(entries){
     return bk.localeCompare(ak);
   });
 }
+/* 본문 TEXT 화면의 순서(v330) — 우상단 정렬 단추를 따름. 누른 적 없으면 def(전체보기=오래된 것부터, 시간별=최신부터).
+   내림차순은 오름차순의 정확한 역순이라, 전체보기에서 고쳐 저장할 때 뒤집으면 저장 순서가 그대로임 */
+function _bbtViewList(entries,def){
+  const s=entries.map((e,i)=>({...e,_origIdx:i})).sort((a,b)=>(a.date+' '+(a.time||'00:00')).localeCompare(b.date+' '+(b.time||'00:00')));
+  return _daySortGet('books',def)==='desc'?s.reverse():s;
+}
 const _bbtTimeLabel=e=>`${e.date.replace(/-/g,'.')}${e.time?' '+e.time.replace(':','.'):''}`;
 const _bbtFullLabel=e=>_bbtTimeLabel(e)+(e.title?' - '+e.title:'');
 
@@ -22696,10 +22751,10 @@ async function _bbtCopyText(text,msg){
 }
 function _bbtCopyAll(bookTitle){
   const entries=_bbtGetEntries(bookTitle);
-  _bbtCopyText(_bbtComposeText(entries),'✅ 전체 내용이 복사되었습니다!');
+  _bbtCopyText(_bbtComposeText(_bbtViewList(entries,'asc')),'✅ 전체 내용이 복사되었습니다!');
 }
 function _bbtCopySelected(bookTitle){
-  const sorted=_bbtSortedByTime(_bbtGetEntries(bookTitle));
+  const sorted=_bbtViewList(_bbtGetEntries(bookTitle),'desc');
   const sel=sorted[_bbtSelectedTimeIdx];
   _bbtCopyText(sel?sel.text:'','✅ 선택한 내용이 복사되었습니다!');
 }
@@ -22707,7 +22762,7 @@ function _bbtCopySelected(bookTitle){
 function _bbtUpdateSelectedTitle(bookTitle,newTitle){
   const map=_bbtLoad();
   const entries=map[bookTitle]; if(!entries) return;
-  const sorted=_bbtSortedByTime(entries);
+  const sorted=_bbtViewList(entries,'desc');
   const sel=sorted[_bbtSelectedTimeIdx]; if(!sel) return;
   const target=entries[sel._origIdx]; if(!target) return;
   const t=(newTitle||'').trim();
@@ -22722,14 +22777,14 @@ function _bbtUpdateSelectedTitle(bookTitle,newTitle){
 function _bbtUpdateSelectedDate(bookTitle,newDate){
   const map=_bbtLoad();
   const entries=map[bookTitle]; if(!entries) return;
-  const sorted=_bbtSortedByTime(entries);
+  const sorted=_bbtViewList(entries,'desc');
   const sel=sorted[_bbtSelectedTimeIdx]; if(!sel) return;
   const target=entries[sel._origIdx]; if(!target) return;
   const d=(newDate||'').trim();
   if(!d){ showBookBodyTexts(bookTitle); return; }
   target.date=d;
   _bbtSave(map);
-  const resorted=_bbtSortedByTime(entries);
+  const resorted=_bbtViewList(entries,'desc');
   const newIdx=resorted.findIndex(e=>e._origIdx===sel._origIdx);
   _bbtSelectedTimeIdx=newIdx>=0?newIdx:0;
   _showMainToast('✅ 저장 날짜가 수정되었습니다!');
@@ -22752,9 +22807,10 @@ function showBookBodyTexts(bookTitle){
   const isAll=_bbtCurrentView==='all';
 
   const tabsHtml=`
-    <div style="display:flex;gap:4px;margin-bottom:10px">
+    <div style="display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap">
       <button data-btitle="${escA(bookTitle)}" onclick="event.stopPropagation();_bbtSwitchView(this.dataset.btitle,'all')" style="padding:6px 14px;font-size:11.5px;font-weight:700;border:none;border-radius:6px 6px 0 0;cursor:pointer;background:${isAll?'#1e293b':'#e2e8f0'};color:${isAll?'#fff':'#475569'}">전체보기</button>
       <button data-btitle="${escA(bookTitle)}" onclick="event.stopPropagation();_bbtSwitchView(this.dataset.btitle,'byTime')" style="padding:6px 14px;font-size:11.5px;font-weight:700;border:none;border-radius:6px 6px 0 0;cursor:pointer;background:${!isAll?'#1e293b':'#e2e8f0'};color:${!isAll?'#fff':'#475569'}">시간별 보기</button>
+      ${_daySortHtml('books',_daySortGet('books',isAll?'asc':'desc'),bookTitle)}
     </div>`;
 
   const actionBtnsHtml=`
@@ -22771,12 +22827,12 @@ function showBookBodyTexts(bookTitle){
 
   if(isAll){
     content.innerHTML=tabsHtml+headerHtml+
-      `<div id="bbtSingleBox" style="font-size:12px;color:#334155;line-height:1.7;white-space:pre-wrap;word-break:break-word;max-height:480px;overflow-y:auto;padding:12px 10px 12px 12px;border:1px solid #e2e8f0;border-radius:6px;background:#fafafa">${escH(_bbtComposeText(entries))}</div>`;
+      `<div id="bbtSingleBox" style="font-size:12px;color:#334155;line-height:1.7;white-space:pre-wrap;word-break:break-word;max-height:480px;overflow-y:auto;padding:12px 10px 12px 12px;border:1px solid #e2e8f0;border-radius:6px;background:#fafafa">${escH(_bbtComposeText(_bbtViewList(entries,'asc')))}</div>`;
     return;
   }
 
-  /* 시간별 보기 — 저장 시각 최신순으로 정렬해 select(시간+제목)로 고르면 해당 내용만 표시. 제목은 수동 수정 가능 */
-  const sorted=_bbtSortedByTime(entries);
+  /* 시간별 보기 — 저장 시각순(기본 최신부터, 우상단 단추로 바꿈)으로 정렬해 select(시간+제목)로 고르면 해당 내용만 표시. 제목은 수동 수정 가능 */
+  const sorted=_bbtViewList(entries,'desc');
   if(_bbtSelectedTimeIdx>=sorted.length) _bbtSelectedTimeIdx=0;
   const selEntry=sorted[_bbtSelectedTimeIdx];
 
@@ -23096,16 +23152,19 @@ async function showBookFootprints(bookTitle){
       return;
     }
 
+    const dir=_daySortGet('books','desc');   /* 원래 순서 = 최신 날짜부터 */
+    if(dir==='asc') entries.reverse();
     content.innerHTML=`
-      <div style="margin-bottom:14px;font-size:12px;color:#64748b">
-        <b>${escH(bookTitle)}</b> — 총 <b>${entries.length}</b>회 기록
+      <div class="dayhead">
+        <span><b>${escH(bookTitle)}</b> — 총 <b>${entries.length}</b>회 기록</span>
+        ${_daySortHtml('books',dir)}
       </div>
-      ${entries.map(e=>`
+      <div class="daylist">${entries.map(e=>`
         <div class="book-fp-entry">
           <div class="book-fp-date">📅 ${e.date}</div>
           <div class="book-fp-text">${escH(e.text)}</div>
         </div>
-      `).join('')}
+      `).join('')}</div>
     `;
   }catch(e){
     content.innerHTML='<div style="padding:20px;color:#ef4444">오류: '+e.message+'</div>';
@@ -23213,11 +23272,14 @@ async function showQtByMonth(month){
       content.innerHTML='<div style="text-align:center;padding:40px;color:#94a3b8;font-size:13px">이 월의 Q.T 묵상 기록이 없습니다.</div>';
       return;
     }
+    const dir=_daySortGet('qt','asc');   /* 원래 순서 = 오래된 날짜부터 */
+    if(dir==='desc') entries.reverse();
     content.innerHTML=`
-      <div style="margin-bottom:14px;font-size:12px;color:#64748b">
-        <b>${escH(label)}</b> — 총 <b>${entries.length}</b>일 기록
+      <div class="dayhead">
+        <span><b>${escH(label)}</b> — 총 <b>${entries.length}</b>일 기록</span>
+        ${_daySortHtml('qt',dir)}
       </div>
-      ${entries.map(e=>`
+      <div class="daylist">${entries.map(e=>`
         <div class="qt-entry">
           <div class="qt-entry-header">
             <span class="qt-entry-date">📅 ${e.date}</span>
@@ -23227,7 +23289,7 @@ async function showQtByMonth(month){
           </div>
           <div class="qt-entry-text">${escH(e.memoText)}</div>
         </div>
-      `).join('')}
+      `).join('')}</div>
     `;
   }catch(err){
     content.innerHTML='<div style="padding:20px;color:#ef4444">오류: '+err.message+'</div>';
@@ -23378,17 +23440,20 @@ async function showSecLogByMonth(month){
       content.innerHTML=`<div style="text-align:center;padding:40px;color:#94a3b8;font-size:13px">이 월의 ${K.name} 기록이 없습니다.</div>`;
       return;
     }
+    const dir=_daySortGet(kind,'asc');   /* 원래 순서 = 오래된 날짜부터 */
+    if(dir==='desc') entries.reverse();
     content.innerHTML=`
-      <div style="margin-bottom:14px;font-size:12px;color:#64748b">
-        <b>${_secLogEsc(label)}</b> — 총 <b>${entries.length}</b>일 기록
+      <div class="dayhead">
+        <span><b>${_secLogEsc(label)}</b> — 총 <b>${entries.length}</b>일 기록</span>
+        ${_daySortHtml(kind,dir)}
       </div>
-      ${entries.map(e=>`
+      <div class="daylist">${entries.map(e=>`
         <div class="qt-entry">
           <div class="qt-entry-header"><span class="qt-entry-date">📅 ${e.date}</span></div>
           ${e.text?`<div class="qt-entry-text">${_secLogEsc(e.text)}</div>`:''}
           ${e.imgs.map(src=>`<img class="qt-entry-img" loading="lazy" alt="" src="${_secLogEsc(src)}">`).join('')}
         </div>
-      `).join('')}
+      `).join('')}</div>
     `;
   }catch(err){
     content.innerHTML='<div style="padding:20px;color:#ef4444">오류: '+_secLogEsc(err.message)+'</div>';
