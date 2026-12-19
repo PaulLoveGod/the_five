@@ -4341,7 +4341,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.328 Updated</div>
+    <div class="auth-ver">ver.329 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -23258,8 +23258,20 @@ function closeSecLogModal(){
 }
 function _secLogEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
-/* 월 목록을 만들 때는 사진의 긴 base64 를 짧게 줄여 읽음 — 있는지·같은지만 보면 되는데 수백 일치 인포그래픽을 통째로 해석하면 느림 */
-function _secLogSlim(html){ return html?String(html).replace(/(;base64,)([A-Za-z0-9+\/=]{200,})/g,(m,head,data)=>head+data.length+'/'+data.slice(-80)):html; }
+/* 월 목록을 만들 때는 사진의 긴 base64 를 짧게 줄여 읽음 — 있는지·같은지만 보면 되는데 수백 일치 인포그래픽을 통째로 해석하면 느림.
+   ※ 사진은 몇 MB 가 넘으므로 긴 구간을 통째로 잡는 정규식은 쓰지 말 것(약 6MB 부터 Maximum call stack size exceeded) — 자리를 찾아 잘라냄 */
+function _secLogSlim(html){
+  if(!html) return html;
+  const s=String(html), mark=';base64,', notB64=/[^A-Za-z0-9+\/=]/g;
+  let out='', from=0, at;
+  while((at=s.indexOf(mark,from))>=0){
+    const head=at+mark.length; notB64.lastIndex=head;
+    const m=notB64.exec(s), tail=m?m.index:s.length, n=tail-head;
+    out+=s.slice(from,head)+(n<200?s.slice(head,tail):n+'/'+s.slice(tail-80,tail));
+    from=tail;
+  }
+  return out+s.slice(from);
+}
 
 /* 저장된 HTML → {text, imgs}. 줄 모양은 화면(pre-wrap)과 같게. DOMParser 문서라 스크립트 실행·이미지 로드가 없음 */
 function _secLogRead(html){
