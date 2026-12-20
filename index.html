@@ -4377,7 +4377,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.336 Updated</div>
+    <div class="auth-ver">ver.337 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -43128,6 +43128,21 @@ ${viz?'':`<RESULT>
     n:{n:'표준',rule:'sections 4~6개, 섹션마다 points 1~2개(30자 안팎), numbers 최대 4개, table 은 필요할 때 행 2~5개. 섹션마다 그림 하나와 핵심 문장으로 설계하세요.',img:'Balanced: one clear explanatory illustration (a scene, mechanism or icon group) per section beside its bold heading and short text, arranged in a clean flow of zones with a clear visual hierarchy and moderate white space.'},
     d:{n:'상세하게',rule:'sections 6~8개, 섹션마다 points 2~4개(35자 안팎), numbers 최대 6개, table 은 필요할 때 행 3~6개. visual 에 작은 도식(단면·확대 원·화살표·연결선·미니 차트·비교 그림)을 구체적으로 적어 촘촘하고 깊이 있게 설계하세요.',img:'Rich and detailed: dense but well organized, with explanatory cutaways or magnified insets, labeled arrows and connectors, mini charts and an icon for every point, showing all of the given text and numbers.'}
   };
+  /* ═══ v337 (2026-12-20) 🔠 그림 도식의 글자 크기 '크게|보통|작게' ═══════════════════════════════════════════════
+     요청: "이미지 속 제목·소제목·본문 글자 크기가 맘에 들지 않아 — 첨부한 1080×1920 그림의 글자 크기 수준을 방향·크기마다 알맞게, 크게·보통·작게를 고르게 하고 그 예시 수준은 '작게'"
+     · 기준값 _PIC_TSZ_BASE = 그 예시 그림을 픽셀로 재서 맑은 고딕 크기로 환산한 값(가로 1080px 일 때 px): 제목 26(실측 25.6) · 부제 16 · 소제목 19 · 본문·표 16 · 작은 글 14 · 큰 수치 30.
+     · 방향·크기가 달라도 '그림 가로 폭 대비 비율'이 같게 — 본문에 붙이면 그림이 박스 폭에 맞춰 보이므로(v287) 이 비율이 같아야 화면에서 같은 글자 크기가 됨.
+     · 이미지 모델은 px 를 정확히 지키지 못하므로 지시문에 퍼센트·px·한 줄 글자 수를 함께 적고, 스타일 지시의 'large/big title' 보다 앞선다고 못 박음(_picPrompt · _nlmIns). */
+  const _PIC_TSZ={
+    l:{n:'크게',k:1.55,tt:'휴대전화에서도 잘 보이게 큼직하게',en:'use large, generous lettering that stays readable on a phone, keeping the hierarchy given here.',ko:'휴대전화에서도 잘 읽히도록 큼직한 글씨로 그려 주세요.'},
+    m:{n:'보통',k:1.25,tt:'읽기 편한 보통 크기',en:'use medium, comfortable reading-size lettering, still smaller than on a typical poster.',ko:'읽기 편한 보통 크기의 글씨로 그려 주세요(포스터처럼 크게 쓰지 마세요).'},
+    s:{n:'작게',k:1,tt:'보고서처럼 작고 깔끔하게',en:'use small, refined, editorial lettering like a well-typeset report page, clearly smaller than on a typical poster.',ko:'포스터처럼 큰 글씨를 쓰지 말고, 잘 정돈된 보고서처럼 작고 깔끔한 글씨로 그려 주세요.'}
+  };
+  const _PIC_TSZ_BASE={title:26,sub:16,head:19,body:16,cap:14,num:30};
+  function _picTsz(o){ return (o&&Object.prototype.hasOwnProperty.call(_PIC_TSZ,o.tsz))?o.tsz:'s'; }   /* 값이 없거나 잘못되면 '작게' — 옛 저장값·옛 그림 상자 포함 */
+  function _picTszPx(t,W){ const r={}; for(const k in _PIC_TSZ_BASE) r[k]=Math.round(_PIC_TSZ_BASE[k]*_PIC_TSZ[t].k*W/1080); return r; }
+  function _picTszPct(t){ const r={}; for(const k in _PIC_TSZ_BASE) r[k]=+(_PIC_TSZ_BASE[k]*_PIC_TSZ[t].k/10.8).toFixed(1); return r; }
+  function _picTszBtns(){ return Object.keys(_PIC_TSZ).map(t=>{ const p=_picTszPx(t,1080); return [t,_PIC_TSZ[t].n,_PIC_TSZ[t].tt+' — 가로 1080px 그림에서 제목 '+p.title+' · 소제목 '+p.head+' · 본문 '+p.body+'px']; }); }
   const _PIC_MODELS={
     pro:{n:'Nano Banana Pro',ids:['gemini-3-pro-image','gemini-3-pro-image-preview'],c:{'1K':0.134,'2K':0.134,'4K':0.24},min:'2K'},
     fast:{n:'Nano Banana 2.1',ids:['gemini-nano-banana-2.1','gemini-3.1-flash-image','gemini-3.1-flash-image-preview','gemini-2.5-flash-image'],c:{'1K':0.034,'2K':0.05,'4K':0.113},min:'1K'},
@@ -43195,14 +43210,14 @@ ${viz?'':`<RESULT>
   const _nlmSrv=()=>String(localStorage.getItem('BTMOpenAILocalServer')||'http://localhost:15050').replace(/\/+$/,'');
   let _nlmCapC={t:0,v:null,p:null}, _nlmLg=0, _nlmQ=Promise.resolve();
   const _PIC_RATIOS=[['1:1',1],['2:3',2/3],['3:2',3/2],['3:4',3/4],['4:3',4/3],['4:5',4/5],['5:4',5/4],['9:16',9/16],['16:9',16/9],['21:9',21/9]];
-  function _picNormOpt(p){ p=p||{}; return {det:_PIC_DET[p.det]?p.det:'n',sz:_szOk(p.sz,'pic')?p.sz:'auto',model:_PIC_MODELS[p.model]?p.model:'pro',nst:_NLM_ST.some(x=>x[0]===p.nst)?p.nst:'auto'}; }
+  function _picNormOpt(p){ p=p||{}; return {det:_PIC_DET[p.det]?p.det:'n',tsz:_picTsz(p),sz:_szOk(p.sz,'pic')?p.sz:'auto',model:_PIC_MODELS[p.model]?p.model:'pro',nst:_NLM_ST.some(x=>x[0]===p.nst)?p.nst:'auto'}; }
   function _picPrefs(){ let p={}; try{ p=JSON.parse(localStorage.getItem(_PIC_PK)||'{}')||{}; }catch(e){} return Object.assign({kind:p.kind==='pic'?'pic':'spec'},_picNormOpt(p)); }
   function _picSavePrefs(patch){ const p=Object.assign(_picPrefs(),patch); try{ localStorage.setItem(_PIC_PK,JSON.stringify(p)); }catch(e){} return p; }
   function _picRatio(W,H){ const r=W/H; let best=_PIC_RATIOS[0], bd=1e9; _PIC_RATIOS.forEach(x=>{ const d=Math.abs(Math.log(r/x[1])); if(d<bd){ bd=d; best=x; } }); return best; }
-  function _picTier(z,rt,o){   /* 그릴 해상도 — 최종 크기를 덮는 가장 작은 단계(상세하게는 2K 이상 · Pro 는 1K·2K 요금이 같아 2K 이상) */
+  function _picTier(z,rt,o){   /* 그릴 해상도 — 최종 크기를 덮는 가장 작은 단계(상세하게·글자 '작게'는 2K 이상 · Pro 는 1K·2K 요금이 같아 2K 이상) */
     const L1=1024*Math.sqrt(Math.max(rt[1],1/rt[1])), need=Math.max(z.W,z.H), M=_PIC_MODELS[o.model]||_PIC_MODELS.pro;
     let t=need<=L1*1.08?'1K':(need<=L1*2.16?'2K':'4K');
-    if(t==='1K'&&(o.det==='d'||M.min==='2K')) t='2K';
+    if(t==='1K'&&(o.det==='d'||M.min==='2K'||_picTsz(o)==='s')) t='2K';   /* v337: 작은 글자를 1K 로 그리면 한글이 깨지기 쉬움 — 1080×1080 같은 작은 그림의 Nano Banana 2.1 만 달라짐(장당 약 $0.034 → $0.05) */
     return t;
   }
   function _picPlan(br,o){   /* 설계서 + 옵션 → {z:최종 크기, rt:[비율,값], tier, cost:예상 요금($), mn:모델 이름} */
@@ -43222,6 +43237,8 @@ ${viz?'':`<RESULT>
       +'<small>'+(pic?(nlm?'AI 가 그림 설계서를 쓰면 NotebookLM 이 인포그래픽 한 장으로 그려요 — 구글 계정으로 무료(사용 한도 안에서) · 한 장에 몇 분':'AI 가 NotebookLM 과 같은 방식으로 그림 설계서를 쓰면 Gemini 이미지 모델이 고른 스타일로 한 장에 그려요 — 장당 약 '+_picUsd(pl.cost)+' (Google 요금 기준 · 바뀔 수 있음)'):'표·카드·차트로 그려 바로 고칠 수 있어요 (무료)')+'</small></div>';
     if(pic){
       h+='<div class="avk-r"><span class="lb">그림 분량</span>'+seg([['s','간결하게','큰 그림 몇 개 + 짧은 글 — 한눈에 보이게'],['n','표준','섹션마다 그림·아이콘 하나 + 핵심 문장'],['d','상세하게','작은 도식·화살표·수치까지 촘촘하고 깊이 있게']],P.det,'det')+'<small>그림으로 표현하는 양과 깊이</small></div>';
+      const tp=_picTszPx(P.tsz,1080);
+      h+='<div class="avk-r tsz"><span class="lb">글자 크기</span>'+seg(_picTszBtns(),P.tsz,'tsz')+'<small>제목 '+tp.title+' · 소제목 '+tp.head+' · 본문 '+tp.body+'px (가로 1080px 기준 — 다른 방향·크기는 폭에 비례)</small></div>';   /* v337 */
       h+='<div class="avk-r"><span class="lb">그림 모델</span>'+seg([['pro','Nano Banana Pro','글자·도식 표현이 가장 정확 — NotebookLM 인포그래픽도 이 모델로 그려요 · 장당 약 $0.13 (4K $0.24)'],['fast','Nano Banana 2.1','빠르고 저렴 — 장당 약 $0.03~0.11'],['nlm','NotebookLM','NotebookLM(2026-07 부터 이름 Gemini Notebook) 인포그래픽 기능으로 그려요 — 무료(구글 계정 사용 한도: 5시간마다 회복·주간 한도) · 한 장에 몇 분 · 이 PC 의 로컬 서버가 연결해요']],P.model,'model')
         +(nlm?'<small class="nlm-st" data-nlm-st>NotebookLM 연결 확인 중…</small>':hasKey?'<small>Gemini API 키로 그려요</small>':'<small class="warn">⚠ Gemini API 키가 없어요 — 관리 메뉴 › 🧩 AI 공급자에서 넣어 주세요 (결제를 켠 키여야 그림이 만들어져요)</small>')+'</div>';
       h+='<div class="avk-r nst"><span class="lb">그림 스타일</span>'+seg(_NLM_ST,P.nst,'nst')+'<small>NotebookLM 스타일 10종 + 자동 — '+(nlm?'NotebookLM 에 그대로 전해요':'Nano Banana 에도 NotebookLM 과 같은 그림체 지시로 그려요')+'</small></div>';   /* v273 · v274: 세 모델 모두 */
@@ -43234,6 +43251,7 @@ ${viz?'':`<RESULT>
     const P=_picPrefs(), pic=P.kind==='pic', kind=pic?'pic':'spec';
     if(k==='kind') _picSavePrefs({kind:v==='pic'?'pic':'spec'});
     else if(k==='det'){ if(_PIC_DET[v]) _picSavePrefs({det:v}); }
+    else if(k==='tsz'){ if(_PIC_TSZ[v]) _picSavePrefs({tsz:v}); }   /* v337 */
     else if(k==='model'){ if(_PIC_MODELS[v]) _picSavePrefs({model:v}); }
     else if(k==='nst'){ if(_NLM_ST.some(x=>x[0]===v)) _picSavePrefs({nst:v}); }   /* v273 */
     else if(k==='sz'||k==='szo'||k==='szc'){
@@ -43338,24 +43356,26 @@ ${viz?'':`<RESULT>
     const groups=secs.some(s=>s.group);
     const ko=/[가-힣]/.test(b.title+' '+secs.map(s=>(s.group||'')+' '+s.head+' '+s.points.join(' ')).join(' ')+(tb?' '+tb.cols.join(' ')+' '+tb.rows.map(r=>r.join(' ')).join(' '):''));
     const q=s=>'“'+String(s).replace(/[“”"]/g,'\'')+'”';
+    const tk=_picTsz(o), tz=_PIC_TSZ[tk], px=_picTszPx(tk,o.W), pc=_picTszPct(tk);   /* v337: 글자 크기 */
     const L=[];
     L.push('You are a world-class information designer and illustrator. Create ONE complete, polished infographic image from the INFOGRAPHIC CONTENT below: a single engaging visual summary, like the infographics NotebookLM makes, that explains the main points, visualizes the data and pictures the relationships between the concepts. It is an illustrated, diagram-style explainer, not a photo, not a plain text slide and not a spreadsheet.');
     L.push('Design principles:');
-    L.push('- Tell it as a visual story: one big title at the top, then clearly separated zones that follow the content order'+(groups?' (one zone per group, in order, each under its group header)':'')+', linked by arrows, paths or flowing lines wherever there is a sequence or a cause and effect.');
+    L.push('- Tell it as a visual story: one clear title at the top, then clearly separated zones that follow the content order'+(groups?' (one zone per group, in order, each under its group header)':'')+', linked by arrows, paths or flowing lines wherever there is a sequence or a cause and effect.');
     L.push('- Give every section its own explanatory illustration (a mechanism, cutaway, magnified inset, simple diagram, scene or icon group) right next to its heading and text. The pictures carry the meaning; the text stays short.');
     L.push('- Show each section as a bold short heading followed by its text lines, set close to its illustration (as an annotation with a thin leader line or inside a card, as the style suggests).');
-    if(b.numbers.length||tb) L.push('- Turn the '+(b.numbers.length&&tb?'key figures and the table':(tb?'table':'key figures'))+' into compact visuals: big-number callouts, a clean color-coded table or legend, a small bar or gauge chart.');
-    L.push('- Clear hierarchy: title largest, '+(groups?'group headers next, ':'')+'section headings bold, body text regular; consistent alignment and spacing, comfortable margins, nothing cut off at the edges and no large empty areas.');
+    if(b.numbers.length||tb) L.push('- Turn the '+(b.numbers.length&&tb?'key figures and the table':(tb?'table':'key figures'))+' into compact visuals: number callouts, a clean color-coded table or legend, a small bar or gauge chart.');
+    L.push('- Clear hierarchy (sizes as under Type size): the title and the key figures stand out, then '+(groups?'the group headers, then ':'')+'bold section headings, then regular body text; consistent alignment and spacing, comfortable margins, nothing cut off at the edges and no large empty areas.');
     L.push('Canvas: '+(ori==='l'?'landscape':(ori==='p'?'portrait':'square'))+', aspect ratio '+o.ratio+' (final size '+o.W+'x'+o.H+' px). '+_PIC_ORI_LAY[ori]+' Fill the whole canvas in a balanced way and keep every element and all text fully inside the frame.');
+    L.push('Type size (follow closely, it matters as much as the content): '+tz.en+' Sizes are font sizes relative to the image WIDTH (this canvas is '+o.W+' px wide): main title about '+pc.title+'% of the width (about '+px.title+' px); subtitle '+pc.sub+'% ('+px.sub+' px); section and group headings '+pc.head+'% ('+px.head+' px); body text, list items and table cells '+pc.body+'% ('+px.body+' px); captions, labels and chart notes '+pc.cap+'% ('+px.cap+' px); key-figure numbers at most '+pc.num+'% ('+px.num+' px). So the title is only about 1.6 times as large as the body text (never 3 or 4 times), and one full-width line of body text holds roughly '+Math.round(62/tz.k)+' '+(ko?'Korean characters':'characters')+'. Never enlarge text to fill space: give spare room to the illustrations, padding and gaps instead. These sizes override any "large", "big" or "bold title" wording elsewhere in these instructions.');
     L.push('Amount of detail: '+D.img);
     L.push('Visual style ('+(st==='auto'?'auto':st)+'): '+_PIC_STY[st]);
     if(st==='auto'&&(b.style||b.palette)) L.push('Art direction from the design brief (follow it within the look above): '+[b.style,b.palette?'main colors '+b.palette:''].filter(Boolean).join('; ')+'.');
     if(b.layout) L.push('Layout from the design brief (adapt it to the canvas and the style): '+b.layout+'.');
-    L.push('Text rules: every piece of text in the image must be '+(ko?'Korean (Hangul)':'in the same language as quoted')+' and copied EXACTLY as quoted below — same characters, spelling, numbers and units; do not translate, paraphrase, abbreviate or add any other words. Render all text crisp, correctly spelled and highly legible with a clear hierarchy (title largest, headings bold), in the typefaces the visual style describes'+(st==='auto'?' (a clean sans-serif)':'')+'. Do not draw these instructions, labels such as "Title", "Group" or "Section", or quotation marks as text. No watermark, no logo, no URL, no QR code, no page number, and absolutely no source, citation or reference line anywhere.');
+    L.push('Text rules: every piece of text in the image must be '+(ko?'Korean (Hangul)':'in the same language as quoted')+' and copied EXACTLY as quoted below — same characters, spelling, numbers and units; do not translate, paraphrase, abbreviate or add any other words. Render all text crisp, correctly spelled and highly legible at the sizes given under Type size (headings bold), in the typefaces the visual style describes'+(st==='auto'?' (a clean sans-serif)':'')+'. Do not draw these instructions, labels such as "Title", "Group" or "Section", or quotation marks as text. No watermark, no logo, no URL, no QR code, no page number, and absolutely no source, citation or reference line anywhere.');
     L.push('INFOGRAPHIC CONTENT');
     L.push('Title: '+q(b.title));
     if(b.subtitle) L.push('Subtitle: '+q(b.subtitle));
-    if(b.numbers.length) L.push('Key figures to show big and prominent: '+b.numbers.map(n=>q((n.label?n.label+' ':'')+n.value)).join(', '));
+    if(b.numbers.length) L.push('Key figures to show prominently (bold and colored, sized as under Type size): '+b.numbers.map(n=>q((n.label?n.label+' ':'')+n.value)).join(', '));
     L.push('Sections (each gets its own illustrated area):');
     let lg=null;
     secs.forEach((s,i)=>{
@@ -43624,6 +43644,7 @@ ${viz?'':`<RESULT>
     const seg=(items,cur,act)=>items.map(([v,lb,tt])=>'<button type="button" class="avk-b mobile-keep'+(v===cur?' on':'')+'" data-v="'+v+'" title="'+_ahEsc(tt)+'" aria-pressed="'+(v===cur)+'" onclick="_vizAct(this,\''+act+'\',this.dataset.v)">'+lb+'</button>').join('');
     return '<div class="avk-box">'
       +'<div class="avk-r"><span class="lb">그림 분량</span>'+seg([['s','간결하게','큰 그림 몇 개 + 짧은 글'],['n','표준','섹션마다 그림·아이콘 + 핵심 문장'],['d','상세하게','작은 도식·화살표·수치까지 촘촘하게']],o.det,'pdet')+'</div>'
+      +'<div class="avk-r tsz"><span class="lb">글자 크기</span>'+seg(_picTszBtns(),o.tsz,'ptsz')+'</div>'   /* v337 */
       +'<div class="avk-r avk-szr"><span class="lb">방향·크기</span>'+_szHtml(o.sz,'pic',o.det,"_vizAct(this,'szo',this.dataset.v)","_vizAct(this,'sz',this.dataset.v)","_vizAct(this,'szc')",o.sz==='auto'?_szTxt(_szResolve('auto','pic',br&&br.orient,o.det))+' (AI 추천)':'',o.model==='nlm')+'</div>'
       +'<div class="avk-r"><span class="lb">그림 모델</span>'+seg([['pro','Nano Banana Pro','글자·도식 표현이 가장 정확 — NotebookLM 도 이 모델로 그려요 (Gemini · 유료)'],['fast','Nano Banana 2.1','빠르고 저렴 (Gemini · 유료)'],['nlm','NotebookLM','NotebookLM 인포그래픽 기능으로 — 무료(구글 계정 사용 한도) · 한 장에 몇 분']],o.model,'pmodel')+(o.model==='nlm'?'<small class="nlm-st" data-nlm-st>NotebookLM 연결 확인 중…</small>':'')+'</div>'
       +'<div class="avk-r nst"><span class="lb">그림 스타일</span>'+seg(_NLM_ST,o.nst,'pnst')+'</div>'   /* v274: Nano Banana 도 NotebookLM 스타일로 */
@@ -43674,7 +43695,7 @@ ${viz?'':`<RESULT>
       +(rcOk?'<button type="button" class="nlm-act mobile-keep" onclick="_vizAct(this,\'prc\')" title="지금 NotebookLM 그림을 Gemini 의 Nano Banana Pro 에 보여 주고, 같은 디자인(그림체·색·내용·글)을 정확한 '+R+' 비율의 새 캔버스에 맞게 배치만 다시 짜 달라고 해요 — 글자·그림을 늘리거나 자르지 않아요. Gemini API 키와 요금이 필요해요. AI 가 글자를 다시 그리므로 글자가 조금 달라질 수 있으니 확인해 주세요(지금 그림은 ◀ ▶ 로 다시 볼 수 있어요)">✨ 같은 디자인으로 '+R+' 에 다시 구성'+usd+'</button> ':'')
       +(br?'<button type="button" class="nlm-act alt mobile-keep" onclick="_vizAct(this,\'pfb\')" title="이 그림만 Gemini 의 Nano Banana Pro 로 정확한 '+R+' 비율로 '+(rcOk?'처음부터 새로 그려요(NotebookLM 그림과는 다른 디자인이 돼요)':'다시 그려요')+' — Gemini API 키와 요금이 필요해요(지금 그림은 ◀ ▶ 로 다시 볼 수 있어요)">Nano Banana Pro 로 '+(rcOk?'새로 ':'')+'그리기'+usd+'</button>':'Nano Banana Pro 로 다시 그려 보세요');
   }
-  function _picMeta(box,v){ const m=box.querySelector('.ai-pic-meta'); if(m) m.textContent=v?((v.cut?'💬 ':'🖼 ')+_picMName(v.model)+' · '+v.ratio+' · '+v.tier+' → '+v.w+'×'+v.h+(v.cut?' · '+v.cut+'컷':'')+(v.st?' · '+v.st+(v.cut?' 그림체':' 스타일'):'')+_picFitTxt(v)+_picRcTxt(v)+(v.at?' · '+_vizLastWhen(v.at):'')):''; _picFitNote(box,v); }
+  function _picMeta(box,v){ const m=box.querySelector('.ai-pic-meta'); if(m) m.textContent=v?((v.cut?'💬 ':'🖼 ')+_picMName(v.model)+' · '+v.ratio+' · '+v.tier+' → '+v.w+'×'+v.h+(v.cut?' · '+v.cut+'컷':'')+(v.st?' · '+v.st+(v.cut?' 그림체':' 스타일'):'')+(v.tsz?' · 글자 '+v.tsz:'')+_picFitTxt(v)+_picRcTxt(v)+(v.at?' · '+_vizLastWhen(v.at):'')):''; _picFitNote(box,v); }
   function _picShow(box){   /* 지금 버전의 그림을 보여 줌 */
     const vk=box.getAttribute('data-pid'), rec=_picMem.get(vk), v=rec&&rec.vers&&rec.vers[rec.cur||0];
     if(!v){ _picIdle(box); return; }
@@ -43739,7 +43760,7 @@ ${viz?'':`<RESULT>
     _picJobs.set(vk,job);
     _picBoxes(vk).forEach(b=>{ b.removeAttribute('data-dirty'); const pe=b.querySelector('.ai-viz-note.perr'); if(pe) pe.remove(); const pf=b.querySelector('.ai-viz-note.pfit'); if(pf) pf.remove(); _picPaint(b); });
     job.tm=setInterval(()=>{ _picBoxes(vk).forEach(b=>{ const ph=b.querySelector('.ai-viz-ph'); if(ph&&b.getAttribute('data-state')==='busy') ph.textContent=_picBusyTxt(job); }); },1000);
-    const prompt=nlm?'':(rc?_picRecPrompt(plan,src):o.toon?_toonPrompt(br,Object.assign({},o,{W:plan.z.W,H:plan.z.H,ratio:plan.rt[0],fmt:plan.fmt})):_picPrompt(br,{det:o.det,W:plan.z.W,H:plan.z.H,ratio:plan.rt[0],nst:o.nst}));   /* v275: 카툰은 카툰 지시문 */   /* v274: 고른 스타일 */
+    const prompt=nlm?'':(rc?_picRecPrompt(plan,src):o.toon?_toonPrompt(br,Object.assign({},o,{W:plan.z.W,H:plan.z.H,ratio:plan.rt[0],fmt:plan.fmt})):_picPrompt(br,{det:o.det,W:plan.z.W,H:plan.z.H,ratio:plan.rt[0],nst:o.nst,tsz:o.tsz}));   /* v275: 카툰은 카툰 지시문 */   /* v274: 고른 스타일 */
     const run=async()=>{
       let to=0;
       try{
@@ -43753,7 +43774,7 @@ ${viz?'':`<RESULT>
         let rec=_picMem.get(vk); if(!rec){ try{ rec=await _picGet(vk); }catch(e){} }
         rec=rec||{vk,vers:[],cur:0};
         rec.title=br.title; rec.opt=o0; rec.at=Date.now();
-        rec.vers=(rec.vers||[]).concat([Object.assign({u:f.url,w:plan.z.W,h:plan.z.H,model:r.model,ratio:nlm?(_SZ_ONM[_szOri(plan.z)]+' · '+_nlmStName(o.nst)):plan.rt[0],st:(nlm||rc)?'':(o.toon?_toonStName(o.sty):_nlmStName(o.nst)),cut:o.toon?(br.panels||[]).length:0,tier:nlm?('원본 '+f.nw+'×'+f.nh):plan.tier,fit:f.mode,fe:+(f.ext||0).toFixed(3),fa:f.axis||'',at:Date.now()},f.ru?{ru:f.ru,rw:f.rw,rh:f.rh}:null,rc?{rc:1}:null)]).slice(-_PIC_MAXVER);
+        rec.vers=(rec.vers||[]).concat([Object.assign({u:f.url,w:plan.z.W,h:plan.z.H,model:r.model,ratio:nlm?(_SZ_ONM[_szOri(plan.z)]+' · '+_nlmStName(o.nst)):plan.rt[0],st:(nlm||rc)?'':(o.toon?_toonStName(o.sty):_nlmStName(o.nst)),cut:o.toon?(br.panels||[]).length:0,tsz:o.toon?'':(rc?((src&&src.tsz)||''):_PIC_TSZ[_picTsz(o)].n),tier:nlm?('원본 '+f.nw+'×'+f.nh):plan.tier,fit:f.mode,fe:+(f.ext||0).toFixed(3),fa:f.axis||'',at:Date.now()},f.ru?{ru:f.ru,rw:f.rw,rh:f.rh}:null,rc?{rc:1}:null)]).slice(-_PIC_MAXVER);
         rec.cur=rec.vers.length-1;
         _picMem.set(vk,rec);
         _picPut(rec).catch(e=>{ console.warn('[그림 인포그래픽] 기록에 저장하지 못했어요:',(e&&e.message)||e); _showToast('_ahToast','그림을 기록에 저장하지 못했어요 — 저장 공간을 확인해 주세요','rgba(180,83,9,.93)'); });
@@ -43785,7 +43806,7 @@ ${viz?'':`<RESULT>
       :(taller?'The new canvas is taller relative to its width than the original, so use the extra height: stack the sections vertically with more breathing room and give the pictures a little more space.':'The canvas shape is close to the original, so keep the layout and only fine-tune the spacing.');
     return [
       'The attached image is a finished infographic poster'+(sw&&sh?' ('+sw+'x'+sh+' px)':'')+'. Recompose this SAME infographic as ONE new image on a '+(ori==='l'?'landscape':(ori==='p'?'portrait':'square'))+' canvas with aspect ratio '+R+' (final size '+z.W+'x'+z.H+' px).',
-      'Keep the design exactly: the same visual style, color palette, illustration style, icons, title, headings, numbers and wording; keep every section and every piece of content, and do not add or remove any.',
+      'Keep the design exactly: the same visual style, color palette, illustration style, icons, title, headings, numbers and wording; keep every section and every piece of content, and do not add or remove any. Keep all lettering at the same size relative to the image width as in the original (do not enlarge it).',
       'Do NOT stretch, squash, skew or crop any illustration, icon or letter: everything keeps its natural proportions (a circle stays a circle, letters keep their shape). Instead re-arrange the layout to fit the new canvas shape. '+how+' Scale elements uniformly where needed, and continue the background artwork naturally to every edge so there are no empty bars, bands or frames.',
       'Text rules: copy every piece of text EXACTLY as it appears in the attached image, with the same characters (keep Korean Hangul as it is), spelling, numbers and units; do not translate, paraphrase, abbreviate or add any words. Render all text crisp, correctly spelled and fully legible, in the same typeface style as the original.',
       'Keep comfortable, even margins on all four sides (about as thin as the top and bottom margins of the original) and make sure nothing is cut off at the edges. No new watermark, logo, URL, QR code, page number or source line; the small badge in the bottom-right corner of the original may stay in that corner.'
@@ -43802,6 +43823,7 @@ ${viz?'':`<RESULT>
     if(box.getAttribute('data-pk')==='toon') return _toonSetOpt(box,k,v);   /* v275 */
     const o=_picBoxOpt(box);
     if(k==='det'){ if(!_PIC_DET[v]) return; o.det=v; }
+    else if(k==='tsz'){ if(!_PIC_TSZ[v]) return; o.tsz=v; }   /* v337 */
     else if(k==='model'){ if(!_PIC_MODELS[v]) return; o.model=v; }
     else if(k==='nst'){ if(!_NLM_ST.some(x=>x[0]===v)) return; o.nst=v; }   /* v273 */
     else if(k==='sz'){ if(!_szOk(v,'pic')) return; o.sz=v; }
@@ -43934,8 +43956,9 @@ ${viz?'':`<RESULT>
     if((o.nst||'auto')==='auto'&&(br.style||br.palette)) L.push('그림체: '+[br.style,br.palette?'주요 색 '+br.palette:''].filter(Boolean).join(' · '));
     const vs=br.sections.filter(s=>s.visual).map(s=>s.head+' → '+s.visual);
     if(vs.length) L.push('섹션별 그림(글자로 쓰지 말고 그림으로 표현): '+vs.join(' / '));
+    const tk=_picTsz(o), pc=_picTszPct(tk), fz='[글자 크기 — 꼭 지켜 주세요]\n'+_PIC_TSZ[tk].ko+' 글자 크기는 그림 가로 폭 대비로 제목 약 '+pc.title+'%, 부제 '+pc.sub+'%, 소제목 '+pc.head+'%, 본문·표 '+pc.body+'%, 작은 라벨 '+pc.cap+'%, 큰 수치는 '+pc.num+'% 이하입니다. 제목은 본문 글자의 약 1.6배를 넘기지 마세요. 남는 공간은 글자를 키우지 말고 그림·여백·칸 간격에 쓰세요.';   /* v337 — 앞부분(1800자)이 잘려도 남게 뒤에 붙임 */
     const t=L.join('\n'), rn=_nlmRatioNote(z);
-    return (t.length>1800?t.slice(0,1800):t)+(rn?'\n'+rn:'');
+    return (t.length>1800?t.slice(0,1800):t)+'\n'+fz+(rn?'\n'+rn:'');
   }
   function _nlmErr(code,msg){ const e=new Error(msg||'NotebookLM 그림을 만들지 못했어요'); e.nlm=true; e.code=code||'failed'; return e; }
   function _nlmWait(ms,sig){ return new Promise((res,rej)=>{ if(sig&&sig.aborted){ rej(new DOMException('Aborted','AbortError')); return; } const on=()=>{ clearTimeout(t); rej(new DOMException('Aborted','AbortError')); }; const t=setTimeout(()=>{ if(sig) sig.removeEventListener('abort',on); res(); },ms); if(sig) sig.addEventListener('abort',on,{once:true}); }); }
@@ -44540,7 +44563,7 @@ ${viz?'':`<RESULT>
     else if(act==='pstop') _picStop(box);
     else if(act==='pver') _picVer(box,+arg);
     else if(act==='tset') _picSetOpt(box,el.getAttribute('data-k'),arg);   /* v275: 카툰 상자 설정(그림체·형식·색·제목 띠·읽는 방향·모델) */
-    else if(act==='pdet'||act==='pmodel'||act==='pnst') _picSetOpt(box,act==='pdet'?'det':(act==='pmodel'?'model':'nst'),arg);
+    else if(act==='pdet'||act==='pmodel'||act==='pnst'||act==='ptsz') _picSetOpt(box,{pdet:'det',pmodel:'model',pnst:'nst',ptsz:'tsz'}[act],arg);
     else if(act==='pfb'){ const fo=_picBoxOpt(box); fo.model='pro'; box.setAttribute('data-popt',JSON.stringify(fo)); _picOptsPaint(box); _picRegen(box); }   /* v273: NotebookLM 이 못 그린 이 그림만 Nano Banana Pro 로(새 그림 기본값은 그대로) */
     else if(act==='prc') _picRecompose(box);   /* v285: NotebookLM 그림을 같은 디자인으로 정확한 비율에 다시 구성(Gemini · 요금 — 누를 때만) */
     else if(act==='sz'||act==='szo'||act==='szc') _szAct(box,act,arg,el);   /* v272: 방향·크기 */
