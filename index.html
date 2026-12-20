@@ -2267,6 +2267,13 @@ body.guest-mode .slp-chip:hover,#report-root.published-mode .slp-chip:hover{bord
 .ai-viz-opts .avk-sz{padding-left:0}
 .avk-box{flex:1 1 100%;display:flex;flex-direction:column;gap:6px}
 .avk-hint{font-size:10px;color:#94a3b8;line-height:1.45}
+/* v338: 글자 크기 — 제목·소제목·본문 px 칸 */
+.avk-tzv{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding-left:65px;font-size:10.5px;font-weight:700;color:#475569}
+.avk-tzv label{display:inline-flex;align-items:center;gap:4px;margin:0;white-space:nowrap}
+.avk-tzv input{width:52px;height:22px;min-height:0;padding:0 4px;border:1px solid #cbd5e1;border-radius:6px;font-size:11px;text-align:right;font-family:inherit;color:#1e293b;background:#fff}
+.avk-r>small.avk-tzn{flex:1 1 100%;padding-left:65px}
+.ai-viz-opts .avk-tzv,.ai-viz-opts .avk-r>small.avk-tzn{padding-left:0}
+@media (max-width:679px){.avk-tzv,.avk-r>small.avk-tzn{padding-left:0}}
 .ai-pic-box{border-color:#8b5cf6}
 .ai-pic-box>.ai-result-label{background:linear-gradient(135deg,#6d28d9,#0284c7)}
 .ai-pic-box[data-state=idle] .ai-viz-ph{display:block}
@@ -4377,7 +4384,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.337 Updated</div>
+    <div class="auth-ver">ver.338 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -43128,21 +43135,64 @@ ${viz?'':`<RESULT>
     n:{n:'표준',rule:'sections 4~6개, 섹션마다 points 1~2개(30자 안팎), numbers 최대 4개, table 은 필요할 때 행 2~5개. 섹션마다 그림 하나와 핵심 문장으로 설계하세요.',img:'Balanced: one clear explanatory illustration (a scene, mechanism or icon group) per section beside its bold heading and short text, arranged in a clean flow of zones with a clear visual hierarchy and moderate white space.'},
     d:{n:'상세하게',rule:'sections 6~8개, 섹션마다 points 2~4개(35자 안팎), numbers 최대 6개, table 은 필요할 때 행 3~6개. visual 에 작은 도식(단면·확대 원·화살표·연결선·미니 차트·비교 그림)을 구체적으로 적어 촘촘하고 깊이 있게 설계하세요.',img:'Rich and detailed: dense but well organized, with explanatory cutaways or magnified insets, labeled arrows and connectors, mini charts and an icon for every point, showing all of the given text and numbers.'}
   };
-  /* ═══ v337 (2026-12-20) 🔠 그림 도식의 글자 크기 '크게|보통|작게' ═══════════════════════════════════════════════
-     요청: "이미지 속 제목·소제목·본문 글자 크기가 맘에 들지 않아 — 첨부한 1080×1920 그림의 글자 크기 수준을 방향·크기마다 알맞게, 크게·보통·작게를 고르게 하고 그 예시 수준은 '작게'"
-     · 기준값 _PIC_TSZ_BASE = 그 예시 그림을 픽셀로 재서 맑은 고딕 크기로 환산한 값(가로 1080px 일 때 px): 제목 26(실측 25.6) · 부제 16 · 소제목 19 · 본문·표 16 · 작은 글 14 · 큰 수치 30.
-     · 방향·크기가 달라도 '그림 가로 폭 대비 비율'이 같게 — 본문에 붙이면 그림이 박스 폭에 맞춰 보이므로(v287) 이 비율이 같아야 화면에서 같은 글자 크기가 됨.
-     · 이미지 모델은 px 를 정확히 지키지 못하므로 지시문에 퍼센트·px·한 줄 글자 수를 함께 적고, 스타일 지시의 'large/big title' 보다 앞선다고 못 박음(_picPrompt · _nlmIns). */
-  const _PIC_TSZ={
-    l:{n:'크게',k:1.55,tt:'휴대전화에서도 잘 보이게 큼직하게',en:'use large, generous lettering that stays readable on a phone, keeping the hierarchy given here.',ko:'휴대전화에서도 잘 읽히도록 큼직한 글씨로 그려 주세요.'},
-    m:{n:'보통',k:1.25,tt:'읽기 편한 보통 크기',en:'use medium, comfortable reading-size lettering, still smaller than on a typical poster.',ko:'읽기 편한 보통 크기의 글씨로 그려 주세요(포스터처럼 크게 쓰지 마세요).'},
-    s:{n:'작게',k:1,tt:'보고서처럼 작고 깔끔하게',en:'use small, refined, editorial lettering like a well-typeset report page, clearly smaller than on a typical poster.',ko:'포스터처럼 큰 글씨를 쓰지 말고, 잘 정돈된 보고서처럼 작고 깔끔한 글씨로 그려 주세요.'}
-  };
-  const _PIC_TSZ_BASE={title:26,sub:16,head:19,body:16,cap:14,num:30};
+  /* ═══ v337~v338 (2026-12-20) 🔠 그림 도식의 글자 크기 '크게|보통|작게|직접' ════════════════════════════════════
+     v337 요청: "첨부한 1080×1920 그림의 글자 크기 수준을 방향·크기마다 알맞게, 크게·보통·작게 — 그 예시 수준은 '작게'"
+     v338 신고·요청: "'작게'로 만들었는데 너무 크게 나옴(재 보니 제목 46·본문 20px ↔ 지시 26·16) — 제목·소제목·본문 크기를 직접 정하고, 크게·보통·작게의 값도 내가 세팅"
+     · 값 = 가로 1080px 그림 기준 px [제목, 소제목, 본문]. 저장 'BTMVizPicSizes' {s|m|l: 바꾼 값, c: '직접' 값} — 상자는 '직접'일 때만 자기 값(data-popt 의 tzc).
+     · 나머지는 따라감: 부제=본문 · 작은 글=본문×14/16 · 큰 수치=제목×30/26.
+     · 방향·크기가 달라도 '그림 가로 폭 대비 비율'이 같게(본문에 붙이면 박스 폭에 맞춰 보이므로 — v287).
+     · 이미지 모델은 px 를 정확히 못 지키므로 퍼센트·px·한 줄 글자 수에 더해 '제목은 한 줄 · 가로 폭의 몇 %' 처럼 눈으로 잴 수 있는 조건을 함께 적음(_picPrompt · _nlmIns). */
+  const _PIC_TSZ={ l:{n:'크게',def:[40,29,25],tt:'휴대전화에서도 잘 보이게 큼직하게'}, m:{n:'보통',def:[33,24,20],tt:'읽기 편한 보통 크기'}, s:{n:'작게',def:[26,19,16],tt:'보고서처럼 작고 깔끔하게'}, c:{n:'직접',def:[26,19,16],tt:'제목·소제목·본문 크기를 직접 정해요'} };
+  const _PIC_TSZ_LV={   /* 말투는 단추 이름이 아니라 실제 본문 크기로 고름(_picTzLv) */
+    s:{en:'use small, refined, editorial lettering like a well-typeset report page, clearly smaller than on a typical poster.',ko:'포스터처럼 큰 글씨를 쓰지 말고, 잘 정돈된 보고서처럼 작고 깔끔한 글씨로 그려 주세요.'},
+    m:{en:'use medium, comfortable reading-size lettering, still smaller than on a typical poster.',ko:'읽기 편한 보통 크기의 글씨로 그려 주세요(포스터처럼 크게 쓰지 마세요).'},
+    l:{en:'use large, generous lettering that stays readable on a phone, keeping the hierarchy given here.',ko:'휴대전화에서도 잘 읽히도록 큼직한 글씨로 그려 주세요.'} };
+  const _PIC_TSZ_K='BTMVizPicSizes', _PIC_TSZ_MIN=8, _PIC_TSZ_MAX=200;
   function _picTsz(o){ return (o&&Object.prototype.hasOwnProperty.call(_PIC_TSZ,o.tsz))?o.tsz:'s'; }   /* 값이 없거나 잘못되면 '작게' — 옛 저장값·옛 그림 상자 포함 */
-  function _picTszPx(t,W){ const r={}; for(const k in _PIC_TSZ_BASE) r[k]=Math.round(_PIC_TSZ_BASE[k]*_PIC_TSZ[t].k*W/1080); return r; }
-  function _picTszPct(t){ const r={}; for(const k in _PIC_TSZ_BASE) r[k]=+(_PIC_TSZ_BASE[k]*_PIC_TSZ[t].k/10.8).toFixed(1); return r; }
-  function _picTszBtns(){ return Object.keys(_PIC_TSZ).map(t=>{ const p=_picTszPx(t,1080); return [t,_PIC_TSZ[t].n,_PIC_TSZ[t].tt+' — 가로 1080px 그림에서 제목 '+p.title+' · 소제목 '+p.head+' · 본문 '+p.body+'px']; }); }
+  function _picTzOk(a){ return Array.isArray(a)&&a.length===3&&a.every(n=>typeof n==='number'&&n>=_PIC_TSZ_MIN&&n<=_PIC_TSZ_MAX); }
+  function _picTzStore(){ try{ const o=JSON.parse(localStorage.getItem(_PIC_TSZ_K)||'{}'); return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }
+  function _picTzPut(k,a){ const st=_picTzStore(); if(a) st[k]=a; else delete st[k]; try{ localStorage.setItem(_PIC_TSZ_K,JSON.stringify(st)); }catch(e){} }
+  function _picTzVals(o){   /* → [제목, 소제목, 본문] (가로 1080px 기준 px) */
+    const k=_picTsz(o);
+    if(k==='c'&&o&&_picTzOk(o.tzc)) return o.tzc.slice();
+    const a=_picTzStore()[k];
+    return (_picTzOk(a)?a:_PIC_TSZ[k].def).slice();
+  }
+  function _picTzAll(o){ const [t,h,b]=_picTzVals(o); return {title:t,sub:b,head:h,body:b,cap:Math.round(b*14/16),num:Math.round(t*30/26)}; }
+  function _picTszPx(o,W){ const a=_picTzAll(o), r={}; for(const k in a) r[k]=Math.round(a[k]*W/1080); return r; }
+  function _picTszPct(o){ const a=_picTzAll(o), r={}; for(const k in a) r[k]=+(a[k]/10.8).toFixed(1); return r; }
+  function _picTzLv(o){ const b=_picTzVals(o)[2]; return b<=17?'s':(b<=22?'m':'l'); }
+  function _picTzLabel(o){ return _PIC_TSZ[_picTsz(o)].n+' '+_picTzVals(o).join('·'); }
+  function _picTextW(s,px,bold){ try{ const c=_picTextW.c||(_picTextW.c=document.createElement('canvas').getContext('2d')); c.font=(bold?'800 ':'400 ')+px+'px "Malgun Gothic","Noto Sans KR",sans-serif'; return c.measureText(s).width; }catch(e){ return String(s).length*px*0.8; } }
+  function _picTszBtns(){ return Object.keys(_PIC_TSZ).map(k=>{ const v=_picTzVals({tsz:k}); return [k,_PIC_TSZ[k].n,_PIC_TSZ[k].tt+' — 제목 '+v[0]+' · 소제목 '+v[1]+' · 본문 '+v[2]+'px (가로 1080px 기준)']; }); }
+  /* v338: 제목·소제목·본문 px 칸 — 🎨 패널과 그림 상자가 같이 씀 */
+  function _picTzNote(k){ return (k==='c'?'직접 넣은 크기예요':'‘'+_PIC_TSZ[k].n+'’ 값을 바꾸면 저장돼요')+' · 가로 1080px 그림 기준(다른 크기는 폭에 비례) · AI 가 글자까지 그려서 숫자와 똑같지는 않아요 — 크게 나오면 숫자를 줄여 주세요'; }
+  function _picTzCanReset(o){ return JSON.stringify(_picTzVals(o))!==JSON.stringify(_PIC_TSZ[_picTsz(o)].def); }
+  function _picTzHtml(o,fnNum,fnReset){
+    const v=_picTzVals(o), ek='onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}"';
+    return '<div class="avk-tzv">'+['제목','소제목','본문'].map((lb,i)=>'<label>'+lb+'<input type="number" class="mobile-keep" data-tzi="'+i+'" min="'+_PIC_TSZ_MIN+'" max="'+_PIC_TSZ_MAX+'" step="1" value="'+v[i]+'" aria-label="'+lb+' 글자 크기(px)" onchange="'+fnNum+'" '+ek+'></label>').join('')
+      +'<span>px</span><button type="button" class="avk-b mobile-keep" data-tzr style="'+(_picTzCanReset(o)?'':'visibility:hidden')+'" onclick="'+fnReset+'" title="처음 값으로 되돌려요">↺ 기본값</button></div>'
+      +'<small class="avk-tzn">'+_picTzNote(_picTsz(o))+'</small>';
+  }
+  function _picTzEdit(row,o){   /* 칸 셋을 읽어 [제목, 소제목, 본문] — 비었거나 숫자가 아니면 앞 값, 범위를 벗어나면 8~200 으로 */
+    const a=_picTzVals(o);
+    row.querySelectorAll('input[data-tzi]').forEach(n=>{ const i=+n.getAttribute('data-tzi'), x=Math.round(+n.value); if(String(n.value).trim()!==''&&isFinite(x)) a[i]=Math.min(_PIC_TSZ_MAX,Math.max(_PIC_TSZ_MIN,x)); n.value=a[i]; });
+    return a;
+  }
+  function _picTzApply(o,a){   /* a 저장(null = 기본값) — 크게·보통·작게면 그 단추의 값 자체, '직접'이면 직접 값 + 이 그림의 값(o.tzc) */
+    const k=_picTsz(o), def=_PIC_TSZ[k].def, v=(a||def).slice();
+    if(k==='c'){ _picTzPut('c',v); o.tzc=v; }   /* '직접'은 기본값과 같아도 남김 — 다른 크기를 골랐다 돌아와도 그대로 */
+    else _picTzPut(k,JSON.stringify(v)===JSON.stringify(def)?null:v);
+  }
+  function _picTzSync(){   /* 크기 칸·안내를 지금 저장값으로 — 단추·칸을 새로 만들지 않음(Tab 이동·바로 누른 단추가 살아 있게) */
+    const btns=_picTszBtns();
+    const paint=(root,o)=>{ if(!root) return; const v=_picTzVals(o); root.querySelectorAll('input[data-tzi]').forEach(n=>{ n.value=v[+n.getAttribute('data-tzi')]; }); const r=root.querySelector('[data-tzr]'); if(r) r.style.visibility=_picTzCanReset(o)?'':'hidden';
+      root.querySelectorAll('.avk-r.tsz .avk-b[data-v]').forEach(x=>{ const t=btns.find(y=>y[0]===x.getAttribute('data-v')); if(t) x.title=t[2]; }); };
+    const pn=document.getElementById('aiVizKind'), P=_picPrefs();
+    paint(pn,P);
+    const pc=pn&&pn.querySelector('[data-pcost]'); if(pc) pc.textContent=_picUsd(_picPlan(null,P).cost);
+    document.querySelectorAll('.ai-pic-box').forEach(bx=>{ if(bx.getAttribute('data-pk')==='toon') return; paint(bx.querySelector('.ai-viz-opts'),_picBoxOpt(bx)); if(bx.getAttribute('data-state')==='idle') _picIdle(bx); else _picBarPaint(bx); });
+  }
   const _PIC_MODELS={
     pro:{n:'Nano Banana Pro',ids:['gemini-3-pro-image','gemini-3-pro-image-preview'],c:{'1K':0.134,'2K':0.134,'4K':0.24},min:'2K'},
     fast:{n:'Nano Banana 2.1',ids:['gemini-nano-banana-2.1','gemini-3.1-flash-image','gemini-3.1-flash-image-preview','gemini-2.5-flash-image'],c:{'1K':0.034,'2K':0.05,'4K':0.113},min:'1K'},
@@ -43210,14 +43260,14 @@ ${viz?'':`<RESULT>
   const _nlmSrv=()=>String(localStorage.getItem('BTMOpenAILocalServer')||'http://localhost:15050').replace(/\/+$/,'');
   let _nlmCapC={t:0,v:null,p:null}, _nlmLg=0, _nlmQ=Promise.resolve();
   const _PIC_RATIOS=[['1:1',1],['2:3',2/3],['3:2',3/2],['3:4',3/4],['4:3',4/3],['4:5',4/5],['5:4',5/4],['9:16',9/16],['16:9',16/9],['21:9',21/9]];
-  function _picNormOpt(p){ p=p||{}; return {det:_PIC_DET[p.det]?p.det:'n',tsz:_picTsz(p),sz:_szOk(p.sz,'pic')?p.sz:'auto',model:_PIC_MODELS[p.model]?p.model:'pro',nst:_NLM_ST.some(x=>x[0]===p.nst)?p.nst:'auto'}; }
+  function _picNormOpt(p){ p=p||{}; const r={det:_PIC_DET[p.det]?p.det:'n',tsz:_picTsz(p),sz:_szOk(p.sz,'pic')?p.sz:'auto',model:_PIC_MODELS[p.model]?p.model:'pro',nst:_NLM_ST.some(x=>x[0]===p.nst)?p.nst:'auto'}; if(r.tsz==='c'&&_picTzOk(p.tzc)) r.tzc=p.tzc.slice(); return r; }
   function _picPrefs(){ let p={}; try{ p=JSON.parse(localStorage.getItem(_PIC_PK)||'{}')||{}; }catch(e){} return Object.assign({kind:p.kind==='pic'?'pic':'spec'},_picNormOpt(p)); }
   function _picSavePrefs(patch){ const p=Object.assign(_picPrefs(),patch); try{ localStorage.setItem(_PIC_PK,JSON.stringify(p)); }catch(e){} return p; }
   function _picRatio(W,H){ const r=W/H; let best=_PIC_RATIOS[0], bd=1e9; _PIC_RATIOS.forEach(x=>{ const d=Math.abs(Math.log(r/x[1])); if(d<bd){ bd=d; best=x; } }); return best; }
-  function _picTier(z,rt,o){   /* 그릴 해상도 — 최종 크기를 덮는 가장 작은 단계(상세하게·글자 '작게'는 2K 이상 · Pro 는 1K·2K 요금이 같아 2K 이상) */
+  function _picTier(z,rt,o){   /* 그릴 해상도 — 최종 크기를 덮는 가장 작은 단계(상세하게·본문 글자 17px 이하는 2K 이상 · Pro 는 1K·2K 요금이 같아 2K 이상) */
     const L1=1024*Math.sqrt(Math.max(rt[1],1/rt[1])), need=Math.max(z.W,z.H), M=_PIC_MODELS[o.model]||_PIC_MODELS.pro;
     let t=need<=L1*1.08?'1K':(need<=L1*2.16?'2K':'4K');
-    if(t==='1K'&&(o.det==='d'||M.min==='2K'||_picTsz(o)==='s')) t='2K';   /* v337: 작은 글자를 1K 로 그리면 한글이 깨지기 쉬움 — 1080×1080 같은 작은 그림의 Nano Banana 2.1 만 달라짐(장당 약 $0.034 → $0.05) */
+    if(t==='1K'&&(o.det==='d'||M.min==='2K'||_picTzVals(o)[2]<=17)) t='2K';   /* v337: 작은 글자를 1K 로 그리면 한글이 깨지기 쉬움 — 1080×1080 같은 작은 그림의 Nano Banana 2.1 만 달라짐(장당 약 $0.034 → $0.05) */
     return t;
   }
   function _picPlan(br,o){   /* 설계서 + 옵션 → {z:최종 크기, rt:[비율,값], tier, cost:예상 요금($), mn:모델 이름} */
@@ -43234,11 +43284,10 @@ ${viz?'':`<RESULT>
     const seg=(items,cur,k)=>items.map(([v,lb,tt])=>'<button type="button" class="avk-b mobile-keep'+(v===cur?' on':'')+'" data-v="'+v+'" title="'+_ahEsc(tt)+'" aria-pressed="'+(v===cur)+'" onclick="_picPanel(\''+k+'\',this.dataset.v)">'+lb+'</button>').join('');
     const pl=pic?_picPlan(null,P):null, nlm=pic&&P.model==='nlm';
     let h='<div class="avk-r"><span class="lb">제작 방식</span>'+_picKindBtns("_picPanel('kind',this.dataset.v)",'avk-b')
-      +'<small>'+(pic?(nlm?'AI 가 그림 설계서를 쓰면 NotebookLM 이 인포그래픽 한 장으로 그려요 — 구글 계정으로 무료(사용 한도 안에서) · 한 장에 몇 분':'AI 가 NotebookLM 과 같은 방식으로 그림 설계서를 쓰면 Gemini 이미지 모델이 고른 스타일로 한 장에 그려요 — 장당 약 '+_picUsd(pl.cost)+' (Google 요금 기준 · 바뀔 수 있음)'):'표·카드·차트로 그려 바로 고칠 수 있어요 (무료)')+'</small></div>';
+      +'<small>'+(pic?(nlm?'AI 가 그림 설계서를 쓰면 NotebookLM 이 인포그래픽 한 장으로 그려요 — 구글 계정으로 무료(사용 한도 안에서) · 한 장에 몇 분':'AI 가 NotebookLM 과 같은 방식으로 그림 설계서를 쓰면 Gemini 이미지 모델이 고른 스타일로 한 장에 그려요 — 장당 약 <span data-pcost>'+_picUsd(pl.cost)+'</span> (Google 요금 기준 · 바뀔 수 있음)'):'표·카드·차트로 그려 바로 고칠 수 있어요 (무료)')+'</small></div>';
     if(pic){
       h+='<div class="avk-r"><span class="lb">그림 분량</span>'+seg([['s','간결하게','큰 그림 몇 개 + 짧은 글 — 한눈에 보이게'],['n','표준','섹션마다 그림·아이콘 하나 + 핵심 문장'],['d','상세하게','작은 도식·화살표·수치까지 촘촘하고 깊이 있게']],P.det,'det')+'<small>그림으로 표현하는 양과 깊이</small></div>';
-      const tp=_picTszPx(P.tsz,1080);
-      h+='<div class="avk-r tsz"><span class="lb">글자 크기</span>'+seg(_picTszBtns(),P.tsz,'tsz')+'<small>제목 '+tp.title+' · 소제목 '+tp.head+' · 본문 '+tp.body+'px (가로 1080px 기준 — 다른 방향·크기는 폭에 비례)</small></div>';   /* v337 */
+      h+='<div class="avk-r tsz"><span class="lb">글자 크기</span>'+seg(_picTszBtns(),P.tsz,'tsz')+_picTzHtml(P,"_picPanel('tzv',this)","_picPanel('tzr')")+'</div>';   /* v337 · v338: 직접 + 값 칸 */
       h+='<div class="avk-r"><span class="lb">그림 모델</span>'+seg([['pro','Nano Banana Pro','글자·도식 표현이 가장 정확 — NotebookLM 인포그래픽도 이 모델로 그려요 · 장당 약 $0.13 (4K $0.24)'],['fast','Nano Banana 2.1','빠르고 저렴 — 장당 약 $0.03~0.11'],['nlm','NotebookLM','NotebookLM(2026-07 부터 이름 Gemini Notebook) 인포그래픽 기능으로 그려요 — 무료(구글 계정 사용 한도: 5시간마다 회복·주간 한도) · 한 장에 몇 분 · 이 PC 의 로컬 서버가 연결해요']],P.model,'model')
         +(nlm?'<small class="nlm-st" data-nlm-st>NotebookLM 연결 확인 중…</small>':hasKey?'<small>Gemini API 키로 그려요</small>':'<small class="warn">⚠ Gemini API 키가 없어요 — 관리 메뉴 › 🧩 AI 공급자에서 넣어 주세요 (결제를 켠 키여야 그림이 만들어져요)</small>')+'</div>';
       h+='<div class="avk-r nst"><span class="lb">그림 스타일</span>'+seg(_NLM_ST,P.nst,'nst')+'<small>NotebookLM 스타일 10종 + 자동 — '+(nlm?'NotebookLM 에 그대로 전해요':'Nano Banana 에도 NotebookLM 과 같은 그림체 지시로 그려요')+'</small></div>';   /* v273 · v274: 세 모델 모두 */
@@ -43251,7 +43300,8 @@ ${viz?'':`<RESULT>
     const P=_picPrefs(), pic=P.kind==='pic', kind=pic?'pic':'spec';
     if(k==='kind') _picSavePrefs({kind:v==='pic'?'pic':'spec'});
     else if(k==='det'){ if(_PIC_DET[v]) _picSavePrefs({det:v}); }
-    else if(k==='tsz'){ if(_PIC_TSZ[v]) _picSavePrefs({tsz:v}); }   /* v337 */
+    else if(k==='tsz'){ if(_PIC_TSZ[v]){ if(v==='c'&&!_picTzStore().c) _picTzPut('c',_picTzVals(P)); _picSavePrefs({tsz:v}); } }   /* v337 · v338: '직접'을 처음 고르면 지금 값에서 시작 */
+    else if(k==='tzv'||k==='tzr'){ const row=(k==='tzv'&&v&&v.closest)?v.closest('.avk-r'):null; if(k==='tzv'&&!row) return; _picTzApply(P,row?_picTzEdit(row,P):null); _picTzSync(); return; }   /* v338 */
     else if(k==='model'){ if(_PIC_MODELS[v]) _picSavePrefs({model:v}); }
     else if(k==='nst'){ if(_NLM_ST.some(x=>x[0]===v)) _picSavePrefs({nst:v}); }   /* v273 */
     else if(k==='sz'||k==='szo'||k==='szc'){
@@ -43356,7 +43406,10 @@ ${viz?'':`<RESULT>
     const groups=secs.some(s=>s.group);
     const ko=/[가-힣]/.test(b.title+' '+secs.map(s=>(s.group||'')+' '+s.head+' '+s.points.join(' ')).join(' ')+(tb?' '+tb.cols.join(' ')+' '+tb.rows.map(r=>r.join(' ')).join(' '):''));
     const q=s=>'“'+String(s).replace(/[“”"]/g,'\'')+'”';
-    const tk=_picTsz(o), tz=_PIC_TSZ[tk], px=_picTszPx(tk,o.W), pc=_picTszPct(tk);   /* v337: 글자 크기 */
+    const px=_picTszPx(o,o.W), pc=_picTszPct(o), lv=_picTzLv(o), tzv=_picTzVals(o), tp=tzv[0], bp=tzv[2];   /* v337 · v338: 글자 크기 */
+    const tf=_picTextW(b.title,tp,true)/1080, lp=secs.reduce((m,s)=>s.points.reduce((x,y)=>String(y).length>x.length?String(y):x,m),''), lf=_picTextW(lp,bp,false)/1080;
+    const szRule=(tf<=0.9?' The main title must fit on ONE line that spans only about '+Math.round(tf*100)+'% of the image width — if it needs two lines or runs across the whole width, the lettering is too big.':' The main title may use two lines at most; never enlarge it to fill the width.')
+      +((lp.length>=10&&lf<=0.95)?' The longest body text line ('+lp.length+' characters) spans only about '+Math.round(lf*100)+'% of the image width.':'');
     const L=[];
     L.push('You are a world-class information designer and illustrator. Create ONE complete, polished infographic image from the INFOGRAPHIC CONTENT below: a single engaging visual summary, like the infographics NotebookLM makes, that explains the main points, visualizes the data and pictures the relationships between the concepts. It is an illustrated, diagram-style explainer, not a photo, not a plain text slide and not a spreadsheet.');
     L.push('Design principles:');
@@ -43366,7 +43419,7 @@ ${viz?'':`<RESULT>
     if(b.numbers.length||tb) L.push('- Turn the '+(b.numbers.length&&tb?'key figures and the table':(tb?'table':'key figures'))+' into compact visuals: number callouts, a clean color-coded table or legend, a small bar or gauge chart.');
     L.push('- Clear hierarchy (sizes as under Type size): the title and the key figures stand out, then '+(groups?'the group headers, then ':'')+'bold section headings, then regular body text; consistent alignment and spacing, comfortable margins, nothing cut off at the edges and no large empty areas.');
     L.push('Canvas: '+(ori==='l'?'landscape':(ori==='p'?'portrait':'square'))+', aspect ratio '+o.ratio+' (final size '+o.W+'x'+o.H+' px). '+_PIC_ORI_LAY[ori]+' Fill the whole canvas in a balanced way and keep every element and all text fully inside the frame.');
-    L.push('Type size (follow closely, it matters as much as the content): '+tz.en+' Sizes are font sizes relative to the image WIDTH (this canvas is '+o.W+' px wide): main title about '+pc.title+'% of the width (about '+px.title+' px); subtitle '+pc.sub+'% ('+px.sub+' px); section and group headings '+pc.head+'% ('+px.head+' px); body text, list items and table cells '+pc.body+'% ('+px.body+' px); captions, labels and chart notes '+pc.cap+'% ('+px.cap+' px); key-figure numbers at most '+pc.num+'% ('+px.num+' px). So the title is only about 1.6 times as large as the body text (never 3 or 4 times), and one full-width line of body text holds roughly '+Math.round(62/tz.k)+' '+(ko?'Korean characters':'characters')+'. Never enlarge text to fill space: give spare room to the illustrations, padding and gaps instead. These sizes override any "large", "big" or "bold title" wording elsewhere in these instructions.');
+    L.push('Type size (follow closely, it matters as much as the content): '+_PIC_TSZ_LV[lv].en+' Sizes are font sizes relative to the image WIDTH (this canvas is '+o.W+' px wide): main title about '+pc.title+'% of the width (about '+px.title+' px); subtitle '+pc.sub+'% ('+px.sub+' px); section and group headings '+pc.head+'% ('+px.head+' px); body text, list items and table cells '+pc.body+'% ('+px.body+' px); captions, labels and chart notes '+pc.cap+'% ('+px.cap+' px); key-figure numbers at most '+pc.num+'% ('+px.num+' px). So the title is only about '+(tp/bp).toFixed(1)+' times as large as the body text (never more than that), and one full-width line of body text holds roughly '+Math.round(992/bp)+' '+(ko?'Korean characters':'characters')+'.'+szRule+' Never enlarge text to fill space: give spare room to the illustrations, padding and gaps instead. These sizes override any "large", "big" or "bold title" wording elsewhere in these instructions.');
     L.push('Amount of detail: '+D.img);
     L.push('Visual style ('+(st==='auto'?'auto':st)+'): '+_PIC_STY[st]);
     if(st==='auto'&&(b.style||b.palette)) L.push('Art direction from the design brief (follow it within the look above): '+[b.style,b.palette?'main colors '+b.palette:''].filter(Boolean).join('; ')+'.');
@@ -43385,6 +43438,7 @@ ${viz?'':`<RESULT>
     });
     if(tb) L.push('Table'+(tb.title?' titled '+q(tb.title):'')+' (draw as a clean color-coded table or legend): '+(tb.cols.length?'columns '+tb.cols.map(q).join(' | ')+'; ':'')+'rows '+tb.rows.map(r=>r.map(q).join(' | ')).join(' ; '));
     if(b.footer) L.push('Bottom line: '+q(b.footer));
+    L.push('(End of content.) Before you finish, check the lettering against Type size: '+(lv==='l'?'large and clear, but never bigger than specified.':'never bigger than specified — when in doubt, make it smaller.'));   /* v338 */
     return L.join('\n');
   }
 
@@ -43617,7 +43671,9 @@ ${viz?'':`<RESULT>
     const vk=_vizKey(v.body);
     box.setAttribute('data-vk',vk); box.setAttribute('data-pid',vk); box.setAttribute('data-title',br.title);
     box.setAttribute('data-pspec',JSON.stringify(br)); box.setAttribute('data-src',_picSrcOf(br));
-    box.setAttribute('data-popt',JSON.stringify(tn?_toonNormOpt((fresh&&_vizReq&&_vizReq.toon)?_vizReq.toon:_toonPrefs()):_picNormOpt((fresh&&_vizReq&&_vizReq.pic)?_vizReq.pic:_picPrefs())));
+    const po=tn?_toonNormOpt((fresh&&_vizReq&&_vizReq.toon)?_vizReq.toon:_toonPrefs()):_picNormOpt((fresh&&_vizReq&&_vizReq.pic)?_vizReq.pic:_picPrefs());
+    if(!tn&&po.tsz==='c'&&!po.tzc) po.tzc=_picTzVals(po);   /* v338: '직접' 크기는 그림마다 남김 */
+    box.setAttribute('data-popt',JSON.stringify(po));
     box.setAttribute('data-state','busy'); ph.textContent=tn?'💬 카툰을 준비하는 중…':'🖼 그림을 준비하는 중…';
     if(live&&fresh&&!(_vizReq&&_vizReq.noAuto)) box.setAttribute('data-auto','1');   /* 새 답변에서만 한 번 자동으로 그림 — _picHydrate 가 바로 지움 */
     const meta=document.createElement('div'); meta.className='ai-pic-meta'; cnt.appendChild(meta);
@@ -43644,7 +43700,7 @@ ${viz?'':`<RESULT>
     const seg=(items,cur,act)=>items.map(([v,lb,tt])=>'<button type="button" class="avk-b mobile-keep'+(v===cur?' on':'')+'" data-v="'+v+'" title="'+_ahEsc(tt)+'" aria-pressed="'+(v===cur)+'" onclick="_vizAct(this,\''+act+'\',this.dataset.v)">'+lb+'</button>').join('');
     return '<div class="avk-box">'
       +'<div class="avk-r"><span class="lb">그림 분량</span>'+seg([['s','간결하게','큰 그림 몇 개 + 짧은 글'],['n','표준','섹션마다 그림·아이콘 + 핵심 문장'],['d','상세하게','작은 도식·화살표·수치까지 촘촘하게']],o.det,'pdet')+'</div>'
-      +'<div class="avk-r tsz"><span class="lb">글자 크기</span>'+seg(_picTszBtns(),o.tsz,'ptsz')+'</div>'   /* v337 */
+      +'<div class="avk-r tsz"><span class="lb">글자 크기</span>'+seg(_picTszBtns(),o.tsz,'ptsz')+_picTzHtml(o,"_vizAct(this,'ptzv')","_vizAct(this,'ptzr')")+'</div>'   /* v337 · v338 */
       +'<div class="avk-r avk-szr"><span class="lb">방향·크기</span>'+_szHtml(o.sz,'pic',o.det,"_vizAct(this,'szo',this.dataset.v)","_vizAct(this,'sz',this.dataset.v)","_vizAct(this,'szc')",o.sz==='auto'?_szTxt(_szResolve('auto','pic',br&&br.orient,o.det))+' (AI 추천)':'',o.model==='nlm')+'</div>'
       +'<div class="avk-r"><span class="lb">그림 모델</span>'+seg([['pro','Nano Banana Pro','글자·도식 표현이 가장 정확 — NotebookLM 도 이 모델로 그려요 (Gemini · 유료)'],['fast','Nano Banana 2.1','빠르고 저렴 (Gemini · 유료)'],['nlm','NotebookLM','NotebookLM 인포그래픽 기능으로 — 무료(구글 계정 사용 한도) · 한 장에 몇 분']],o.model,'pmodel')+(o.model==='nlm'?'<small class="nlm-st" data-nlm-st>NotebookLM 연결 확인 중…</small>':'')+'</div>'
       +'<div class="avk-r nst"><span class="lb">그림 스타일</span>'+seg(_NLM_ST,o.nst,'pnst')+'</div>'   /* v274: Nano Banana 도 NotebookLM 스타일로 */
@@ -43760,7 +43816,7 @@ ${viz?'':`<RESULT>
     _picJobs.set(vk,job);
     _picBoxes(vk).forEach(b=>{ b.removeAttribute('data-dirty'); const pe=b.querySelector('.ai-viz-note.perr'); if(pe) pe.remove(); const pf=b.querySelector('.ai-viz-note.pfit'); if(pf) pf.remove(); _picPaint(b); });
     job.tm=setInterval(()=>{ _picBoxes(vk).forEach(b=>{ const ph=b.querySelector('.ai-viz-ph'); if(ph&&b.getAttribute('data-state')==='busy') ph.textContent=_picBusyTxt(job); }); },1000);
-    const prompt=nlm?'':(rc?_picRecPrompt(plan,src):o.toon?_toonPrompt(br,Object.assign({},o,{W:plan.z.W,H:plan.z.H,ratio:plan.rt[0],fmt:plan.fmt})):_picPrompt(br,{det:o.det,W:plan.z.W,H:plan.z.H,ratio:plan.rt[0],nst:o.nst,tsz:o.tsz}));   /* v275: 카툰은 카툰 지시문 */   /* v274: 고른 스타일 */
+    const prompt=nlm?'':(rc?_picRecPrompt(plan,src):o.toon?_toonPrompt(br,Object.assign({},o,{W:plan.z.W,H:plan.z.H,ratio:plan.rt[0],fmt:plan.fmt})):_picPrompt(br,{det:o.det,W:plan.z.W,H:plan.z.H,ratio:plan.rt[0],nst:o.nst,tsz:o.tsz,tzc:o.tzc}));   /* v275: 카툰은 카툰 지시문 */   /* v274: 고른 스타일 */
     const run=async()=>{
       let to=0;
       try{
@@ -43774,7 +43830,7 @@ ${viz?'':`<RESULT>
         let rec=_picMem.get(vk); if(!rec){ try{ rec=await _picGet(vk); }catch(e){} }
         rec=rec||{vk,vers:[],cur:0};
         rec.title=br.title; rec.opt=o0; rec.at=Date.now();
-        rec.vers=(rec.vers||[]).concat([Object.assign({u:f.url,w:plan.z.W,h:plan.z.H,model:r.model,ratio:nlm?(_SZ_ONM[_szOri(plan.z)]+' · '+_nlmStName(o.nst)):plan.rt[0],st:(nlm||rc)?'':(o.toon?_toonStName(o.sty):_nlmStName(o.nst)),cut:o.toon?(br.panels||[]).length:0,tsz:o.toon?'':(rc?((src&&src.tsz)||''):_PIC_TSZ[_picTsz(o)].n),tier:nlm?('원본 '+f.nw+'×'+f.nh):plan.tier,fit:f.mode,fe:+(f.ext||0).toFixed(3),fa:f.axis||'',at:Date.now()},f.ru?{ru:f.ru,rw:f.rw,rh:f.rh}:null,rc?{rc:1}:null)]).slice(-_PIC_MAXVER);
+        rec.vers=(rec.vers||[]).concat([Object.assign({u:f.url,w:plan.z.W,h:plan.z.H,model:r.model,ratio:nlm?(_SZ_ONM[_szOri(plan.z)]+' · '+_nlmStName(o.nst)):plan.rt[0],st:(nlm||rc)?'':(o.toon?_toonStName(o.sty):_nlmStName(o.nst)),cut:o.toon?(br.panels||[]).length:0,tsz:o.toon?'':(rc?((src&&src.tsz)||''):_picTzLabel(o)),tier:nlm?('원본 '+f.nw+'×'+f.nh):plan.tier,fit:f.mode,fe:+(f.ext||0).toFixed(3),fa:f.axis||'',at:Date.now()},f.ru?{ru:f.ru,rw:f.rw,rh:f.rh}:null,rc?{rc:1}:null)]).slice(-_PIC_MAXVER);
         rec.cur=rec.vers.length-1;
         _picMem.set(vk,rec);
         _picPut(rec).catch(e=>{ console.warn('[그림 인포그래픽] 기록에 저장하지 못했어요:',(e&&e.message)||e); _showToast('_ahToast','그림을 기록에 저장하지 못했어요 — 저장 공간을 확인해 주세요','rgba(180,83,9,.93)'); });
@@ -43823,7 +43879,7 @@ ${viz?'':`<RESULT>
     if(box.getAttribute('data-pk')==='toon') return _toonSetOpt(box,k,v);   /* v275 */
     const o=_picBoxOpt(box);
     if(k==='det'){ if(!_PIC_DET[v]) return; o.det=v; }
-    else if(k==='tsz'){ if(!_PIC_TSZ[v]) return; o.tsz=v; }   /* v337 */
+    else if(k==='tsz'){ if(!_PIC_TSZ[v]) return; if(v==='c'){ if(o.tsz!=='c'){ if(!_picTzStore().c) _picTzPut('c',_picTzVals(o)); o.tzc=_picTzVals({tsz:'c'}); } } else delete o.tzc; o.tsz=v; }   /* v337 · v338 */
     else if(k==='model'){ if(!_PIC_MODELS[v]) return; o.model=v; }
     else if(k==='nst'){ if(!_NLM_ST.some(x=>x[0]===v)) return; o.nst=v; }   /* v273 */
     else if(k==='sz'){ if(!_szOk(v,'pic')) return; o.sz=v; }
@@ -43834,6 +43890,14 @@ ${viz?'':`<RESULT>
     _picOptsPaint(box); _picBarPaint(box);
     if(box.getAttribute('data-state')==='idle') _picIdle(box);   /* 안내 글의 크기·요금도 새 설정으로 */
     _vizPanelSync();
+  }
+  function _picTzBox(box,el){   /* v338: 그림 상자의 크기 칸(el) · ↺ 기본값(el 없음) — 다시 그리지 않고 제자리에서 */
+    if(box.getAttribute('data-pk')==='toon') return;
+    const o=_picBoxOpt(box), row=el&&el.closest?el.closest('.avk-r'):null;
+    _picTzApply(o,row?_picTzEdit(row,o):null);
+    box.setAttribute('data-popt',JSON.stringify(o));
+    const rec=_picMem.get(box.getAttribute('data-pid')); if(rec&&rec.vers&&rec.vers.length) box.setAttribute('data-dirty','1');
+    _picTzSync();
   }
   function _picHydrate(box){   /* 상자가 화면에 붙을 때 — 그리는 중이면 진행 표시, 새 답변이면 한 번 자동으로 그림, 아니면 저장된 그림을 불러옴(없으면 기다림) */
     const vk=box.getAttribute('data-pid'); if(!vk) return;
@@ -43956,7 +44020,7 @@ ${viz?'':`<RESULT>
     if((o.nst||'auto')==='auto'&&(br.style||br.palette)) L.push('그림체: '+[br.style,br.palette?'주요 색 '+br.palette:''].filter(Boolean).join(' · '));
     const vs=br.sections.filter(s=>s.visual).map(s=>s.head+' → '+s.visual);
     if(vs.length) L.push('섹션별 그림(글자로 쓰지 말고 그림으로 표현): '+vs.join(' / '));
-    const tk=_picTsz(o), pc=_picTszPct(tk), fz='[글자 크기 — 꼭 지켜 주세요]\n'+_PIC_TSZ[tk].ko+' 글자 크기는 그림 가로 폭 대비로 제목 약 '+pc.title+'%, 부제 '+pc.sub+'%, 소제목 '+pc.head+'%, 본문·표 '+pc.body+'%, 작은 라벨 '+pc.cap+'%, 큰 수치는 '+pc.num+'% 이하입니다. 제목은 본문 글자의 약 1.6배를 넘기지 마세요. 남는 공간은 글자를 키우지 말고 그림·여백·칸 간격에 쓰세요.';   /* v337 — 앞부분(1800자)이 잘려도 남게 뒤에 붙임 */
+    const pc=_picTszPct(o), tzv=_picTzVals(o), tf=_picTextW(br.title,tzv[0],true)/1080, fz='[글자 크기 — 꼭 지켜 주세요]\n'+_PIC_TSZ_LV[_picTzLv(o)].ko+' 글자 크기는 그림 가로 폭 대비로 제목 약 '+pc.title+'%, 부제 '+pc.sub+'%, 소제목 '+pc.head+'%, 본문·표 '+pc.body+'%, 작은 라벨 '+pc.cap+'%, 큰 수치는 '+pc.num+'% 이하입니다. 제목은 본문 글자의 약 '+(tzv[0]/tzv[2]).toFixed(1)+'배를 넘기지 마세요.'+(tf<=0.9?' 제목은 한 줄로, 가로 폭의 약 '+Math.round(tf*100)+'%만 차지하게 해 주세요(두 줄이 되거나 폭을 가득 채우면 너무 큰 것입니다).':'')+' 남는 공간은 글자를 키우지 말고 그림·여백·칸 간격에 쓰세요.';   /* v337 — 앞부분(1800자)이 잘려도 남게 뒤에 붙임 */
     const t=L.join('\n'), rn=_nlmRatioNote(z);
     return (t.length>1800?t.slice(0,1800):t)+'\n'+fz+(rn?'\n'+rn:'');
   }
@@ -44564,6 +44628,8 @@ ${viz?'':`<RESULT>
     else if(act==='pver') _picVer(box,+arg);
     else if(act==='tset') _picSetOpt(box,el.getAttribute('data-k'),arg);   /* v275: 카툰 상자 설정(그림체·형식·색·제목 띠·읽는 방향·모델) */
     else if(act==='pdet'||act==='pmodel'||act==='pnst'||act==='ptsz') _picSetOpt(box,{pdet:'det',pmodel:'model',pnst:'nst',ptsz:'tsz'}[act],arg);
+    else if(act==='ptzv') _picTzBox(box,el);   /* v338: 제목·소제목·본문 px */
+    else if(act==='ptzr') _picTzBox(box,null);
     else if(act==='pfb'){ const fo=_picBoxOpt(box); fo.model='pro'; box.setAttribute('data-popt',JSON.stringify(fo)); _picOptsPaint(box); _picRegen(box); }   /* v273: NotebookLM 이 못 그린 이 그림만 Nano Banana Pro 로(새 그림 기본값은 그대로) */
     else if(act==='prc') _picRecompose(box);   /* v285: NotebookLM 그림을 같은 디자인으로 정확한 비율에 다시 구성(Gemini · 요금 — 누를 때만) */
     else if(act==='sz'||act==='szo'||act==='szc') _szAct(box,act,arg,el);   /* v272: 방향·크기 */
