@@ -4384,7 +4384,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.341 Updated</div>
+    <div class="auth-ver">ver.342 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -49262,7 +49262,8 @@ function normHex(v){ const a=hex2rgb(v); return a?rgb2hex(a[0],a[1],a[2]):null; 
 
 /* ───────── 상수 ───────── */
 const SHAPES=[['rounded','둥근 사각형'],['pill','알약(캡슐)'],['rect','사각형'],['ellipse','타원'],['diamond','마름모'],['hexagon','육각형'],['underline','밑줄'],['plain','글자만']];
-const LAYOUTS=[['map','↔ 양쪽 마인드맵'],['right','→ 오른쪽 트리'],['left','← 왼쪽 트리'],['down','↓ 조직도(아래)'],['up','↑ 조직도(위)'],['radial','◎ 방사형'],['mixr','↳ 오른쪽 혼합트리'],['mixl','↲ 왼쪽 혼합트리'],['mixb','↲↳ 양쪽 혼합트리'],['mixv','↴ 세로 혼합트리']];
+const LAYOUTS=[['map','↔ 양쪽 마인드맵'],['four','✛ 양쪽+위아래 마인드맵'],['right','→ 오른쪽 트리'],['left','← 왼쪽 트리'],['down','↓ 조직도(아래)'],['up','↑ 조직도(위)'],['radial','◎ 방사형'],['mixr','↳ 오른쪽 혼합트리'],['mixl','↲ 왼쪽 혼합트리'],['mixb','↲↳ 양쪽 혼합트리'],['mixv','↴ 세로 혼합트리']];
+const WAYS=['R','L','D','U'], WAY_LY={R:'right',L:'left',D:'down',U:'up'};   /* 양쪽+위아래(four)의 네 방향 · 방향마다 쓰는 트리 배치 */
 const EDGES=[['curve','곡선'],['straight','직선'],['elbow','꺾은선'],['round','둥근 꺾은선']];
 const BGS=[['dots','점 무늬'],['grid','격자'],['plain','없음']];
 const LV_FS=[22,17,14.5,13];
@@ -49572,6 +49573,7 @@ function sanitize(d){
     if(n.col) o.col=1;
     if(depth===0&&n.px!=null&&n.py!=null&&isFinite(+n.px)&&isFinite(+n.py)){ o.px=clamp(+n.px,-1e6,1e6); o.py=clamp(+n.py,-1e6,1e6); }   /* 직접 옮겨 둔 중심 주제의 위치 */
     if(n.side==='L'||n.side==='R') o.side=n.side;
+    if(depth===1&&WAYS.includes(n.way)) o.way=n.way;   /* 양쪽+위아래 배치에서 이 1단계 주제가 뻗는 방향 */
     if(depth>0&&n.sk>=1&&n.sk<=MAX_SKIP) o.sk=n.sk|0;   /* 레벨 건너뛰기(중심 주제는 제외) */
     { const ox=clamp(Math.round((+n.ox||0)*10)/10,-1e6,1e6), oy=clamp(Math.round((+n.oy||0)*10)/10,-1e6,1e6); if(ox||oy){ o.ox=ox; o.oy=oy; } if(depth>0){ const lx=clamp(Math.round((+n.lx||0)*10)/10,-1e6,1e6); if(lx) o.lx=lx; } }   /* 우클릭 드래그로 손수 옮긴 거리 — 주제는 자동 배치 자리 기준(하위 가지도 따라감), 중심 주제는 그 상자만(하위 주제는 제자리) · 중심 주제 트리 전체의 위치는 px/py 로 따로 / lx: 레벨 정렬(왼쪽·가운데·오른쪽)이 레벨 맨 위 주제에 맞추느라 옮긴 가로 거리(ox 와 같이 하위 가지가 따라감) */
     if(depth>0&&Array.isArray(n.lp)){ const c=v=>(v==null?null:clamp(Math.round((+v||0)*10)/10,-1e5,1e5)); const lp=n.lp.slice(0,30).map(q=>(Array.isArray(q)&&q.length>=2)?[c(q[0]),c(q[1])]:null).filter(Boolean); if(lp.length) o.lp=lp; }   /* 연결선 꺾임점(마디) — 자식 포트 기준 (a,b) 좌표 목록, null = 포트 줄을 따라다님 */
@@ -49687,7 +49689,7 @@ function mutate(fn,key){
   if(!(key&&lastMut.key===key&&t-lastMut.t<900)){ undoS.push(snap()); if(undoS.length>120) undoS.shift(); }
   lastMut={key:key||null,t};
   redoS.length=0;
-  fn();
+  pinWays(); fn(); pinWays();
   doc.mt=t;
   reindex(); ensureBranchColors(); cleanSel(); render(); persist(); syncUndoBtns();
   return true;
@@ -49897,6 +49899,7 @@ function computeLayout(){
   let right=null;
   doc.roots.forEach(root=>{
     if(L==='radial') layoutRadial(root);
+    else if(L==='four') layoutFour(root,FS);   /* 양쪽+위아래 */
     else if(FS||NFL||MIXED_L[L]) layoutGen(root,L,FS);   /* 혼합트리 4종 · 트리변경한 단계가 있는 지도 */
     else if(L==='down'||L==='up') layoutVertical(root,L==='up');
     else layoutHoriz(root);
@@ -50047,6 +50050,87 @@ function layoutGen(root,L,FS){
     return pad(n,{ids:[n.id].concat(...bl.map(o=>o.b.ids)),x0,y0,x1,y1});
   };
   blk(root,0,null);
+}
+/* ───── 양쪽+위아래(four) ─────
+   중심 주제의 1단계 주제를 네 방향에 놓음: 오른쪽·왼쪽 = 가로 트리, 아래 = 조직도(아래), 위 = 아래를 위로 뒤집은(데칼코마니) 조직도.
+   방향은 주제의 way('R'·'L'·'D'·'U'), 없으면 주제가 가장 적은 쪽(같으면 오른쪽→왼쪽→아래→위). side(양쪽 마인드맵의 좌·우)는 보지 않음 — 거의 모든 1단계 주제에 저장돼 있어 위·아래가 늘 비게 됨 */
+function rootWays(root){
+  const m=new Map(), cnt={R:0,L:0,D:0,U:0};
+  root.c.forEach(c=>{ if(WAYS.includes(c.way)){ m.set(c.id,c.way); cnt[c.way]++; } });
+  root.c.forEach(c=>{ if(m.has(c.id)) return; let w='R'; WAYS.forEach(k=>{ if(cnt[k]<cnt[w]) w=k; }); m.set(c.id,w); cnt[w]++; });
+  return m;
+}
+/* 자동으로 정해진 방향을 주제에 적어 둠 — 주제를 더하거나 지워도 이미 놓인 주제의 방향이 바뀌지 않게 (mutate 의 변경 앞·뒤) */
+function pinWays(){
+  if(!doc||doc.settings.layout!=='four') return;
+  doc.roots.forEach(rt=>{ const m=rootWays(rt); rt.c.forEach(c=>{ c.way=m.get(c.id); }); });
+}
+/* 주제가 속한 방향의 배치 이름(그 단계가 가로인지 세로인지 따질 때) — four 가 아니면 배치 그대로 */
+function lyOf(id){
+  const L=doc.settings.layout; if(L!=='four') return L;
+  let r=idx.get(id); while(r&&r.p&&idx.get(r.p.id).p) r=idx.get(r.p.id);
+  if(!r||!r.p) return 'right';
+  const w=rootWays(r.p).get(r.n.id); return w==='D'||w==='U'?'down':'right';
+}
+function layoutFour(root,FS){
+  const rs=SZ.get(root.id)||{w:100,h:36}, rp={x:-rs.w/2,y:-rs.h/2,w:rs.w,h:rs.h,dir:'C',depth:0};
+  const way=rootWays(root), G={R:[],L:[],D:[],U:[]}; kids(root).forEach(c=>G[way.get(c.id)].push(c));
+  const F=FS?new Set([...FS].filter(d=>d>1)):null;   /* 1단계(중심 주제↔1단계)는 네 방향이 정하므로 트리변경을 적용하지 않음 */
+  WAYS.forEach(w=>{
+    if(!G[w].length) return;
+    layoutGen(Object.assign({},root,{c:G[w],col:0,fl:0}),WAY_LY[w],F&&F.size?F:null);   /* 그 방향의 주제만 가진 임시 중심 주제를 기존 배치 함수로 */
+    const q=P.get(root.id), dx=q.x+q.w/2, dy=q.y+q.h/2;   /* 조직도는 중심 주제의 윗변(아랫변)이 0 → 중심이 (0,0)이 되게 */
+    if(dx||dy) G[w].forEach(c=>treeIds(c).forEach(id=>{ const p=P.get(id); if(p){ p.x-=dx; p.y-=dy; } }));
+  });
+  P.set(root.id,rp);
+  spreadFour(root,rp,G);
+}
+/* 네 덩어리가 서로 겹치지 않게: 위·아래 덩어리는 세로로, 좌·우 덩어리는 가로로 — 마주 보는 두 덩어리를 같은 거리만큼 밀어 대칭을 유지하고, 중심 주제의 연결선은 민 만큼 곧게 늘림(P.run).
+   평소엔 위·아래만 밀어 십자 모양, 좌·우를 밀면 지도가 눈에 띄게(20% 이상) 작아질 때만 좌·우를 밂 */
+function spreadFour(root,rp,G){
+  const CW=8, GAPX=8, hw=rp.w/2, hh=rp.h/2;   /* CW: 겹침을 따지는 가로 칸 */
+  const side=[], vert=[];   /* 좌·우 / 위·아래 덩어리가 차지하는 자리 [x0,y0,x1,y1,미는 부호] — 주제 상자·경계·연결선이 지나는 영역. 여백은 좌·우 쪽에만 더함 */
+  WAYS.forEach(w=>{
+    const hz=w==='R'||w==='L', sg=w==='R'||w==='D'?1:-1;
+    const box=(x0,y0,x1,y1,m)=>{ if(hz) side.push([x0-GAPX,y0-m,x1+GAPX,y1+m,sg]); else vert.push([x0,y0,x1,y1,sg]); };
+    const link=(a,b)=>{ const e=edgeEnds(a,b,false,false); box(Math.min(e.sx,e.ex),Math.min(e.sy,e.ey),Math.max(e.sx,e.ex),Math.max(e.sy,e.ey),6); };
+    G[w].forEach(c=>{
+      link(rp,P.get(c.id));
+      (function rec(n){
+        const p=P.get(n.id); box(p.x,p.y,p.x+p.w,p.y+p.h,12);
+        if(n.bd){ const b=subBounds(n); box(b.x-17,b.y-17,b.x+b.w+17,b.y+b.h+17,12); }
+        kids(n).forEach(k=>{ link(p,P.get(k.id)); rec(k); });
+      })(c);
+    });
+  });
+  if(!side.length||!vert.length) return;
+  const need=sx=>{   /* 좌·우를 sx 만큼 밀었을 때 위·아래를 밀어야 하는 거리 */
+    const bot=new Map(), top=new Map();   /* 가로 칸마다 좌·우 덩어리의 아래 끝·위 끝 */
+    side.forEach(r=>{ const s=r[4]*sx, b=Math.floor((r[2]+s)/CW); for(let k=Math.floor((r[0]+s)/CW);k<=b;k++){ if(!(bot.get(k)>=r[3])) bot.set(k,r[3]); if(!(top.get(k)<=r[1])) top.set(k,r[1]); } });
+    let sy=0;
+    vert.forEach(r=>{ const b=Math.floor(r[2]/CW); for(let k=Math.floor(r[0]/CW);k<=b;k++){ const t=r[4]>0?bot.get(k):top.get(k); if(t===undefined) continue; const d=r[4]>0?t-r[1]:r[3]-t; if(d>sy) sy=d; } });
+    return sy;
+  };
+  let sx=0, sy=need(0);
+  if(sy>0){
+    let rx=hw, lx=-hw, sT=-hh, sB=hh, vx0=-hw, vx1=hw, dB=hh, uT=-hh;
+    side.forEach(r=>{ if(r[4]>0) rx=Math.max(rx,r[2]); else lx=Math.min(lx,r[0]); sT=Math.min(sT,r[1]); sB=Math.max(sB,r[3]); });
+    vert.forEach(r=>{ vx0=Math.min(vx0,r[0]); vx1=Math.max(vx1,r[2]); if(r[4]>0) dB=Math.max(dB,r[3]); else uT=Math.min(uT,r[1]); });
+    const cost=(x,y)=>Math.max((Math.max(rx>hw?rx+x:hw,vx1)-Math.min(lx<-hw?lx-x:-hw,vx0))/1.7, Math.max(dB>hh?dB+y:hh,sB)-Math.min(uT<-hh?uT-y:-hh,sT));   /* 화면에 맞췄을 때의 크기(가로로 긴 화면) */
+    let max=0; side.forEach(r=>{ const d=r[4]>0?vx1-r[0]:r[2]-vx0; if(d>max) max=d; });   /* 위·아래 덩어리를 옆으로 완전히 벗어나는 거리 */
+    let best=cost(0,sy)*0.8;
+    for(let i=1;i<=24;i++){ const x=Math.ceil(max*i/24)+(i===24?CW:0), y=need(x), c=cost(x,y); if(c<best){ best=c; sx=x; sy=y; } }
+  }
+  sx=Math.ceil(sx); sy=Math.ceil(sy); if(!sx&&!sy) return;
+  WAYS.forEach(w=>{
+    const hz=w==='R'||w==='L', d=hz?sx:sy; if(!d||!G[w].length) return;
+    const ux=w==='R'?1:w==='L'?-1:0, uy=w==='D'?1:w==='U'?-1:0;
+    let al=Infinity; G[w].forEach(c=>{ const p=P.get(c.id), e=edgeEnds(rp,p,false,false); al=Math.min(al,Math.abs(hz?e.ex-e.sx:e.ey-e.sy),p.lead!=null?p.lead:Infinity); });   /* 밀기 전의 중심 주제 ↔ 1단계 간격 */
+    G[w].forEach(c=>{
+      treeIds(c).forEach(id=>{ const p=P.get(id); if(p){ p.x+=ux*d; p.y+=uy*d; } });
+      const p=P.get(c.id); p.run=d; p.bus=d+al/2; if(p.lead!=null) p.lead+=d;
+    });
+  });
 }
 function layoutVertical(root,up){
   const gl=Math.round(doc.settings.hgap*0.8), gs=doc.settings.vgap+8;
@@ -50481,12 +50565,16 @@ function drawSvg(){
       if(R){ const bp=R.fromF(R.auto[0][0],0); if(e.v===0) e.mx=bp[0]; else e.my=bp[1]; }   /* 옮긴 주제: 세로(가로) 한 줄기는 배치가 정한 복도에 — 다른 열의 주제를 가로지르지 않게 */
       else if(tw!=null){ if(e.v===0) e.mx=e.sx+(cp.dir==='L'?-tw:tw); else e.my=e.sy+(cp.dir==='U'?-tw:tw); }   /* 같은 줄기를 함께 씀 — 하위 주제마다 따로 정하면 줄기가 갈라져 보임 */
       else if(cp.bus!=null){ if(e.v===1){ if(Math.abs(e.ey-e.sy)>cp.bus) e.my=e.sy+(cp.dir==='U'?-cp.bus:cp.bus); } else if(e.v===0){ if(Math.abs(e.ex-e.sx)>cp.bus) e.mx=e.sx+(cp.dir==='L'?-cp.bus:cp.bus); } }   /* 방식이 바뀌는 곳(혼합트리·트리변경): 한 부모의 하위 주제들이 부모 가장자리에서 bus 만큼 떨어진 공통 가로·세로 선 한 줄기에서 갈라지게 */
+      /* 양쪽+위아래: 덩어리를 밀어낸 거리(cp.run)만큼은 중심 주제에서 곧게 나간 뒤 평소 모양으로 */
+      const run=cp.run>0&&(e.v===0||e.v===1)&&Math.abs(e.v===0?e.ex-e.sx:e.ey-e.sy)>cp.run+8?cp.run:0, from=[e.sx,e.sy];
+      if(run){ if(e.v===0) e.sx+=e.ex>=e.sx?run:-run; else e.sy+=e.ey>=e.sy?run:-run; }
       d=pathD(e,es);
       /* 레벨을 건너뛴 주제: 평소 연결선 모양으로 첫 칸(부모 바로 옆)까지 이은 뒤, 건너뛴 칸은 같은 높이로 곧게 연장 — 비워 둔 칸을 지나는 선이 다른 주제 상자를 가로지르지 않게 */
       if(!R&&skipOf(inf.n)>0&&(e.v===0||e.v===1)){
-        const along=e.v===0?e.ex-e.sx:e.ey-e.sy, sg=along>=0?1:-1, lead=Math.min(cp.lead!=null?cp.lead:(e.v===0?doc.settings.hgap:Math.round(doc.settings.hgap*0.8)),Math.abs(along));
+        const along=e.v===0?e.ex-e.sx:e.ey-e.sy, sg=along>=0?1:-1, lead=Math.min(cp.lead!=null?cp.lead-run:(e.v===0?doc.settings.hgap:Math.round(doc.settings.hgap*0.8)),Math.abs(along));
         if(lead<Math.abs(along)-1) d=pathD(e.v===0?{sx:e.sx,sy:e.sy,ex:e.sx+sg*lead,ey:e.ey,v:0,mx:tw!=null?e.mx:null,rc:e.rc}:{sx:e.sx,sy:e.sy,ex:e.ex,ey:e.sy+sg*lead,v:1,my:tw!=null?e.my:null,rc:e.rc},es)+(e.v===0?'H':'V')+f1(e.v===0?e.ex:e.ey);
       }
+      if(run) d='M'+f1(from[0])+' '+f1(from[1])+(e.v===0?'H'+f1(e.sx):'V'+f1(e.sy))+d.replace(/^M-?[\d.]+ -?[\d.]+/,'');
       ang=e.v===0?(e.ex>=e.sx?0:Math.PI):e.v===1?(e.ey>=e.sy?Math.PI/2:-Math.PI/2):Math.atan2(e.ey-e.sy,e.ex-e.sx); ex=e.ex; ey=e.ey;
     }
     if(selEdge===id) h+=`<path class="mm-lsel" d="${d}" fill="none" stroke="#2563eb" stroke-opacity=".3" stroke-width="${st.w+7}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -50990,7 +51078,7 @@ function addSiblingOf(id,before,edit){
   const r=idx.get(id||doc.root.id); if(!r||isRO()) return null;
   if(!r.p) return addChildOf(r.n.id,null,edit);
   let nn=null;
-  mutate(()=>{ nn=mkNode('새 주제'); if(isRootNode(r.p)&&r.n.side) nn.side=r.n.side; inheritStyle(r.n,nn); if(r.n.sk) nn.sk=r.n.sk; r.p.c.splice(r.p.c.indexOf(r.n)+(before?0:1),0,nn); });   /* 형제는 같은 열에 */
+  mutate(()=>{ nn=mkNode('새 주제'); if(isRootNode(r.p)&&r.n.side) nn.side=r.n.side; if(isRootNode(r.p)&&r.n.way) nn.way=r.n.way; inheritStyle(r.n,nn); if(r.n.sk) nn.sk=r.n.sk; r.p.c.splice(r.p.c.indexOf(r.n)+(before?0:1),0,nn); });   /* 형제는 같은 열에 */
   afterAdd(nn,edit!==false); return nn;
 }
 /* 선택한 주제(들)의 레벨 건너뛰기 단계 설정(v=0이면 해제) / 한 단계씩 늘리고 줄이기 — 중심 주제는 부모가 없어 제외 */
@@ -51162,18 +51250,20 @@ function setPAlign(v){
 const ARR_NM={H:'가로',V:'세로'};
 function flipLevelsOfSel(){ const s=new Set(); selIds().forEach(id=>s.add(Math.max(1,depthOf(id)))); return [...s].sort((a,b)=>a-b); }
 function flipLabel(){   /* 메뉴·서식 패널에 보일 설명: "2단계 세로 → 가로" */
-  const ds=flipLevelsOfSel(); if(!ds.length) return '';
+  let ds=flipLevelsOfSel(); if(!ds.length) return '';
+  if(doc.settings.layout==='four'){ ds=ds.filter(d=>d>1); if(!ds.length) return '2단계부터'; }
   if(ds.length>1) return ds.join('·')+'단계';
-  const a=arrOf(doc.settings.layout,ds[0],flipSet());
+  const a=arrOf(lyOf(primary),ds[0],flipSet());
   return ds[0]+'단계 '+ARR_NM[a]+' → '+ARR_NM[a==='H'?'V':'H'];
 }
 function flipTree(levels){
   if(isRO()) return;
   const L=doc.settings.layout;
   if(L==='radial') return toast('방사형 배치에서는 트리변경을 쓸 수 없어요. 다른 배치를 고른 뒤 사용해 주세요.');
-  const ds=levels&&levels.length?levels.slice():flipLevelsOfSel();
+  let ds=levels&&levels.length?levels.slice():flipLevelsOfSel();
+  if(L==='four'&&ds.length){ ds=ds.filter(d=>d>1); if(!ds.length) return toast('양쪽+위아래 배치의 1단계(네 방향)는 트리변경을 하지 않아요. 2단계부터 선택해 주세요.'); }
   if(!ds.length) return toast('먼저 바꿀 단계의 주제를 선택하세요. (그 단계의 모든 주제가 세로 ↔ 가로로 바뀝니다)');
-  const msg=ds.length===1?ds[0]+'단계 트리: '+(()=>{ const a=arrOf(L,ds[0],flipSet()); return ARR_NM[a]+' → '+ARR_NM[a==='H'?'V':'H']; })():ds.join('·')+'단계 트리를 바꿨어요';
+  const msg=ds.length===1?ds[0]+'단계 트리: '+(()=>{ const a=arrOf(lyOf(primary),ds[0],flipSet()); return ARR_NM[a]+' → '+ARR_NM[a==='H'?'V':'H']; })():ds.join('·')+'단계 트리를 바꿨어요';
   mutate(()=>{
     const s=new Set(doc.settings.lvFlip||[]);
     ds.forEach(d=>{ if(d<1||d>MAX_LV) return; if(s.has(d)) s.delete(d); else s.add(d); });
@@ -51192,23 +51282,23 @@ function resetFlips(){
    부모 주제의 fl 에 기록(그 부모의 하위 방식만 단계 기본과 반대로) — 한 번 더 하면 원래대로. 동일 Level 트리변경과 겹치면 서로 뒤집음. 중심 주제를 고르면 그 중심 주제의 하위(1단계)를 바꿈(하위가 없는 중심 주제는 제외) */
 function flipParentsOfSel(){
   const seen=new Set(), out=[];
-  selIds().forEach(id=>{ const r=idx.get(id); if(!r) return; const p=r.p||r.n; if(!p.c.length||seen.has(p.id)) return; seen.add(p.id); out.push(p); });
+  selIds().forEach(id=>{ const r=idx.get(id); if(!r) return; const p=r.p||r.n; if(!p.c.length||seen.has(p.id)) return; if(doc.settings.layout==='four'&&isRootNode(p)) return; seen.add(p.id); out.push(p); });
   return out;
 }
 function countNodeFlips(){ let k=0; walkAll(n=>{ if(n.fl) k++; }); return k; }
 function hasNodeFlips(){ return countNodeFlips()>0; }
 function flipNm(p){ const t=(p.t||'').replace(/\s+/g,' ').trim(); return t?(t.length>8?t.slice(0,8)+'…':t):'빈 주제'; }
 function nodeFlipLabel(){   /* 메뉴·서식 패널에 보일 설명: "「부모」의 하위 세로 → 가로" */
-  const ps=flipParentsOfSel(); if(!ps.length) return '';
+  const ps=flipParentsOfSel(); if(!ps.length) return doc.settings.layout==='four'&&flipLevelsOfSel().includes(1)?'1단계는 네 방향 고정':'';
   if(ps.length>1) return ps.length+'곳의 하위';
-  const a=arrOfN(doc.settings.layout,ps[0],depthOf(ps[0].id)+1,flipSet());
+  const a=arrOfN(lyOf(ps[0].id),ps[0],depthOf(ps[0].id)+1,flipSet());
   return '「'+flipNm(ps[0])+'」의 하위 '+ARR_NM[a]+' → '+ARR_NM[a==='H'?'V':'H'];
 }
 function flipNode(){
   if(isRO()) return;
   if(doc.settings.layout==='radial') return toast('방사형 배치에서는 트리변경을 쓸 수 없어요. 다른 배치를 고른 뒤 사용해 주세요.');
   const ps=flipParentsOfSel();
-  if(!ps.length) return toast('먼저 트리를 바꿀 주제를 선택하세요. (선택한 주제의 상위 주제에 딸린 하위 주제들만 세로 ↔ 가로로 바뀝니다)');
+  if(!ps.length) return toast(doc.settings.layout==='four'&&selIds().length?'양쪽+위아래 배치의 1단계(네 방향)는 트리변경을 하지 않아요. 2단계부터 선택해 주세요.':'먼저 트리를 바꿀 주제를 선택하세요. (선택한 주제의 상위 주제에 딸린 하위 주제들만 세로 ↔ 가로로 바뀝니다)');
   const msg=ps.length===1?'선택항목 트리: '+nodeFlipLabel():ps.length+'곳의 하위 트리를 바꿨어요';
   mutate(()=>{
     ps.forEach(p=>{
@@ -51255,7 +51345,7 @@ function detachToRoot(id){
   const r=idx.get(id||primary); if(isRO()||!r||!r.p) return null;
   const nid=r.n.id;
   mutate(()=>{
-    const n=r.n; r.p.c.splice(r.p.c.indexOf(n),1); delete n.side; delete n.px; delete n.py; delete n.sk; delete n.ox; delete n.oy; delete n.lx; delete n.lp; delete n.ps; delete n.pp;
+    const n=r.n; r.p.c.splice(r.p.c.indexOf(n),1); delete n.side; delete n.way; delete n.px; delete n.py; delete n.sk; delete n.ox; delete n.oy; delete n.lx; delete n.lp; delete n.ps; delete n.pp;
     if(n.st){ delete n.st.lc; delete n.st.lca; if(!Object.keys(n.st).length) delete n.st; }
     doc.roots.push(n);
   });
@@ -51265,7 +51355,7 @@ function detachToRoot(id){
 function insertParentOf(id){
   const r=idx.get(id||primary); if(!r||!r.p||isRO()) return null;
   let nn=null;
-  mutate(()=>{ nn=mkNode('새 주제'); const n=r.n; if(isRootNode(r.p)&&n.side){ nn.side=n.side; delete n.side; } inheritStyle(n,nn); if(n.sk){ nn.sk=n.sk; delete n.sk; } ['ox','oy','lx','ps','pp'].forEach(k=>{ if(n[k]){ nn[k]=n[k]; delete n[k]; } }); if(n.lp){ nn.lp=n.lp; delete n.lp; } r.p.c.splice(r.p.c.indexOf(n),1,nn); nn.c.push(n); });   /* 새 상위가 원래 자리(열)를 차지 */
+  mutate(()=>{ nn=mkNode('새 주제'); const n=r.n; if(isRootNode(r.p)&&n.side){ nn.side=n.side; delete n.side; } if(isRootNode(r.p)&&n.way){ nn.way=n.way; delete n.way; } inheritStyle(n,nn); if(n.sk){ nn.sk=n.sk; delete n.sk; } ['ox','oy','lx','ps','pp'].forEach(k=>{ if(n[k]){ nn[k]=n[k]; delete n[k]; } }); if(n.lp){ nn.lp=n.lp; delete n.lp; } r.p.c.splice(r.p.c.indexOf(n),1,nn); nn.c.push(n); });   /* 새 상위가 원래 자리(열)를 차지 */
   afterAdd(nn,true); return nn;
 }
 function deleteSel(){
@@ -51306,14 +51396,17 @@ function moveNodes(ids,toId,beforeId,side){
     if(beforeId){ const bi=dst.c.findIndex(c=>c.id===beforeId); if(bi>=0) at=bi; }
     dst.c.splice(at,0,...moving);
     delete dst.col;
-    moving.forEach(n=>{ if(!sameP.has(n.id)){ delete n.sk; delete n.ox; delete n.oy; delete n.lx; delete n.lp; delete n.ps; delete n.pp; } if(isRootNode(dst)){ if(side) n.side=side; else if(!n.side) n.side=rootSideFor(dst); } else delete n.side; });   /* 부모가 바뀌면 새 자리에서 자동 배치(건너뛰기·손으로 옮긴 거리 해제) */
+    moving.forEach(n=>{ if(!sameP.has(n.id)){ delete n.sk; delete n.ox; delete n.oy; delete n.lx; delete n.lp; delete n.ps; delete n.pp; }
+      if(!isRootNode(dst)){ delete n.side; delete n.way; }
+      else if(doc.settings.layout==='four'){ if(side) n.way=side; else if(!sameP.has(n.id)) delete n.way; if(!n.side) n.side=rootSideFor(dst); }   /* 끌어 놓은 방향(없으면 자동) */
+      else { if(side) n.side=side; else if(!n.side) n.side=rootSideFor(dst); if(!sameP.has(n.id)) delete n.way; } });   /* 부모가 바뀌면 새 자리에서 자동 배치(건너뛰기·손으로 옮긴 거리 해제) */
   });
   selectMany(ids.filter(id=>idx.has(id)));
   return true;
 }
 function cloneTree(n,inner){   /* inner: 복제한 가지 안쪽 주제 — 손으로 옮긴 거리(ox/oy)는 가지 안의 배치를 지키려고 안쪽만 이어받음(맨 위 주제는 새 자리에서 자동 배치) */
   const c={id:newId(),t:n.t,c:[]};
-  ['col','side','sk','st','rt','ic','pr','pg','tk','dn','note','url','img','ia','bd','os','fl'].concat(inner?['ox','oy','lx','lp','ps','pp']:[]).forEach(k=>{ if(n[k]!==undefined) c[k]=clone(n[k]); });
+  ['col','side','way','sk','st','rt','ic','pr','pg','tk','dn','note','url','img','ia','bd','os','fl'].concat(inner?['ox','oy','lx','lp','ps','pp']:[]).forEach(k=>{ if(n[k]!==undefined) c[k]=clone(n[k]); });
   if(c.st&&c.st.lca){ delete c.st.lc; delete c.st.lca; if(!Object.keys(c.st).length) delete c.st; }
   n.c.forEach(x=>c.c.push(cloneTree(x,true)));
   return c;
@@ -51327,7 +51420,10 @@ function copyNodes(ids,toId,beforeId,side){
     const keepSk=ids.map(id=>idx.get(id).p===dst);
     let at=dst.c.length; if(beforeId){ const bi=dst.c.findIndex(c=>c.id===beforeId); if(bi>=0) at=bi; }
     dst.c.splice(at,0,...cl); delete dst.col;
-    cl.forEach((n,i)=>{ if(!keepSk[i]) delete n.sk; if(isRootNode(dst)){ n.side=side||rootSideFor(dst); } else delete n.side; });
+    cl.forEach((n,i)=>{ if(!keepSk[i]) delete n.sk;
+      if(!isRootNode(dst)){ delete n.side; delete n.way; }
+      else if(doc.settings.layout==='four'){ if(side) n.way=side; else delete n.way; n.side=rootSideFor(dst); }
+      else { n.side=side||rootSideFor(dst); delete n.way; } });
   });
   selectMany(made.filter(id=>idx.has(id)));
   return true;
@@ -51354,12 +51450,12 @@ function demote(id){   /* 앞 형제의 하위로 */
   const r=idx.get(id); if(!r||!r.p||isRO()) return;
   const i=r.p.c.indexOf(r.n); if(i<=0) return toast('앞에 형제 주제가 없어 하위로 내릴 수 없습니다.');
   const prev=r.p.c[i-1];
-  mutate(()=>{ r.p.c.splice(i,1); prev.c.push(r.n); delete prev.col; delete r.n.side; delete r.n.sk; delete r.n.ox; delete r.n.oy; delete r.n.lx; delete r.n.lp; delete r.n.ps; delete r.n.pp; });
+  mutate(()=>{ r.p.c.splice(i,1); prev.c.push(r.n); delete prev.col; delete r.n.side; delete r.n.way; delete r.n.sk; delete r.n.ox; delete r.n.oy; delete r.n.lx; delete r.n.lp; delete r.n.ps; delete r.n.pp; });
 }
 function promote(id){  /* 부모의 형제로 */
   const r=idx.get(id); if(!r||!r.p||isRO()) return;
   const pr=idx.get(r.p.id); if(!pr||!pr.p) return toast('이미 1단계 주제입니다.');
-  mutate(()=>{ r.p.c.splice(r.p.c.indexOf(r.n),1); const a=pr.p.c; a.splice(a.indexOf(r.p)+1,0,r.n); delete r.n.sk; delete r.n.ox; delete r.n.oy; delete r.n.lx; delete r.n.lp; delete r.n.ps; delete r.n.pp; if(isRootNode(pr.p)) r.n.side=r.p.side||rootSideFor(pr.p); });
+  mutate(()=>{ r.p.c.splice(r.p.c.indexOf(r.n),1); const a=pr.p.c; a.splice(a.indexOf(r.p)+1,0,r.n); delete r.n.sk; delete r.n.ox; delete r.n.oy; delete r.n.lx; delete r.n.lp; delete r.n.ps; delete r.n.pp; delete r.n.way; if(isRootNode(pr.p)){ r.n.side=r.p.side||rootSideFor(pr.p); if(r.p.way) r.n.way=r.p.way; } });
 }
 function toggleCollapse(id,force){
   const n=node(id); if(!n||!n.c.length||isRootNode(n)) return;
@@ -51473,7 +51569,7 @@ function autoLevelWidth(){
 const LG_MIN=8, LG_MAX=400;
 function levelGapOf(d){   /* 그 단계에 지금 실제로 적용되는 간격(px) */
   const S=doc.settings, o=S.lvGap&&S.lvGap[d]; if(o!=null) return o;
-  return (S.layout==='radial'||arrOf(S.layout,d,flipSet())==='V')?Math.round(S.hgap*0.8):S.hgap;
+  return (S.layout==='radial'||arrOf(lyOf(primary),d,flipSet())==='V')?Math.round(S.hgap*0.8):S.hgap;
 }
 function setLevelGap(levels,v,key){   /* v: px, null=전체 간격을 따름(단계별 값 해제) */
   if(isRO()) return;
@@ -51720,8 +51816,17 @@ function updateDrag(e){
   if(doc.settings.layout==='map'){
     if(isRootT) d.side=w.x<p.x+p.w/2?'L':'R';
     else if(isRootNode(idx.get(tid).p)) d.side=p.dir==='L'?'L':'R';
+  } else if(doc.settings.layout==='four'){   /* 중심 주제를 대각선으로 나눈 위·아래·왼쪽·오른쪽 / 1단계 주제 앞뒤에 놓으면 그 주제와 같은 방향 */
+    if(isRootT){ const dx=(w.x-p.x-p.w/2)/p.w, dy=(w.y-p.y-p.h/2)/p.h; d.side=Math.abs(dx)>=Math.abs(dy)?(dx<0?'L':'R'):(dy<0?'U':'D'); }
+    else if(isRootNode(idx.get(tid).p)) d.side=p.dir;
   }
-  if(mode==='in'){ const el=els.get(tid); if(el) el.classList.add('drop-in'); }
+  if(mode==='in'){ const el=els.get(tid); if(el) el.classList.add('drop-in');
+    if(isRootT&&doc.settings.layout==='four'){   /* 놓일 방향 표시 */
+      const ln=document.createElement('div'), s=d.side; ln.className='mm-dropline';
+      ln.style.cssText=s==='L'||s==='R'?`left:${s==='L'?p.x-10:p.x+p.w+7}px;top:${p.y}px;width:3px;height:${p.h}px`:`left:${p.x}px;top:${s==='U'?p.y-10:p.y+p.h+7}px;width:${p.w}px;height:3px`;
+      world.appendChild(ln); d.line=ln;
+    }
+  }
   else{
     const ln=document.createElement('div'); ln.className='mm-dropline';
     const gs=vertical?doc.settings.vgap+8:doc.settings.vgap, before=mode==='before';
@@ -52193,7 +52298,7 @@ function pasteText(text,tid){
   const t=node(tid||primary)||doc.root;
   if(clipTrees&&clipText&&text.replace(/\r/g,'').trim()===clipText.trim()){
     const made=[];
-    mutate(()=>{ clipTrees.forEach(n=>{ const c=cloneTree(n); made.push(c.id); delete c.sk; if(isRootNode(t)) c.side=rootSideFor(t); else delete c.side; t.c.push(c); }); delete t.col; });
+    mutate(()=>{ clipTrees.forEach(n=>{ const c=cloneTree(n); made.push(c.id); delete c.sk; delete c.way; if(isRootNode(t)) c.side=rootSideFor(t); else delete c.side; t.c.push(c); }); delete t.col; });
     selectMany(made.filter(id=>idx.has(id))); return;
   }
   const forest=parseOutline(text); if(!forest.length) return;
@@ -52393,7 +52498,7 @@ function deleteEdge(id){
   const nid=r.n.id, cp=P.get(nid), c=cp?[cp.x+cp.w/2,cp.y+cp.h/2]:null, nm=flipNm(r.n);
   mutate(()=>{
     const n=r.n; r.p.c.splice(r.p.c.indexOf(n),1);
-    ['side','sk','ox','oy','lx','lp','ps','pp','col'].forEach(f=>{ delete n[f]; });   /* col: 중심 주제는 접을 수 없으므로 접힌 상태도 풀어 하위가 보이게 */
+    ['side','way','sk','ox','oy','lx','lp','ps','pp','col'].forEach(f=>{ delete n[f]; });   /* col: 중심 주제는 접을 수 없으므로 접힌 상태도 풀어 하위가 보이게 */
     if(n.st){ ['lc','lca','lw','ld','la','ec'].forEach(k=>{ delete n.st[k]; }); if(!Object.keys(n.st).length) delete n.st; }   /* 지운 연결선 자신의 서식 */
     if(c){ n.px=Math.round(c[0]); n.py=Math.round(c[1]); } else { delete n.px; delete n.py; }
     doc.roots.push(n);
@@ -52496,9 +52601,9 @@ function attachNode(cid,pid,cs,psd){
   const n=rc.n, dst=rp.n, pn=flipNm(dst), cn=flipNm(n);
   mutate(()=>{
     const k=doc.roots.indexOf(n); if(k>=0) doc.roots.splice(k,1);
-    ['px','py','sk','ox','oy','lx','lp','ps','pp','side'].forEach(f=>{ delete n[f]; });
+    ['px','py','sk','ox','oy','lx','lp','ps','pp','side','way'].forEach(f=>{ delete n[f]; });
     delete dst.col; dst.c.push(n);
-    if(isRootNode(dst)) n.side=(psd==='L'||psd==='R')?psd:rootSideFor(dst);   /* 중심 주제의 하위: 고른 연결점이 왼쪽·오른쪽이면 그쪽 가지로 */
+    if(isRootNode(dst)){ n.side=(psd==='L'||psd==='R')?psd:rootSideFor(dst); if(doc.settings.layout==='four'&&SIDE_V[psd]) n.way=psd; }   /* 중심 주제의 하위: 고른 연결점이 왼쪽·오른쪽이면 그쪽 가지로 */
     if(SIDE_V[cs]) n.ps=cs; if(SIDE_V[psd]) n.pp=psd;
   });
   const cp=P.get(cid), nn=node(cid);
@@ -52790,7 +52895,7 @@ function showHelp(){
     ['선택한 주제의 손잡이 8곳 끌기','크기 조절(네 변·네 모서리) — 여러 주제를 선택하고 하나를 끌면 모두 함께 바뀜, <kbd>Shift</kbd>+모서리는 비율 유지, 손잡이 더블클릭은 자동 크기'],
     ['우클릭(드래그 없이)','상황별 메뉴'],['<kbd>Esc</kbd>','선택 해제 · 모드 취소 · 확대 보기 닫기']
   ];
-  dialog('❓ 마인드맵 사용법','<table class="mm-keys">'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table><div class="mm-sec">서식</div><div style="color:#475569">주제를 선택하고 서식 줄에서 글꼴·크기·굵게/기울임/밑줄·글자색·채움색·테두리·모양·연결선·최대 폭·정렬을 바꿉니다. <b>적용 범위</b>로 “선택한 주제만 / 하위 포함 / 같은 단계 전체 / 전체”를 고를 수 있고, 테마·배치·연결선 모양은 맨 위 줄에서 바꿉니다. <b>혼합트리</b> 배치는 중심 주제→1단계 주제와 그 아래 가지를 서로 다른 방식으로 놓습니다 — 오른쪽·왼쪽·양쪽 혼합트리: 1단계는 세로 트리(중심 주제 아래 한 줄), 그 아래는 가로 트리(오른쪽·왼쪽·양쪽) / 세로 혼합트리: 1단계는 오른쪽 트리, 그 아래는 세로 트리. 혼합트리는 <b>동일 Level 트리변경</b>으로 단계마다 가로·세로를 바꾼 것과 같아서, 어떤 배치에서든 단계별로 자유롭게 섞을 수 있습니다. <b>선택항목 트리 변경</b>은 선택한 주제의 상위 주제에 딸린 하위 주제들만 가로·세로를 바꿉니다. 메모·링크·아이콘·우선순위·진행률·체크·이미지·관계선·경계도 지원합니다.</div><div class="mm-sec">저장</div><div style="color:#475569">마인드맵은 메인 메뉴의 <b>💾 Save</b>를 눌러야 그 날짜의 리포트에 저장됩니다(JSON 내보내기는 따로). Save 하지 않은 수정은 창을 닫거나 다른 날짜의 리포트를 불러오면 사라지고, 그 날짜를 다시 열면 마지막으로 저장한 상태로 돌아옵니다 — 저장 전 수정이 있으면 제목줄에 ‘· 저장 전’이 표시됩니다. 새 리포트(Create New)는 화면의 마인드맵을 이어받아 시작합니다. 🌐 다국어 생성은 마인드맵의 제목·주제·메모·관계선 이름도 번역하고, 영어·중국어 화면에서는 번역된 마인드맵을 볼 수만 있어요(편집은 한국어 화면에서). 보기 전용(게스트·잠금·좁은 화면)에서는 이동·확대/축소·접기만 가능합니다.</div>',[{t:'닫기',pri:1}],{w:640});
+  dialog('❓ 마인드맵 사용법','<table class="mm-keys">'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table><div class="mm-sec">서식</div><div style="color:#475569">주제를 선택하고 서식 줄에서 글꼴·크기·굵게/기울임/밑줄·글자색·채움색·테두리·모양·연결선·최대 폭·정렬을 바꿉니다. <b>적용 범위</b>로 “선택한 주제만 / 하위 포함 / 같은 단계 전체 / 전체”를 고를 수 있고, 테마·배치·연결선 모양은 맨 위 줄에서 바꿉니다. <b>양쪽+위아래</b> 배치는 중심 주제의 1단계 주제를 오른쪽·왼쪽·아래·위 네 방향에 놓습니다 — 좌·우는 가로 트리, 아래는 조직도, 위는 아래를 뒤집은 모양이에요. 주제를 끌어 중심 주제의 위·아래·왼쪽·오른쪽 부분에 놓으면 방향이 바뀝니다. <b>혼합트리</b> 배치는 중심 주제→1단계 주제와 그 아래 가지를 서로 다른 방식으로 놓습니다 — 오른쪽·왼쪽·양쪽 혼합트리: 1단계는 세로 트리(중심 주제 아래 한 줄), 그 아래는 가로 트리(오른쪽·왼쪽·양쪽) / 세로 혼합트리: 1단계는 오른쪽 트리, 그 아래는 세로 트리. 혼합트리는 <b>동일 Level 트리변경</b>으로 단계마다 가로·세로를 바꾼 것과 같아서, 어떤 배치에서든 단계별로 자유롭게 섞을 수 있습니다. <b>선택항목 트리 변경</b>은 선택한 주제의 상위 주제에 딸린 하위 주제들만 가로·세로를 바꿉니다. 메모·링크·아이콘·우선순위·진행률·체크·이미지·관계선·경계도 지원합니다.</div><div class="mm-sec">저장</div><div style="color:#475569">마인드맵은 메인 메뉴의 <b>💾 Save</b>를 눌러야 그 날짜의 리포트에 저장됩니다(JSON 내보내기는 따로). Save 하지 않은 수정은 창을 닫거나 다른 날짜의 리포트를 불러오면 사라지고, 그 날짜를 다시 열면 마지막으로 저장한 상태로 돌아옵니다 — 저장 전 수정이 있으면 제목줄에 ‘· 저장 전’이 표시됩니다. 새 리포트(Create New)는 화면의 마인드맵을 이어받아 시작합니다. 🌐 다국어 생성은 마인드맵의 제목·주제·메모·관계선 이름도 번역하고, 영어·중국어 화면에서는 번역된 마인드맵을 볼 수만 있어요(편집은 한국어 화면에서). 보기 전용(게스트·잠금·좁은 화면)에서는 이동·확대/축소·접기만 가능합니다.</div>',[{t:'닫기',pri:1}],{w:640});
 }
 
 /* ───────── 컨텍스트 메뉴 ───────── */
@@ -52809,7 +52914,7 @@ function nodeMenu(){
     {t:'상위 주제 삽입',k:'Ctrl+Enter',dis:isRoot,f:()=>insertParentOf(primary)},
     {t:'하위 주제 추가 — 레벨 건너뛰기',sub:[1,2,3].map(k=>({t:k+'단계 건너뛰기',k:k===1?'Shift+Tab':'',f:()=>addChildOf(primary,null,true,k)}))},
     {t:'레벨 건너뛰기 설정',dis:isRoot,sub:[0,1,2,3].map(k=>({t:k?k+'단계 건너뛰기':'없음(바로 아래 레벨)',on:(n&&n.sk||0)===k,f:()=>setSkip(null,k)}))},
-    {t:'동일 Level 트리변경 — '+flipLabel(),dis:doc.settings.layout==='radial',f:()=>flipTree()},
+    {t:'동일 Level 트리변경 — '+flipLabel(),dis:doc.settings.layout==='radial'||(doc.settings.layout==='four'&&!flipLevelsOfSel().some(d=>d>1)),f:()=>flipTree()},
     {t:'선택항목 트리 변경 — '+nodeFlipLabel(),dis:doc.settings.layout==='radial'||!flipParentsOfSel().length,f:()=>flipNode()},
     {t:'자유 이동 해제 (원래 자리로)',dis:!selIds().some(id=>hasFree(node(id))),f:()=>resetFree()},
     selIds().filter(id=>P.has(id)).length>1?{t:'선택한 주제 정렬 (맨 위 주제 기준)',sub:[['left','왼쪽 맞춤'],['center','가운데 맞춤'],['right','오른쪽 맞춤'],['top','위쪽 맞춤'],['middle','중간 맞춤'],['bottom','아래쪽 맞춤'],['hdist','가로 간격 동일하게'],['vdist','세로 간격 동일하게'],['auto','가로 맞춤 이동 풀기']].map(a=>({t:a[1],dis:(a[0]==='hdist'||a[0]==='vdist')&&selIds().filter(id=>P.has(id)).length<3,f:()=>alignSelTo(a[0])}))}:null,
@@ -52862,7 +52967,7 @@ function pasteFromClipboard(tid){
   const t=tid||primary||doc.root.id;
   if(clipTrees&&clipText){
     const made=[]; const tn=node(t)||doc.root;
-    mutate(()=>{ clipTrees.forEach(n=>{ const c=cloneTree(n); made.push(c.id); delete c.sk; if(isRootNode(tn)) c.side=rootSideFor(tn); else delete c.side; tn.c.push(c); }); delete tn.col; });
+    mutate(()=>{ clipTrees.forEach(n=>{ const c=cloneTree(n); made.push(c.id); delete c.sk; delete c.way; if(isRootNode(tn)) c.side=rootSideFor(tn); else delete c.side; tn.c.push(c); }); delete tn.col; });
     selectMany(made.filter(id=>idx.has(id))); return;
   }
   try{ navigator.clipboard.readText().then(tx=>{ if(tx) pasteText(tx,t); else toast('클립보드가 비어 있습니다.'); },()=>toast('클립보드를 읽을 수 없습니다. 지도를 클릭한 뒤 Ctrl+V를 눌러 주세요.')); }catch(_){ toast('Ctrl+V로 붙여넣어 주세요.'); }
@@ -52984,8 +53089,8 @@ function syncTb(){
   let horiz=false; if(S.layout!=='radial') for(let d=1;d<=mxd;d++) if(arrOf(S.layout,d,fsx)==='H'){ horiz=true; break; }
   if(!horiz&&S.layout!=='radial') walkAll((m,dep)=>{ if(!horiz&&m.fl&&m.c.length&&arrOfN(S.layout,m,dep+1,fsx)==='H') horiz=true; });   /* 선택항목 트리 변경으로 가로가 된 하위가 있는 경우 */
   const pal=horiz;   /* 레벨 정렬·부모 정렬: 옆으로 뻗는(가로) 레벨이 하나라도 있는 배치에서만 */
-  { const fds=flipLevelsOfSel(), flv=tq('[data-flv]'); if(flv) flv.textContent=!fds.length?'주제를 선택하세요':fds.length===1?fds[0]+'단계 · '+ARR_NM[arrOf(S.layout,fds[0],fsx)]+' 트리':fds.join('·')+'단계 선택';
-    { const fps=flipParentsOfSel(), f2=tq('[data-flv2]'); if(f2){ const t=!fps.length?'주제를 선택하세요':fps.length===1?'「'+flipNm(fps[0])+'」 하위 · '+ARR_NM[arrOfN(S.layout,fps[0],depthOf(fps[0].id)+1,fsx)]+' 트리':fps.length+'곳 선택'; if(f2.textContent!==t) f2.textContent=t; } }
+  { const fds=flipLevelsOfSel(), flv=tq('[data-flv]'); if(flv) flv.textContent=!fds.length?'주제를 선택하세요':fds.length===1?(S.layout==='four'&&fds[0]===1?'1단계 · 네 방향 고정':fds[0]+'단계 · '+ARR_NM[arrOf(lyOf(primary),fds[0],fsx)]+' 트리'):fds.join('·')+'단계 선택';
+    { const fps=flipParentsOfSel(), f2=tq('[data-flv2]'); if(f2){ const t=!fps.length?(S.layout==='four'&&fds.includes(1)?'1단계 · 네 방향 고정':'주제를 선택하세요'):fps.length===1?'「'+flipNm(fps[0])+'」 하위 · '+ARR_NM[arrOfN(lyOf(fps[0].id),fps[0],depthOf(fps[0].id)+1,fsx)]+' 트리':fps.length+'곳 선택'; if(f2.textContent!==t) f2.textContent=t; } }
     const nfn=countNodeFlips(), fr=tq('[data-a=flip-reset]'); if(fr) fr.disabled=!((S.lvFlip&&S.lvFlip.length)||nfn);
     const lo=tq('[data-f=layout]'); if(lo) [...lo.options].forEach(o=>{ const l=LAYOUTS.find(x=>x[0]===o.value); if(l){ const tg=[]; if(S.lvFlip&&S.lvFlip.length) tg.push('트리변경 '+S.lvFlip.join(',')); if(nfn) tg.push('선택항목 트리변경 '+nfn+'곳'); const t=l[1]+((tg.length&&o.value===S.layout)?' · '+tg.join(' · '):''); if(o.textContent!==t) o.textContent=t; } });
     if(lo){ const t='배치 방식'+((S.lvFlip&&S.lvFlip.length)?' — 동일 Level 트리변경한 단계: '+S.lvFlip.join('·'):'')+(nfn?' — 선택항목 트리 변경 '+nfn+'곳':'')+((S.lvFlip&&S.lvFlip.length)||nfn?' (서식 패널 › 트리변경 › 되돌리기)':''); if(lo.title!==t) lo.title=t; } }
@@ -53174,6 +53279,7 @@ function onField(e){
     mutate(()=>{ doc.settings[f]=v; if(f==='layout'){ delete doc.settings.lvFlip; walkAll(n=>{ delete n.ox; delete n.oy; delete n.lx; delete n.lp; delete n.ps; delete n.pp; delete n.os; delete n.fl; }); } if(f==='theme'){ const pal=THEMES[v].pal; doc.roots.forEach(rt=>rt.c.forEach((c,i)=>{ c.st=c.st||{}; c.st.lc=pal[i%pal.length]; c.st.lca=1; })); } },'set:'+f);
     if(f==='layout') fitView(); if(f==='theme') applyView();
     if(freed) toast('배치를 바꿔 자유 이동·연결선 마디를 손본 '+freed+'곳을 자동 배치로 되돌렸어요. (Ctrl+Z로 취소)');
+    else if(f==='layout'&&v==='four') toast('주제를 끌어 중심 주제의 위·아래·왼쪽·오른쪽 부분에 놓으면 뻗는 방향이 바뀌어요.');
     return;
   }
   if(f==='fs'){ if(e.type==='change'||e.type==='input'){ const x=parseFloat(v); if(x>=6&&x<=120) applyStyle({fs:x},'st:fs'); } return; }
@@ -53440,6 +53546,7 @@ function showDoc(d){
   doc.title=nd.title; doc.settings=nd.settings; doc.roots=nd.roots; doc.rels=nd.rels; Object.assign(doc.imgs,nd.imgs); doc.seq=Math.max(doc.seq,nd.seq); doc.mt=nd.mt||Date.now();
   if(nd.ai) doc.ai=nd.ai; else delete doc.ai;
   gen++;
+  pinWays();   /* 양쪽+위아래: AI 업데이트 등이 새로 넣은 1단계 주제의 방향도 바로 정해 둠 */
   sel.clear(); primary=null; selRel=null; selEdge=null; matches=new Set(); matchList=[]; relMode=null;
   stage.classList.remove('mm-relmode'); connMode=null; stage.classList.remove('mm-connmode'); if(chl) chl.textContent='';
   reindex(); ensureBranchColors(); cleanSel();
