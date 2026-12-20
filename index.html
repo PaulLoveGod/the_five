@@ -4377,7 +4377,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.335 Updated</div>
+    <div class="auth-ver">ver.336 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -7652,7 +7652,7 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
         <span id="stid-mindmap" class="stid-edit" contenteditable="false" spellcheck="false" oninput="MM.titleChanged()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ MindMap</span>
         <span class="pdf-export-hide mm-hdr-r" style="display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 5px;min-width:0">
           <button id="mmAiRstBtn" type="button" class="mmai-b mm-e" onclick="if(window.BTMMmAi)BTMMmAi.openReset()" title="Reset — 지금까지 누적한 [스크립트](시황 흐름 기록)와 주제의 변화 표시를 비우고 새로 시작합니다. 누르면 먼저 확인창이 뜨고, 초기화 전 사본은 📜 History 에 남아요">Reset</button>
-          <button id="mmAiRunBtn" type="button" class="mmai-b mm-e" onclick="if(window.BTMMmAi)BTMMmAi.run()" title="AI 업데이트 — [AI분석 설정]에서 고른 자료(시황·테마 분석 등)를 읽고 지금 마인드맵에 시장 흐름의 변화를 반영합니다. 업데이트 전 지도는 📜 History 에 저장돼 되돌릴 수 있어요">AI 업데이트</button>
+          <button id="mmAiRunBtn" type="button" class="mmai-b mm-e" onclick="if(window.BTMMmAi)BTMMmAi.run()" title="AI 업데이트 — [AI분석 설정]에서 고른 REPORT 반영 기간의 자료(시황·테마 분석 등)를 읽고 지금 마인드맵에 시장 흐름의 변화를 반영합니다. 업데이트 전 지도는 📜 History 에 저장돼 되돌릴 수 있어요">AI 업데이트</button>
           <button id="mmAiCfgBtn" type="button" class="mmai-b mm-e" onclick="if(window.BTMMmAi)BTMMmAi.openCfg()" title="AI분석 설정 — AI 업데이트에 쓸 자료(데이터 소스)와 분석 방향(프롬프트)을 정합니다">AI분석 설정</button>
           <button id="mmAiScrBtn" type="button" class="mmai-b mm-v mobile-keep" onclick="if(window.BTMMmAi)BTMMmAi.openScript()" title="스크립트 — 지금 마인드맵이 어떤 시장 환경·분석으로 만들어졌는지, AI 업데이트 때마다 쌓인 시황분석 글(Reset 전까지 누적)">스크립트<span class="mmai-n"></span></button>
           <button id="mmHistBtn" type="button" class="mm-e" onclick="if(window.BTMMmHist)BTMMmHist.open()" title="MindMap History — 💾 Save 한 마인드맵을 중심주제별로 모아 둔 목록(날짜 최신순). 누르면 그 마인드맵이 표시되고, 같은 중심주제는 Save 할 때마다 하나로 덮어써져요">📜 History<span class="mmh-n"></span></button>
@@ -49183,7 +49183,7 @@ function cleanAiDoc(a){
   a.log.slice(-AI_EMBED).forEach(e=>{
     if(!e||typeof e!=='object'||!e.id) return;
     const o={id:aiStr(e.id,30)};
-    [['prev',30],['cyc',30],['d',10],['at',30],['ai',40],['dir',300],['head',80],['env',600],['script',5000]].forEach(kv=>{ if(e[kv[0]]) o[kv[0]]=aiStr(e[kv[0]],kv[1]); });
+    [['prev',30],['cyc',30],['d',10],['at',30],['ai',40],['dir',300],['head',80],['env',600],['script',5000],['per',60]].forEach(kv=>{ if(e[kv[0]]) o[kv[0]]=aiStr(e[kv[0]],kv[1]); });
     if(Array.isArray(e.src)) o.src=e.src.slice(0,16).map(x=>aiStr(x,60));
     o.chg=(Array.isArray(e.chg)?e.chg:[]).slice(0,30).filter(c=>c&&typeof c==='object').map(c=>({k:AI_KINDS[c.k]?c.k:'upd',t:aiStr(c.t,60),p:aiStr(c.p,60),b:aiStr(c.b,60),a:aiStr(c.a,60),why:aiStr(c.why,120)}));
     log.push(o);
@@ -53414,6 +53414,17 @@ window.BTMMmHist={open,close,onSave,savePre,refresh,mergeArchives,infoOf,keyOf,l
 .mmai-script{margin-top:8px;white-space:pre-wrap;line-height:1.75;font-size:12.5px;color:#1e293b}
 .mmai-meta{margin-top:8px;color:#94a3b8;font-size:11px;line-height:1.5}
 .mmai-raw{max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all;padding:8px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;font-size:11px}
+.mmai-per{display:flex;flex-wrap:wrap;gap:5px}
+.mmai-per label{position:relative;display:inline-block;margin:0;cursor:pointer}
+.mmai-per input{position:absolute;left:0;top:0;width:1px;height:1px;min-height:0;margin:0;opacity:0}
+.mmai-per span{display:inline-block;padding:3px 12px;border:1px solid #cbd5e1;border-radius:14px;background:#fff;color:#475569;font-size:12px;font-weight:700;line-height:1.6;white-space:nowrap}
+.mmai-per input:checked+span{border-color:#7c3aed;background:#7c3aed;color:#fff}
+.mmai-per input:focus-visible+span{outline:2px solid #a78bfa;outline-offset:1px}
+.mmai-range{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;color:#475569}
+.mmai-range[hidden]{display:none}
+.mmai-dlg .mmai-range input{width:auto;min-width:0;min-height:0;height:28px;margin:0;padding:2px 6px;font-size:12px}
+.mmai-perinfo{margin-top:5px}
+.mmai-perinfo.warn{color:#b45309}
 @media(max-width:560px){.mmai-srcg,.mmai-opt{grid-template-columns:1fr}}
 </style>
 <!-- MMAI-CSS-END -->
@@ -53422,6 +53433,7 @@ window.BTMMmHist={open,close,onSave,savePre,refresh,mergeArchives,infoOf,keyOf,l
 /* ═══ MMAI-JS-BEGIN ═══════════════════════════════════════════════════════════════════════════
    MindMap 'AI 시장 흐름' (2026-12-20 · v335) — 헤더 [Reset] [AI 업데이트] [AI분석 설정] [스크립트]
    · 설정(localStorage BTMMmAiCfg): 반영할 자료(데이터 소스) · 분석 방향(프롬프트) · 옵션
+   · REPORT 반영 기간(기본 '오늘' = 지금 화면): 3일·1주·2주·30일·직접 설정 → 그 기간에 저장한 REPORT(Archive)를 날짜별로 읽음(rangeOf·periodRecords·periodScan·fitPeriod)
    · 업데이트: 자료 수집 → AI(JSON 한 덩이) → 업데이트 전 지도를 📜 History 에 따로 저장 → 지도에 반영(MM.showDoc — Ctrl+Z 도 됨)
    · 기록(스크립트): 지도의 doc.ai(최근 20건 — 저장·백업에 함께 감) + IndexedDB BTM_MmAiDB(전체). 지도의 last 에서 prev 를 거슬러 '지금 지도를 만든' 기록만 보임
      → 되돌리면 되돌린 업데이트의 글은 빠짐. Reset 하면 새 cyc 로 다시 쌓임
@@ -53467,7 +53479,9 @@ const LIMIT={box:7000,online:7000,etc:3000};
 const IDX_FALLBACK=[{k:'spx',label:'S&P500'},{k:'ndx',label:'나스닥100'},{k:'ixic',label:'나스닥 종합'},{k:'rut',label:'러셀2000'},{k:'dji',label:'다우존스'}];
 const idxList=()=>(window.BTMScript&&BTMScript.LIVE_IDX)||IDX_FALLBACK;
 const HOURS=[6,12,24,48], MAXS=[3,5,8], KEEPS=[7,14,30,0], TRAILS=[2,3,5,0];
-const DEF={src:SOURCES.filter(s=>s.on).map(s=>s.k),idx:['spx','ndx','rut','dji'],hours:24,dir:'',max:5,keep:7,trail:3};
+const PERS=['today','d3','w1','w2','d30','custom'], PER_LABEL={today:'오늘',d3:'3일',w1:'1주',w2:'2주',d30:'30일',custom:'직접 설정'};
+const PERIOD_BUDGET=60000, PERIOD_FLOOR=250;   /* 기간 반영 때 REPORT 글의 전체 한도 / 지난 날짜 글 하나에 남겨 둘 최소 글자 */
+const DEF={src:SOURCES.filter(s=>s.on).map(s=>s.k),idx:['spx','ndx','rut','dji'],hours:24,dir:'',max:5,keep:7,trail:3,per:'today',from:'',to:''};
 const CHIPS=[['금리·환율 중심','금리·환율·채권의 움직임이 업종과 자금 흐름에 주는 영향을 중심으로 보여 주세요.'],
   ['돈의 흐름(섹터 순환)','돈이 어느 업종에서 어느 업종으로 옮겨 가는지, 주도 업종의 교체를 중심으로 보여 주세요.'],
   ['리스크 점검','지정학·정책·실적 같은 위험 요인을 따로 묶고, 커지는지 줄어드는지 보여 주세요.']];
@@ -53481,6 +53495,8 @@ function normCfg(c){
   if(MAXS.indexOf(+c.max)>=0) o.max=+c.max;
   if(c.keep!=null&&KEEPS.indexOf(+c.keep)>=0) o.keep=+c.keep;
   if(c.trail!=null&&TRAILS.indexOf(+c.trail)>=0) o.trail=+c.trail;
+  if(PERS.indexOf(c.per)>=0) o.per=c.per;
+  ['from','to'].forEach(k=>{ if(typeof c[k]==='string'&&/^\d{4}-\d\d-\d\d$/.test(c[k])) o[k]=c[k]; });
   return o;
 }
 function loadCfg(){ try{ return normCfg(JSON.parse(localStorage.getItem(CFG_KEY)||'{}')); }catch(_){ return normCfg({}); } }
@@ -53589,7 +53605,107 @@ async function readOnline(k,cfg){
     const r=await B.flashRun(cfg.hours); return r&&r.ok?{text:r.text}:{text:'',why:(r&&r.errs&&r.errs[0])||'최근 '+cfg.hours+'시간 속보 없음'};
   }catch(e){ return {text:'',why:one((e&&e.message)||e,80)}; }
 }
-async function gather(cfg,step){
+/* ───── REPORT 반영 기간 ─────
+   '오늘'(기본) = 지금 화면의 리포트만(위 읽기 그대로). 그 밖 = 기간 안에 저장한 REPORT(Archive)를 날짜별로 읽음.
+   지금 화면의 날짜가 기간 안이면 그 날짜는 저장본 대신 화면(저장 전 수정 포함). 실시간 조회는 '지금' 자료라 기간이 지금 리포트 날짜보다 앞에서 끝나면 넣지 않음 */
+const shiftDay=(s,n)=>{ const d=new Date(s+'T00:00:00'); d.setDate(d.getDate()+n); return ymd(d); };
+const wd=s=>'일월화수목금토'[new Date(s+'T00:00:00').getDay()]||'';
+function rangeOf(cfg,date){
+  if(!cfg||cfg.per==='today'||PERS.indexOf(cfg.per)<0) return null;
+  const back={d3:2,w1:6,w2:13,d30:29}[cfg.per];
+  if(back!=null) return {from:shiftDay(date,-back),to:date};
+  const from=cfg.from, to=cfg.to||date;
+  if(!from) return {bad:'시작일을 골라 주세요'};
+  if(from>to) return {bad:'시작일이 끝일보다 늦어요'};
+  return {from,to};
+}
+/* 기간 안의 REPORT 들(오래된 것 → 최신) */
+function periodRecords(R,date,screen){
+  const A=typeof _arcLoad==='function'?_arcLoad():{};
+  const out=Object.keys(A).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d>=R.from&&d<=R.to&&d!==date&&A[d]&&A[d].data).map(d=>({date:d,data:A[d].data}));
+  if(date>=R.from&&date<=R.to) out.push({date,data:screen(),screen:1});
+  return out.sort((a,b)=>a.date<b.date?-1:1);
+}
+const idxName=k=>{ try{ const x=INDICES.find(i=>i.key===k); return x?x.name:k; }catch(_){ return k; } };
+const noImg=h=>String(h||'').replace(/<img\b[^>]*>/gi,'');
+/* 리포트 하나(data = collectData 모양)에서 자료 한 가지를 글로 */
+function recText(k,data){
+  const s=SOURCES.find(x=>x.k===k); data=data||{};
+  if(s&&s.box){
+    if(((data.boxDeleted&&data.boxDeleted.list)||[]).some(r=>r&&r.id===k)) return '';   /* 그 리포트에서 삭제한 상자 */
+    let html=String(data[k]||'');
+    try{ const R=window.BTMSecReset; if(html&&html.length<20000&&!/<img\b/i.test(html)&&R&&R.defaultBody&&R.norm){ const d=R.defaultBody(k); if(d&&R.norm(html)===R.norm(d)) html=''; } }catch(_){}
+    let text=htmlText(noImg(html));
+    const v=data.vzBodies&&data.vzBodies[k]; if(v){ const t=htmlText(noImg(v)); if(t) text=(text?text+'\n':'')+'[인포그래픽] '+t; }
+    return /[^ㆍ·•\-–—\s.,:|()]/.test(text)?text:'';   /* 글머리표만 남은 빈 양식은 자료가 아님 */
+  }
+  if(k==='indices') return (Array.isArray(data.indices)?data.indices:[]).map(x=>{ if(!x) return ''; const v=one(x.val,20), c=one(x.chg,20); return (v||c)?idxName(x.key)+' '+(v||'—')+(c?' ('+c+')':''):''; }).filter(Boolean).join(' · ');
+  if(k==='watchlist') return (Array.isArray(data.watchlist)?data.watchlist:[]).map(w=>{
+    if(!w) return ''; const nm=one(w.name,30), tk=one(w.ticker,20); if(!nm&&!tk) return '';
+    const f=[nm+(tk?' ('+tk+')':'')], chg=one(w.changeStr,20), cl=(Array.isArray(w.closes)?w.closes:[]).map(Number).filter(n=>n>0), cp=parseFloat(w.curPrice);
+    if(chg&&chg!=='-') f.push('전일비 '+chg);
+    if(cl.length&&cp>0){ const p=(cp/Math.max.apply(null,cl)-1)*100; f.push('고점비 '+(p>=0?'▲':'▼')+Math.abs(p).toFixed(1)+'%'); }
+    return f.join(' ');
+  }).filter(Boolean).join(' · ');
+  return '';
+}
+const ecoRows=data=>(Array.isArray(data&&data.ecoData)?data.ecoData:[]).map(e=>e&&one(e.content,200)?[one(e.date,20),one(e.type,12),one(e.content,200)].filter(Boolean).join(' | '):'').filter(Boolean);
+/* 날짜별로 모음 — days:[{date,screen,parts:[{k,label,text,since}]}] · eco: 겹치지 않는 일정 줄 · cnt: 자료마다 내용이 있는 REPORT 수 */
+function periodScan(keys,recs){
+  const picked=SOURCES.filter(s=>s.g!=='o'&&keys.indexOf(s.k)>=0), cnt={}, eco=[], seen=new Set(), held={};
+  const days=recs.map(r=>({date:r.date,screen:!!r.screen,parts:[]}));
+  picked.forEach(s=>{ cnt[s.k]=0; });
+  if(keys.indexOf('eco')>=0) recs.forEach(r=>{ const rows=ecoRows(r.data); if(rows.length) cnt.eco++; rows.forEach(x=>{ if(!seen.has(x)){ seen.add(x); eco.push(x); } }); });
+  for(let i=recs.length-1;i>=0;i--){   /* 최신 → 과거: 같은 글은 가장 최신 날짜에 한 번만 두고, 언제부터 같았는지(since)를 남김 */
+    picked.forEach(s=>{
+      if(s.k==='eco') return;
+      const text=recText(s.k,recs[i].data); if(!text) return;
+      cnt[s.k]++;
+      const h=held[s.k];
+      if(h&&h.text===text){ h.since=recs[i].date; return; }
+      days[i].parts.push(held[s.k]={k:s.k,label:s.label,text,since:''});
+    });
+  }
+  return {days,eco,cnt};
+}
+/* 너무 길면: 최신 날짜는 상자 한도까지 그대로, 지난 날짜의 글은 같은 길이로 줄이고, 그래도 넘치면 오래된 날짜부터 뺌 */
+function fitPeriod(all,budget){
+  const list=all.filter(d=>d.parts.length); let dropped=0, trimmed=false;
+  if(!list.length) return {days:list,dropped,trimmed};
+  const lim=p=>{ const s=SOURCES.find(x=>x.k===p.k); return s&&s.box?LIMIT.box:LIMIT.etc; };
+  const newest=list[list.length-1];
+  const room=budget-newest.parts.reduce((a,p)=>a+Math.min(p.text.length,lim(p)),0);
+  let older=list.slice(0,-1);
+  const capFor=()=>{ const L=[]; older.forEach(d=>d.parts.forEach(p=>L.push(Math.min(p.text.length,lim(p))))); let lo=0, hi=LIMIT.box; while(lo<hi){ const m=(lo+hi+1)>>1; if(L.reduce((a,n)=>a+Math.min(n,m),0)<=room) lo=m; else hi=m-1; } return lo; };
+  let cap=capFor();
+  while(older.length&&cap<PERIOD_FLOOR){ older=older.slice(1); dropped++; cap=capFor(); }
+  const cut=(p,n)=>{ if(p.text.length>n){ p.text=p.text.slice(0,n)+'\n…(길어서 줄임)'; trimmed=true; } };
+  older.forEach(d=>d.parts.forEach(p=>cut(p,Math.min(cap,lim(p)))));
+  newest.parts.forEach(p=>cut(p,lim(p)));
+  return {days:older.concat([newest]),dropped,trimmed};
+}
+async function gatherPeriod(cfg,step,date,R){
+  step('① 저장해 둔 REPORT 를 읽는 중…');
+  if(typeof _arcReadyPromise!=='undefined') await _arcReadyPromise;
+  const recs=periodRecords(R,date,()=>collectData()), S=periodScan(cfg.src,recs);
+  const picked=SOURCES.filter(s=>cfg.src.indexOf(s.k)>=0), online=picked.filter(s=>s.g==='o'), live=R.to>=date, got={};
+  if(online.length&&live){ step('① REPORT '+recs.length+'건을 모으고, 인터넷에서 '+online.map(s=>s.k==='live'?'실시간 주가':'실시간 속보').join('·')+'를 조회하는 중… (보통 10초 안팎, 길면 1분)'); (await Promise.all(online.map(s=>readOnline(s.k,cfg)))).forEach((r,i)=>{ got[online[i].k]=r; }); }
+  const F=fitPeriod(S.days,PERIOD_BUDGET), out=[], used=[], miss=[], short=s=>s.label.replace(/ \(.*\)$/,'');
+  F.days.forEach(d=>{ out.push({k:'day:'+d.date,label:d.date+' ('+wd(d.date)+') REPORT'+(d.screen?' · 지금 화면':''),text:d.parts.map(p=>'['+p.label+(p.since?' · '+md(p.since)+'부터 이 날까지 같은 내용':'')+']\n'+p.text).join('\n')}); });
+  if(S.eco.length){ const t=S.eco.join('\n'); out.push({k:'eco',label:'경제 일정 (기간 안의 REPORT 에 적힌 것)',text:t.length>LIMIT.box?t.slice(0,LIMIT.box)+'\n…(길어서 줄임)':t}); }
+  picked.forEach(s=>{
+    if(s.g!=='o'){ if(S.cnt[s.k]) used.push(short(s)); else miss.push(s.label+' (이 기간에 내용 없음)'); return; }
+    if(!live){ miss.push(s.label+' (지난 기간이라 넣지 않음)'); return; }
+    const r=got[s.k];
+    if(!r||!r.text){ miss.push(s.label+(r&&r.why?' ('+r.why+')':'')); return; }
+    out.push({k:s.k,label:s.label,text:r.text.length>LIMIT.online?r.text.slice(0,LIMIT.online)+'\n…(길어서 줄임)':r.text}); used.push(short(s));
+  });
+  const dates=recs.map(r=>r.date);
+  return {out,used,miss,per:{from:R.from,to:R.to,n:recs.length,dates,latest:dates[dates.length-1]||'',past:!live,dropped:F.dropped,trimmed:F.trimmed}};
+}
+async function gather(cfg,step,date){
+  const day=date||rdate(), R=rangeOf(cfg,day);
+  if(R&&!R.bad) return gatherPeriod(cfg,step,day,R);
   const picked=SOURCES.filter(s=>cfg.src.indexOf(s.k)>=0), got={};
   picked.filter(s=>s.g!=='o').forEach(s=>{ got[s.k]=readLocal(s.k); });
   const online=picked.filter(s=>s.g==='o');
@@ -53625,7 +53741,8 @@ function outline(d){
 }
 
 /* ───────── AI 에게 시키는 말 ───────── */
-function buildSys(cfg,fresh){
+function buildSys(cfg,fresh,per){
+  const T=per?',"trail":[{"date":"YYYY-MM-DD","state":""}]':'';   /* 기간 반영 — 중간 날짜의 상태 */
   return [
     "당신은 개인 투자자를 위한 '시장 흐름 마인드맵' 편집자입니다. 아래 [자료]만 근거로 마인드맵을 지금 시장 상황에 맞게 고치고, 무엇이 어떻게 달라졌는지 남기고, 이 지도가 어떤 시장 환경과 분석으로 만들어졌는지 설명하는 '시황분석 글(script)'을 씁니다.",
     '',
@@ -53638,16 +53755,24 @@ function buildSys(cfg,fresh){
     fresh?"5. add 의 parent 는 'root'(중심 주제 바로 아래) 또는 앞에서 add 한 ref 입니다. text 는 20자 이내, after 는 지금 상태."
       :"5. add: 자료에 새로 나타난 중요한 흐름만, 많아도 "+cfg.max+"개. text 20자 이내. parent 는 기존 주제 id, 앞에서 add 한 ref, 또는 중심 주제 바로 아래면 'root'. 이미 있는 주제는 add 하지 말고 update 하세요.",
     "6. end: 더는 이어지지 않는 흐름(중심 주제 제외). 지우지 말고 id 와 why 만 넣습니다.",
-    "7. script: 한국어 글 1,200~2,000자, 문단 4~7개(소제목·표·목록 없이). ① 오늘의 시장 환경 ② 흐름의 변화 — 달라진 것은 반드시 \"기존에는 …였으나 현재는 …(으)로 바뀌었다\"처럼 비교해서 ③ 이어지고 있는 흐름 ④ 앞으로 확인할 것. 이전 기록이 없으면 '기준점'으로 지금 상황을 정리합니다. 지난 글을 되풀이하지 말고 오늘 기준으로 씁니다.",
-    "8. env: 오늘 시장 환경 1~2문장(120자 이내). headline: 오늘의 변화 한 줄(30자 이내).",
+    per?"7. script: 한국어 글 1,200~2,000자, 문단 4~7개(소제목·표·목록 없이). ① 이 기간("+per.from+" ~ "+per.to+")의 시장 환경 ② 흐름의 변화 — 기간 안에서 달라진 것은 날짜를 짚어 \"…일에는 …였으나 이후 …(으)로 바뀌었다\"처럼 비교해서 ③ 이어지고 있는 흐름 ④ 앞으로 확인할 것. 지난 글을 되풀이하지 말고 지금 기준으로 씁니다."
+      :"7. script: 한국어 글 1,200~2,000자, 문단 4~7개(소제목·표·목록 없이). ① 오늘의 시장 환경 ② 흐름의 변화 — 달라진 것은 반드시 \"기존에는 …였으나 현재는 …(으)로 바뀌었다\"처럼 비교해서 ③ 이어지고 있는 흐름 ④ 앞으로 확인할 것. 이전 기록이 없으면 '기준점'으로 지금 상황을 정리합니다. 지난 글을 되풀이하지 말고 오늘 기준으로 씁니다.",
+    per?"8. env: 이 기간을 지나온 지금의 시장 환경 1~2문장(120자 이내). headline: 이 기간의 변화 한 줄(30자 이내)."
+      :"8. env: 오늘 시장 환경 1~2문장(120자 이내). headline: 오늘의 변화 한 줄(30자 이내).",
+    ...(per?[
+      "9. [자료]는 "+per.from+" ~ "+per.to+" 기간에 저장한 REPORT 를 날짜순(오래된 것 → 최신)으로 담았습니다. after 는 가장 최신 REPORT("+per.latest+")까지 본 지금의 상태로 쓰고, 기간 안에서 달라진 것은 before·why·script 에 담습니다. 여러 날 같은 글은 가장 최신 날짜에 한 번만 적었습니다."+(per.past?" 지난 기간을 읽는 것이라 [현재 마인드맵]이 더 최근 상태를 담고 있을 수 있습니다 — [자료]에 없다는 이유로 end 하지 않습니다.":""),
+      "10. trail: update·add 항목에서 기간 중간의 상태가 달랐던 날이 있으면 {\"date\":\"YYYY-MM-DD\",\"state\":\"18자 이내\"} 를 날짜순으로 많아도 3개 넣습니다. date 는 [반영 기간]에 적힌 REPORT 날짜만 쓰고 "+per.latest+" 는 넣지 않습니다. 근거가 없으면 빈 배열. 중간에만 달라졌다가 되돌아온 주제도 update 에 넣습니다."
+    ]:[]),
     '',
     'JSON 객체 하나만 출력하세요(설명·코드블록 없이). script 는 마지막 키로 둡니다. 글 안의 큰따옴표는 \\" 로 쓰거나 작은따옴표를 쓰세요.',
-    '{"headline":"","env":"",'+(fresh?'"root":"",':'')+'"update":[{"id":"n3","text":"","before":"","after":"","why":""}],"add":[{"ref":"a1","parent":"n2","text":"","after":"","why":""}],"end":[{"id":"n5","why":""}],"script":""}'
+    '{"headline":"","env":"",'+(fresh?'"root":"",':'')+'"update":[{"id":"n3","text":"","before":"","after":"","why":""'+T+'}],"add":[{"ref":"a1","parent":"n2","text":"","after":"","why":""'+T+'}],"end":[{"id":"n5","why":""}],"script":""}'
   ].join('\n');
 }
 function buildUser(cur,cfg,G,chain,date,fresh){
   const L=[], last=chain[chain.length-1];
   L.push('[리포트 날짜] '+date+'   [직전 업데이트] '+(last?last.d:'없음(첫 업데이트)'));
+  const P=G.per&&G.per.n?G.per:null;
+  if(P) L.push('[반영 기간] '+P.from+' ~ '+P.to+' · REPORT '+P.n+'건: '+P.dates.map(x=>x+'('+wd(x)+')').join(', ')+(P.dropped?' (자료가 너무 길어 오래된 '+P.dropped+'일치의 글은 뺐음)':''));
   L.push('[사용자가 정한 분석 방향]\n'+(cfg.dir.trim()||'따로 정하지 않음 — 시장의 큰 흐름과 자금의 이동, 위험 요인을 중심으로'));
   L.push(fresh?'[현재 마인드맵]\n(새로 만들기'+(cur.root&&cur.root.t&&cur.root.t!=='중심 주제'?' — 중심 주제 이름은 "'+one(cur.root.t,40)+'"':'')+')':'[현재 마인드맵] (대괄호 안이 id)\n'+outline(cur));
   if(chain.length){
@@ -53717,8 +53842,24 @@ function prune(d,cutoff){
   if(gone.size) d.rels=(d.rels||[]).filter(r=>!gone.has(r.a)&&!gone.has(r.b));
   return gone.size;
 }
+/* 기간 반영 — 날짜순으로 끼워 넣음(마지막 줄 = 가장 최근 날짜의 상태). 중간 날짜(mid)는 그날 기록이 이미 있으면 건드리지 않고, 앞 상태와 같으면 줄을 만들지 않음 */
+function mergeState(tr,mid,date,s){
+  const out=tr.map(x=>({d:x.d,s:x.s}));
+  (mid||[]).forEach(t=>{ if(!out.some(x=>x.d===t.d)) out.push({d:t.d,s:t.s,mid:1}); });
+  if(s){ const at=out.find(x=>x.d===date); if(at){ at.s=s; delete at.mid; } else out.push({d:date,s}); }
+  out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);   /* ''(이전)이 맨 앞 */
+  return out.filter((x,i)=>!(x.mid&&i>0&&out[i-1].s===x.s)).map(x=>({d:x.d,s:x.s})).slice(-6);
+}
 function applyPlan(cur,P,m){
   const d=clone(cur), today=m.date;
+  const per=m.per||null, stateDate=per&&per.latest&&per.latest<today?per.latest:today;   /* 지난 기간이면 상태의 날짜는 그 기간의 마지막 REPORT */
+  const past=new Set(per?per.dates.filter(x=>x<stateDate):[]);
+  const trailOf=x=>{   /* AI 가 준 중간 날짜 상태 — 실제로 읽은 REPORT 날짜만 */
+    if(!past.size||!Array.isArray(x.trail)) return [];
+    const L=x.trail.filter(t=>t&&typeof t==='object').map(t=>({d:one(t.date,10),s:one(t.state,60)})).filter(t=>past.has(t.d)&&t.s).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0), out=[];
+    L.forEach(t=>{ const z=out[out.length-1]; if(z&&z.d===t.d) z.s=t.s; else if(!z||z.s!==t.s) out.push(t); });
+    return out.slice(-3);
+  };
   const eid='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const chg=[], byId=new Map(), parentOf=new Map();
   let seq=d.seq||0;
@@ -53729,16 +53870,16 @@ function applyPlan(cur,P,m){
   const walk=(n,p)=>{ n.c=n.c||[]; byId.set(n.id,n); parentOf.set(n.id,p); const k=/^n(\d+)$/.exec(n.id); if(k) seq=Math.max(seq,+k[1]); n.c.forEach(c=>walk(c,n)); };
   rootsOf(d).forEach(r=>walk(r,null));
   const isRoot=n=>n===d.root||(d.more||[]).indexOf(n)>=0;
-  const setAi=(n,k,after,before,why,added)=>{
+  const setAi=(n,k,after,before,why,added,mid)=>{
     let tr=(n.ai&&n.ai.tr)?n.ai.tr.slice():[];
-    if(!tr.length&&before&&before!==after) tr.push({d:'',s:before});   /* d:'' = '이전' */
-    tr=pushState(tr,today,after);
+    if(!tr.length&&!(mid&&mid.length)&&before&&before!==after) tr.push({d:'',s:before});   /* d:'' = '이전' */
+    tr=per?mergeState(tr,mid,stateDate,after):pushState(tr,today,after);
     const a=Object.assign({},n.ai,{k,d:today,e:eid,tr});
     if(why) a.w=why; else delete a.w;
     if(added) a.add=1;
     n.ai=a;
   };
-  const lastState=n=>(n.ai&&n.ai.tr&&n.ai.tr.length)?n.ai.tr[n.ai.tr.length-1].s:'';
+  const lastState=n=>{ const L=((n.ai&&n.ai.tr)||[]).filter(x=>!per||x.d<=stateDate); return L.length?L[L.length-1].s:''; };
   const pname=n=>{ const p=parentOf.get(n.id); return p?one(p.t,40):''; };
 
   (m.fresh?[]:P.update).forEach(u=>{
@@ -53747,10 +53888,13 @@ function applyPlan(cur,P,m){
     let text=one(u.text,40); const old=one(n.t,60);
     if(text&&!root&&text!==old){ n.t=text; delete n.rt; } else text='';
     const prev=lastState(n)||one(u.before,60);
-    if(!text&&(!after||after===prev)) return;   /* 달라진 것이 없음 */
+    const mid=trailOf(u).filter(t=>!((n.ai&&n.ai.tr)||[]).some(x=>x.d===t.d));
+    if(!text&&(!after||(after===prev&&!mid.some(t=>t.s!==prev)))) return;   /* 달라진 것이 없음 */
     const wasNew=n.ai&&n.ai.k==='new'&&n.ai.d===today;
-    setAi(n,wasNew?'new':'upd',after||prev,prev,why,false);
-    chg.push({k:'upd',t:one(n.t,60),p:pname(n),b:text&&(!after||after===prev)?old:prev,a:text&&(!after||after===prev)?text:after,why});
+    setAi(n,wasNew?'new':'upd',after||prev,prev,why,false,mid);
+    const dip=after===prev?mid.filter(t=>t.s!==prev).pop():null;   /* 기간 중간에만 달랐다가 돌아온 경우 */
+    const named=text&&!dip&&(!after||after===prev);
+    chg.push({k:'upd',t:one(n.t,60),p:pname(n),b:named?old:dip?dip.s:prev,a:named?text:after,why});
   });
 
   const ref=new Map(); let added=0; const max=m.fresh?24:m.max;
@@ -53763,7 +53907,7 @@ function applyPlan(cur,P,m){
     if(isRoot(par)){ const L=par.c.filter(c=>c.side==='L').length; nn.side=(par.c.length-L)<=L?'R':'L'; }   /* 적은 쪽에 */
     inherit(d,par.c[par.c.length-1]||par,nn); delete par.col; par.c.push(nn); byId.set(nn.id,nn); parentOf.set(nn.id,par); if(x.ref) ref.set(String(x.ref),nn);
     const after=one(x.after,60), why=one(x.why,120);
-    setAi(nn,'new',after,'',why,true);
+    setAi(nn,'new',after,'',why,true,trailOf(x));
     chg.push({k:'new',t:text,p:one(par.t,40),b:'',a:after,why}); added++;
   });
 
@@ -53780,6 +53924,7 @@ function applyPlan(cur,P,m){
   const ai=cur.ai, now=new Date();
   const entry={id:eid,prev:ai?ai.last:'',cyc:ai?ai.cyc:'c'+Date.now().toString(36),d:today,at:ymd(now)+' '+pad(now.getHours())+':'+pad(now.getMinutes()),
     ai:m.prov,src:m.src.slice(0,16),dir:one(m.dir,300),head:P.headline,env:P.env,script:P.script,chg:chg.slice(0,30)};
+  if(per) entry.per=md(per.from)+'~'+md(per.to)+' · REPORT '+per.n+'건';
   d.ai={v:1,cyc:entry.cyc,since:ai?ai.since:today,n:(ai?ai.n:0)+1,last:eid,log:((ai&&ai.log)||[]).concat([entry]).slice(-20)};
   d.seq=seq; d.mt=Date.now();
   return {doc:d,entry,chg,removed,added};
@@ -53824,6 +53969,7 @@ function copyText(text){
 /* [스크립트] — 지금 지도를 만든 시황 기록(Reset 전까지 누적) */
 function entryText(e){
   const L=['['+e.d+'] '+(e.head||'')];
+  if(e.per) L.push('반영 기간: '+e.per);
   if(e.env) L.push('시장 환경: '+e.env);
   if(e.chg&&e.chg.length) L.push('바뀐 것:\n'+e.chg.map(c=>'- '+(c.k==='new'?'(NEW) ':c.k==='end'?'(종료) ':'')+c.t+': '+(c.b?c.b+' → ':'')+(c.a||'')+(c.why?' ('+c.why+')':'')).join('\n'));
   if(e.script) L.push('\n'+e.script);
@@ -53843,7 +53989,7 @@ async function openScript(){
       +'<div class="mmai-h">기록 (최신이 위)</div>'
       +chain.map((e,i)=>({e,i})).reverse().map((x,k)=>{ const e=x.e; return '<details class="mmai-ent" data-i="'+x.i+'"'+(k===0?' open':'')+'><summary><b>'+esc(md(e.d))+'</b><span>'+esc(e.head||'업데이트')+'</span><i>'+(x.i+1)+'회차</i></summary><div class="in">'
         +(e.env?'<div class="mmai-env">'+esc(e.env)+'</div>':'')+chgTable(e.chg)+(e.script?'<div class="mmai-script">'+esc(e.script)+'</div>':'')
-        +'<div class="mmai-meta">'+esc([e.at,e.ai,(e.src||[]).join(' · ')].filter(Boolean).join('  |  '))+(e.dir?'<br>분석 방향: '+esc(e.dir):'')+'</div></div></details>'; }).join('');
+        +'<div class="mmai-meta">'+esc([e.at,e.ai,e.per?'기간 '+e.per:'',(e.src||[]).join(' · ')].filter(Boolean).join('  |  '))+(e.dir?'<br>분석 방향: '+esc(e.dir):'')+'</div></div></details>'; }).join('');
   }
   const w=dlg('mmAiScrModal','📄 MindMap 스크립트 — 시장 흐름 기록',body,chain.length?[{t:'전체 복사',f:()=>{ copyText('■ MindMap 스크립트 (누적 '+chain.length+'회)\n\n'+chain.map(entryText).join('\n\n────────\n\n')); return false; }},{t:'닫기',pri:1}]:[{t:'닫기',pri:1}],{w:760});
   w.querySelector('.mm-db').addEventListener('click',ev=>{ const a=ev.target.closest('[data-go]'); if(!a) return; const d=w.querySelector('details[data-i="'+a.dataset.go+'"]'); if(d){ d.open=true; d.scrollIntoView({block:'start',behavior:'smooth'}); } });
@@ -53853,14 +53999,17 @@ async function openScript(){
 function openCfg(){
   const old=$('mmAiCfgModal'); if(old&&isMin(old)) return;
   const c=loadCfg();
-  const info=s=>{ if(s.g==='o') return ''; const r=readLocal(s.k); return r.text?'<em>'+r.text.length.toLocaleString('ko-KR')+'자</em>':'<em class="warn">'+esc(r.why||'비어 있음')+'</em>'; };
-  const chk=s=>'<label class="mmai-src"><input type="checkbox" data-src="'+s.k+'"'+(c.src.indexOf(s.k)>=0?' checked':'')+'><span title="'+esc(s.label)+'">'+esc(s.label)+'</span>'+info(s)+'</label>';
+  const chk=s=>'<label class="mmai-src"><input type="checkbox" data-src="'+s.k+'"'+(c.src.indexOf(s.k)>=0?' checked':'')+'><span title="'+esc(s.label)+'">'+esc(s.label)+'</span><em data-info="'+s.k+'" hidden></em></label>';
   const sel=(id,vals,cur,fmt)=>'<select id="'+id+'">'+vals.map(v=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+fmt(v)+'</option>').join('')+'</select>';
   let map={}; try{ map=JSON.parse(localStorage.getItem('BTMAiProviderMap')||'{}'); }catch(_){}
   const prov=map.mindmapAi||'claude', labels=typeof _BTM_AI_PROVIDER_LABELS!=='undefined'?_BTM_AI_PROVIDER_LABELS:{claude:'Claude'};
   const provSel='<select id="mmAiProv">'+['claude','deepseek-flash','deepseek-pro','gemini-flash','gemini-pro','chatgpt-flash','chatgpt-pro'].map(p=>'<option value="'+p+'"'+(p===prov?' selected':'')+'>'+esc(labels[p]||p)+'</option>').join('')+'</select>';
   const live=SOURCES.find(s=>s.k==='live'), flash=SOURCES.find(s=>s.k==='flash');
-  const body='<div class="mmai-h">자료 (데이터 소스) <span class="mmai-note" style="font-weight:400">— [AI 업데이트]를 누르면 고른 자료를 읽어요</span></div>'
+  const body='<div class="mmai-h">REPORT 반영 기간 <span class="mmai-note" style="font-weight:400">— 고른 기간에 저장한 REPORT 에서 아래 자료를 모아요</span></div>'
+    +'<div class="mmai-per" id="mmAiPer">'+PERS.map(p=>'<label><input type="radio" name="mmAiPer" value="'+p+'"'+(c.per===p?' checked':'')+'><span>'+PER_LABEL[p]+'</span></label>').join('')+'</div>'
+    +'<div class="mmai-range" id="mmAiRange" hidden><input type="date" id="mmAiFrom" value="'+esc(c.from)+'" aria-label="반영 시작일"><span>~</span><input type="date" id="mmAiTo" value="'+esc(c.to)+'" aria-label="반영 끝일"><span class="mmai-note">끝을 비우면 리포트 날짜까지</span></div>'
+    +'<div class="mmai-note mmai-perinfo" id="mmAiPerInfo" hidden></div>'
+    +'<div class="mmai-h">자료 (데이터 소스) <span class="mmai-note" style="font-weight:400">— [AI 업데이트]를 누르면 고른 자료를 읽어요</span></div>'
     +'<div class="mmai-grp">리포트 본문</div><div class="mmai-srcg">'+SOURCES.filter(s=>s.g==='r').map(chk).join('')+'</div>'
     +'<div class="mmai-grp">온라인 시장 조회 (누를 때 인터넷에서 새로 가져옵니다)</div>'
     +chk(live)+'<div class="mmai-sub" id="mmAiIdx">조회할 장: '+idxList().map(x=>'<label><input type="checkbox" value="'+x.k+'"'+(c.idx.indexOf(x.k)>=0?' checked':'')+'>'+esc(x.label)+'</label>').join('')+'</div>'
@@ -53876,9 +54025,11 @@ function openCfg(){
     +'<label><span>분석할 AI</span>'+provSel+'</label>'
     +'</div><div class="mmai-keywarn" id="mmAiKeyWarn" style="display:none"></div>';
   const read=w=>({src:[...w.querySelectorAll('[data-src]:checked')].map(x=>x.dataset.src),idx:[...w.querySelectorAll('#mmAiIdx input:checked')].map(x=>x.value),
-    hours:+((w.querySelector('input[name=mmAiHr]:checked')||{}).value||c.hours),dir:w.querySelector('#mmAiDir').value,max:+w.querySelector('#mmAiMax').value,keep:+w.querySelector('#mmAiKeep').value,trail:+w.querySelector('#mmAiTrail').value});
+    hours:+((w.querySelector('input[name=mmAiHr]:checked')||{}).value||c.hours),dir:w.querySelector('#mmAiDir').value,max:+w.querySelector('#mmAiMax').value,keep:+w.querySelector('#mmAiKeep').value,trail:+w.querySelector('#mmAiTrail').value,
+    per:(w.querySelector('input[name=mmAiPer]:checked')||{}).value||c.per,from:w.querySelector('#mmAiFrom').value,to:w.querySelector('#mmAiTo').value});
   const store=w=>{
-    const n=read(w); if(!saveCfg(n)) return false;
+    const n=read(w), R=rangeOf(n,rdate()); if(R&&R.bad){ toast('REPORT 반영 기간을 확인해 주세요 — '+R.bad,true); return false; }
+    if(!saveCfg(n)) return false;
     let m={}; try{ m=JSON.parse(localStorage.getItem('BTMAiProviderMap')||'{}'); }catch(_){}
     m.mindmapAi=w.querySelector('#mmAiProv').value; try{ localStorage.setItem('BTMAiProviderMap',JSON.stringify(m)); }catch(_){}
     if(window.MM&&MM.refresh) MM.refresh();
@@ -53891,6 +54042,35 @@ function openCfg(){
     let has=false; try{ has=!!localStorage.getItem(k); }catch(_){}
     el.style.display=has?'none':''; el.textContent=has?'':'⚠ 이 AI 의 API Key 가 아직 없어요 — 관리 메뉴 > 🧩 AI 공급자에서 넣어 주세요.'; };
   w.querySelector('#mmAiProv').addEventListener('change',warn); warn();
+  /* 자료마다 지금 읽을 수 있는 양 — 오늘: 화면의 글자 수 / 기간: 내용이 있는 REPORT 수 */
+  let screen=null; const getScreen=()=>screen||(screen=collectData());
+  const paint=()=>{
+    const n=read(w), date=rdate(), R=rangeOf(n,date);
+    w.querySelector('#mmAiRange').hidden=n.per!=='custom';
+    let recs=[], S=null;
+    if(R&&!R.bad){ try{ recs=periodRecords(R,date,getScreen); S=periodScan(SOURCES.map(s=>s.k),recs); }catch(e){ console.warn('[BTMMmAi 기간]',e); } }
+    SOURCES.forEach(s=>{
+      const em=w.querySelector('em[data-info="'+s.k+'"]'); if(!em) return;
+      let t='', bad=false;
+      if(!R){ if(s.g!=='o'){ const r=readLocal(s.k); bad=!r.text; t=r.text?r.text.length.toLocaleString('ko-KR')+'자':r.why||'비어 있음'; } }
+      else if(R.bad) t='';
+      else if(s.g==='o'){ if(R.to<date){ t='지난 기간은 제외'; bad=true; } }
+      else if(S){ const k=S.cnt[s.k]||0; bad=!k; t=k?k+'일치':'내용 없음'; }
+      em.textContent=t; em.className=bad?'warn':''; em.hidden=!t;
+    });
+    const info=w.querySelector('#mmAiPerInfo'); let msg='', bad=false;
+    if(R&&R.bad){ msg=R.bad; bad=true; }
+    else if(R&&!recs.length){ msg=md(R.from)+' ~ '+md(R.to)+' 에 저장한 REPORT 가 없어요'; bad=true; }
+    else if(R){
+      msg='REPORT '+recs.length+'건: '+(recs.length>8?md(recs[0].date)+' … '+md(recs[recs.length-1].date):recs.map(r=>md(r.date)+(r.screen?'(지금 화면)':'')).join(' · '))+'  (기간 '+md(R.from)+' ~ '+md(R.to)+')';
+    }
+    if(R&&!R.bad&&R.to<date) msg+=' · 지난 기간이라 실시간 조회는 넣지 않아요';
+    info.textContent=msg; info.classList.toggle('warn',bad); info.hidden=!msg;
+  };
+  w.querySelector('#mmAiPer').addEventListener('change',()=>{ const f=w.querySelector('#mmAiFrom'); if(read(w).per==='custom'&&!f.value) f.value=shiftDay(rdate(),-6); paint(); });
+  ['input','change'].forEach(t=>w.querySelector('#mmAiRange').addEventListener(t,paint));
+  paint();
+  if(typeof _arcReadyPromise!=='undefined') _arcReadyPromise.then(()=>{ if(w.isConnected) paint(); });
   w.querySelector('.mm-db').addEventListener('click',ev=>{ const b=ev.target.closest('[data-chip]'); if(!b) return; const ta=w.querySelector('#mmAiDir'), t=CHIPS[+b.dataset.chip][1]; if(ta.value.indexOf(t)<0) ta.value=(ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n':'')+t; });
 }
 
@@ -53943,7 +54123,8 @@ async function run(){
   const M=window.MM; if(!M||!M.serialize) return;
   if(!M.canEdit()){ toast('이 화면(번역 보기·게스트·Publish·좁은 화면)에서는 AI 업데이트를 할 수 없어요.'); return; }
   M.flush();
-  const cfg=loadCfg();
+  const cfg=loadCfg(), chosen=rangeOf(cfg,rdate());
+  if(chosen&&chosen.bad){ toast('[AI분석 설정]의 REPORT 반영 기간을 확인해 주세요 — '+chosen.bad,true); window.BTMMmAi.openCfg(); return; }
   const prov=typeof _resolveAiProvider==='function'?_resolveAiProvider('mindmapAi'):null;
   if(!prov||typeof _runTextPrompt!=='function'){ toast('AI 기능을 찾지 못했어요 — 페이지를 새로고침해 주세요.',true); return; }
   if(prov.provider==='notebooklm'||!prov.key){ toast((prov.provider==='notebooklm'?'NotebookLM 은 이 기능에 쓸 수 없어요':prov.name+' API Key 가 없어요')+' — 분석할 AI 를 바꾸거나 관리 메뉴 > 🧩 AI 공급자에서 키를 넣어 주세요.',true); window.BTMMmAi.openCfg(); return; }
@@ -53956,13 +54137,14 @@ async function run(){
   const gen=M.generation(), date=rdate(); let raw='';
   try{
     ui.step('① 자료를 모으는 중…');
-    const G=await until(gather(cfg,t=>ui.step(t))); stopped();
-    if(!G.out.length) throw new Error('읽을 자료가 없어요 — '+G.miss.join(', '));
+    const G=await until(gather(cfg,t=>ui.step(t),date)); stopped();
+    const per=G.per&&G.per.n?G.per:null;
+    if(!G.out.length) throw new Error((G.per&&!G.per.n?'고른 기간에 저장한 REPORT 가 없어요':'읽을 자료가 없어요')+' — '+G.miss.join(', '));
     const cur0=M.serialize(true), fresh=isBlank(cur0);
     if(cur0.ai&&cur0.ai.log) await harvest(cur0.ai.log);
     const chain=await chainOf(cur0.ai);
-    ui.step('② '+prov.name+' 가 시장 흐름을 분석하는 중… (보통 30초~2분)');
-    const call=_runTextPrompt('mindmapAi',buildSys(cfg,fresh),buildUser(cur0,cfg,G,chain,date,fresh),{signal:ctrl.signal,
+    ui.step('② '+prov.name+' 가 '+(per?md(per.from)+'~'+md(per.to)+' REPORT '+per.n+'건의 ':'')+'시장 흐름을 분석하는 중… (보통 30초~2분)');
+    const call=_runTextPrompt('mindmapAi',buildSys(cfg,fresh,per),buildUser(cur0,cfg,G,chain,date,fresh),{signal:ctrl.signal,
       onDelta:t=>ui.sub(t.length.toLocaleString('ko-KR')+'자 받는 중'),onRetry:(a,m)=>ui.step('AI 서버가 바빠 다시 시도해요 ('+a+'/'+m+')')});
     raw=await until(call); stopped();
     const P=readPlan(raw);
@@ -53973,12 +54155,12 @@ async function run(){
     const before=M.serialize(true);   /* 분석을 기다리는 동안 손본 것도 살림 */
     let kept=false; if(before.mt&&window.BTMMmHist&&BTMMmHist.savePre) kept=await BTMMmHist.savePre(before,'AI 업데이트 전',date);
     if(M.generation()!==gen) throw new Error('분석하는 동안 다른 지도로 바뀌어 반영하지 않았어요. 다시 실행해 주세요.');
-    const R=applyPlan(before,P,{date,fresh,max:cfg.max,keep:cfg.keep,prov:prov.name,src:G.used,dir:cfg.dir});
+    const R=applyPlan(before,P,{date,fresh,max:cfg.max,keep:cfg.keep,prov:prov.name,src:G.used,dir:cfg.dir,per});
     if(!M.showDoc(R.doc)) throw new Error('마인드맵에 반영하지 못했어요.');
     await dbPut([R.entry]);
     badge();
     const sc=$('mmAiScrModal'); if(sc&&sc._close) sc._close();
-    showResult(R,before,G.miss,kept);
+    showResult(R,before,G,kept);
   }catch(e){
     if(ctrl.signal.aborted) toast('AI 업데이트를 중단했어요 — 지도는 그대로예요.');
     else showError(e,raw);
@@ -53990,10 +54172,11 @@ function showError(e,raw){
     +(raw?'<details style="margin-top:8px"><summary class="mmai-note">AI 가 보낸 글 보기</summary><div class="mmai-raw">'+esc(raw)+'</div></details>':''),
     (raw?[{t:'AI 글 복사',f:()=>{ copyText(raw); return false; }}]:[]).concat([{t:'닫기',pri:1}]),{w:520});
 }
-function showResult(R,before,miss,kept){
-  const M=window.MM, gen=M.generation(), mt=R.doc.mt, e=R.entry;
+function showResult(R,before,G,kept){
+  const M=window.MM, gen=M.generation(), mt=R.doc.mt, e=R.entry, miss=G.miss, per=G.per&&G.per.n?G.per:null;
   const body='<div class="mmai-headline">'+esc(e.head||'업데이트 완료')+'</div>'+(e.env?'<div class="mmai-env">'+esc(e.env)+'</div>':'')
     +chgTable(R.chg)
+    +(per?'<div class="mmai-meta">반영 기간 '+md(per.from)+'~'+md(per.to)+' — REPORT '+per.n+'건('+(per.n>8?md(per.dates[0])+' … '+md(per.dates[per.n-1]):per.dates.map(md).join(' · '))+')'+(per.dropped?' · 자료가 길어 오래된 '+per.dropped+'일치의 글은 뺐어요':'')+(per.trimmed?' · 긴 글은 줄여서 보냈어요':'')+'</div>':'')
     +(R.removed?'<div class="mmai-meta">오래 전에 끝난 주제 '+R.removed+'개는 지도에서 뺐어요(📜 History 의 사본에는 남아 있어요).</div>':'')
     +(miss.length?'<div class="mmai-meta">읽지 못한 자료: '+esc(miss.join(', '))+'</div>':'')
     +'<div class="mmai-warnbox">아직 <b>저장 전</b>이에요 — <b>💾 Save</b> 를 눌러야 리포트에 남아요.<br>'+(kept?'업데이트 전 지도는 📜 History 에 저장했어요. ':'')+'마음에 안 들면 <b>되돌리기</b>를 누르세요.</div>';
@@ -54020,7 +54203,7 @@ function badge(){
 }
 
 window.BTMMmAi={run,openCfg,openScript,openReset,badge,harvestArchives,harvest,exportLog:dbAll,
-  _dbg:{SOURCES,loadCfg,saveCfg,gather,readLocal,buildSys,buildUser,parseJson,readPlan,applyPlan,chainOf,dbAll,isBlank,outline,doReset,state:S}};
+  _dbg:{SOURCES,loadCfg,saveCfg,rangeOf,periodRecords,periodScan,fitPeriod,recText,mergeState,gather,readLocal,buildSys,buildUser,parseJson,readPlan,applyPlan,chainOf,dbAll,isBlank,outline,doReset,state:S}};
 badge();
 })();
 /* ═══ MMAI-JS-END ═══ */
