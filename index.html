@@ -1365,7 +1365,16 @@ body.guest-mode .guest-mask{color:transparent!important;-webkit-text-fill-color:
 }
 .routine-right-top-stack>*{flex:0 0 100%!important;min-width:0}
 .routine-right-top-stack>#schedCard,.routine-right-top-stack>#sbCard{flex:1 1 calc(50% - 5px)!important}
-.routine-right-top-stack>#schedCard:has(+#sbCard),.routine-right-top-stack>#sbCard+#schedCard{height:auto!important}   /* 짝(바로 옆)일 때만 — 높이는 Snowball 카드가 정함(인라인 height 를 이김) */
+#schedCardGrip,#sbCardGrip{cursor:ns-resize}   /* v344: 2번 자리(왼쪽) 카드가 아니면 손잡이는 세로만 — 왼쪽 카드의 손잡이만 아래 규칙에서 se-resize */
+/* v344 — 크기 조절(BTMPairSize): 짝은 카드가 아니라 '자리'로 정함 — 바로 붙은 두 카드 중 앞 = 2번 자리(왼쪽), 뒤 = 3번 자리(오른쪽). 어느 카드(My Schedule·Snowball)가 어느 자리에 있든 같음.
+   왼쪽 폭 = (줄 폭 − 가운데 간격 8px) × --pair-f(기본 .5 · 줄의 인라인 style 에 저장 · 최소 90px), 오른쪽 = 나머지 → 두 폭의 합은 늘 줄 폭.
+   높이 = Snowball 카드의 인라인 height 가 정하고 옆 카드가 stretch 로 따라감(짝일 때만 — My Schedule 이 혼자일 때 따로 저장한 높이를 이김). 좁아서 쌓일 땐(<248px) 아래 규칙대로 각자 100%·각자 높이 */
+@container rtstack (width >= 248px){
+  .routine-right-top-stack>#schedCard:has(+#sbCard),.routine-right-top-stack>#sbCard:has(+#schedCard){flex:0 0 clamp(90px,calc((100% - 8px) * var(--pair-f,.5)),calc(100% - 98px))!important}
+  .routine-right-top-stack>#sbCard+#schedCard,.routine-right-top-stack>#schedCard+#sbCard{flex:1 1 0!important}
+  .routine-right-top-stack>#schedCard:has(+#sbCard),.routine-right-top-stack>#sbCard+#schedCard{height:auto!important}
+  .routine-right-top-stack>#schedCard:has(+#sbCard)>#schedCardGrip,.routine-right-top-stack>#sbCard:has(+#schedCard)>#sbCardGrip{cursor:se-resize}
+}
 #schedCard:not(:has(+#sbCard)):not(#sbCard+#schedCard) .sch-wrap{min-height:150px}   /* 끌어 옮겨 Snowball 과 떨어지면(짝이 아니라 stretch 가 없음) 카드가 최소 높이 72px 로 쪼그라들지 않게 — 높이를 따로 정함 */
 @container rtstack (width < 248px){
   .routine-right-top-stack>#schedCard,.routine-right-top-stack>#sbCard{flex-basis:100%!important}
@@ -1616,7 +1625,7 @@ body.guest-mode .slp-chip:hover,#report-root.published-mode .slp-chip:hover{bord
 .sch-lists::-webkit-scrollbar{width:4px}
 .sch-lists::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:2px}
 .sch-col{min-width:0;box-sizing:border-box;padding:3px 3px 2px}
-.sch-col+.sch-col{border-left:1px solid var(--border)}
+.sch-col+.sch-col{border-left:1px solid var(--border);padding-bottom:16px}   /* v344: 카드 우하단 크기 조절 손잡이(⠿)에 마지막 줄이 가리지 않게 */
 .sch-it{position:relative;display:block;margin:0 0 2px;padding:1px 3px 1px 6px;font-size:10px;font-weight:500;line-height:1.3;color:var(--text);word-break:break-word;border-radius:2px;cursor:pointer}
 .sch-it::before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:2px;border-radius:1px;background:var(--sch-c,#94a3b8)}
 .sch-it:hover{background:rgba(220,38,38,.07)}
@@ -1626,7 +1635,7 @@ body.guest-mode .slp-chip:hover,#report-root.published-mode .slp-chip:hover{bord
 .sch-it.x .sch-s{text-decoration:line-through}
 .sch-it.pl{padding-left:10px}
 .sch-none{padding:6px 2px;text-align:center;font-size:9.5px;color:#94a3b8}
-.sch-foot{flex-shrink:0;display:flex;flex-wrap:wrap;justify-content:flex-end;column-gap:8px;padding:0 5px 1px;border-top:1px dashed var(--border);font-size:9px;line-height:14px}
+.sch-foot{flex-shrink:0;display:flex;flex-wrap:wrap;justify-content:flex-end;column-gap:8px;padding:0 20px 1px 5px;border-top:1px dashed var(--border);font-size:9px;line-height:14px}
 .sch-foot:empty{display:none}
 .sch-foot button{height:auto;min-height:0;padding:0 1px;border:0;background:none;font-family:inherit;font-size:9px;font-weight:600;line-height:14px;color:#2563eb;cursor:pointer;text-decoration:underline;white-space:nowrap}
 .sch-foot button:hover{color:#1d4ed8}
@@ -4459,7 +4468,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.343 Updated</div>
+    <div class="auth-ver">ver.344 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -7270,6 +7279,7 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
                   <div class="sch-lists" id="schLists"><div class="sch-col" id="schColL"></div><div class="sch-col" id="schColR"></div></div>
                   <div class="sch-foot pdf-export-hide no-print" id="schFoot"></div>
                 </div></div>
+                <div id="schedCardGrip" class="text-bot-grip" onclick="event.stopPropagation()" title="드래그하여 크기 조절">⠿</div>
               </div>
               <!-- Snowball Effect — v343: 목표 두 칸 = 한 '단'(.sb-blk). 머리줄 [+추가]로 아래에 한 단씩 더함(_sbAddBlock) · 칸 id(sb-t0.. / sb-s0..)는 화면 순서대로 붙음(_sbRenumber) -->
               <div id="sbCard" class="routine-sub-card" style="height:178px;"
@@ -19554,6 +19564,87 @@ window.BTMMySched=(()=>{
   return {init,load,snapshot,render,soon,changed,pick,key,update,showAll,resetDates,memoText};
 })();
 
+/* ═══ v344 — My Schedule ↔ Snowball Effect 짝의 크기 조절 (BTMPairSize) ═══
+   두 카드는 오른쪽 서브컬럼(.routine-right-top-stack)에서 바로 붙어 한 줄에 놓이면 '짝' — 카드가 아니라 '자리'로 구분: 앞 카드 = 2번 자리(왼쪽), 뒤 카드 = 3번 자리(오른쪽).
+   어느 카드(My Schedule·Snowball)가 어느 자리에 있든(섹션 끌기로 서로 바꿔도) 똑같이 동작:
+   · 2번 자리(왼쪽) 카드의 우하단 손잡이(⠿) — 가로·세로. 가로로 끌면 두 카드 사이 경계가 움직여 3번 자리 카드의 폭이 그만큼 줄고 늘며(두 폭의 합은 일정), 세로로 끌면 두 카드의 높이가 같이 변함.
+   · 3번 자리(오른쪽) 카드의 손잡이 — 세로만(높이는 짝이 같이 변함). 오른쪽 끝은 컬럼 가장자리에 붙어 있어 가로는 왼쪽 카드의 손잡이로 조절.
+   · 짝이 아닐 때(끌어 옮겨 떨어졌거나, 컬럼이 좁아 위아래로 쌓였을 때) — 자기 높이만: Snowball 은 예전 손잡이(_initBoxFreeResize)와 똑같고, My Schedule 은 높이를 따로 저장.
+   폭: CSS 변수 --pair-f(왼쪽 자리 폭 비율, 기본 .5)를 줄(.routine-right-top-stack)의 인라인 style 에 둠 → 컬럼 폭이 바뀌어도(창·Daily Inbody 조절) 비율이 유지됨. 카드 최소 폭 90px(CSS clamp 가 한 번 더 지킴).
+      가운데(±6px)에 놓으면 정확히 반반으로 달라붙음. 자리 기준이라 두 카드를 서로 바꿔도 비율은 그 자리에 남음.
+   높이: 짝일 땐 Snowball 카드(#sbCard)의 인라인 height 가 정하고(옆 카드는 stretch) — 예전 Snowball 손잡이와 같은 길(boxHeights.sbCard 로 저장, Daily Inbody 밑변 싱크(BTMSecDrag)가 똑같이 따라감). 최소 60px.
+   저장: d.pairLayout = {f?:왼쪽 자리 비율, h?:My Schedule 이 짝이 아닐 때 높이(px)} — 건드린 적이 없으면 빈 객체 {}(= 기본 반반으로 되돌림). 키 자체가 없는 옛 기록을 열면 화면 값을 그대로 둠(boxHeights 와 같은 규칙).
+   Create New 는 화면 값을 이어받음(…cur). */
+window.BTMPairSize=(()=>{
+  const $=id=>document.getElementById(id);
+  const MINW=90, MINH=60, SNAP=6;
+  const S={f:null,h:null};   /* f: 왼쪽 자리 폭 비율 · h: My Schedule 이 짝이 아닐 때 직접 정한 높이 */
+  const stackEl=()=>{ const a=$('schedCard'); return a?a.parentNode:null; };
+  const cl=f=>Math.round(Math.min(.9,Math.max(.1,f))*1000)/1000;
+  function pair(){   /* 지금 바로 붙어 있는 두 카드 — L=앞(2번 자리)·R=뒤(3번 자리)·side=한 줄에 나란히(가로·세로 연동). 짝이 아니면 null */
+    const a=$('schedCard'), b=$('sbCard');
+    if(!a||!b||a.parentNode!==b.parentNode) return null;
+    let L,R; if(a.nextElementSibling===b){ L=a; R=b; } else if(b.nextElementSibling===a){ L=b; R=a; } else return null;
+    const rl=L.getBoundingClientRect(), rr=R.getBoundingClientRect();
+    if(!rl.width||!rr.width) return null;   /* 숨긴(삭제한) 카드 */
+    return {L,R,wl:rl.width,wr:rr.width,side:Math.abs(rl.top-rr.top)<2&&rr.left>=rl.right-1};
+  }
+  function setF(f){ const st=stackEl(); if(!st) return; S.f=cl(f); st.style.setProperty('--pair-f',String(S.f)); }
+  function tip(card){
+    const p=pair();
+    if(p&&p.side) return card===p.L?'드래그하여 크기 조절 — 가로·세로 (옆 카드가 함께 움직임)':'드래그하여 높이 조절 (옆 카드도 같은 높이로 · 가로는 왼쪽 카드의 ⠿ 로)';
+    return '드래그하여 높이 조절';
+  }
+  function start(card,sx,sy){
+    const p=pair(), sb=$('sbCard'), sc=$('schedCard');
+    const mode=(p&&p.side)?(card===p.L?'two':'one'):'own';   /* two: 왼쪽 자리(가로·세로) · one: 오른쪽 자리(세로 — 짝 높이) · own: 짝이 아님(자기 높이) */
+    const drv=(mode==='own')?card:sb;   /* 높이를 정하는 카드 — 짝이면 늘 Snowball */
+    const h0=drv.offsetHeight, wl0=p?p.wl:0, tot=p?p.wl+p.wr:0; let movedW=false;
+    const cur=document.createElement('style'); cur.id='_pairResizeCursor';
+    cur.textContent='*{cursor:'+(mode==='two'?'se-resize':'ns-resize')+'!important;user-select:none!important}';
+    document.head.appendChild(cur);
+    const move=ev=>{
+      const t=ev.touches?ev.touches[0]:ev; if(!t) return;
+      if(ev.touches&&ev.cancelable) ev.preventDefault();
+      if(mode==='two'){
+        const wl=Math.min(tot-MINW,Math.max(MINW,wl0+(t.clientX-sx)));
+        if(Math.abs(wl-wl0)>.5) movedW=true;
+        setF(Math.abs(wl-tot/2)<=SNAP?.5:wl/tot);
+      }
+      const nh=Math.max(MINH,Math.round(h0+(t.clientY-sy)));
+      drv.style.height=nh+'px';
+      if(drv===sb) sb.style.flex='0 0 auto';   /* 예전 Snowball 손잡이와 같게(boxFlex 로 저장되던 값) */
+      else if(drv===sc) S.h=nh;
+    };
+    const up=()=>{
+      cur.remove();
+      document.removeEventListener('mousemove',move); document.removeEventListener('mouseup',up);
+      document.removeEventListener('touchmove',move); document.removeEventListener('touchend',up); document.removeEventListener('touchcancel',up);
+      if(movedW){ try{ _sbFitCard(); }catch(_){} }   /* Snowball 이 좁아져 표 글이 줄바꿈으로 길어졌으면(아래가 잘림 — 스크롤바 없음) 높이를 그만큼 늘림(줄이지는 않음) */
+      saveData();
+    };
+    document.addEventListener('mousemove',move); document.addEventListener('mouseup',up);
+    document.addEventListener('touchmove',move,{passive:false}); document.addEventListener('touchend',up); document.addEventListener('touchcancel',up);
+  }
+  function bind(gripId,cardId){
+    const grip=$(gripId), card=$(cardId); if(!grip||!card) return;
+    grip.addEventListener('mouseenter',()=>{ grip.title=tip(card); });
+    grip.addEventListener('mousedown',e=>{ if(e.button!==0) return; e.preventDefault(); e.stopPropagation(); start(card,e.clientX,e.clientY); });
+    grip.addEventListener('touchstart',e=>{ e.preventDefault(); const t=e.touches[0]; start(card,t.clientX,t.clientY); },{passive:false});
+  }
+  function init(){ bind('schedCardGrip','schedCard'); bind('sbCardGrip','sbCard'); }
+  function load(p){   /* applyData — 키가 없는 옛 기록(undefined)이면 화면 값을 그대로 둠 · {} 는 '기본'으로 되돌림 */
+    if(!p||typeof p!=='object') return;
+    const f=+p.f, h=+p.h, hadH=!!S.h;
+    S.f=(isFinite(f)&&f>0&&f<1)?cl(f):null;
+    S.h=(isFinite(h)&&h>=MINH)?Math.round(h):null;
+    const st=stackEl(); if(st){ if(S.f==null) st.style.removeProperty('--pair-f'); else st.style.setProperty('--pair-f',String(S.f)); }
+    const sc=$('schedCard'); if(sc){ if(S.h) sc.style.height=S.h+'px'; else if(hadH) sc.style.removeProperty('height'); }   /* 이 화면에서 정했던 높이만 지움(싱크가 정한 높이는 건드리지 않음) */
+  }
+  function snapshot(){ const o={}; if(S.f!=null) o.f=S.f; if(S.h) o.h=S.h; return o; }
+  return {init,load,snapshot,pair};
+})();
+
 /* ─── Snowball Effect 헬퍼 ─── */
 function _sbStatusChange(sel){
   if(!sel) return;
@@ -20609,6 +20700,7 @@ function collectData(opt){   /* opt.mmSaved: 마인드맵은 화면의 수정본
     },
     sleep:(window.BTMSleep?BTMSleep.snapshot():undefined),   /* 수면 기록(v292) — 취침·기상 날짜·시각 + 지난 밤 기록 */
     mySched:(window.BTMMySched?BTMMySched.snapshot():undefined),   /* My Schedule(v343) — 직접 바꾼 날짜·숨긴 일정·두 날짜의 일정 사본 */
+    pairLayout:(window.BTMPairSize?BTMPairSize.snapshot():undefined),   /* v344 — My Schedule·Snowball 짝의 폭 비율(왼쪽 자리)·My Schedule 이 혼자일 때 높이 */
     sectionTitles:_sstCollect(),
     investorStatus:_isItems.map(it=>({...it})),
     investorStatusTitle:(g('investorStatusTitle')||{}).textContent||'■ Investor Status',
@@ -21806,6 +21898,7 @@ function applyData(d){
   }
   try{ if(window.BTMSleep) BTMSleep.load(d.sleep); }catch(e){ console.warn('[수면 기록] 복원 실패:',e); }   /* v292 — 언어 전환(자동 저장)보다 먼저 */
   try{ if(window.BTMMySched) BTMMySched.load(d.mySched); }catch(e){ console.warn('[My Schedule] 복원 실패:',e); }   /* v343 — 날짜는 위에서 복원한 리포트 날짜 기준 */
+  try{ if(window.BTMPairSize) BTMPairSize.load(d.pairLayout); }catch(e){ console.warn('[크기 조절] 복원 실패:',e); }   /* v344 — 짝의 폭 비율·My Schedule 혼자일 때 높이(키가 없는 옛 기록이면 화면 값 그대로) */
   /* ── Key-Word 복원 (contenteditable) ── */
   sv('keyWord', d.keyWord||'');
   (d.indices||[]).forEach(ix=>{
@@ -37915,7 +38008,7 @@ window.addEventListener('DOMContentLoaded',async ()=>{
   /* Daily Inbody Check / Snowball / Key-Word 카드 우측하단 모서리 자유 리사이즈 */
   _ini('_initBoxFreeResize(dib)',()=>_initBoxFreeResize('dibCardGrip','dibCard'));
   _ini('_initBoxFreeResize(kw)',()=>_initBoxFreeResize('kwCardGrip','kwCard',false));
-  _ini('_initBoxFreeResize(sb)',()=>_initBoxFreeResize('sbCardGrip','sbCard',false));
+  _ini('BTMPairSize.init',()=>BTMPairSize.init());   /* v344: Snowball·My Schedule 손잡이(짝의 가로·세로 연동) — 예전 _initBoxFreeResize('sbCardGrip','sbCard',false) 를 대신함(짝이 아닐 땐 그 동작 그대로) */
   _ini('BTMSleep.init',()=>{ if(window.BTMSleep) BTMSleep.init(); });   /* 수면 기록(v292) */
   _ini('BTMMySched.init',()=>{ if(window.BTMMySched) BTMMySched.init(); });   /* My Schedule(v343) */
   _ini('_sbSyncAddBtn',()=>_sbSyncAddBtn());   /* Snowball [+추가] 상태(v343) */
