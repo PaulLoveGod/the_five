@@ -1346,13 +1346,30 @@ body.guest-mode .guest-mask{color:transparent!important;-webkit-text-fill-color:
   flex-shrink:0;
   align-items:flex-start;
 }
-/* Key-Word + Snowball을 세로로 쌓는 우측 서브컬럼 */
+/* Key-Word + Sleep Check + (My Schedule | Snowball Effect) 우측 서브컬럼 — v343: 세로 한 줄씩 → '줄바꿈 가로 배치'
+   카드는 모두 이 컬럼의 직계 자식이라야 함(BTMSecDrag 가 직계 자식만 끌어 옮김) → 감싸는 상자 없이 flex-basis 로 짝을 지음:
+   · 기본은 한 줄 전체(100%) — Key-Word · Sleep Check
+   · My Schedule(#schedCard) · Snowball Effect(#sbCard)는 반반(calc(50% - 5px) + 늘어남 → 가운데 8px 간격). 한 줄에 둘이 놓이면 높이가 같아짐(stretch: Snowball 이 정한 높이를 My Schedule 이 따라감),
+     짝 없이 혼자 놓인 줄은 100% 로 커짐(끌어서 순서를 바꿔도 깨지지 않음)
+   · 컬럼이 좁으면(<248px — 카드 한 장이 약 120px 아래라 제목이 잘림) 반반을 그만두고 세로로 쌓음
+   flex 는 인라인 값(자유 크기 손잡이·boxFlex 복원이 flex:0 0 auto 를 줌)을 !important 로 이김 */
 .routine-right-top-stack{
   min-width:0;
   flex:1;
   display:flex;
-  flex-direction:column;
+  flex-direction:row;
+  flex-wrap:wrap;
+  align-content:flex-start;
   gap:8px;
+  container-name:rtstack;container-type:inline-size;
+}
+.routine-right-top-stack>*{flex:0 0 100%!important;min-width:0}
+.routine-right-top-stack>#schedCard,.routine-right-top-stack>#sbCard{flex:1 1 calc(50% - 5px)!important}
+.routine-right-top-stack>#schedCard:has(+#sbCard),.routine-right-top-stack>#sbCard+#schedCard{height:auto!important}   /* 짝(바로 옆)일 때만 — 높이는 Snowball 카드가 정함(인라인 height 를 이김) */
+#schedCard:not(:has(+#sbCard)):not(#sbCard+#schedCard) .sch-wrap{min-height:150px}   /* 끌어 옮겨 Snowball 과 떨어지면(짝이 아니라 stretch 가 없음) 카드가 최소 높이 72px 로 쪼그라들지 않게 — 높이를 따로 정함 */
+@container rtstack (width < 248px){
+  .routine-right-top-stack>#schedCard,.routine-right-top-stack>#sbCard{flex-basis:100%!important}
+  #schedCard .sch-wrap{min-height:92px}
 }
 /* ═══ 섹션 본문 '텍스트' ↔ '인포그래픽' 보기 (2026-10-18, BTMVz) — 제목 옆 토글(.vz-tg) + 본문 겹치기(.vz-wrap) ═══
    글 편집기(.vz-main)와 인포그래픽 본문(.vz-body)을 같은 자리에 겹쳐 두고 보기에 따라 한쪽만 보이게 함. 글 쪽은 display:none·visibility:hidden 이 아니라 opacity:0+inert 로 가림(글 편집기가 박스 높이·밑단 맞춤의 기준이라 자리를 지켜야 하고, innerText 도 읽혀야 함) */
@@ -1452,7 +1469,7 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 .sb-cell-editor{
   width:100%;border:none;outline:none;background:transparent;
   text-align:center;
-  font-size:var(--sb-fs,clamp(6px,2.3cqw,11.5px));   /* v313: --sb-fs(.snowball-tbl 인라인 style) = 서식박스 크기 칸으로 정한 표 글자 크기. 없으면 예전처럼 카드 너비에 비례(자동) */
+  font-size:var(--sb-fs,clamp(6px,4.6cqw,11.5px));   /* v313: --sb-fs = 서식박스 크기 칸으로 정한 표 글자 크기(v343: #sb-tbl-box 의 인라인 style — 모든 단이 물려받음). 없으면 카드 너비에 비례(자동). v343: 카드가 반폭이 되어 한 줄이 2칸 — 같은 칸 폭을 지키려고 계수 2.3→4.6cqw */
   font-family:inherit;
   color:var(--text);font-weight:600;
   box-sizing:border-box;
@@ -1500,7 +1517,7 @@ body.guest-mode .sb-tbl-drag-handle,#report-root.published-mode .sb-tbl-drag-han
   display:block;width:100%;border:none;outline:none;
   min-height:0;
   padding:2px;
-  font-size:var(--sb-fs,clamp(6px, 2.3cqw, 11.5px)); /* 카드 너비에 비례, 최대 11.5px — v313: 서식박스로 표 글자 크기(--sb-fs)를 정했으면 그 크기(목표 글자와 같이) */
+  font-size:var(--sb-fs,clamp(6px, 4.6cqw, 11.5px)); /* (v343: 2.3→4.6cqw — 카드 반폭) 카드 너비에 비례, 최대 11.5px — v313: 서식박스로 표 글자 크기(--sb-fs)를 정했으면 그 크기(목표 글자와 같이) */
   font-weight:700;
   cursor:pointer;border-radius:4px;text-align:center;
   -webkit-appearance:none;appearance:none;
@@ -1576,6 +1593,64 @@ body.guest-mode #sleepCard input,#report-root.published-mode #sleepCard input{po
 body.guest-mode .slp-fit,#report-root.published-mode .slp-fit{display:none!important}
 body.guest-mode .slp-chip:hover,#report-root.published-mode .slp-chip:hover{border-color:var(--border)}
 @media(max-width:679px){ #sleepCard input{pointer-events:none!important} .slp-fit{display:none!important} }
+/* ── v343: My Schedule · Snowball Effect 한 쌍 — 머리줄 단추(.pair-btn) · My Schedule 카드(BTMMySched) · Snowball '단'(.sb-blk) ──
+   머리줄: 카드가 반폭(약 134px)이라 '제목 + 단추'가 한 줄에 안 들어가면 단추가 둘째 줄 오른쪽으로 내려감(flex-wrap) — 넓으면 한 줄 */
+.pair-hdr{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:1px}
+.pair-hdr>.stid-edit{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pair-btn{flex-shrink:0;margin-left:auto;height:16px;min-height:0;padding:0 6px;font-size:10px;font-weight:700;line-height:14px;font-family:inherit;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);border-radius:5px;cursor:pointer;white-space:nowrap}
+.pair-btn:hover{background:rgba(255,255,255,.3)}
+.pair-btn[disabled],.pair-btn.dis{opacity:.45;cursor:not-allowed}   /* pointer-events 는 안 막음 — 흐린 단추에 올리면 이유(title)가 보이게(눌러도 _sbAddBlock 이 막음) */
+.pair-btn.dis:hover{background:rgba(255,255,255,.14)}
+.pair-btn.ok{background:rgba(134,239,172,.35);border-color:rgba(187,247,208,.9)}
+/* My Schedule — 위: 날짜 두 칸(눌러서 바꿈) / 가운데: 두 날짜의 일정(눌러서 숨김) / 아래: 숨긴 일정 다시 보이기·날짜 되돌리기.
+   높이는 옆의 Snowball 카드가 정함(stretch) — 몸통(.sch-body)을 absolute 로 두어 내용이 카드를 키우지 않고 가운데 목록이 스크롤 */
+.sch-wrap{flex:1;min-height:0;position:relative}
+.sch-body{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;min-height:0}
+.sch-dates{display:grid;grid-template-columns:1fr 1fr;flex-shrink:0;background:#e8edf2;border-bottom:1px solid var(--border)}
+.sch-dh{position:relative;min-width:0;text-align:center;font-size:10px;font-weight:700;line-height:18px;padding:0 2px;color:#334155;white-space:nowrap;overflow:hidden;cursor:pointer}
+.sch-dh+.sch-dh{border-left:1px solid var(--border)}
+.sch-dh:hover{background:#dbe4ee}
+.sch-dh.mod{color:#1d4ed8}
+.sch-dh>input[type]{position:absolute;left:0;top:0;width:100%;height:100%;min-height:0;box-sizing:border-box;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.sch-lists{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(100%,auto);overflow-x:hidden;overflow-y:auto;scrollbar-width:thin}
+.sch-lists::-webkit-scrollbar{width:4px}
+.sch-lists::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:2px}
+.sch-col{min-width:0;box-sizing:border-box;padding:3px 3px 2px}
+.sch-col+.sch-col{border-left:1px solid var(--border)}
+.sch-it{position:relative;display:block;margin:0 0 2px;padding:1px 3px 1px 6px;font-size:10px;font-weight:500;line-height:1.3;color:var(--text);word-break:break-word;border-radius:2px;cursor:pointer}
+.sch-it::before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:2px;border-radius:1px;background:var(--sch-c,#94a3b8)}
+.sch-it:hover{background:rgba(220,38,38,.07)}
+.sch-it:hover::after{content:'✕';position:absolute;right:1px;top:1px;padding:0 2px;border-radius:2px;font-size:9px;line-height:11px;color:#dc2626;background:#fff}
+.sch-tm{margin-right:3px;font-size:9px;font-weight:700;color:#64748b}
+.sch-it.x{opacity:.5}
+.sch-it.x .sch-s{text-decoration:line-through}
+.sch-it.pl{padding-left:10px}
+.sch-none{padding:6px 2px;text-align:center;font-size:9.5px;color:#94a3b8}
+.sch-foot{flex-shrink:0;display:flex;flex-wrap:wrap;justify-content:flex-end;column-gap:8px;padding:0 5px 1px;border-top:1px dashed var(--border);font-size:9px;line-height:14px}
+.sch-foot:empty{display:none}
+.sch-foot button{height:auto;min-height:0;padding:0 1px;border:0;background:none;font-family:inherit;font-size:9px;font-weight:600;line-height:14px;color:#2563eb;cursor:pointer;text-decoration:underline;white-space:nowrap}
+.sch-foot button:hover{color:#1d4ed8}
+body.guest-mode #schedCard input,#report-root.published-mode #schedCard input{pointer-events:none!important}
+body.guest-mode .sch-dh,#report-root.published-mode .sch-dh,body.guest-mode .sch-it,#report-root.published-mode .sch-it{cursor:default}
+body.guest-mode .sch-dh:hover,#report-root.published-mode .sch-dh:hover{background:none}
+body.guest-mode .sch-it:hover,#report-root.published-mode .sch-it:hover{background:none}
+body.guest-mode .sch-it:hover::after,#report-root.published-mode .sch-it:hover::after{display:none}
+body.guest-mode .sch-foot,#report-root.published-mode .sch-foot,#report-root.published-mode .pair-btn,#report-root.published-mode .sb-blk-x{display:none!important}
+@media(max-width:679px){
+  #schedCard input{pointer-events:none!important}
+  .sch-dh,.sch-it{cursor:default}
+  .sch-dh:hover,.sch-it:hover{background:none}
+  .sch-it:hover::after{display:none}
+  .sch-foot{display:none!important}
+}
+/* Snowball '단'(.sb-blk) — 목표 두 칸 + 그 밑 OK/NOT OK 두 칸 = 표 한 개. [+추가]가 아래에 한 단씩 더함. 단 사이 6px, 마우스를 올리면 오른쪽 위에 ✕(그 단 지우기) */
+.sb-blk{position:relative}
+.sb-blk+.sb-blk{margin-top:6px}
+.sb-blk-x{position:absolute;top:-6px;right:-5px;z-index:4;width:13px;height:13px;min-height:0;padding:0;border:1px solid #cbd5e1;border-radius:50%;background:#fff;color:#64748b;font-size:8px;line-height:11px;font-family:inherit;cursor:pointer;opacity:0;transition:opacity .12s}
+.sb-blk:hover>.sb-blk-x,.sb-blk-x:focus-visible{opacity:1}
+.sb-blk-x:hover{color:#dc2626;border-color:#fca5a5;background:#fef2f2}
+@media (hover:none){ .sb-blk-x{opacity:.65} }
+#sb-tbl-box.one .sb-blk-x,#sbCard.sb-lock .sb-blk-x{display:none!important}
 /* Key-Word 표시 영역 (세로 중앙정렬) */
 .kw-body{
   flex:1;display:flex;align-items:center;justify-content:center;
@@ -4384,7 +4459,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.342 Updated</div>
+    <div class="auth-ver">ver.343 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -4783,6 +4858,9 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
       <!-- Sleep Check (v292) -->
       <div class="sst-bar" style="font-size:10px;font-weight:700;color:#1e293b;background:#e2e8f0;padding:4px 8px;border-radius:4px;margin-top:6px">■ Sleep Check 섹션</div>
       <div style="display:flex;align-items:center;gap:8px"><label style="font-size:11px;color:#64748b;flex:0 0 140px">섹션 헤더</label><input id="sst-inp-sleepHeader" style="flex:1;font-size:12px;padding:5px 8px;border:1px solid #e2e8f0;border-radius:6px;outline:none"/></div>
+      <!-- My Schedule (v343) -->
+      <div class="sst-bar" style="font-size:10px;font-weight:700;color:#1e293b;background:#e2e8f0;padding:4px 8px;border-radius:4px;margin-top:6px">■ My Schedule 섹션</div>
+      <div style="display:flex;align-items:center;gap:8px"><label style="font-size:11px;color:#64748b;flex:0 0 140px">섹션 헤더</label><input id="sst-inp-schedHeader" style="flex:1;font-size:12px;padding:5px 8px;border:1px solid #e2e8f0;border-radius:6px;outline:none"/></div>
       <!-- Snowball Effect -->
       <div class="sst-bar" style="font-size:10px;font-weight:700;color:#1e293b;background:#e2e8f0;padding:4px 8px;border-radius:4px;margin-top:6px">■ Snowball Effect 섹션</div>
       <div style="display:flex;align-items:center;gap:8px"><label style="font-size:11px;color:#64748b;flex:0 0 140px">섹션 헤더</label><input id="sst-inp-snowballHeader" style="flex:1;font-size:12px;padding:5px 8px;border:1px solid #e2e8f0;border-radius:6px;outline:none"/></div>
@@ -7180,28 +7258,53 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
                   <div id="slpChart" class="slp-chart"></div>
                 </div>
               </div>
-              <!-- Snowball Effect -->
-              <div id="sbCard" class="routine-sub-card" style="height:116px;"
-                   onclick="(e=>{if(e.target.closest('.sb-cell-editor,.sb-sel,.sb-text-area,.sb-tbl-drag-handle,.text-bot-grip'))return;if(e.target.closest('#sb-tbl-box')){_sbTblClick();return;}const tbl=document.querySelector('#sbTableWrap .snowball-tbl');const r=tbl.getBoundingClientRect();const below=(e.clientY>(r.top+r.height/2));const ta=g(below?'sb-below':'sb-above');if(!ta)return;ta.focus();const rng=document.createRange();rng.selectNodeContents(ta);rng.collapse(!below);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(rng);})(event)">
-                <div class="routine-sub-hdr"><span id="stid-snowball" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ Snowball Effect</span></div>
+              <!-- My Schedule (v343, BTMMySched) — Snowball Effect 왼쪽에 반폭으로 나란히. 두 날짜(기본: 오른쪽 = 리포트 날짜(오늘), 왼쪽 = 그 전날 — 날짜 칸을 눌러 바꿈)의 일정을 [일정](BTMPlanner)에서 가져와 보여 줌.
+                   일정을 누르면 '표시만' 숨김(일정 자체는 그대로) · [업데이트] = 일정에서 다시 가져오기. 칸 내용은 BTMMySched 가 채움(높이는 옆의 Snowball 카드가 정함) -->
+              <div id="schedCard" class="routine-sub-card">
+                <div class="routine-sub-hdr pair-hdr"><span id="stid-sched" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ My Schedule</span><button type="button" id="schedUpdBtn" class="pair-btn pdf-export-hide no-print" onclick="BTMMySched.update(event)" title="일정에서 다시 가져오기" aria-label="일정에서 다시 가져오기">업데이트</button></div>
+                <div class="sch-wrap"><div class="sch-body">
+                  <div class="sch-dates">
+                    <div class="sch-dh" id="schDhL"><span id="schDtL"></span><input type="date" id="schInL" class="pdf-export-hide" aria-label="왼쪽 날짜" title="눌러서 날짜 바꾸기" onclick="BTMMySched.pick(event,this)" onkeydown="BTMMySched.key(event,this)" onchange="BTMMySched.changed(this)"></div>
+                    <div class="sch-dh" id="schDhR"><span id="schDtR"></span><input type="date" id="schInR" class="pdf-export-hide" aria-label="오른쪽 날짜" title="눌러서 날짜 바꾸기" onclick="BTMMySched.pick(event,this)" onkeydown="BTMMySched.key(event,this)" onchange="BTMMySched.changed(this)"></div>
+                  </div>
+                  <div class="sch-lists" id="schLists"><div class="sch-col" id="schColL"></div><div class="sch-col" id="schColR"></div></div>
+                  <div class="sch-foot pdf-export-hide no-print" id="schFoot"></div>
+                </div></div>
+              </div>
+              <!-- Snowball Effect — v343: 목표 두 칸 = 한 '단'(.sb-blk). 머리줄 [+추가]로 아래에 한 단씩 더함(_sbAddBlock) · 칸 id(sb-t0.. / sb-s0..)는 화면 순서대로 붙음(_sbRenumber) -->
+              <div id="sbCard" class="routine-sub-card" style="height:178px;"
+                   onclick="(e=>{if(e.target.closest('.sb-cell-editor,.sb-sel,.sb-text-area,.sb-tbl-drag-handle,.text-bot-grip'))return;if(e.target.closest('#sb-tbl-box')){_sbTblClick();return;}const tbl=document.querySelector('#sb-tbl-box');const r=tbl.getBoundingClientRect();const below=(e.clientY>(r.top+r.height/2));const ta=g(below?'sb-below':'sb-above');if(!ta)return;ta.focus();const rng=document.createRange();rng.selectNodeContents(ta);rng.collapse(!below);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(rng);})(event)">
+                <div class="routine-sub-hdr pair-hdr"><span id="stid-snowball" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ Snowball Effect</span><button type="button" id="sbAddBtn" class="pair-btn pdf-export-hide no-print" onclick="_sbAddBlock(event)" title="목표 두 칸을 아래에 추가" aria-label="목표 두 칸 추가">+추가</button></div>
                 <div id="sbTableWrap" tabindex="-1" onblur="ftBlur()">
                   <div id="sb-above" class="sb-text-area" contenteditable="true"
                        onfocus="ftFocus(this)" onblur="ftBlur()" oninput="saveData()"></div>
                   <div id="sb-tbl-box">
-                    <table class="snowball-tbl">
-                      <tr style="background:#e8edf2">
-                        <td><div id="sb-t0" class="sb-cell-editor" contenteditable="true" placeholder="목표 1" onfocus="ftFocus(this)" onblur="ftBlur()" oninput="saveData()"></div></td>
-                        <td><div id="sb-t1" class="sb-cell-editor" contenteditable="true" placeholder="목표 2" onfocus="ftFocus(this)" onblur="ftBlur()" oninput="saveData()"></div></td>
-                        <td><div id="sb-t2" class="sb-cell-editor" contenteditable="true" placeholder="목표 3" onfocus="ftFocus(this)" onblur="ftBlur()" oninput="saveData()"></div></td>
-                        <td><div id="sb-t3" class="sb-cell-editor" contenteditable="true" placeholder="목표 4" onfocus="ftFocus(this)" onblur="ftBlur()" oninput="saveData()"></div></td>
-                      </tr>
-                      <tr>
-                        <td><select id="sb-s0" class="sb-sel not-ok" onchange="_sbStatusChange(this);saveData()"><option value="NOT OK">NOT OK</option><option value="OK">OK</option></select></td>
-                        <td><select id="sb-s1" class="sb-sel not-ok" onchange="_sbStatusChange(this);saveData()"><option value="NOT OK">NOT OK</option><option value="OK">OK</option></select></td>
-                        <td><select id="sb-s2" class="sb-sel not-ok" onchange="_sbStatusChange(this);saveData()"><option value="NOT OK">NOT OK</option><option value="OK">OK</option></select></td>
-                        <td><select id="sb-s3" class="sb-sel not-ok" onchange="_sbStatusChange(this);saveData()"><option value="NOT OK">NOT OK</option><option value="OK">OK</option></select></td>
-                      </tr>
-                    </table>
+                    <div class="sb-blk">
+                      <table class="snowball-tbl">
+                        <tr style="background:#e8edf2">
+                          <td><div id="sb-t0" class="sb-cell-editor" contenteditable="true" placeholder="목표 1" onfocus="ftFocus(this)" onblur="ftBlur()" oninput="saveData()"></div></td>
+                          <td><div id="sb-t1" class="sb-cell-editor" contenteditable="true" placeholder="목표 2" onfocus="ftFocus(this)" onblur="ftBlur()" oninput="saveData()"></div></td>
+                        </tr>
+                        <tr>
+                          <td><select id="sb-s0" class="sb-sel not-ok" onchange="_sbStatusChange(this);saveData()"><option value="NOT OK">NOT OK</option><option value="OK">OK</option></select></td>
+                          <td><select id="sb-s1" class="sb-sel not-ok" onchange="_sbStatusChange(this);saveData()"><option value="NOT OK">NOT OK</option><option value="OK">OK</option></select></td>
+                        </tr>
+                      </table>
+                      <button type="button" class="sb-blk-x pdf-export-hide no-print" onclick="_sbRemoveBlock(this,event)" title="이 목표 두 칸 지우기" aria-label="이 목표 두 칸 지우기">✕</button>
+                    </div>
+                    <div class="sb-blk">
+                      <table class="snowball-tbl">
+                        <tr style="background:#e8edf2">
+                          <td><div id="sb-t2" class="sb-cell-editor" contenteditable="true" placeholder="목표 3" onfocus="ftFocus(this)" onblur="ftBlur()" oninput="saveData()"></div></td>
+                          <td><div id="sb-t3" class="sb-cell-editor" contenteditable="true" placeholder="목표 4" onfocus="ftFocus(this)" onblur="ftBlur()" oninput="saveData()"></div></td>
+                        </tr>
+                        <tr>
+                          <td><select id="sb-s2" class="sb-sel not-ok" onchange="_sbStatusChange(this);saveData()"><option value="NOT OK">NOT OK</option><option value="OK">OK</option></select></td>
+                          <td><select id="sb-s3" class="sb-sel not-ok" onchange="_sbStatusChange(this);saveData()"><option value="NOT OK">NOT OK</option><option value="OK">OK</option></select></td>
+                        </tr>
+                      </table>
+                      <button type="button" class="sb-blk-x pdf-export-hide no-print" onclick="_sbRemoveBlock(this,event)" title="이 목표 두 칸 지우기" aria-label="이 목표 두 칸 지우기">✕</button>
+                    </div>
                     <div id="sb-tbl-drag" class="sb-tbl-drag-handle pdf-export-hide no-print" role="separator" aria-orientation="horizontal" aria-label="표 높이 조절"
                          title="위아래로 끌어 표 높이 조절 · 더블클릭: 기본 높이"
                          onmousedown="_sbTblResizeStart(event)" ontouchstart="_sbTblResizeStart(event)" ondblclick="_sbTblResetH(event)" onclick="event.stopPropagation()"></div>
@@ -8672,7 +8775,7 @@ let _koSnapshot=null;        // _btmLang!=='ko'일 때 얼려둔 한국어 원�
 const _BTM_FIELD_IDS=['qtMemo','myLifeContent','prayerContent','footprintContent','selfDeclaration',
   'echoOfGiants','warrenKim','aiStockRadar','bookReview','readingList','mainIssue','marketAnalysis',
   'sectorAnalysis','marketAnalysisDetail','sectorAnalysisDetail','tradingStrategy','technicalAnalysis','keyWord','investorStatusNote','watchlistNote','visionText',
-  'qtBibleHTML','sb-t0','sb-t1','sb-t2','sb-t3','sb-above','sb-below'];
+  'qtBibleHTML',...Array.from({length:16},(_,i)=>'sb-t'+i),'sb-above','sb-below'];   /* v343: Snowball 목표 칸은 단(2칸)을 더하면 늘어남 — 최대 8단 = sb-t0~15 (없는 칸의 id 는 gv()='' · sv()=무시라 안전) */
 /* [개발 규칙] 한국어 화면에 새 텍스트 입력창(섹션)을 추가하면 ① 이 목록에 id를 등록하고(번역 대상이 아니면 아래
    _BTM_NOT_TRANSLATED_IDS에), ② 번역 화면(영/중)에서만 다르게 처리되는 지점(잠금·스냅샷·hidden 필드)을 건드렸다면
    콘솔에서 `_btmParityAudit()`를 실행해 한국어/영어/중국어 화면 동작이 같은지 확인할 것(등록 누락도 함께 점검됨).
@@ -8683,7 +8786,7 @@ const _BTM_FIELD_IDS=['qtMemo','myLifeContent','prayerContent','footprintContent
    원문으로 삼으면 가져오기만 한 말씀은 번역할 게 없어 한국어로 남았었음(2026-09-21). 또 번역 보기 중에도 hidden 두 개는
    한국어 원본 그대로여야 함. 따라서 이 id는 gv()/sv()로 직접 읽고 쓰면 안 되고 반드시
    _btmBibleBoxHTML() / _btmRenderBibleBox() / _koSnapshot.bible 을 거쳐야 함(아래 다국어 함수들 참고).
-   sb-t0~3/sb-above/sb-below(Snowball Effect 목표4개+상단/하단 메모)는 다른 rich-editor와 완전히 같은 구조라
+   sb-t0~15/sb-above/sb-below(Snowball Effect 목표 4~16개(v343: 단을 더하면 늘어남)+상단/하단 메모)는 다른 rich-editor와 완전히 같은 구조라
    별도 처리 없이 그대로 동작함 */
 
 const INDICES = [
@@ -13173,7 +13276,7 @@ function load(){
   try{ const t=JSON.parse(sessionStorage.getItem(TKEY)||'null'); if(t&&t.t&&t.exp>Date.now()+30000) tok={t:t.t,exp:t.exp,tks:!!t.tks,rds:!!t.rds}; }catch(_){}   /* tks = 이 토큰에 Tasks 권한이 있는지(예전 토큰은 없음) */
   st=(!gcfg.cid||!gcfg.on)?{k:'off',msg:''}:{k:tokOK()?'ok':'auth',msg:''};
 }
-const save=()=>lsSet(KEY,JSON.stringify({v:1,items,tomb,ttomb}));
+const save=()=>{ const r=lsSet(KEY,JSON.stringify({v:1,items,tomb,ttomb})); try{ if(window._btmPlnChanged) window._btmPlnChanged(); }catch(_){} return r; };   /* v343: 일정이 저장될 때마다 My Schedule 카드가 다시 그리도록 알림 */
 const saveG=()=>lsSet(GKEY,JSON.stringify(gcfg));
 const saveUi=()=>lsSet(UIKEY,JSON.stringify(ui));
 
@@ -16683,6 +16786,16 @@ function qSearchApi(kw){   /* 리포트 상단 검색용 — 손님·빈 검색�
     });
   }catch(_){ return []; }
 }
+/* v343: 그 날짜(YYYY-MM-DD)에 걸친 이 계정 캘린더의 일정 — My Schedule 카드가 읽기만 함(아무것도 바꾸지 않음). 일정 자료가 아예 없으면 null.
+   하루 안의 순서는 달력 칸과 같음(미완료 먼저 → 완료·취소는 맨 아래 / 종일 먼저 → 시간순). 날짜 미정 항목은 제외 */
+function dayList(ymd){
+  try{
+    load();
+    if(!items.length||!validYmd(ymd)) return null;
+    const last=it=>(it.d2&&it.d2>it.d)?it.d2:it.d;
+    return items.filter(it=>it.d&&it.d<=ymd&&last(it)>=ymd).sort(doneCmp).map(it=>({id:it.id,s:dispTitle(it)||'(제목 없음)',t:it.t||'',t2:it.t2||'',d:it.d,d2:last(it),x:it.x?1:0,cx:it.cx?1:0,c:colorOf(it)||'',kd:kindOf(it)}));
+  }catch(e){ return null; }
+}
 function onLogout(){ tok=null; try{ sessionStorage.removeItem(TKEY); }catch(_){} mtok=null; mlSaveTok(); xLogout(); wifeReset(); stopPoll(); close(); }
 function init(){ try{ updateBtn(); }catch(_){} try{ swipeBind(); }catch(_){} try{ dkStart(); }catch(_){} try{ mlBind(); }catch(_){} }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
@@ -16698,14 +16811,14 @@ window.addEventListener('storage',e=>{
   if(e.key===WKEY){ try{ wkLoad(true); if(loaded) render(); }catch(_){} return; }   /* 다른 탭에서 오늘 업무를 바꾸면(동기화 중이어도 목록만 다시 읽음 — 오래된 목록으로 덮어쓰지 않게, v218) */
   if(!loaded||busyP) return;
   try{
-    if(e.key===KEY){ const o=JSON.parse(e.newValue||'null'); if(o&&Array.isArray(o.items)){ items=o.items.map(norm).filter(Boolean); tomb=Array.isArray(o.tomb)?o.tomb.filter(x=>x&&x.g).map(x=>({g:String(x.g),at:+x.at||0})):[]; ttomb=Array.isArray(o.ttomb)?o.ttomb.filter(x=>x&&x.k).map(x=>({k:String(x.k),at:+x.at||0})):[]; render(); updateBtn(); } }
+    if(e.key===KEY){ const o=JSON.parse(e.newValue||'null'); if(o&&Array.isArray(o.items)){ items=o.items.map(norm).filter(Boolean); tomb=Array.isArray(o.tomb)?o.tomb.filter(x=>x&&x.g).map(x=>({g:String(x.g),at:+x.at||0})):[]; ttomb=Array.isArray(o.ttomb)?o.ttomb.filter(x=>x&&x.k).map(x=>({k:String(x.k),at:+x.at||0})):[]; render(); updateBtn(); try{ window._btmPlnChanged&&window._btmPlnChanged(); }catch(_){} } }
     else if(e.key===GKEY){ const c=JSON.parse(e.newValue||'null'); if(c&&typeof c==='object'){ gcfg=parseG(c); paintChip(); paintSet(); render(); } }
   }catch(_){}
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&opened){ const M=(window.BTMMin&&BTMMin.isMin)?BTMMin.isMin:null, w=$('plnDlg'); if(M&&M('plnModal')) return;   /* v260: 최소화한 창은 Esc 로 닫지 않음 */ if(mvIsOpen()&&!(M&&M('plnDlg'))){ mvClose(true); return; }   /* v318: 이동하기 목록만 접음 */ if(wvIsOpen()&&!(M&&M('plnWv'))){ wvClose(); return; }   /* v269: 전체 보기 창이 맨 위 */ if(xEvIsOpen()&&!(M&&M('plnXEv'))){ xHide(); return; } if(xOpen){ xMenu(false); return; }   /* v261: 다른 캘린더 자세히 창 → 계정별 캘린더 패널 순으로 먼저 닫음 */ if(ckIsOpen()&&w&&w.classList.contains('on')&&!(M&&M('plnDlg'))){ if(!mlEsc()) closeDlg(); return; } if(ckIsOpen()&&!(M&&M('plnCk'))){ ckEsc(); return; }   /* v263: CHECK LIST 위에 연 일정 창 → CHECK LIST 순으로 */ if(wkIsOpen()&&!(M&&M('plnWk'))) wkEsc(); else if(w&&w.classList.contains('on')&&!(M&&M('plnDlg'))){ if(!mlEsc()) closeDlg(); } else if(qOn){ if(!e.isComposing&&e.keyCode!==229) toggleQ(false); } else close();   /* v320: 조회 패널이 열려 있으면 Esc 는 그것부터 닫음(한글 조합 중의 Esc 는 조합 취소용이라 무시) · v265: 이메일 화면이면 자동완성 → 이름 고치기 → 일정 화면 순 */ } });
 
 window.BTMPlanner={mail:mailCore,open,close,dkInput,dlgPin,mvToggle,mvClick,mvKey,mvPickDate,togglePin,mlOpen,mlClose,mlSend,mlWeb,mlSwitch,mlReuse,mlSubReset,ckOpen,ckClose,ckSave,ckCancel,ckClick,ckNameEv,wvOpen,wvClose,wvEdit,xMenu,xClick,xChange,xShow,xHide,sync:o=>sync(o||{}),syncClick,chipClick,connect,disconnect,saveCid,applyCal,newCal,copyCal,toggleSet,toggleClr,pickColor,pickPri,pickKind,dlgShare,toggleWf,wfSave,wfDef,wfMail,wfView,wfUnshare,pickPrColor,setPrColor,panel,panelClick,splitDown,splitKey,splitReset,wkOpen,wkClose,wkSave,wkCancel,wkClick,wkNameEv,wkAdd,ckAdd,edKey,
-  month,today,setView,monthPick,onMonthPick,openNew,openDlg,closeDlg,edit:id=>openDlg({id}),cancelEdit:closeDlg,submit,dlgDelete,dlgDone,dlgCancel,del,addTodo,enter,assign,pickDate,onPick,calClick,todoClick,listClick,toggleMemo,timeInput,showDay,goDay,sortToggle,toggleDone,toggleCancel,tkToggle,unassign,onLogout,toggleQ,qInput,qKey,qListKey,qClick,qClear,reveal,search:qSearchApi,
+  month,today,setView,monthPick,onMonthPick,openNew,openDlg,closeDlg,edit:id=>openDlg({id}),cancelEdit:closeDlg,submit,dlgDelete,dlgDone,dlgCancel,del,addTodo,enter,assign,pickDate,onPick,calClick,todoClick,listClick,toggleMemo,timeInput,showDay,goDay,sortToggle,toggleDone,toggleCancel,tkToggle,unassign,onLogout,toggleQ,qInput,qKey,qListKey,qClick,qClear,reveal,search:qSearchApi,dayList,
   _t:{ q:{ rows:qRows, flashAfter:qFlashAfter, parts:qParts, when:qWhen, get on(){ return qOn; }, get hit(){ return qHit; }, get sig(){ return qSig; }, get hitK(){ return qHitK; }, xall:qXAll, findX:qFindX, rowOf:qRowOf, extOn:qExtOn }, x:xT, ml:mlT, wv:{ get cur(){ return wvCur; }, wvFit, wvOpen, wvClose, wvEdit, wvIsOpen, FS:[WV_FS_MIN,WV_FS_MAX] }, pin:{ pnTop, ckCmp, pinBtn, ckPin, togglePin, get dlgPn(){ return dlgPn; } }, ck:{ get cks(){ return cks; }, set cks(v){ cks=v; }, get ckName(){ return ckName; }, get ckSent(){ return ckSent; }, ckDesc, syncCheck, isCkEv, ckLinked, ckLoad, ckPersist, renderCheck, ckIcon, CKKEY }, reconcile, dkRoll, dkRollOne, dkApply, dkPin, dkAuto, verifyMissing, tGone, get editDk(){ return editDk; }, get busy(){ return !!busyP; }, get items(){ return items; }, set items(v){ items=v; }, get tomb(){ return tomb; }, get ttomb(){ return ttomb; }, get gcfg(){ return gcfg; }, get st(){ return st; }, get tst(){ return tst; }, get tok(){ return tok; }, set tok(v){ tok=v; },
        get ui(){ return ui; }, get vm(){ return vm; }, set vm(v){ vm=v; }, get dragId(){ return dragId; }, get editId(){ return editId; }, get tkAsked(){ return tkAsked; }, set tkAsked(v){ tkAsked=!!v; },
        reset(){ clearTimeout(retryT); clearTimeout(timer); stopPoll(); retryN=0; lastFull=0; calReady=false; works=[]; wkName=''; wkLoaded=true; wkEditId=''; wkNew=false; wkSent={id:'',desc:'',upd:''}; wkOpenIds.clear(); cks=[]; ckName=''; ckLoaded=true; ckEditId=''; ckNew=false; ckSent={id:'',desc:'',upd:''}; ckOpenIds.clear(); try{ localStorage.removeItem(CKKEY); }catch(_){} items=[]; tomb=[]; ttomb=[]; gcfg={cid:'',cal:'',last:0,on:false,tk:1,tl:'',cc:'',dc:'',dt:'',ccs:'',wf:'',wd:0,wm:0,wv:0}; tok=null; tc=null; tcCid=''; tcSc=''; tokP=null; tokWait=null; st={k:'off',msg:''}; tst={k:'off',msg:'',n:0,at:0}; loaded=true; authDismissed=false; tkAsked=false; pendFull=false; wifeReset(); wifeOpen=false; editId=''; editBase=null; dlgTodo=false; dragId=''; pendingRender=false; vm=null; ui={view:'cal',sort:'desc',sp:DEF_SP,sf:DEF_SF,mx:'',mn:[],pc:{},th:{}}; try{ localStorage.removeItem(KEY); localStorage.removeItem(GKEY); localStorage.removeItem(UIKEY); localStorage.removeItem(WKEY); sessionStorage.removeItem(TKEY); }catch(_){} },
@@ -19242,6 +19355,205 @@ window.BTMSleep=(()=>{
   return {init,load,snapshot,carry,render,soon,changed,pick,key,fit,fold,history};
 })();
 
+/* ═══ My Schedule (2026-12-22, v343) — '■ My Schedule' 카드(Snowball Effect 왼쪽에 반폭으로 나란히) ═══════════════════════════
+   두 날짜의 일정을 [일정](BTMPlanner)에서 가져와 보여 줌. 오른쪽 = 리포트 날짜(오늘), 왼쪽 = 그 전날 — 날짜 칸(머리)을 눌러 각각 바꿀 수 있음.
+   · 일정을 하나씩 누르면 '여기서 표시만' 숨김(일정 자체는 그대로 — BTMPlanner 는 읽기만 하고 아무것도 쓰지 않음). 숨긴 일정은 아래 [숨긴 일정 N개 · 다시 보이기]로 되살림.
+   · [업데이트] = 일정에서 지금 다시 가져오기(숨긴 표시·바꾼 날짜는 그대로). 일정이 바뀌면(BTMPlanner.save → window._btmPlnChanged) 저절로도 다시 그림.
+   · 어디서 가져오나: Mentors 로그인(= body.member-mode)이고 이 기기에 일정이 있으면 늘 '지금의 일정'(BTMPlanner.dayList). 게스트·게시(잠금)·일정이 없는 기기는 리포트에 함께 저장된 사본(snap)을 그대로 보여 줌.
+     다른 계정 캘린더·와이프 캘린더·오늘 업무·CHECK LIST·날짜 미정 일정은 가져오지 않음(이 계정 캘린더의 날짜 있는 일정만).
+   · 저장: 리포트 데이터 d.mySched = {v:1, l, r, hide, snap} — l·r 은 직접 바꾼 날짜(없으면 자동 = 리포트 날짜·그 전날) / hide 는 숨긴 '일정id|날짜' / snap 은 두 날짜의 일정 사본(숨긴 일정은 사본에서도 뺌).
+     Create New 는 이어받지 않고 새로 시작(날짜는 새 리포트 날짜에 맞춰짐).
+   · 게스트·게시·좁은 화면(<680px)에서는 보기만(날짜 바꾸기·숨기기·[업데이트] 없음). 높이는 옆 Snowball 카드가 정함(CSS stretch) — 목록은 카드 안에서 스크롤. */
+window.BTMMySched=(()=>{
+  'use strict';
+  const DAY=86400000, HIDE_MAX=300, SNAP_MAX=60;
+  const $=id=>document.getElementById(id);
+  const TXT={
+    ko:{upd:'업데이트',updT:'일정에서 지금 다시 가져오기',done:'가져옴',empty:'일정 없음',allHid:'모두 숨김',unk:'—',unkT:'이 기기에는 일정 정보가 없어요',
+        hideT:'누르면 이 일정을 여기서 숨겨요 (일정 자체는 지워지지 않아요)',dateT:'눌러서 날짜 바꾸기',dl:'왼쪽 날짜',dr:'오른쪽 날짜',
+        show:n=>'숨긴 일정 '+n+'개 · 다시 보이기',showT:'숨긴 일정을 모두 다시 보여요',reset:'날짜 되돌리기',resetT:'두 날짜를 기본으로 되돌려요 (오른쪽 = 리포트 날짜, 왼쪽 = 그 전날)',
+        doneT:'완료',cxT:'취소',wd:['일','월','화','수','목','금','토'],day:(md,w)=>md+'('+w+')'},
+    en:{upd:'Update',updT:'Re-read the schedule now',done:'Done',empty:'No events',allHid:'All hidden',unk:'—',unkT:'No schedule data on this device',
+        hideT:'Click to hide this event here (the event itself is not deleted)',dateT:'Click to change the date',dl:'Left date',dr:'Right date',
+        show:n=>n+' hidden · show',showT:'Show all hidden events',reset:'Reset dates',resetT:'Back to default (right = report date, left = the day before)',
+        doneT:'Done',cxT:'Cancelled',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],day:(md,w)=>md+'('+w+')'},
+    zh:{upd:'更新',updT:'立即从日程重新获取',done:'已更新',empty:'无日程',allHid:'已全部隐藏',unk:'—',unkT:'此设备没有日程数据',
+        hideT:'点击在此隐藏该日程(日程本身不会被删除)',dateT:'点击更改日期',dl:'左侧日期',dr:'右侧日期',
+        show:n=>'已隐藏'+n+'项 · 显示',showT:'显示所有已隐藏的日程',reset:'恢复日期',resetT:'恢复默认(右侧 = 报告日期,左侧 = 前一天)',
+        doneT:'完成',cxT:'取消',wd:['日','一','二','三','四','五','六'],day:(md,w)=>md+'(周'+w+')'}
+  };
+  const lang=()=>TXT[typeof _btmLang!=='undefined'?_btmLang:'ko']||TXT.ko;
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  /* 날짜 'YYYY-MM-DD' — 계산은 UTC 로(서머타임에 흔들리지 않게) */
+  const utc=d=>{ const a=d.split('-'); return Date.UTC(+a[0],a[1]-1,+a[2]); };
+  const iso=ms=>new Date(ms).toISOString().slice(0,10);
+  const addDays=(d,n)=>iso(utc(d)+n*DAY);
+  const isD=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&iso(utc(v))===v;
+  const isT=v=>typeof v==='string'&&/^\d{1,2}:\d{2}$/.test(v);
+  const md=d=>(+d.slice(5,7))+'/'+(+d.slice(8));
+  const wday=d=>new Date(utc(d)).getUTCDay();
+
+  /* 화면(지금 리포트)의 값 — l·r: 직접 바꾼 날짜('' = 자동) / hide: 숨긴 '일정id|날짜' / snap: {날짜:[일정…]} 일정 사본 */
+  let S={l:'',r:'',hide:[],snap:{}};
+  let flashT=0;
+
+  const reportDay=()=>{ const v=($('reportDate')||{}).value; return isD(v)?v:todayStr(); };
+  const member=()=>document.body.classList.contains('member-mode')&&!document.querySelector('#report-root.published-mode');   /* '지금의 일정'을 읽어도 되는 상태 */
+  const canEdit=()=>member()&&!(window.matchMedia&&matchMedia('(max-width:679px)').matches);                                      /* 날짜 바꾸기·숨기기·[업데이트] */
+
+  function dates(){   /* 지금 보여 줄 두 날짜 — 직접 바꾼 게 없으면 오른쪽 = 리포트 날짜, 왼쪽 = 오른쪽의 전날 */
+    const r=isD(S.r)?S.r:reportDay();
+    const l=isD(S.l)?S.l:addDays(r,-1);
+    return {l,r};
+  }
+
+  /* ── 일정 가져오기 ── */
+  function live(d){   /* 일정(BTMPlanner)의 그 날짜 일정 목록 — 일정 자료가 없으면 null */
+    try{ return (window.BTMPlanner&&typeof BTMPlanner.dayList==='function')?BTMPlanner.dayList(d):null; }catch(_){ return null; }
+  }
+  function items(d){   /* 그 날짜에 보여 줄 일정(숨김 걸러 내기 전) — 지금의 일정 → 없으면 저장된 사본 → 없으면 null(모름) */
+    if(member()){ const l=live(d); if(Array.isArray(l)){ S.snap[d]=l; return l; } }
+    return S.snap[d]||null;
+  }
+  const hk=(id,d)=>id+'|'+d;
+  const hidSet=()=>new Set(S.hide);
+
+  /* ── 저장본 ↔ 안전한 모양 ── */
+  function cleanIt(x){
+    if(!x||typeof x!=='object') return null;
+    const id=String(x.id==null?'':x.id).slice(0,64); if(!id) return null;
+    return {id, s:String(x.s==null?'':x.s).slice(0,300), t:isT(x.t)?x.t:'', t2:isT(x.t2)?x.t2:'', d:isD(x.d)?x.d:'', d2:isD(x.d2)?x.d2:'', x:x.x?1:0, cx:x.cx?1:0, c:/^#[0-9a-f]{3,8}$/i.test(x.c||'')?x.c:''};
+  }
+  function clean(o){
+    const out={l:'',r:'',hide:[],snap:{}};
+    if(!o||typeof o!=='object') return out;
+    if(isD(o.l)) out.l=o.l;
+    if(isD(o.r)) out.r=o.r;
+    if(Array.isArray(o.hide)) out.hide=o.hide.filter(k=>typeof k==='string'&&k.length<100).slice(-HIDE_MAX);
+    if(o.snap&&typeof o.snap==='object') Object.keys(o.snap).slice(0,6).forEach(d=>{ if(isD(d)&&Array.isArray(o.snap[d])) out.snap[d]=o.snap[d].map(cleanIt).filter(Boolean).slice(0,SNAP_MAX); });
+    return out;
+  }
+  function pack(){   /* 저장 모양 — 두 날짜의 사본(지금의 일정으로 새로고침 · 숨긴 일정은 뺌)·직접 바꾼 날짜·숨긴 목록. 아무것도 없으면 undefined */
+    const ds=dates(), hs=hidSet(), o={v:1}, snap={};
+    [ds.l,ds.r].forEach(d=>{
+      const list=items(d); if(!list) return;
+      snap[d]=list.filter(it=>!hs.has(hk(it.id,d))).slice(0,SNAP_MAX).map(it=>{ const r={id:it.id,s:it.s,d:it.d,d2:it.d2}; if(it.t) r.t=it.t; if(it.t2) r.t2=it.t2; if(it.x) r.x=1; if(it.cx) r.cx=1; if(it.c) r.c=it.c; return r; });
+    });
+    if(S.l) o.l=S.l;
+    if(S.r) o.r=S.r;
+    if(S.hide.length) o.hide=S.hide.slice(-HIDE_MAX);
+    if(Object.keys(snap).length) o.snap=snap;
+    return (o.l||o.r||o.hide||o.snap)?o:undefined;
+  }
+
+  /* ── 그리기 ── */
+  function dayLabel(T,d,ref){
+    const y=d.slice(0,4), pre=(y!==ref.slice(0,4))?(y.slice(2)+'.'):'';   /* 리포트와 해가 다르면 앞에 '25.' */
+    return pre+T.day(md(d),T.wd[wday(d)]);
+  }
+  function itemHTML(it,d,T,can){
+    const cont=!!it.d&&it.d<d;                                                   /* 여러 날에 걸친 일정의 둘째 날부터 */
+    const tm=(it.t&&!cont)?'<span class="sch-tm">'+esc(it.t)+'</span>':'';
+    const tip=it.s+(it.t?' · '+it.t+(it.t2?'–'+it.t2:''):'')+(it.d2&&it.d2>it.d?' · '+md(it.d)+'~'+md(it.d2):'')+(it.cx?' · '+T.cxT:(it.x?' · '+T.doneT:''))+(can?'\n'+T.hideT:'');
+    const col=/^#[0-9a-f]{3,8}$/i.test(it.c||'')?it.c:'';
+    return '<div class="sch-it'+((it.x||it.cx)?' x':'')+'" data-k="'+esc(it.id)+'"'+(col?' style="--sch-c:'+col+'"':'')+' title="'+esc(tip)+'"'+(can?' role="button" tabindex="0"':'')+'>'+(cont?'↳ ':'')+tm+'<span class="sch-s">'+esc(it.s)+'</span></div>';
+  }
+  function render(force){
+    if(!$('schedCard')) return;
+    const T=lang(), ds=dates(), can=canEdit(), hs=hidSet(), lists={};
+    const ub=$('schedUpdBtn');
+    if(ub&&!flashT){ ub.textContent=T.upd; ub.title=T.updT; ub.setAttribute('aria-label',T.updT); }
+    let hiddenN=0;
+    [['L',ds.l,S.l,T.dl],['R',ds.r,S.r,T.dr]].forEach(a=>{
+      const k=a[0], d=a[1], mod=a[2], nm=a[3];
+      const inp=$('schIn'+k), txt=$('schDt'+k), col=$('schCol'+k), dh=$('schDh'+k);
+      if(!inp||!txt||!col||!dh) return;
+      if(force||document.activeElement!==inp) inp.value=d;                        /* 고르는 중인 칸의 값은 건드리지 않음 */
+      txt.textContent=dayLabel(T,d,ds.r);
+      dh.classList.toggle('mod',!!mod);
+      inp.setAttribute('aria-label',nm+' '+d); inp.title=d+(can?' · '+T.dateT:'');
+      col.dataset.d=d;
+      const list=items(d); lists[d]=list;
+      if(!list){ col.innerHTML='<div class="sch-none" title="'+esc(T.unkT)+'">'+T.unk+'</div>'; return; }
+      const vis=list.filter(it=>!hs.has(hk(it.id,d)));
+      hiddenN+=list.length-vis.length;
+      col.innerHTML=vis.length?vis.map(it=>itemHTML(it,d,T,can)).join(''):'<div class="sch-none">'+(list.length?T.allHid:T.empty)+'</div>';
+    });
+    const ft=$('schFoot');
+    if(ft){
+      const b=[];
+      if(can&&hiddenN) b.push('<button type="button" onclick="BTMMySched.showAll()" title="'+esc(T.showT)+'">'+esc(T.show(hiddenN))+'</button>');
+      if(can&&(S.l||S.r)) b.push('<button type="button" onclick="BTMMySched.resetDates()" title="'+esc(T.resetT)+'">'+esc(T.reset)+'</button>');
+      ft.innerHTML=b.join('');
+    }
+  }
+
+  /* ── 입력 ── */
+  function changed(inp){
+    const side=inp.id==='schInL'?'l':'r';
+    if(!canEdit()){ render(true); return; }
+    const v=inp.value;
+    if(!isD(v)) S[side]='';                                                       /* 날짜를 지우면 자동으로 */
+    else if(side==='r') S.r=(v===reportDay())?'':v;                               /* 기본값과 같으면 '자동'으로 둠 */
+    else S.l=(v===addDays(isD(S.r)?S.r:reportDay(),-1))?'':v;
+    render(true); saveData();
+  }
+  function pick(e,inp){ if(!canEdit()){ e.preventDefault(); return; } try{ inp.showPicker(); }catch(_){} }
+  function key(e,inp){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(e,inp); } }
+  function hide(id,d){
+    const k=hk(id,d); if(S.hide.indexOf(k)<0) S.hide.push(k);
+    if(S.hide.length>HIDE_MAX) S.hide=S.hide.slice(-HIDE_MAX);
+    render(true); saveData();
+  }
+  function onListClick(e){
+    const it=e.target&&e.target.closest?e.target.closest('.sch-it'):null; if(!it||!canEdit()) return;
+    const col=it.closest('.sch-col'); if(col&&col.dataset.d) hide(it.getAttribute('data-k'),col.dataset.d);
+  }
+  function onListKey(e){
+    if(e.key!=='Enter'&&e.key!==' ') return;
+    const it=e.target&&e.target.closest?e.target.closest('.sch-it'):null; if(!it) return;
+    e.preventDefault(); onListClick(e);
+  }
+  function showAll(){   /* 지금 보이는 두 날짜의 숨긴 일정을 모두 되살림(다른 날짜에 숨겨 둔 것은 그대로) */
+    if(!canEdit()) return;
+    const ds=dates(); S.hide=S.hide.filter(k=>!(k.endsWith('|'+ds.l)||k.endsWith('|'+ds.r)));
+    render(true); saveData();
+  }
+  function resetDates(){ if(!canEdit()) return; S.l=''; S.r=''; render(true); saveData(); }
+  function update(ev){   /* [업데이트] — 일정에서 지금 다시 가져오기 */
+    if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+    if(!canEdit()) return;
+    render(true);
+    const b=$('schedUpdBtn'), T=lang();
+    if(b){ b.textContent='✓ '+T.done; b.classList.add('ok'); clearTimeout(flashT); flashT=setTimeout(()=>{ flashT=0; b.classList.remove('ok'); render(); },1300); }
+    saveData();
+  }
+
+  function load(o){ S=clean(o); render(true); soon(); }
+  const snapshot=()=>{ try{ return pack(); }catch(e){ console.warn('[My Schedule] 저장 실패:',e); return undefined; } };
+  /* 메모장(BTMSecMemo)용 — 보이는 일정만 줄 단위로 */
+  function memoText(){
+    const T=lang(), ds=dates(), hs=hidSet(), L=[];
+    [ds.l,ds.r].forEach(d=>{
+      const list=items(d); if(!list) return;
+      const vis=list.filter(it=>!hs.has(hk(it.id,d)));
+      L.push(dayLabel(T,d,ds.r)+(vis.length?'':' — '+T.empty));
+      vis.forEach(it=>L.push('  · '+((it.t&&!(it.d&&it.d<d))?it.t+' ':'')+it.s));
+    });
+    return L;
+  }
+  let timer=0; const soon=()=>{ clearTimeout(timer); timer=setTimeout(()=>render(),80); };
+  function init(){
+    render(true);
+    const ls=$('schLists'); if(ls){ ls.addEventListener('click',onListClick); ls.addEventListener('keydown',onListKey); }
+    window._btmPlnChanged=soon;   /* 일정(BTMPlanner)이 저장·다른 탭에서 바뀔 때마다 알려 줌 */
+    try{ _arcReadyPromise.then(soon); }catch(_){}
+    try{ matchMedia('(max-width:679px)').addEventListener('change',soon); }catch(_){}
+  }
+  return {init,load,snapshot,render,soon,changed,pick,key,update,showAll,resetDates,memoText};
+})();
+
 /* ─── Snowball Effect 헬퍼 ─── */
 function _sbStatusChange(sel){
   if(!sel) return;
@@ -19254,23 +19566,125 @@ function _sbTblClick(){
   const wrap=g('sbTableWrap');
   if(wrap){ wrap.focus(); ftFocus(wrap); }
 }
+/* ─── v343: Snowball 의 목표 '단' — 목표 두 칸 + 그 밑 OK/NOT OK 두 칸 = 표 하나(.sb-blk), 머리줄 [+추가]로 아래에 한 단씩 더함(최대 8단 = 목표 16개) ───
+   · 목표 칸(.sb-cell-editor)·OK/NOT OK 칸(.sb-sel)의 id 는 화면 순서대로 sb-t0.. / sb-s0.. (_sbRenumber) — 단을 더하거나 지울 때마다 다시 붙임.
+     저장(collectData)·복원(applyData)·번역(_BTM_FIELD_IDS 에 sb-t0~15)·메모장(rSnow)이 모두 이 순서를 씀. 칸이 없는 id 는 gv()='' · sv()=무시 라서 단이 적어도 안전
+   · 옛 저장본(목표 4개 한 표) = 2단(sbV 가 없으면 목표 수 ÷ 2 로 단 수를 정함 — 4개면 2단이라 예전 화면과 같은 칸 수)
+   · 표 높이(끌기 띠)·위아래 정렬·표 글자 크기(--sb-fs)는 모든 단에 같게 — 높이는 단마다 인라인 height(저장 snowball.tblHeight = 한 단의 높이), 글자 크기는 #sb-tbl-box 의 인라인 --sb-fs(자식이 물려받음)
+   · 단을 더하거나 지우면 카드(#sbCard)도 그만큼 높아지고 낮아짐 — 옆 My Schedule 카드는 stretch 로 같은 높이가 되고 Daily Inbody 는 열 밑변 싱크(BTMSecDrag)가 따라옴
+   · 번역 화면(영/중)에서는 단을 더하거나 지울 수 없음(번역문이 칸 id 에 묶여 있어서) — _sbSyncAddBtn 이 #sbCard.sb-lock 으로 막음 */
+const _SB_MAX_BLK=8;
+function _sbBox(){ return document.getElementById('sb-tbl-box'); }
+function _sbBlocks(){ return Array.from(document.querySelectorAll('#sb-tbl-box>.sb-blk')); }
+function _sbTbls(){ return Array.from(document.querySelectorAll('#sb-tbl-box .snowball-tbl')); }
+function _sbCells(){ return Array.from(document.querySelectorAll('#sb-tbl-box .sb-cell-editor')); }
+function _sbSels(){ return Array.from(document.querySelectorAll('#sb-tbl-box .sb-sel')); }
+function _sbLocked(){ return typeof _btmLang!=='undefined'&&_btmLang!=='ko'; }
+function _sbRenumber(){   /* 칸 id·placeholder 를 화면 순서대로 다시 붙이고, 단이 하나면 ✕ 를 숨김(.one) */
+  const box=_sbBox(); if(!box) return;
+  _sbCells().forEach((c,i)=>{ c.id='sb-t'+i; c.setAttribute('placeholder','목표 '+(i+1)); });
+  _sbSels().forEach((s,i)=>{ s.id='sb-s'+i; });
+  box.classList.toggle('one',_sbBlocks().length<=1);
+}
+function _sbMkBlock(){   /* 빈 단 하나 — HTML 의 .sb-blk 와 같은 모양(칸 id·placeholder 는 _sbRenumber 가 붙임) */
+  const d=document.createElement('div'); d.className='sb-blk';
+  const cell='<td><div class="sb-cell-editor" contenteditable="true" onfocus="ftFocus(this)" onblur="ftBlur()" oninput="saveData()"></div></td>';
+  const sel='<td><select class="sb-sel not-ok" onchange="_sbStatusChange(this);saveData()"><option value="NOT OK">NOT OK</option><option value="OK">OK</option></select></td>';
+  d.innerHTML='<table class="snowball-tbl"><tr style="background:#e8edf2">'+cell+cell+'</tr><tr>'+sel+sel+'</tr></table>'
+    +'<button type="button" class="sb-blk-x pdf-export-hide no-print" onclick="_sbRemoveBlock(this,event)" title="이 목표 두 칸 지우기" aria-label="이 목표 두 칸 지우기">✕</button>';
+  return d;
+}
+function _sbSetBlocks(n){   /* 단 수를 정확히 n(1~8)개로 — 모자라면 뒤에 빈 단을 더하고 넘치면 뒤에서부터 지움. 새 단은 첫 단의 높이·칸 위아래 정렬을 그대로 따름 */
+  const box=_sbBox(); if(!box) return 0;
+  n=Math.max(1,Math.min(_SB_MAX_BLK,Math.floor(n)||1));
+  const blks=_sbBlocks();
+  if(blks.length===n){ _sbRenumber(); return n; }
+  const t0=blks[0]&&blks[0].querySelector('.snowball-tbl'), h=(t0&&t0.style.height)||'';
+  const td0=blks[0]&&blks[0].querySelector('tr:first-child td'), va=(td0&&td0.style.verticalAlign)||'';
+  const c0=blks[0]&&blks[0].querySelector('.sb-cell-editor'), dv=(c0&&c0.dataset.valign)||'';
+  const drag=g('sb-tbl-drag');
+  while(blks.length<n){
+    const b=_sbMkBlock();
+    if(h) b.querySelector('.snowball-tbl').style.height=h;
+    if(va) b.querySelectorAll('tr:first-child td').forEach(td=>{ td.style.verticalAlign=va; });
+    if(dv) b.querySelectorAll('.sb-cell-editor').forEach(c=>{ c.dataset.valign=dv; });
+    box.insertBefore(b,drag&&drag.parentNode===box?drag:null);   /* 끌기 띠(#sb-tbl-drag)는 늘 맨 뒤 */
+    blks.push(b);
+  }
+  while(blks.length>n) blks.pop().remove();
+  _sbRenumber();
+  return n;
+}
+function _sbCardHeightFor(nb){   /* 단 수가 nb 일 때의 카드 높이 문자열('178px') — 지금 화면의 카드 높이에서 단 수 차이만큼 더하고 뺌. 같거나 잴 수 없으면 '' (Create New 가 씀) */
+  const card=g('sbCard'), tbls=_sbTbls(); if(!card||!tbls.length) return '';
+  const n=tbls.length; if(n===nb) return '';
+  const c0=card.getBoundingClientRect().height, r0=tbls[0].getBoundingClientRect(); if(!(c0>0)||!(r0.height>0)) return '';
+  let gap=n>1?(tbls[1].getBoundingClientRect().top-r0.bottom):6; if(!(gap>=0)) gap=6;
+  return (Math.round(Math.max(72,c0+(nb-n)*(r0.height+gap))*100)/100)+'px';
+}
+const _SB_TXT={
+  ko:{add:'+추가',tAdd:'목표 두 칸을 아래에 추가',tFull:'목표는 최대 '+(_SB_MAX_BLK*2)+'개('+_SB_MAX_BLK+'단)까지예요',tLock:'번역 화면에서는 목표 칸을 더하거나 지울 수 없어요 — 한국어 화면에서 해 주세요',x:'이 목표 두 칸 지우기'},
+  en:{add:'+ Add',tAdd:'Add two more goal cells below',tFull:'Up to '+(_SB_MAX_BLK*2)+' goals ('+_SB_MAX_BLK+' rows)',tLock:'Goal cells can only be added or removed in the Korean view',x:'Remove these two goals'},
+  zh:{add:'+ 添加',tAdd:'在下方添加两个目标格',tFull:'最多'+(_SB_MAX_BLK*2)+'个目标('+_SB_MAX_BLK+'行)',tLock:'只能在韩语界面添加或删除目标格',x:'删除这两个目标'}
+};
+function _sbSyncAddBtn(){   /* [+추가] 와 ✕ 의 사용 가능 여부·글 — 8단이면 [+추가] 흐리게, 번역 화면이면 둘 다 막음(번역문이 칸 id 에 묶여 있어서) */
+  const btn=g('sbAddBtn'), card=g('sbCard'); if(!btn||!card) return;
+  const T=_SB_TXT[typeof _btmLang!=='undefined'?_btmLang:'ko']||_SB_TXT.ko;
+  const lock=_sbLocked(), full=_sbBlocks().length>=_SB_MAX_BLK;
+  card.classList.toggle('sb-lock',lock);
+  btn.classList.toggle('dis',lock||full);
+  btn.setAttribute('aria-disabled',(lock||full)?'true':'false');
+  if(btn.textContent!==T.add) btn.textContent=T.add;
+  const tt=lock?T.tLock:(full?T.tFull:T.tAdd);
+  btn.title=tt; btn.setAttribute('aria-label',tt);
+  document.querySelectorAll('#sb-tbl-box .sb-blk-x').forEach(x=>{ x.title=T.x; x.setAttribute('aria-label',T.x); });
+}
+function _sbAddBlock(ev){   /* 머리줄 [+추가] — 아래에 한 단(목표 두 칸) 더하고 카드를 그만큼 키움 */
+  if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+  if(_sbLocked()) return;
+  const box=_sbBox(), card=g('sbCard'); if(!box||!card) return;
+  const n=_sbBlocks().length; if(n>=_SB_MAX_BLK) return;
+  const b0=box.getBoundingClientRect().height, c0=card.getBoundingClientRect().height;
+  _sbSetBlocks(n+1);
+  const b1=box.getBoundingClientRect().height;
+  card.style.height=(Math.round(Math.max(72,c0+(b1-b0))*100)/100)+'px';
+  _sbFitCard();
+  _sbSyncAddBtn();
+  const nb=_sbBlocks()[n], c=nb&&nb.querySelector('.sb-cell-editor'); if(c) c.focus();   /* 바로 목표를 적을 수 있게 */
+  saveData();
+}
+function _sbRemoveBlock(btn,ev){   /* 단 오른쪽 위 ✕ — 그 단(목표 두 칸)을 지우고 카드를 그만큼 줄임. 적어 둔 글·OK 가 있으면 먼저 물어봄 */
+  if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+  if(_sbLocked()) return;
+  const blk=btn&&btn.closest?btn.closest('.sb-blk'):null, box=_sbBox(), card=g('sbCard'); if(!blk||!box||!card) return;
+  if(_sbBlocks().length<=1) return;   /* 마지막 한 단은 지울 수 없음 */
+  const used=Array.from(blk.querySelectorAll('.sb-cell-editor')).some(c=>(c.textContent||'').trim()||c.querySelector('img'))||Array.from(blk.querySelectorAll('.sb-sel')).some(s=>s.value==='OK');
+  if(used&&!confirm('이 목표 두 칸을 지울까요?\n(적어 둔 목표와 OK 표시가 함께 사라져요)')) return;
+  const b0=box.getBoundingClientRect().height, c0=card.getBoundingClientRect().height;
+  blk.remove();
+  _sbRenumber();
+  const b1=box.getBoundingClientRect().height;
+  card.style.height=(Math.round(Math.max(72,c0+(b1-b0))*100)/100)+'px';
+  _sbSyncAddBtn();
+  saveData();
+}
 /* ─── v313: Snowball 표 안 글자 크기 — 서식박스(#formatToolbar)의 크기 칸으로 조절 ───
-   '표 안 글자' = 목표 이름 4칸(.sb-cell-editor) + OK/NOT OK 알약 4개(.sb-sel). 둘 다 CSS 가 font-size:var(--sb-fs, clamp(…cqw…)) 라서
-   .snowball-tbl 의 인라인 style 에 --sb-fs 를 두면 표 전체가 그 크기, 없으면 예전처럼 카드 너비에 비례(자동).
+   '표 안 글자' = 목표 이름 칸(.sb-cell-editor) + OK/NOT OK 알약(.sb-sel) 전부(v343: 단이 여럿이라 칸 수는 2~16개). 둘 다 CSS 가 font-size:var(--sb-fs, clamp(…cqw…)) 라서
+   #sb-tbl-box 의 인라인 style 에 --sb-fs 를 두면 모든 단의 표가 그 크기(v343: 예전엔 .snowball-tbl 에 뒀음 — 단이 여럿이라 바깥 상자로 옮김, 자식이 물려받음), 없으면 예전처럼 카드 너비에 비례(자동).
    · 표를 골랐을 때(파란 테두리) / 목표 칸에 커서만 있고 글자를 선택하지 않았을 때 → 크기 칸 값 = 표 전체 글자 크기 (저장: snowball.tblFont, Create New 가 이어받음)
    · 목표 칸의 글자를 선택했을 때 → 예전처럼 그 부분만(execCommand + <span style="font-size">)
    · 표 전체 크기를 줄 땐 칸 안 글자 일부에 따로 준 크기(span)는 걷어 냄 — 안 그러면 그 부분만 안 바뀜. [삭제] = 표 글자 크기를 자동으로 되돌림
    · 글자를 키워 표가 카드(sbCard)보다 커지면 카드 높이를 그만큼 늘림(줄이지는 않음 — 줄이려면 카드 오른쪽 아래 ⠿ 핸들) */
 const _SB_FS_MIN=6, _SB_FS_MAX=200;
 const _SB_TIP='표 안 글자 크기(px) — Enter로 적용 · 목표 칸의 글자를 선택하면 그 부분만, 선택하지 않으면 표 전체(OK/NOT OK 포함)';
-function _sbTbl(){ return document.querySelector('#sbCard .snowball-tbl'); }
+function _sbTbl(){ return document.querySelector('#sbCard .snowball-tbl'); }   /* 첫 단의 표 — 모든 단이 같은 값(높이)을 쓰는 것을 읽을 때 */
 function _sbGetFont(){   /* 정해 둔 표 글자 크기(px) — 자동이면 '' */
-  const t=_sbTbl(); if(!t) return '';
-  const v=parseFloat(t.style.getPropertyValue('--sb-fs'));
+  const b=_sbBox(); if(!b) return '';
+  const v=parseFloat(b.style.getPropertyValue('--sb-fs'));
   return v>0?v:'';
 }
-function _sbEffFont(){   /* 지금 화면에서 목표 칸 글자가 실제로 쓰는 크기(px) */
-  const e=g('sb-t0'); return e?(parseFloat(getComputedStyle(e).fontSize)||0):0;
+function _sbEffFont(){   /* 지금 화면에서 목표 칸 글자가 실제로 쓰는 크기(px) — 첫 목표 칸 기준 */
+  const e=document.querySelector('#sb-tbl-box .sb-cell-editor'); return e?(parseFloat(getComputedStyle(e).fontSize)||0):0;
 }
 function _sbInTableEditor(){   /* 서식박스가 붙어 있는 곳이 Snowball 표(표 전체 선택 또는 목표 칸)인가 */
   const ed=_ftEditor;
@@ -19286,8 +19700,7 @@ function _sbTableSizeTarget(){   /* 크기 칸이 '표 전체 글자'에 적용�
   return !(r&&!r.collapsed&&ed.contains(r.commonAncestorContainer)&&String(r).length>0);
 }
 function _sbFlattenSizes(){   /* 목표 칸 안 글자 일부에 따로 준 크기(<span style="font-size">·<font size>)를 걷어 내 표 크기가 모든 글자에 먹게 */
-  ['sb-t0','sb-t1','sb-t2','sb-t3'].forEach(id=>{
-    const e=g(id); if(!e) return;
+  _sbCells().forEach(e=>{
     e.querySelectorAll('[style]').forEach(x=>{
       if(!x.style.fontSize) return;
       x.style.removeProperty('font-size');
@@ -19303,10 +19716,10 @@ function _sbFitCard(){   /* 표가 카드보다 커져 아래가 잘리면(스�
 }
 function _sbSetFont(px,opt){   /* px: 숫자(6~200) — 그 밖(빈 값 등)이면 자동. opt: {flatten,fit,save:false(불러오기 때)} */
   opt=opt||{};
-  const t=_sbTbl(); if(!t) return;
+  const b=_sbBox(); if(!b) return;
   const n=Math.round(parseFloat(px)*100)/100;
-  if(n>=_SB_FS_MIN&&n<=_SB_FS_MAX) t.style.setProperty('--sb-fs',n+'px'); else t.style.removeProperty('--sb-fs');
-  if(!t.getAttribute('style')) t.removeAttribute('style');
+  if(n>=_SB_FS_MIN&&n<=_SB_FS_MAX) b.style.setProperty('--sb-fs',n+'px'); else b.style.removeProperty('--sb-fs');
+  if(!b.getAttribute('style')) b.removeAttribute('style');
   if(opt.flatten) _sbFlattenSizes();
   if(opt.fit) _sbFitCard();
   _sbSyncSizeBox();
@@ -19330,7 +19743,7 @@ function _sbSyncSizeBox(){   /* 서식박스 크기 칸: Snowball 표에 붙어 
     inp._valDef=undefined; inp._valSet=undefined;
   }
 }
-/* Snowball 목표 셀 위아래 정렬 (td vertical-align) */
+/* Snowball 목표 셀 위아래 정렬 (td vertical-align) — v343: 모든 단의 목표 칸에 */
 function _applySbCellValign(align){
   const vMap={top:'top',center:'middle',bottom:'bottom'};
   const v=vMap[align]||'top';
@@ -19338,9 +19751,7 @@ function _applySbCellValign(align){
     td.style.verticalAlign=v;
   });
   /* _syncValignBtns용 dataset 동기화 */
-  ['sb-t0','sb-t1','sb-t2','sb-t3'].forEach(id=>{
-    const el=g(id); if(el) el.dataset.valign=align;
-  });
+  _sbCells().forEach(el=>{ el.dataset.valign=align; });
 }
 /* Snowball 표 위아래 정렬 */
 function _applySbTblValign(align){
@@ -19359,32 +19770,35 @@ function _applySbTblValign(align){
      기본 높이(CSS 행 높이 2줄 = 37.5px)에서 ±2px 안이면 기본으로 달라붙어 인라인 height 를 지움(저장값 ''). 띠 더블클릭 = 기본 높이로.
    · 카드(#sbCard)는 표가 변한 만큼 '같이' 늘고 줄어듦 — 표가 카드에 잘리지 않고, 끌어 줄이면 원래 카드 높이로 돌아옴. 카드에 따로 준 여유 높이는 그대로 둠(변화량만 더하고 뺌).
      카드 높이가 변하면 열 밑변 싱크(BTMSecDrag 의 ResizeObserver)가 Daily Inbody 를 따라오게 함 — 카드 오른쪽 아래 ⠿ 로 줄인 것과 같은 길
+   · v343: 단이 여럿이어도 띠는 맨 아래(마지막 단 아랫선) 하나 — 끈 만큼(dy)을 단 수 N 으로 나눠 모든 단의 높이를 같게 바꿈(저장 snowball.tblHeight = 한 단의 높이). 카드는 상자(#sb-tbl-box) 전체가 변한 만큼 따라감
    · 저장: 끌기를 마칠 때 saveData() → collectData 가 snowball.tblHeight(+tblHeightV:2)·boxHeights.sbCard 를 함께 저장(Create New 가 이어받음)
    · 게스트·게시(잠금)·폭 679px 이하(휴대폰)에서는 띠를 숨김(CSS) · PDF/이미지 저장·인쇄에서도 숨김(pdf-export-hide no-print) */
 const _SB_TBL_MAX=400, _SB_TBL_SNAP=2;
-function _sbTblSetH(t,h){   /* h: 숫자(px) 또는 null(=기본 높이). 표 높이를 바꾸고 카드가 변한 만큼 따라가게 함 → 바뀐 뒤 실제 표 높이(px) */
-  const card=g('sbCard'), h0=t.getBoundingClientRect().height, c0=card?card.getBoundingClientRect().height:0;
-  if(h===null) t.style.removeProperty('height'); else t.style.height=(Math.round(h*100)/100)+'px';
-  if(!t.getAttribute('style')) t.removeAttribute('style');
-  const h1=t.getBoundingClientRect().height;
-  if(card&&Math.abs(h1-h0)>0.01){
-    card.style.height=(Math.round(Math.max(72,c0+(h1-h0))*100)/100)+'px';
+function _sbTblSetH(h){   /* h: 숫자(px — 한 단의 표 높이) 또는 null(=기본 높이). 모든 단의 높이를 같게 바꾸고 카드가 상자 전체의 변화량만큼 따라가게 함 → 바뀐 뒤 한 단의 실제 높이(px) */
+  const tbls=_sbTbls(), box=_sbBox(), card=g('sbCard'); if(!tbls.length) return 0;
+  const b0=box?box.getBoundingClientRect().height:0, c0=card?card.getBoundingClientRect().height:0;
+  tbls.forEach(t=>{
+    if(h===null) t.style.removeProperty('height'); else t.style.height=(Math.round(h*100)/100)+'px';
+    if(!t.getAttribute('style')) t.removeAttribute('style');
+  });
+  const b1=box?box.getBoundingClientRect().height:0;
+  if(card&&Math.abs(b1-b0)>0.01){
+    card.style.height=(Math.round(Math.max(72,c0+(b1-b0))*100)/100)+'px';
     _sbFitCard();   /* 반올림·메모 칸 최소 높이 때문에 아직 1px 넘게 잘리면 그만큼만 더 */
   }
-  return h1;
+  return tbls[0].getBoundingClientRect().height;
 }
 function _sbTblY(ev){ const p=(ev.touches&&ev.touches[0])||(ev.changedTouches&&ev.changedTouches[0])||ev; return p.clientY; }
 function _sbTblResizeStart(e){
   if(e.type==='mousedown'&&e.button!==0) return;   /* 오른쪽·가운데 단추는 그대로(메뉴 등) */
-  const t=_sbTbl(); if(!t) return;
+  const tbls=_sbTbls(), t=tbls[0]; if(!t) return;
   e.preventDefault(); e.stopPropagation();   /* 글자 선택·포커스 이동·표 선택(카드 onclick)으로 번지지 않게 */
-  const hd=g('sb-tbl-drag'), y0=_sbTblY(e), h0=t.getBoundingClientRect().height;
-  /* 기본 높이(인라인 height 없음)와 내용이 허락하는 최저 높이를 한 번 재어 둠 — 재는 동안 화면은 안 그려짐 */
-  const keep=t.style.height;
-  t.style.removeProperty('height'); const hDef=t.getBoundingClientRect().height;
-  t.style.height='1px'; const hMin=Math.ceil(t.getBoundingClientRect().height*100)/100;
-  if(keep) t.style.height=keep; else t.style.removeProperty('height');
-  if(!t.getAttribute('style')) t.removeAttribute('style');
+  const hd=g('sb-tbl-drag'), y0=_sbTblY(e), h0=t.getBoundingClientRect().height, N=tbls.length;
+  /* 기본 높이(인라인 height 없음)와 내용이 허락하는 최저 높이를 한 번 재어 둠(첫 단 기준 — 모든 단이 같음) — 재는 동안 화면은 안 그려짐 */
+  const keep=tbls.map(x=>x.style.height);
+  tbls.forEach(x=>x.style.removeProperty('height')); const hDef=t.getBoundingClientRect().height;
+  tbls.forEach(x=>{ x.style.height='1px'; }); const hMin=Math.ceil(t.getBoundingClientRect().height*100)/100;
+  tbls.forEach((x,i)=>{ if(keep[i]) x.style.height=keep[i]; else x.style.removeProperty('height'); if(!x.getAttribute('style')) x.removeAttribute('style'); });
   const hMax=Math.max(_SB_TBL_MAX,h0);   /* 이미 더 큰 저장값이 있으면 그 아래로 막지는 않음 */
   /* 끄는 동안: ↕ 커서 고정·글자 선택 막기 + 아래 메모 칸 위를 지날 때 뜨는 행간 알약(#lhPill)이 표를 가리지 않게 숨김(끝나면 이 style 째 지워 원래대로) */
   const cur=document.createElement('style'); cur.id='_sbTblResizeCursor'; cur.textContent='*{cursor:ns-resize!important;user-select:none!important} #lhPill{display:none!important}';
@@ -19395,8 +19809,8 @@ function _sbTblResizeStart(e){
     if(ev.cancelable) ev.preventDefault();   /* 터치로 끌 때 페이지가 같이 스크롤되지 않게 */
     const dy=_sbTblY(ev)-y0;
     if(Math.abs(dy)>=3) moved=true;
-    const h=Math.min(hMax,Math.max(hMin,h0+dy));
-    _sbTblSetH(t,Math.abs(h-hDef)<=_SB_TBL_SNAP?null:h);
+    const h=Math.min(hMax,Math.max(hMin,h0+dy/N));   /* 띠를 dy 만큼 끌면 상자 전체가 dy → 한 단은 dy÷N */
+    _sbTblSetH(Math.abs(h-hDef)<=_SB_TBL_SNAP?null:h);
   }
   function onUp(){
     document.removeEventListener('mousemove',onMove);
@@ -19421,8 +19835,8 @@ function _sbTblResizeStart(e){
 }
 function _sbTblResetH(e){   /* 끌기 띠 더블클릭 → 기본 높이로(카드도 그만큼 되돌림) */
   if(e){ if(e.preventDefault) e.preventDefault(); if(e.stopPropagation) e.stopPropagation(); }
-  const t=_sbTbl(); if(!t||!t.style.height) return;
-  _sbTblSetH(t,null); saveData();
+  const tbls=_sbTbls(); if(!tbls.some(x=>x.style.height)) return;
+  _sbTblSetH(null); saveData();
 }
 /* archive에서 가장 최근 Snowball 제목 배열 반환 */
 function _getRecentSnowballTitles(){
@@ -20182,8 +20596,9 @@ function collectData(opt){   /* opt.mmSaved: 마인드맵은 화면의 수정본
     secLayout:(window.BTMSecDrag&&BTMSecDrag.snapshot)?BTMSecDrag.snapshot():undefined,   /* 섹션 끌어 옮기기 배치(게스트 화면에서 같은 배치로 보이게) */
     keyWord: gv('keyWord')||'',
     snowball:{
-      titles:[g('sb-t0')?.innerHTML||'',g('sb-t1')?.innerHTML||'',g('sb-t2')?.innerHTML||'',g('sb-t3')?.innerHTML||''],
-      statuses:[g('sb-s0')?.value||'NOT OK',g('sb-s1')?.value||'NOT OK',g('sb-s2')?.value||'NOT OK',g('sb-s3')?.value||'NOT OK'],
+      titles:_sbCells().map(c=>c.innerHTML||''),   /* v343: 단(목표 두 칸)을 더하면 늘어남 — 화면 순서대로(옛 저장본은 4칸 = 2단) */
+      statuses:_sbSels().map(x=>x.value||'NOT OK'),
+      sbV:3,   /* v343: 목표 칸 수 = 단 수 × 2 */
       above:g('sb-above')?.innerHTML||'',
       below:g('sb-below')?.innerHTML||'',
       tblValign:(g('sbTableWrap')||{}).dataset?.valign||'center',
@@ -20193,6 +20608,7 @@ function collectData(opt){   /* opt.mmSaved: 마인드맵은 화면의 수정본
       cellValign:g('sb-t0')?.dataset.valign||'top',
     },
     sleep:(window.BTMSleep?BTMSleep.snapshot():undefined),   /* 수면 기록(v292) — 취침·기상 날짜·시각 + 지난 밤 기록 */
+    mySched:(window.BTMMySched?BTMMySched.snapshot():undefined),   /* My Schedule(v343) — 직접 바꾼 날짜·숨긴 일정·두 날짜의 일정 사본 */
     sectionTitles:_sstCollect(),
     investorStatus:_isItems.map(it=>({...it})),
     investorStatusTitle:(g('investorStatusTitle')||{}).textContent||'■ Investor Status',
@@ -20251,20 +20667,14 @@ function collectData(opt){   /* opt.mmSaved: 마인드맵은 화면의 수정본
    구현했다가 발견해서 고침(2026-09-18) */
 function _btmReadDField(d,id){
   if(id==='qtBibleHTML') return _btmBibleBoxHTML(); /* d.qtBibleHTML(hidden, 한국어 원본)이 아니라 화면의 박스 HTML */
-  if(id==='sb-t0') return d.snowball?.titles?.[0];
-  if(id==='sb-t1') return d.snowball?.titles?.[1];
-  if(id==='sb-t2') return d.snowball?.titles?.[2];
-  if(id==='sb-t3') return d.snowball?.titles?.[3];
+  { const m=/^sb-t(\d+)$/.exec(id); if(m) return d.snowball?.titles?.[+m[1]]; }   /* v343: 목표 칸 4개 → 최대 16개 */
   if(id==='sb-above') return d.snowball?.above;
   if(id==='sb-below') return d.snowball?.below;
   return d[id];
 }
 function _btmWriteDField(d,id,val){
   if(id==='qtBibleHTML') return; /* d.qtBibleHTML/d.qtContent는 collectData()가 _koSnapshot.bible로 따로 고정 */
-  if(id==='sb-t0'){ if(d.snowball) d.snowball.titles[0]=val; return; }
-  if(id==='sb-t1'){ if(d.snowball) d.snowball.titles[1]=val; return; }
-  if(id==='sb-t2'){ if(d.snowball) d.snowball.titles[2]=val; return; }
-  if(id==='sb-t3'){ if(d.snowball) d.snowball.titles[3]=val; return; }
+  { const m=/^sb-t(\d+)$/.exec(id); if(m){ if(d.snowball&&+m[1]<d.snowball.titles.length) d.snowball.titles[+m[1]]=val; return; } }   /* v343: 지금 있는 칸까지만 씀(없는 칸에 써서 목표가 늘어나지 않게) */
   if(id==='sb-above'){ if(d.snowball) d.snowball.above=val; return; }
   if(id==='sb-below'){ if(d.snowball) d.snowball.below=val; return; }
   d[id]=val;
@@ -20464,6 +20874,8 @@ function _btmSetDisplayLang(lang, skipCapture){
   if(typeof _sizeVision==='function') _sizeVision();
   if(typeof _isSyncLabelWidths==='function') _isSyncLabelWidths();
   try{ if(window.BTMSleep) BTMSleep.render(); }catch(_){}   /* v292 — 수면 카드 라벨도 표시 언어로 */
+  try{ if(window.BTMMySched) BTMMySched.render(); }catch(_){}   /* v343 — My Schedule 라벨도 표시 언어로 */
+  try{ _sbSyncAddBtn(); }catch(_){}   /* v343 — 번역 화면에서는 Snowball [+추가]·✕ 를 막음(번역문이 칸 id 에 묶여 있어서) */
   _btmUpdateLangUI();
   saveNow();
 }
@@ -21099,7 +21511,7 @@ const _BTM_FIELD_LABELS={
   bookReview:'독후감', readingList:'독서 목록', mainIssue:'주요 ISSUE', marketAnalysis:'시황 분석', sectorAnalysis:'테마 분석', marketAnalysisDetail:'시황 분석_Detail', sectorAnalysisDetail:'테마 분석_Detail',
   tradingStrategy:'My Trading Strategy', technicalAnalysis:'My Technical Analysis', keyWord:'Key-Word',
   investorStatusNote:'Investor Status 메모', watchlistNote:'관심종목 메모', visionText:'Vision', qtBibleHTML:'오늘의 말씀',
-  'sb-t0':'Snowball Effect', 'sb-t1':'Snowball Effect', 'sb-t2':'Snowball Effect', 'sb-t3':'Snowball Effect',
+  ...Object.fromEntries(Array.from({length:16},(_,i)=>['sb-t'+i,'Snowball Effect'])),   /* v343: 목표 칸 최대 16개 */
   'sb-above':'Snowball Effect 메모', 'sb-below':'Snowball Effect 메모'
 };
 function _btmFailureSummary(){
@@ -21372,29 +21784,28 @@ function applyData(d){
     const _sb=d.snowball||{};
     const _t=_sb.titles||['','','',''];
     const _s=_sb.statuses||['NOT OK','NOT OK','NOT OK','NOT OK'];
-    for(let i=0;i<4;i++){
-      const ti=g(`sb-t${i}`); if(ti) ti.innerHTML=_t[i]||'';
-      const si=g(`sb-s${i}`);
-      if(si){ si.value=(_s[i]==='OK'?'OK':'NOT OK'); _sbStatusChange(si); }
-    }
+    _sbSetBlocks(_t.length?Math.ceil(_t.length/2):2);   /* v343: 단(목표 두 칸) 수 = 저장된 목표 수 ÷ 2 (옛 저장본 4개 → 2단) */
+    _sbCells().forEach((ti,i)=>{ ti.innerHTML=_t[i]||''; });
+    _sbSels().forEach((si,i)=>{ si.value=(_s[i]==='OK'?'OK':'NOT OK'); _sbStatusChange(si); });
     const abEl=g('sb-above'); if(abEl) abEl.innerHTML=_sb.above||'';
     const blEl=g('sb-below'); if(blEl) blEl.innerHTML=_sb.below||'';
     _applySbTblValign(_sb.tblValign||'top');
     if(_sb.cellValign&&_sb.cellValign!=='top') _applySbCellValign(_sb.cellValign);
     _sbSetFont(_sb.tblFont,{save:false});   /* v313: 표 글자 크기 — 저장본에 없으면 자동으로(앞 리포트 값이 남지 않게) */
     if(_sb.tblHeight){
-      const _tbl=document.querySelector('.snowball-tbl');
-      if(_tbl){
+      const _tbls=_sbTbls();
+      if(_tbls.length){
         /* v312: 저장된 표 높이는 인라인 style 이라 CSS 행 높이보다 우선함 — 그래서 v306·v308 에서 행 높이를 줄여도 표는 그대로(75px)였음.
            tblHeightV 가 없는(옛) 저장본은 불러올 때 한 번 50% 로 줄임(75px → 37.5px, 내용이 더 높으면 내용 높이까지만). 새로 저장하면 tblHeightV:2 가 붙어 다시 줄지 않음.
-           항상 '불러온 데이터' 기준으로 계산해서, 같은 데이터를 두 번 적용해도 결과가 같음 */
+           항상 '불러온 데이터' 기준으로 계산해서, 같은 데이터를 두 번 적용해도 결과가 같음 (v343: 저장값은 한 단의 높이 — 모든 단에 같게) */
         let _h=_sb.tblHeight; const _n=parseFloat(_h);
         if(_sb.tblHeightV!==2 && _n>0) _h=(Math.round(_n*50)/100)+'px';
-        _tbl.style.height=_h;
+        _tbls.forEach(_tb=>{ _tb.style.height=_h; });
       }
     }
   }
   try{ if(window.BTMSleep) BTMSleep.load(d.sleep); }catch(e){ console.warn('[수면 기록] 복원 실패:',e); }   /* v292 — 언어 전환(자동 저장)보다 먼저 */
+  try{ if(window.BTMMySched) BTMMySched.load(d.mySched); }catch(e){ console.warn('[My Schedule] 복원 실패:',e); }   /* v343 — 날짜는 위에서 복원한 리포트 날짜 기준 */
   /* ── Key-Word 복원 (contenteditable) ── */
   sv('keyWord', d.keyWord||'');
   (d.indices||[]).forEach(ix=>{
@@ -21488,6 +21899,7 @@ function applyData(d){
     if(bf.flex) el.style.flex=bf.flex;
     if(bf.width && id==='dibCard') el.style.width=bf.width;
   });
+  try{ _sbSyncAddBtn(); _sbFitCard(); }catch(_){}   /* v343: 단 수에 맞춰 [+추가] 상태 · 카드가 표보다 낮으면(옛 저장본은 2단이 돼 카드가 모자람) 그만큼 늘림 — 아래 rebase 의 기준 높이가 되게 이 자리 */
   try{ if(window.BTMSecDrag){ BTMSecDrag.mirrorDib(); if(BTMSecDrag.rebase) BTMSecDrag.rebase(); } }catch(_){}   /* Daily Inbody 칸 너비 반영 · (v182) 방금 복원한 박스 높이를 '직접 조절'로 오해하지 않게 열 밑변 싱크의 기준 높이를 다시 잡음 */
   try{ if(window.BTMSecDrag&&d.secLayout&&document.body.classList.contains('guest-mode')) BTMSecDrag.applyForViewer(d.secLayout); }catch(_){}   /* 게스트: 작성자가 옮겨 둔 섹션 배치 그대로 */
   try{ if(window.BTMBoxTools) BTMBoxTools.apply(d); }catch(_){}   /* 삭제(숨김)한 텍스트박스 — 박스 높이는 위에서 이미 복원됨(받은 높이 포함), 여기서는 숨기기/보이기만. 데이터에 없으면 모두 보임 */
@@ -21545,6 +21957,8 @@ function applyData(d){
     _btmApplyMindmapLang();   /* 한국어 화면 — 이전 리포트의 번역 보기가 남지 않게 */
   }
   try{ if(window.BTMSleep) BTMSleep.render(); }catch(_){}   /* v292 — 표시 언어가 정해진 뒤 라벨 다시 */
+  try{ if(window.BTMMySched) BTMMySched.render(); }catch(_){}   /* v343 — My Schedule 라벨도 */
+  try{ _sbSyncAddBtn(); }catch(_){}   /* v343 — [+추가]·✕ 는 번역 화면에서 막힘(언어가 정해진 뒤 다시) */
 }
 
 async function loadData(){
@@ -21602,6 +22016,7 @@ async function confirmNewReport(){
   const recentPrincipal       = _getLatestInvestPrincipal();
   const recentSnowballTitles  = _getRecentSnowballTitles();
   const _hasRecentSnowball    = recentSnowballTitles.some(t=>stripHtml(t||'').trim());
+  const _sbTitlesNew = _hasRecentSnowball ? recentSnowballTitles : [_sstDef.snowballGoal1,_sstDef.snowballGoal2,_sstDef.snowballGoal3,_sstDef.snowballGoal4];   /* v343: 새 리포트의 목표들 — 단 수 = 목표 수 ÷ 2 */
 
   /* archive 전체 로드 — holdings/trades/vs-date 기준으로 사용 */
   let allArcs = [];
@@ -21650,8 +22065,9 @@ async function confirmNewReport(){
     watchlistNote:(_latestArcData.watchlistNote!==undefined ? _latestArcData.watchlistNote : _sstDef.watchlistNoteBody),
     /* Snowball: 직전 archive에 값이 있으면 그대로, 없으면 관리 패널 기본값 */
     snowball:{
-      titles: _hasRecentSnowball ? recentSnowballTitles : [_sstDef.snowballGoal1,_sstDef.snowballGoal2,_sstDef.snowballGoal3,_sstDef.snowballGoal4],
-      statuses:['NOT OK','NOT OK','NOT OK','NOT OK'],
+      titles: _sbTitlesNew,
+      statuses: _sbTitlesNew.map(()=>'NOT OK'),   /* v343: 목표 수만큼 */
+      sbV:3,
       tblValign:'top',
       tblFont:_sbFontCarry,   /* v313 */
       /* 목표 아래 메모: 직전(최신) archive 내용 그대로 유지 */
@@ -21662,6 +22078,7 @@ async function confirmNewReport(){
     /* Daily Inbody Check: 이미지·글 이어받음(위 _dibCarry) — 비우려면 제목 오른쪽 [Reset] */
     dibContent:_dibCarry,
     sleep:_slpCarry,
+    mySched: undefined,   /* v343 — My Schedule 은 이어받지 않고 새로 시작(날짜는 새 리포트 날짜에 맞춰지고 숨긴 일정은 없음) */
     investorStatusNote:_sstDef.investorStatusNoteBody,
     /* 섹션 제목: 관리 패널 기본값으로 리셋 */
     sectionTitles: _sstDef,
@@ -21670,6 +22087,8 @@ async function confirmNewReport(){
     /* 매매일지: 최근 10건 vs 최근 7일 중 많은 쪽만 이월 */
     trades: _tradesForNewReport(_latestArcData.trades ? [..._latestArcData.trades] : (cur.trades||[]), selectedDate),
   };
+  /* v343: 새 리포트의 Snowball 단 수가 화면의 것과 다르면 카드 높이를 그만큼 더하고 뺌(boxHeights 는 화면의 단 수 기준으로 이어받아졌으므로) */
+  try{ const _hh=_sbCardHeightFor(Math.max(1,Math.min(_SB_MAX_BLK,Math.ceil(_sbTitlesNew.length/2)))); if(_hh) fresh.boxHeights={...(fresh.boxHeights||{}),sbCard:_hh}; }catch(_){}
   _fpFinished = false; _fpHold = false; /* 완독·보류 플래그 리셋 */
 
   /* 신규 생성 날짜 직전 archive를 vs-date로 자동 세팅 (allArcs 재사용) */
@@ -21860,6 +22279,7 @@ function _getDayStr(dateStr){
 /* ── 헤드라인 날짜 텍스트 갱신 ── */
 function updateHeadlineDateDisplay(){
   try{ if(window.BTMSleep) BTMSleep.soon(); }catch(_){}   /* v292 — 보고서 날짜가 바뀌면 수면 7일 창도 */
+  try{ if(window.BTMMySched) BTMMySched.soon(); }catch(_){}   /* v343 — My Schedule 의 기본 날짜(오른쪽 = 리포트 날짜)도 */
   const val=gv('reportDate')||'';
   const el=g('headlineDateText'); if(!el) return;
   if(val){ el.textContent=val+' '+_getDayStr(val); }
@@ -23726,17 +24146,14 @@ function renderArchiveDetail(rec){
     const stBg   =v=>v==='OK'?'#dcfce7':'#fee2e2';
     return CH('■','⛄ Snowball Effect','#374151')+CB(`
       ${(sb.above||'').trim()?`<div style="font-size:10px;color:#475569;margin-bottom:8px;white-space:pre-wrap">${sb.above}</div>`:''}
-      <table style="width:100%;border-collapse:collapse;table-layout:fixed">
-        <thead><tr style="background:#f8fafc">
-          ${[1,2,3,4].map(n=>`<th style="padding:4px 8px;text-align:center;font-size:10px;font-weight:600;color:#64748b;border:1px solid #e2e8f0">목표 ${n}</th>`).join('')}
-        </tr></thead>
-        <tbody><tr>
-          ${[0,1,2,3].map(i=>`<td style="padding:8px;text-align:center;border:1px solid #e2e8f0;vertical-align:top">
-            <div style="font-size:10px;word-break:break-word;margin-bottom:6px;min-height:16px">${titles[i]||'<span style="color:#94a3b8">—</span>'}</div>
-            <span style="display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:4px;background:${stBg(statuses[i])};color:${stColor(statuses[i])}">${statuses[i]||'NOT OK'}</span>
-          </td>`).join('')}
-        </tr></tbody>
-      </table>
+      ${(()=>{   /* v343: 목표가 4개를 넘으면(단을 더한 리포트) 4개씩 줄을 바꿔 모두 보여 줌 */
+        const tot=Math.max(titles.length,statuses.length), nR=Math.max(1,Math.ceil(tot/4));
+        const th=i=>'<th style="padding:4px 8px;text-align:center;font-size:10px;font-weight:600;color:#64748b;border:1px solid #e2e8f0">목표 '+(i+1)+'</th>';
+        const td=i=>'<td style="padding:8px;text-align:center;border:1px solid #e2e8f0;vertical-align:top"><div style="font-size:10px;word-break:break-word;margin-bottom:6px;min-height:16px">'+(titles[i]||'<span style="color:#94a3b8">—</span>')+'</div><span style="display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:4px;background:'+stBg(statuses[i])+';color:'+stColor(statuses[i])+'">'+(statuses[i]||'NOT OK')+'</span></td>';
+        let h='';
+        for(let c=0;c<nR;c++){ const ix=[0,1,2,3].map(k=>c*4+k), on=i=>(c===0||i<tot); h+='<tr style="background:#f8fafc">'+ix.map(i=>on(i)?th(i):'<th></th>').join('')+'</tr><tr>'+ix.map(i=>on(i)?td(i):'<td></td>').join('')+'</tr>'; }
+        return '<table style="width:100%;border-collapse:collapse;table-layout:fixed"><tbody>'+h+'</tbody></table>';
+      })()}
       ${(sb.below||'').trim()?`<div style="font-size:10px;color:#475569;margin-top:8px;white-space:pre-wrap">${sb.below}</div>`:''}
     `);
   })()}
@@ -35565,6 +35982,7 @@ function doLogout(){
   try{ if(window.BTMPrayer) BTMPrayer.onLogout(); }catch(_){}     /* v302: 기도 노트 팝업 닫기 */
   _authMode=null;
   document.body.classList.remove('guest-mode','member-mode');
+  try{ if(window.BTMMySched) BTMMySched.soon(); }catch(_){}   /* v343 */
   const ab=g('adminMenuBtn'); if(ab) ab.style.display='none';
   // 비밀번호 입력 초기화
   const pw=g('authPassword'); if(pw) pw.value='';
@@ -35628,6 +36046,7 @@ function enterGuestMode(){
   g('authModal').style.display='none';
   document.body.classList.add('guest-mode');
   document.body.classList.remove('member-mode');
+  try{ if(window.BTMMySched) BTMMySched.soon(); }catch(_){}   /* v343 */
   _applyGuestMask();
   loadLatestArchive(true); // Publish된 가장 최신 리포트 자동 로드
   _autoStartTranscriptServer();
@@ -35657,6 +36076,7 @@ function enterMemberMode(){
   g('authModal').style.display='none';
   document.body.classList.remove('guest-mode');
   document.body.classList.add('member-mode');
+  try{ if(window.BTMMySched) BTMMySched.soon(); }catch(_){}   /* v343: 멤버가 되면 My Schedule 이 '지금의 일정'을 읽음 */
   const ab=g('adminMenuBtn'); if(ab) ab.style.display='';
   try{ _lsRefreshBanner(); }catch(_){}   /* 로그인 전에 쌓인 저장 실패가 있으면 이제 알림 */
   try{ _lsRequestPersist(); }catch(_){}   /* 영구 저장소 요청(로그인 클릭 직후) — 브라우저가 저장 공간 부족 시 이 사이트 데이터를 임의로 지우지 않게 */
@@ -35957,6 +36377,7 @@ const _SST_DEFS = {
   gratitudeBody:'ㆍ오늘도 즐겁고 기대되는 하루가 될 수 있어 감사합니다.<br>ㆍ<br>ㆍ<br>ㆍ<br>ㆍ<br>ㆍ<br>ㆍ오늘도 최선을 다해서 하루를 보내도록 하겠습니다. 감사합니다. 고맙습니다.',
   books:'📚 Footprints in Books :',booksBody:'ㆍ',
   sleepHeader:'■ Sleep Check',
+  schedHeader:'■ My Schedule',
   snowballHeader:'■ Snowball Effect',
   snowballGoal1:'',snowballGoal2:'',snowballGoal3:'',snowballGoal4:'',
   heatmap:'■ S&P 500 히트맵',indices:'■ 주요 지수',
@@ -35994,7 +36415,7 @@ function _sstCollect(){
     principal:_t('stid-principal'),totalReturn:_t('stid-total-return'),returnRate:_t('stid-return-rate'),
     donutLabel:_sstDonutLabel,marketSection:_t('stid-market'),marketSituation:_t('stid-mkt-sit'),
     themeAnalysis:_t('stid-theme'),marketSituationDetail:_t('stid-mkt-sit-detail'),themeAnalysisDetail:_t('stid-theme-detail'),warrenKim:_t('stid-warren-kim'),aiStockRadar:_t('stid-ai-stock-radar'),tradingStrategy:_t('stid-trading-stg'),techAnalysis:_t('stid-tech-analysis'),
-    sleepHeader:_t('stid-sleep'),snowballHeader:_t('stid-snowball'),watchlist:_t('stid-watchlist'),dib:_t('stid-dib'),
+    sleepHeader:_t('stid-sleep'),schedHeader:_t('stid-sched'),snowballHeader:_t('stid-snowball'),watchlist:_t('stid-watchlist'),dib:_t('stid-dib'),
     investorStatus:_t('investorStatusTitle'),charlieStatus:_t('charlieStatusTitle'),charlieBattery:_t('charlieBatteryTitle'),
     portfolio:_t('stid-portfolio'),portfolioAuthor:_t('stid-pf-author'),tradingJournal:_t('stid-trade-jnl'),
   };
@@ -36015,7 +36436,7 @@ function _sstApply(titles){
   _set('stid-theme',T.themeAnalysis);_set('stid-mkt-sit-detail',T.marketSituationDetail);_set('stid-theme-detail',T.themeAnalysisDetail);_set('stid-warren-kim',T.warrenKim);_set('stid-ai-stock-radar',T.aiStockRadar);
   _set('stid-trading-stg',T.tradingStrategy);_set('stid-tech-analysis',T.techAnalysis);_set('stid-portfolio',T.portfolio);
   _set('stid-pf-author',T.portfolioAuthor);_set('stid-trade-jnl',T.tradingJournal);
-  _set('stid-mylife',T.myLife);_set('stid-snowball',T.snowballHeader);_set('stid-sleep',T.sleepHeader);_set('stid-watchlist',T.watchlist);_set('stid-dib',T.dib);
+  _set('stid-mylife',T.myLife);_set('stid-snowball',T.snowballHeader);_set('stid-sleep',T.sleepHeader);_set('stid-sched',T.schedHeader);_set('stid-watchlist',T.watchlist);_set('stid-dib',T.dib);
   _set('investorStatusTitle',T.investorStatus);_set('charlieStatusTitle',T.charlieStatus);_set('charlieBatteryTitle',T.charlieBattery);
   requestAnimationFrame(renderPfDonut);
 }
@@ -36150,10 +36571,11 @@ function rSleep(){
   if(!ph(avg)) L.push('주간 평균 '+avg);
   return L.join('\n');
 }
+function rSched(){ try{ return window.BTMMySched?BTMMySched.memoText().join('\n'):''; }catch(_){ return ''; } }   /* v343: My Schedule — 지금 보이는 두 날짜의 일정(숨긴 것 제외) */
 function rSnow(){
   const L=[], part=id=>(goneBox(id)?'':rich($(id)));
   const a=part('sb-above'); if(a) L.push(a);
-  for(let i=0;i<4;i++){
+  for(let i=0,n=document.querySelectorAll('#sb-tbl-box .sb-cell-editor').length;i<n;i++){   /* v343: 단을 더하면 칸이 늘어남(최대 16) */
     const t=rich($('sb-t'+i)).replace(/\s*\n+\s*/g,' ').trim(), s=$('sb-s'+i);
     if(t) L.push((i+1)+'. '+t+(s&&s.value?'  — '+s.value:''));
   }
@@ -36290,6 +36712,7 @@ const SECS=[
   {id:'stid-gratitude',key:'gratitude',grp:'growth',nm:'감사와 간구',ed:'prayerContent',def:1},
   {id:'stid-books',key:'books',grp:'growth',nm:'Footprints in Books',ed:'footprintContent',def:1},
   {id:'stid-sleep',key:'sleepHeader',grp:'growth',nm:'Sleep Check',fn:rSleep},
+  {id:'stid-sched',key:'schedHeader',grp:'growth',nm:'My Schedule',fn:rSched},
   {id:'stid-snowball',key:'snowballHeader',grp:'growth',nm:'Snowball Effect',fn:rSnow},
   {id:'stid-pray',key:null,grp:'growth',nm:'기도 노트',fn:rPray},
   {id:'stid-bmem',key:null,grp:'growth',nm:'성경암송',fn:rBmem},
@@ -36971,6 +37394,7 @@ window.BTMSecDrag=(()=>{   /* 클래식 스크립트의 const 는 window 속성�
     {key:'dib',        col:'rtA', unit:()=>$('dibCard'), head:sh, box:()=>$('dibCard')},
     {key:'kw',         col:'rtB', unit:()=>$('kwCard'),  head:sh, box:()=>$('kwCard')},
     {key:'sleep',      col:'rtB', unit:()=>$('sleepCard'), head:sh, box:()=>$('sleepCard')},   /* v292: Sleep Check — Snowball 바로 위 */
+    {key:'sched',      col:'rtB', unit:()=>$('schedCard'), head:sh, box:()=>{ const a=$('schedCard'), b=$('sbCard'); return (a&&b&&a.parentNode===b.parentNode&&(a.nextElementSibling===b||b.nextElementSibling===a))?b:a; }},   /* v343: My Schedule — Snowball 왼쪽에 반폭으로 나란히(바로 옆에 있으면 높이는 Snowball 카드가 정함 → 열 밑변 싱크는 Snowball 카드를 조절 · 떨어져 있으면 자기 자신) */
     {key:'sb',         col:'rtB', unit:()=>$('sbCard'),  head:sh, box:()=>$('sbCard')},
     {key:'pray',       col:'rtR', unit:()=>$('praySection'), head:sl, box:()=>$('praySection'), only:['rtL','rtR']},   /* v302: 기도 노트 — 성경암송 바로 위(성장 Routine 두 열 안에서만) */
     {key:'bmem',       col:'rtR', unit:()=>$('bmSection'), head:sl, only:['rtL','rtR']},   /* v239: 성경암송 — 나의 삶 바로 위 독립 섹션(글 상자 없음 — 열 밑변 싱크는 맨 아래 박스(Footprints)가 흡수) */
@@ -37181,7 +37605,7 @@ window.BTMSecDrag=(()=>{   /* 클래식 스크립트의 const 는 window 속성�
     if(colKey==='root') return e.type==='blk'||(e.type==='row'&&e.anchorIn==='root');
     return (e.type==='item'&&compatible(e,COL[colKey]))||(e.type==='row'&&e.anchorIn===colKey);
   }
-  const NEW_BEFORE=[{key:'bmem',before:'mylife'},{key:'pray',before:'bmem'},{key:'sleep',before:'sb'}];   /* v239: 저장된 배치(기기 설정·옛 보고서의 secLayout)에 없는 새 섹션은 '기본 열 끝'이 아니라 이 섹션 바로 앞(기본 자리)에 놓음 */
+  const NEW_BEFORE=[{key:'bmem',before:'mylife'},{key:'pray',before:'bmem'},{key:'sleep',before:'sb'},{key:'sched',before:'sb'}];   /* v239: 저장된 배치(기기 설정·옛 보고서의 secLayout)에 없는 새 섹션은 '기본 열 끝'이 아니라 이 섹션 바로 앞(기본 자리)에 놓음 */
   function withNew(L){
     if(!L||typeof L!=='object'||!L.cols) return L;
     let out=L;
@@ -37493,6 +37917,8 @@ window.addEventListener('DOMContentLoaded',async ()=>{
   _ini('_initBoxFreeResize(kw)',()=>_initBoxFreeResize('kwCardGrip','kwCard',false));
   _ini('_initBoxFreeResize(sb)',()=>_initBoxFreeResize('sbCardGrip','sbCard',false));
   _ini('BTMSleep.init',()=>{ if(window.BTMSleep) BTMSleep.init(); });   /* 수면 기록(v292) */
+  _ini('BTMMySched.init',()=>{ if(window.BTMMySched) BTMMySched.init(); });   /* My Schedule(v343) */
+  _ini('_sbSyncAddBtn',()=>_sbSyncAddBtn());   /* Snowball [+추가] 상태(v343) */
   /* 묵상·삶·Footprints 하단 드래그 핸들 (밑변만 이동, 아래 항목 위치 연동) */
   _ini('_initTextBotResize(qtMemo)',()=>_initTextBotResize('qtMemoGrip',    'qtMemo'));
   _ini('_initTextBotResize(myLife)',()=>_initTextBotResize('myLifeGrip',        'myLifeContent'));
