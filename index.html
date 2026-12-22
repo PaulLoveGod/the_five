@@ -1540,9 +1540,11 @@ body.guest-mode .sb-tbl-drag-handle,#report-root.published-mode .sb-tbl-drag-han
      254px~   헤더 한 줄 [■ Sleep Check ···· 오늘 수면 7시간 30분  주간 평균 7시간 18분](카드가 좁으면 글이 둘째 줄 오른쪽으로 내려가 두 줄) / 몸통 [글자][날짜][시각][그래프 = 칩 두 줄 높이]
      ~253px   헤더 두 줄(제목 + [그래프 ▴] 접기 단추 / 아래 오른쪽에 두 글) / 몸통은 칩 두 줄 + 맨 아래 그래프 — 접기 단추는 이때만 보임
    (v309 까지 있던 '넓음 356px~'(글이 그래프 오른쪽 끝) · '보통 254~355px'(글이 칩 아래 줄) 배치는 글이 헤더로 가며 없어짐.)
-   날짜 칸·시각 칸 가로는 --slp-cw 하나로 정해 늘 같음(v309 — 전엔 40·32px). */
-#sleepCard{ container-name:slpcard; container-type:inline-size; min-height:min-content; }   /* 높이는 내용대로. 열 밑변 싱크가 높이를 정해도 내용보다 낮아지지는 않음 */
-.slp-body{--slp-lbw:28px;--slp-cw:40px;flex:1;min-height:0;display:grid;align-items:center;column-gap:4px;row-gap:8px;padding:8px 10px 8px 8px;overflow:hidden;grid-template-columns:minmax(var(--slp-lbw),max-content) var(--slp-cw) var(--slp-cw) minmax(0,1fr);grid-template-rows:var(--cell-h,21px) var(--cell-h,21px);grid-template-areas:"lb1 d1 t1 ch" "lb2 d2 t2 ch"}
+   날짜 칸·시각 칸 가로는 --slp-cw 하나로 정해 늘 같음(v309 — 전엔 40·32px).
+   v346: 카드 우하단 ⠿ 손잡이(#sleepCardGrip)로 높이를 늘릴 수 있음(세로만 · 값은 인라인 min-height) — 늘리면 남는 높이를 나눠 가짐: 넓음 = 칩 두 줄 칸이 같이 커지고(칩은 칸 가운데) 그래프가 두 줄 높이만큼 커짐 / 좁음 = 맨 아래 그래프가 커짐.
+   손잡이를 안 건드린 기본 높이는 v345 와 똑같음 — 행을 minmax(내용 높이, 1fr) 로 두어 높이가 자동일 땐 내용만큼, 늘리면 그만큼 벌어짐. */
+#sleepCard{ container-name:slpcard; container-type:inline-size; min-height:min-content; }   /* 높이는 기본이 내용대로. v346 손잡이 값은 인라인 min-height 라 내용보다 낮아지지 않음(※ 이 min-height:min-content 는 인라인 height 가 내용보다 낮아지는 걸 막지 못함 — 실측: height:100px 이면 아래가 잘림) */
+.slp-body{--slp-lbw:28px;--slp-cw:40px;flex:1;min-height:0;display:grid;align-items:center;column-gap:4px;row-gap:8px;padding:8px 10px 8px 8px;overflow:hidden;grid-template-columns:minmax(var(--slp-lbw),max-content) var(--slp-cw) var(--slp-cw) minmax(0,1fr);grid-template-rows:minmax(var(--cell-h,21px),1fr) minmax(var(--cell-h,21px),1fr);grid-template-areas:"lb1 d1 t1 ch" "lb2 d2 t2 ch"}
 #slpLbBed{grid-area:lb1}#slpChipBd{grid-area:d1}#slpChipBt{grid-area:t1}
 #slpLbWake{grid-area:lb2}#slpChipWd{grid-area:d2}#slpChipWt{grid-area:t2}
 #slpChart{grid-area:ch}
@@ -1587,10 +1589,10 @@ body.guest-mode .sb-tbl-drag-handle,#report-root.published-mode .sb-tbl-drag-han
 @container slpcard (width < 254px){   /* 좁음: 그래프 옆에 둘 폭이 없음(남는 폭 < 108px — 막대 칸이 요일 글자 9px 보다 좁아짐) → 그래프는 맨 아래(칩 덩어리 아래 전체 폭, 58px). 헤더는 두 줄: [제목 ····· 접기 단추] / [오늘 수면 · 주간 평균] */
   .slp-foldbtn{order:2;margin-left:auto}
   .slp-hinf{order:3;flex:1 0 100%}
-  .slp-body{row-gap:0;grid-template-rows:var(--cell-h,21px) auto auto auto;grid-template-areas:"lb1 d1 t1 ." "lb2 d2 t2 ." "nt nt nt nt" "ch ch ch ch"}   /* 줄 사이 간격은 직접(row-gap 은 비어 있는 안내 줄에도 붙으므로 0) */
+  .slp-body{row-gap:0;grid-template-rows:var(--cell-h,21px) auto auto 1fr;grid-template-areas:"lb1 d1 t1 ." "lb2 d2 t2 ." "nt nt nt nt" "ch ch ch ch"}   /* 줄 사이 간격은 직접(row-gap 은 비어 있는 안내 줄에도 붙으므로 0) */
   #slpLbWake,#slpChipWd,#slpChipWt{margin-top:8px}
   .slp-note{grid-area:nt;margin-top:3px}
-  .slp-chart{height:58px;margin:8px 0 0;border-top:1px dashed var(--border)}
+  .slp-chart{height:auto;min-height:58px;margin:8px 0 0;border-top:1px dashed var(--border)}
   #sleepCard.slp-fold .slp-chart{display:none}
 }
 @container slpcard (width <= 190px){ .slp-body{--slp-lbw:22px;padding-left:6px;padding-right:6px} .slp-lb{font-size:10px} }
@@ -1602,6 +1604,7 @@ body.guest-mode #sleepCard input,#report-root.published-mode #sleepCard input{po
 body.guest-mode .slp-fit,#report-root.published-mode .slp-fit{display:none!important}
 body.guest-mode .slp-chip:hover,#report-root.published-mode .slp-chip:hover{border-color:var(--border)}
 @media(max-width:679px){ #sleepCard input{pointer-events:none!important} .slp-fit{display:none!important} }
+#sleepCardGrip{cursor:ns-resize}   /* v346: 세로(높이)만 — 이 카드는 열 폭을 꽉 채워 가로 조절은 뜻이 없음. 모양은 공용 .text-bot-grip */
 /* ── v343: My Schedule · Snowball Effect 한 쌍 — 머리줄 단추(.pair-btn) · My Schedule 카드(BTMMySched) · Snowball '단'(.sb-blk) ──
    머리줄: 카드가 반폭(약 134px)이라 '제목 + 단추'가 한 줄에 안 들어가면 단추가 둘째 줄 오른쪽으로 내려감(flex-wrap) — 넓으면 한 줄 */
 .pair-hdr{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:1px}
@@ -4472,7 +4475,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.345 Updated</div>
+    <div class="auth-ver">ver.346 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -7257,7 +7260,7 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
                 </div>
                 <div id="kwCardGrip" class="text-bot-grip" onclick="event.stopPropagation()" title="드래그하여 크기 조절">⠿</div>
               </div>
-              <!-- 수면 기록 (v292) — 전날 취침·당일 기상 → 오늘 수면 시간 · 최근 7일 그래프. 값·그래프는 BTMSleep 이 채움(날짜·시각 칩 위의 투명 <input> 을 누르면 선택창). v309: 칸을 .slp-body(그리드)에 곧바로 두고 CSS 칸 이름으로 배치 — 그래프(#slpChart)가 칩과 오른쪽 글 사이로 들어가고, 카드 높이는 내용에 맞음(고정 높이·손잡이 없음). v311: 오늘 수면(#slpTot)·주간 평균(#slpAvg)은 헤더 오른쪽(.slp-hinf)으로 옮김 — v314: 시간은 7시간 30분 꼴 -->
+              <!-- 수면 기록 (v292) — 전날 취침·당일 기상 → 오늘 수면 시간 · 최근 7일 그래프. 값·그래프는 BTMSleep 이 채움(날짜·시각 칩 위의 투명 <input> 을 누르면 선택창). v309: 칸을 .slp-body(그리드)에 곧바로 두고 CSS 칸 이름으로 배치 — 그래프(#slpChart)가 칩과 오른쪽 글 사이로 들어가고, 카드 높이는 기본이 내용에 맞음(v346: 우하단 ⠿ 손잡이로 세로만 늘릴 수 있고 늘린 높이는 d.sleepLayout 에 저장 — 내용보다 낮게는 안 됨). v311: 오늘 수면(#slpTot)·주간 평균(#slpAvg)은 헤더 오른쪽(.slp-hinf)으로 옮김 — v314: 시간은 7시간 30분 꼴 -->
               <div id="sleepCard" class="routine-sub-card">
                 <div class="routine-sub-hdr slp-hdr"><span id="stid-sleep" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ Sleep Check</span><span class="slp-hinf"><span id="slpTot" class="slp-tot slp-inf"></span><span id="slpAvg" class="slp-avg slp-inf"></span></span><button type="button" id="slpFoldBtn" class="slp-foldbtn mobile-keep pdf-export-hide no-print" onclick="BTMSleep.fold()" title="그래프 접기" aria-label="그래프 접기" aria-expanded="true"><span class="slp-foldtx">그래프 </span>▴</button></div>
                 <div class="slp-body">
@@ -7270,6 +7273,7 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
                   <div id="slpNote" class="slp-note"></div>
                   <div id="slpChart" class="slp-chart"></div>
                 </div>
+                <div id="sleepCardGrip" class="text-bot-grip pdf-export-hide" onclick="event.stopPropagation()" title="드래그하여 높이 조절 · 더블클릭: 기본 높이">⠿</div>
               </div>
               <!-- My Schedule (v343, BTMMySched) — Snowball Effect 왼쪽에 반폭으로 나란히. 두 날짜(기본: 오른쪽 = 리포트 날짜(오늘), 왼쪽 = 그 전날 — 날짜 칸을 눌러 바꿈)의 일정을 [일정](BTMPlanner)에서 가져와 보여 줌.
                    일정을 누르면 '표시만' 숨김(일정 자체는 그대로) · [업데이트] = 일정에서 다시 가져오기. 칸 내용은 BTMMySched 가 채움(높이는 옆의 Snowball 카드가 정함) -->
@@ -9382,7 +9386,7 @@ function _sizeOutside(e){
 const _VALIGN_IDS=['qtBibleDisplay','qtMemo','myLifeContent','prayerContent','footprintContent','marketAnalysis','sectorAnalysis','marketAnalysisDetail','sectorAnalysisDetail','tradingStrategy','warrenKim','aiStockRadar','technicalAnalysis','dibContent','myLifeContent__vz','marketAnalysis__vz','sectorAnalysis__vz','marketAnalysisDetail__vz','sectorAnalysisDetail__vz','warrenKim__vz','aiStockRadar__vz','tradingStrategy__vz'];
 /* 새로 생긴 박스(v197) — 저장본에 세로 정렬 값이 아예 없는 옛 기록은 시황·테마 분석처럼 '가운데'로 보임(저장본에 값이 있으면 그 값 — 위쪽 정렬도 그대로) */
 const _VALIGN_CENTER_NEW=['marketAnalysisDetail','sectorAnalysisDetail'];
-const _BOX_HEIGHT_IDS=['qtBibleDisplay','qtMemo','myLifeContent','prayerContent','footprintContent','marketAnalysis','sectorAnalysis','marketAnalysisDetail','sectorAnalysisDetail','tradingStrategy','warrenKim','aiStockRadar','technicalAnalysis','sbCard','kwCard','dibCard','investorStatusNote','watchlistNote','bmSection','praySection'];   /* v309: 'sleepCard'(수면 기록)는 내용 높이라 뺌 — 옛 저장본에 들어 있는 그 높이는 무시 */
+const _BOX_HEIGHT_IDS=['qtBibleDisplay','qtMemo','myLifeContent','prayerContent','footprintContent','marketAnalysis','sectorAnalysis','marketAnalysisDetail','sectorAnalysisDetail','tradingStrategy','warrenKim','aiStockRadar','technicalAnalysis','sbCard','kwCard','dibCard','investorStatusNote','watchlistNote','bmSection','praySection'];   /* v309: 'sleepCard'(수면 기록)는 내용 높이라 뺌 — 옛 저장본에 들어 있는 그 높이(고정 204px 시절)는 무시. v346: 손잡이로 늘린 높이는 여기가 아니라 d.sleepLayout(BTMSleep.layoutSnapshot)에 따로 저장 — 여기에 되돌려 넣으면 옛 204px 이 되살아남 */
 /* Snowball / Key-Word / Daily Inbody 카드 너비(가로 자유 리사이즈) 저장 대상 */
 const _BOX_FLEX_IDS=['sbCard','kwCard','dibCard'];
 function _applyValignWrap(el, align){
@@ -19204,21 +19208,26 @@ function _initRoutineSync(){
    · 게스트·게시(잠금)·좁은 화면(<680px)에서는 보기만.
    · v308: 날짜·시각 칸은 가로 50%(40·32px, 요일은 숨김), 오른쪽 글은 한 줄 — 취침 줄 '오늘 수면 7시간 10분' · 기상 줄 '주간 평균 7시간 18분'
      (이름 바꿈: 총 수면→오늘 수면, 최근 7일 평균→주간 평균. 영·중도 같이: Today's sleep/Weekly avg · 今日睡眠/周平均).
-   · v309: 그래프를 취침·기상 칩과 오른쪽 글 사이로 줄여 넣음 — 카드는 내용 높이(손잡이·저장 높이 없음: _BOX_HEIGHT_IDS 에서 뺌), 날짜·시각 칸 가로 40px 로 같게.
+   · v309: 그래프를 취침·기상 칩과 오른쪽 글 사이로 줄여 넣음 — 카드는 기본이 내용 높이(_BOX_HEIGHT_IDS 에서 뺌 — v346 에서 세로 손잡이가 다시 생겼지만 높이는 d.sleepLayout 에 따로 저장), 날짜·시각 칸 가로 40px 로 같게.
      배치 3가지는 카드 폭으로(넓음 356~ / 보통 254~355 / 좁음 ~253 — 좁음에서만 [그래프 ▴] 접기 단추). 자세한 건 CSS 주석 '수면 기록 카드' 참고.
    · v311: '오늘 수면'·'주간 평균' 글(#slpTot·#slpAvg)을 헤더('■ Sleep Check' 줄) 오른쪽 한 줄로 옮김 — (값은 7.5h 꼴이었으나 v314 에서 '7시간 30분' 꼴로 바뀜 — 아래).
      몸통엔 칩 두 줄 + 그래프만 남고 배치는 둘(254px~ 그래프가 칩 오른쪽 / ~253px 그래프 맨 아래 + 헤더 두 줄 + 접기 단추). 그래프 막대의 설명(title)은 예전처럼 '7시간 30분'.
    · v314: 헤더의 시간 표기를 '0시간 0분' 꼴로 — 7시간 30분 → '7시간 30분', 정각은 '7시간 0분', 값이 없으면 '--시간 --분'(en 7h 30m · --h --m / zh 7小时30分 · --小时--分 — T.dur). v311 의 소수 시간(7.5h, hr())은 없앰 — 되살리지 말 것.
-     글이 길어져 카드가 좁으면 헤더가 두 줄(제목 / 아래 오른쪽에 두 글)이 됨 — 정상. 값이 정확해져 헤더 글의 설명(title)은 값이 없을 때(이유)만 둠. 막대 위 작은 시간(hm, 7:30)은 막대 폭이 좁아 그대로. */
+     글이 길어져 카드가 좁으면 헤더가 두 줄(제목 / 아래 오른쪽에 두 글)이 됨 — 정상. 값이 정확해져 헤더 글의 설명(title)은 값이 없을 때(이유)만 둠. 막대 위 작은 시간(hm, 7:30)은 막대 폭이 좁아 그대로.
+   · v346: 카드 우하단 ⠿ 손잡이(#sleepCardGrip) — 세로(높이)만. 이 카드는 열 폭을 꽉 채워 가로 조절은 뜻이 없음(가로·짝 조절은 My Schedule·Snowball 만 — BTMPairSize).
+     끌면 카드 높이가 늘고 남는 높이는 그래프가 가져감(CSS 주석 참고). 값은 인라인 min-height(= 최소 높이) — 내용이 더 커져도(폭이 좁아짐·언어 바뀜) 카드가 같이 커져 잘리지 않음.
+     내용 높이(autoH)에서 SNAP(6px) 안으로 줄이면 '자동'(인라인 min-height 제거)으로 달라붙고, 손잡이 더블클릭 = 자동 높이.
+     저장: d.sleepLayout = {h:높이(px)} 또는 {}(자동) — 화면의 인라인 min-height 를 그대로 읽고 씀(layoutSnapshot·layoutLoad; 별도 상태를 두지 않아 되돌리기·열 밑변 싱크가 바꾼 높이와 어긋나지 않음). 키가 없는 옛 기록은 화면 값 그대로.
+     ⚠ boxHeights.sleepCard 는 쓰지 않음 — v309 전 기록에 고정 높이 204px 이 들어 있어 되살아남(_BOX_HEIGHT_IDS 에서 뺀 채로 둘 것). */
 window.BTMSleep=(()=>{
   'use strict';
   const KEYS=['bd','bt','wd','wt'], INP={bd:'slpBd',bt:'slpBt',wd:'slpWd',wt:'slpWt'};
   const HIST_MAX=62, DAY=86400000, SCALE_MIN=600;   /* h 에 두는 밤의 수 · 막대 눈금의 가장 낮은 꼭대기 = 10시간 */
   const $=id=>document.getElementById(id);
   const TXT={
-    ko:{bed:'취침',wake:'기상',total:'오늘 수면',dur:(h,m)=>h+'시간 '+m+'분',avg:'주간 평균',none:'최근 7일 기록이 없어요',pick:'시각을 골라 주세요',bad:'기상이 취침보다 빨라요',long:'24시간이 넘어요',prev:'직전 기록',fit:'날짜 맞추기',wd:['일','월','화','수','목','금','토'],day:(md,w)=>md+' ('+w+')',graph:'그래프',foldG:'그래프 접기',openG:'그래프 펴기'},
-    en:{bed:'Bed',wake:'Wake',total:"Today's sleep",dur:(h,m)=>h+'h '+m+'m',avg:'Weekly avg',none:'No records in 7 days',pick:'Pick the times',bad:'Wake is before bed',long:'Over 24 hours',prev:'Previous',fit:'Use report date',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],day:(md,w)=>md+' '+w,graph:'Graph',foldG:'Hide graph',openG:'Show graph'},
-    zh:{bed:'就寝',wake:'起床',total:'今日睡眠',dur:(h,m)=>h+'小时'+m+'分',avg:'周平均',none:'近7天没有记录',pick:'请选择时间',bad:'起床早于就寝',long:'超过24小时',prev:'上次记录',fit:'改为本日',wd:['日','一','二','三','四','五','六'],day:(md,w)=>md+' 周'+w,graph:'图表',foldG:'收起图表',openG:'展开图表'}
+    ko:{bed:'취침',wake:'기상',total:'오늘 수면',dur:(h,m)=>h+'시간 '+m+'분',avg:'주간 평균',none:'최근 7일 기록이 없어요',pick:'시각을 골라 주세요',bad:'기상이 취침보다 빨라요',long:'24시간이 넘어요',prev:'직전 기록',fit:'날짜 맞추기',wd:['일','월','화','수','목','금','토'],day:(md,w)=>md+' ('+w+')',graph:'그래프',foldG:'그래프 접기',openG:'그래프 펴기',grip:'드래그하여 높이 조절 · 더블클릭: 기본 높이'},
+    en:{bed:'Bed',wake:'Wake',total:"Today's sleep",dur:(h,m)=>h+'h '+m+'m',avg:'Weekly avg',none:'No records in 7 days',pick:'Pick the times',bad:'Wake is before bed',long:'Over 24 hours',prev:'Previous',fit:'Use report date',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],day:(md,w)=>md+' '+w,graph:'Graph',foldG:'Hide graph',openG:'Show graph',grip:'Drag to resize height · double-click: default'},
+    zh:{bed:'就寝',wake:'起床',total:'今日睡眠',dur:(h,m)=>h+'小时'+m+'分',avg:'周平均',none:'近7天没有记录',pick:'请选择时间',bad:'起床早于就寝',long:'超过24小时',prev:'上次记录',fit:'改为本日',wd:['日','一','二','三','四','五','六'],day:(md,w)=>md+' 周'+w,graph:'图表',foldG:'收起图表',openG:'展开图表',grip:'拖动调整高度 · 双击恢复默认'}
   };
   const lang=()=>TXT[typeof _btmLang!=='undefined'?_btmLang:'ko']||TXT.ko;
 
@@ -19307,6 +19316,7 @@ window.BTMSleep=(()=>{
     if(!$('sleepCard')) return;
     const T=lang(), r=reportDay();
     applyFold();
+    { const gp=$('sleepCardGrip'); if(gp) gp.title=T.grip; }   /* v346: 높이 손잡이 설명 — 언어 따라 */
     $('slpLbBed').textContent=T.bed; $('slpLbWake').textContent=T.wake;
     KEYS.forEach(k=>{
       const inp=$(INP[k]), v=S[k]||'';
@@ -19358,15 +19368,66 @@ window.BTMSleep=(()=>{
     S.t=Date.now(); render(true); saveData();
   }
 
+  /* ── v346: 높이 조절 손잡이(#sleepCardGrip) — 세로만 ──
+     손잡이로 정하는 값은 카드의 '최소 높이'(인라인 min-height, 없으면 '자동' = 내용 높이). height 가 아니라 min-height 인 이유: 폭이 좁아지거나 언어가 바뀌어 내용이 더 커져도 카드가 같이 커져 잘리지 않음
+     (실측: 이 카드는 CSS min-height:min-content 만으로는 인라인 height 가 내용보다 낮아지는 걸 못 막아 height:100px 이면 아래가 잘림). 끌 때는 내용 높이(autoH) 근처 SNAP 안이면 '자동'으로 되돌림.
+     남는 높이를 그래프가 가져가는 건 CSS(grid 행 1fr). 저장은 화면(DOM) 그대로(layoutSnapshot·layoutLoad) — 되돌리기·열 밑변 싱크가 바꾼 높이와 어긋나지 않게 따로 상태를 두지 않음. */
+  const SET_MIN=40, SET_MAX=1600, SNAP=6;
+  function autoH(c){   /* 정해 둔 높이(min-height — 싱크가 준 height 도)를 잠깐 풀고 '내용대로' 높이를 잼(끌기를 시작할 때 한 번) */
+    const kh=c.style.height, km=c.style.minHeight; c.style.height=''; c.style.minHeight='';
+    const h=c.getBoundingClientRect().height;
+    c.style.height=kh; c.style.minHeight=km;
+    return h;
+  }
+  function startResize(sy){
+    const c=$('sleepCard'); if(!c) return;
+    const hMin=autoH(c), h0=c.getBoundingClientRect().height;
+    const cur=document.createElement('style'); cur.id='_sleepResizeCursor';
+    cur.textContent='*{cursor:ns-resize!important;user-select:none!important}';
+    document.head.appendChild(cur);
+    const move=ev=>{
+      const t=ev.touches?ev.touches[0]:ev; if(!t) return;
+      if(ev.touches&&ev.cancelable) ev.preventDefault();
+      const nh=Math.round(h0+(t.clientY-sy));
+      if(nh<=hMin+SNAP) c.style.removeProperty('min-height');   /* 내용 높이 가까이 → '자동'으로 달라붙음(내용보다 낮아지지 않음) */
+      else c.style.minHeight=Math.min(SET_MAX,nh)+'px';
+    };
+    const up=()=>{
+      cur.remove();
+      document.removeEventListener('mousemove',move); document.removeEventListener('mouseup',up);
+      document.removeEventListener('touchmove',move); document.removeEventListener('touchend',up); document.removeEventListener('touchcancel',up);
+      saveData();
+    };
+    document.addEventListener('mousemove',move); document.addEventListener('mouseup',up);
+    document.addEventListener('touchmove',move,{passive:false}); document.addEventListener('touchend',up); document.addEventListener('touchcancel',up);
+  }
+  function bindGrip(){
+    const grip=$('sleepCardGrip'); if(!grip||grip._slp) return; grip._slp=1;
+    grip.addEventListener('mousedown',e=>{ if(e.button!==0) return; e.preventDefault(); e.stopPropagation(); startResize(e.clientY); });
+    grip.addEventListener('touchstart',e=>{ e.preventDefault(); const t=e.touches[0]; if(t) startResize(t.clientY); },{passive:false});
+    grip.addEventListener('dblclick',e=>{ e.preventDefault(); e.stopPropagation(); const c=$('sleepCard'); if(c&&c.style.minHeight){ c.style.removeProperty('min-height'); saveData(); } });   /* 더블클릭 = 기본(자동) 높이로 */
+  }
+  function layoutSnapshot(){   /* d.sleepLayout — {h:px} 손잡이로 늘렸을 때 / {} 자동 높이(= 기본으로 되돌림) */
+    const c=$('sleepCard'); if(!c) return undefined;
+    const h=parseFloat(c.style.minHeight);
+    return h>=SET_MIN?{h:Math.round(h)}:{};
+  }
+  function layoutLoad(o){   /* applyData — 키가 없는 옛 기록(undefined)이면 화면 값 그대로 · {} 이거나 값이 이상하면 자동 높이 */
+    const c=$('sleepCard'); if(!c||!o||typeof o!=='object') return;
+    const h=Math.round(+o.h);
+    if(isFinite(h)&&h>=SET_MIN) c.style.minHeight=Math.min(SET_MAX,h)+'px'; else c.style.removeProperty('min-height');
+  }
+
   function load(o){ S=clean(o); AUTO.clear(); render(true); }
   const snapshot=()=>pack(S);
   let timer=0; const soon=()=>{ clearTimeout(timer); timer=setTimeout(()=>render(),80); };
   function init(){
+    bindGrip();
     render(true);
     try{ _arcReadyPromise.then(soon); }catch(_){}
     try{ matchMedia('(max-width:679px)').addEventListener('change',soon); }catch(_){}
   }
-  return {init,load,snapshot,carry,render,soon,changed,pick,key,fit,fold,history};
+  return {init,load,snapshot,carry,render,soon,changed,pick,key,fit,fold,history,layoutSnapshot,layoutLoad};
 })();
 
 /* ═══ My Schedule (2026-12-22, v343) — '■ My Schedule' 카드(Snowball Effect 왼쪽에 반폭으로 나란히) ═══════════════════════════
@@ -20707,6 +20768,7 @@ function collectData(opt){   /* opt.mmSaved: 마인드맵은 화면의 수정본
     sleep:(window.BTMSleep?BTMSleep.snapshot():undefined),   /* 수면 기록(v292) — 취침·기상 날짜·시각 + 지난 밤 기록 */
     mySched:(window.BTMMySched?BTMMySched.snapshot():undefined),   /* My Schedule(v343) — 직접 바꾼 날짜·숨긴 일정·두 날짜의 일정 사본 */
     pairLayout:(window.BTMPairSize?BTMPairSize.snapshot():undefined),   /* v344 — My Schedule·Snowball 짝의 폭 비율(왼쪽 자리)·My Schedule 이 혼자일 때 높이 */
+    sleepLayout:(window.BTMSleep?BTMSleep.layoutSnapshot():undefined),   /* v346 — Sleep Check 카드를 손잡이로 늘린 높이 {h}(안 늘렸으면 {}). boxHeights.sleepCard 는 옛 고정 높이(204px)가 되살아나므로 일부러 쓰지 않음 */
     sectionTitles:_sstCollect(),
     investorStatus:_isItems.map(it=>({...it})),
     investorStatusTitle:(g('investorStatusTitle')||{}).textContent||'■ Investor Status',
@@ -21905,6 +21967,7 @@ function applyData(d){
   try{ if(window.BTMSleep) BTMSleep.load(d.sleep); }catch(e){ console.warn('[수면 기록] 복원 실패:',e); }   /* v292 — 언어 전환(자동 저장)보다 먼저 */
   try{ if(window.BTMMySched) BTMMySched.load(d.mySched); }catch(e){ console.warn('[My Schedule] 복원 실패:',e); }   /* v343 — 날짜는 위에서 복원한 리포트 날짜 기준 */
   try{ if(window.BTMPairSize) BTMPairSize.load(d.pairLayout); }catch(e){ console.warn('[크기 조절] 복원 실패:',e); }   /* v344 — 짝의 폭 비율·My Schedule 혼자일 때 높이(키가 없는 옛 기록이면 화면 값 그대로) */
+  try{ if(window.BTMSleep) BTMSleep.layoutLoad(d.sleepLayout); }catch(e){ console.warn('[수면 기록] 높이 복원 실패:',e); }   /* v346 — Sleep Check 높이(키가 없는 옛 기록이면 화면 값 그대로 · {} 면 자동 높이) */
   /* ── Key-Word 복원 (contenteditable) ── */
   sv('keyWord', d.keyWord||'');
   (d.indices||[]).forEach(ix=>{
