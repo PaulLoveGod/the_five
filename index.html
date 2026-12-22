@@ -1611,7 +1611,12 @@ body.guest-mode .slp-chip:hover,#report-root.published-mode .slp-chip:hover{bord
 .pair-btn[disabled],.pair-btn.dis{opacity:.45;cursor:not-allowed}   /* pointer-events 는 안 막음 — 흐린 단추에 올리면 이유(title)가 보이게(눌러도 _sbAddBlock 이 막음) */
 .pair-btn.dis:hover{background:rgba(255,255,255,.14)}
 .pair-btn.ok{background:rgba(134,239,172,.35);border-color:rgba(187,247,208,.9)}
-/* My Schedule — 위: 날짜 두 칸(눌러서 바꿈) / 가운데: 두 날짜의 일정(눌러서 숨김) / 아래: 숨긴 일정 다시 보이기·날짜 되돌리기.
+/* v345 — My Schedule 머리줄: [눈 아이콘][업데이트] 한 묶음(.pair-btns). 눈 = 숨긴 일정 모두 다시 보이기(숨긴 일정이 있을 때만 BTMMySched 가 켬 · 갯수는 말풍선에만) */
+.pair-btns{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:1px 4px;flex-shrink:0;max-width:100%;margin-left:auto}   /* 카드를 맨 좁게(90px) 줄여 한 줄에 안 들어가면 눈이 위 줄로 올라감(카드 밖으로 안 삐져나오게) */
+.pair-btns>.pair-btn{margin-left:0}
+.pair-btn.pair-ico{display:inline-flex;align-items:center;justify-content:center;width:22px;padding:0}
+.pair-btn.pair-ico svg{display:block;width:12px;height:12px;pointer-events:none}
+/* My Schedule — 위: 날짜 두 칸(눌러서 바꿈) / 가운데: 두 날짜의 일정(눌러서 숨김) / 아래: 날짜 되돌리기(날짜를 바꿨을 때만) — 숨긴 일정 다시 보이기는 머리줄 [업데이트] 왼쪽의 눈 아이콘(v345).
    높이는 옆의 Snowball 카드가 정함(stretch) — 몸통(.sch-body)을 absolute 로 두어 내용이 카드를 키우지 않고 가운데 목록이 스크롤 */
 .sch-wrap{flex:1;min-height:0;position:relative}
 .sch-body{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;min-height:0}
@@ -1631,8 +1636,7 @@ body.guest-mode .slp-chip:hover,#report-root.published-mode .slp-chip:hover{bord
 .sch-it:hover{background:rgba(220,38,38,.07)}
 .sch-it:hover::after{content:'✕';position:absolute;right:1px;top:1px;padding:0 2px;border-radius:2px;font-size:9px;line-height:11px;color:#dc2626;background:#fff}
 .sch-tm{margin-right:3px;font-size:9px;font-weight:700;color:#64748b}
-.sch-it.x{opacity:.5}
-.sch-it.x .sch-s{text-decoration:line-through}
+.sch-it.x{opacity:.5}   /* 완료·취소 일정은 흐리게만 — v345: 취소선(line-through)은 상태와 상관없이 쓰지 않음 */
 .sch-it.pl{padding-left:10px}
 .sch-none{padding:6px 2px;text-align:center;font-size:9.5px;color:#94a3b8}
 .sch-foot{flex-shrink:0;display:flex;flex-wrap:wrap;justify-content:flex-end;column-gap:8px;padding:0 20px 1px 5px;border-top:1px dashed var(--border);font-size:9px;line-height:14px}
@@ -1644,7 +1648,7 @@ body.guest-mode .sch-dh,#report-root.published-mode .sch-dh,body.guest-mode .sch
 body.guest-mode .sch-dh:hover,#report-root.published-mode .sch-dh:hover{background:none}
 body.guest-mode .sch-it:hover,#report-root.published-mode .sch-it:hover{background:none}
 body.guest-mode .sch-it:hover::after,#report-root.published-mode .sch-it:hover::after{display:none}
-body.guest-mode .sch-foot,#report-root.published-mode .sch-foot,#report-root.published-mode .pair-btn,#report-root.published-mode .sb-blk-x{display:none!important}
+body.guest-mode .sch-foot,#report-root.published-mode .sch-foot,#report-root.published-mode .pair-btn,#report-root.published-mode .pair-btns,#report-root.published-mode .sb-blk-x{display:none!important}
 @media(max-width:679px){
   #schedCard input{pointer-events:none!important}
   .sch-dh,.sch-it{cursor:default}
@@ -4468,7 +4472,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.344 Updated</div>
+    <div class="auth-ver">ver.345 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -7270,7 +7274,7 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
               <!-- My Schedule (v343, BTMMySched) — Snowball Effect 왼쪽에 반폭으로 나란히. 두 날짜(기본: 오른쪽 = 리포트 날짜(오늘), 왼쪽 = 그 전날 — 날짜 칸을 눌러 바꿈)의 일정을 [일정](BTMPlanner)에서 가져와 보여 줌.
                    일정을 누르면 '표시만' 숨김(일정 자체는 그대로) · [업데이트] = 일정에서 다시 가져오기. 칸 내용은 BTMMySched 가 채움(높이는 옆의 Snowball 카드가 정함) -->
               <div id="schedCard" class="routine-sub-card">
-                <div class="routine-sub-hdr pair-hdr"><span id="stid-sched" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ My Schedule</span><button type="button" id="schedUpdBtn" class="pair-btn pdf-export-hide no-print" onclick="BTMMySched.update(event)" title="일정에서 다시 가져오기" aria-label="일정에서 다시 가져오기">업데이트</button></div>
+                <div class="routine-sub-hdr pair-hdr"><span id="stid-sched" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ My Schedule</span><span class="pair-btns"><button type="button" id="schedEyeBtn" class="pair-btn pair-ico pdf-export-hide no-print" onclick="BTMMySched.showAll(event)" title="숨긴 일정 다시 보이기" aria-label="숨긴 일정 다시 보이기" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" id="schedUpdBtn" class="pair-btn pdf-export-hide no-print" onclick="BTMMySched.update(event)" title="일정에서 다시 가져오기" aria-label="일정에서 다시 가져오기">업데이트</button></span></div>
                 <div class="sch-wrap"><div class="sch-body">
                   <div class="sch-dates">
                     <div class="sch-dh" id="schDhL"><span id="schDtL"></span><input type="date" id="schInL" class="pdf-export-hide" aria-label="왼쪽 날짜" title="눌러서 날짜 바꾸기" onclick="BTMMySched.pick(event,this)" onkeydown="BTMMySched.key(event,this)" onchange="BTMMySched.changed(this)"></div>
@@ -19381,15 +19385,15 @@ window.BTMMySched=(()=>{
   const TXT={
     ko:{upd:'업데이트',updT:'일정에서 지금 다시 가져오기',done:'가져옴',empty:'일정 없음',allHid:'모두 숨김',unk:'—',unkT:'이 기기에는 일정 정보가 없어요',
         hideT:'누르면 이 일정을 여기서 숨겨요 (일정 자체는 지워지지 않아요)',dateT:'눌러서 날짜 바꾸기',dl:'왼쪽 날짜',dr:'오른쪽 날짜',
-        show:n=>'숨긴 일정 '+n+'개 · 다시 보이기',showT:'숨긴 일정을 모두 다시 보여요',reset:'날짜 되돌리기',resetT:'두 날짜를 기본으로 되돌려요 (오른쪽 = 리포트 날짜, 왼쪽 = 그 전날)',
+        show:n=>'숨긴 일정 다시 보이기 ('+n+'개)',reset:'날짜 되돌리기',resetT:'두 날짜를 기본으로 되돌려요 (오른쪽 = 리포트 날짜, 왼쪽 = 그 전날)',
         doneT:'완료',cxT:'취소',wd:['일','월','화','수','목','금','토'],day:(md,w)=>md+'('+w+')'},
     en:{upd:'Update',updT:'Re-read the schedule now',done:'Done',empty:'No events',allHid:'All hidden',unk:'—',unkT:'No schedule data on this device',
         hideT:'Click to hide this event here (the event itself is not deleted)',dateT:'Click to change the date',dl:'Left date',dr:'Right date',
-        show:n=>n+' hidden · show',showT:'Show all hidden events',reset:'Reset dates',resetT:'Back to default (right = report date, left = the day before)',
+        show:n=>'Show hidden events ('+n+')',reset:'Reset dates',resetT:'Back to default (right = report date, left = the day before)',
         doneT:'Done',cxT:'Cancelled',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],day:(md,w)=>md+'('+w+')'},
     zh:{upd:'更新',updT:'立即从日程重新获取',done:'已更新',empty:'无日程',allHid:'已全部隐藏',unk:'—',unkT:'此设备没有日程数据',
         hideT:'点击在此隐藏该日程(日程本身不会被删除)',dateT:'点击更改日期',dl:'左侧日期',dr:'右侧日期',
-        show:n=>'已隐藏'+n+'项 · 显示',showT:'显示所有已隐藏的日程',reset:'恢复日期',resetT:'恢复默认(右侧 = 报告日期,左侧 = 前一天)',
+        show:n=>'显示已隐藏的日程('+n+'项)',reset:'恢复日期',resetT:'恢复默认(右侧 = 报告日期,左侧 = 前一天)',
         doneT:'完成',cxT:'取消',wd:['日','一','二','三','四','五','六'],day:(md,w)=>md+'(周'+w+')'}
   };
   const lang=()=>TXT[typeof _btmLang!=='undefined'?_btmLang:'ko']||TXT.ko;
@@ -19490,13 +19494,14 @@ window.BTMMySched=(()=>{
       hiddenN+=list.length-vis.length;
       col.innerHTML=vis.length?vis.map(it=>itemHTML(it,d,T,can)).join(''):'<div class="sch-none">'+(list.length?T.allHid:T.empty)+'</div>';
     });
-    const ft=$('schFoot');
-    if(ft){
-      const b=[];
-      if(can&&hiddenN) b.push('<button type="button" onclick="BTMMySched.showAll()" title="'+esc(T.showT)+'">'+esc(T.show(hiddenN))+'</button>');
-      if(can&&(S.l||S.r)) b.push('<button type="button" onclick="BTMMySched.resetDates()" title="'+esc(T.resetT)+'">'+esc(T.reset)+'</button>');
-      ft.innerHTML=b.join('');
+    const eb=$('schedEyeBtn');   /* v345: 숨긴 일정이 있으면 머리줄 [업데이트] 왼쪽에 눈 아이콘(누르면 모두 다시 보임) — 갯수는 화면에 안 쓰고 말풍선에만 */
+    if(eb){
+      const on=!!(can&&hiddenN);
+      eb.style.display=on?'':'none';
+      if(on){ const tt=T.show(hiddenN); if(eb.title!==tt) eb.title=tt; eb.setAttribute('aria-label',tt); }
     }
+    const ft=$('schFoot');   /* 아래 줄은 날짜를 직접 바꿨을 때의 [날짜 되돌리기] 만 */
+    if(ft) ft.innerHTML=(can&&(S.l||S.r))?'<button type="button" onclick="BTMMySched.resetDates()" title="'+esc(T.resetT)+'">'+esc(T.reset)+'</button>':'';
   }
 
   /* ── 입력 ── */
@@ -19525,7 +19530,8 @@ window.BTMMySched=(()=>{
     const it=e.target&&e.target.closest?e.target.closest('.sch-it'):null; if(!it) return;
     e.preventDefault(); onListClick(e);
   }
-  function showAll(){   /* 지금 보이는 두 날짜의 숨긴 일정을 모두 되살림(다른 날짜에 숨겨 둔 것은 그대로) */
+  function showAll(ev){   /* 지금 보이는 두 날짜의 숨긴 일정을 모두 되살림(다른 날짜에 숨겨 둔 것은 그대로) — v345: 머리줄 눈 아이콘이 부름 */
+    if(ev){ ev.stopPropagation(); ev.preventDefault(); }
     if(!canEdit()) return;
     const ds=dates(); S.hide=S.hide.filter(k=>!(k.endsWith('|'+ds.l)||k.endsWith('|'+ds.r)));
     render(true); saveData();
