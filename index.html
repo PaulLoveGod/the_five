@@ -75,6 +75,22 @@ html:has(body.member-mode),html:has(body.guest-mode){overscroll-behavior-x:none}
 }
 /* FIVE카운팅 — 우측 정렬 */
 .headline-five{color:#ffd700;font-size:13px;font-weight:700;letter-spacing:.5px;white-space:nowrap;text-align:right;}
+/* v347: 발행 번호 [−][+] — 숫자(#autoFiveCount) 바로 왼쪽 같은 줄. 【The FIVE】#X-Y 의 두 숫자를 함께 ±1(JS: _adjFiveCount).
+   편집용이라 게스트·게시(잠금)에서는 묶음째 접고, PDF/이미지 저장에서도 빠짐(pdf-export-hide) — 숨겨지면 줄에는 숫자만 남아 예전 모양 그대로.
+   단추 높이(16px)는 숫자 한 줄 높이(≈16.9px)보다 낮아 헤더 높이를 안 키움.
+   폭 900px 미만(휴대폰·좁은 창·세로 태블릿)에서도 접음: 그 폭에선 헤더 세 칸(로고|제목|발행 번호)이 이미 꽉 차 있어(680px 에서 제목과 숫자 사이 8px)
+   단추가 칸을 43px 넓히면 제목 칸이 줄어 680px 에선 헤더가 31px 높아지고 720~800px 에선 발행 번호 블록이 아래로 7px 내려앉음(측정). 900px 이상에선 세 번째 칸이
+   원래 숫자보다 훨씬 넓어(900px=178px) 단추가 들어가도 헤더 모든 칸의 위치·크기가 그대로임(측정). 좁은 화면에서도 숫자를 직접 눌러 고치는 건 그대로. */
+.five-row{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.five-adj{display:inline-flex;align-items:center;gap:3px;flex:none}
+.five-adj-btn{width:17px;height:16px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;background:rgba(255,215,0,.08);color:#ffd700;border:1px solid rgba(255,215,0,.45);border-radius:4px;cursor:pointer;line-height:1;transition:background .12s,border-color .12s,opacity .12s}
+.five-adj-btn svg{width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;pointer-events:none}
+.five-adj-btn:hover:not(:disabled){background:rgba(255,215,0,.26);border-color:#ffd700}
+.five-adj-btn:active:not(:disabled){background:rgba(255,215,0,.42)}
+.five-adj-btn:focus-visible{outline:2px solid rgba(255,215,0,.9);outline-offset:1px}
+.five-adj-btn:disabled{opacity:.3;cursor:default}
+body.guest-mode .five-adj,#report-root.published-mode .five-adj{display:none!important}
+@media(max-width:899px){ .five-adj{display:none!important} }
 /* 날짜/번호 텍스트형 입력 */
 .tdate-input{
   background:transparent!important;border:none!important;outline:none!important;
@@ -1604,6 +1620,23 @@ body.guest-mode #sleepCard input,#report-root.published-mode #sleepCard input{po
 body.guest-mode .slp-fit,#report-root.published-mode .slp-fit{display:none!important}
 body.guest-mode .slp-chip:hover,#report-root.published-mode .slp-chip:hover{border-color:var(--border)}
 @media(max-width:679px){ #sleepCard input{pointer-events:none!important} .slp-fit{display:none!important} }
+/* ── v348: 시각 칸(취침·기상 시각) 드롭다운 #slpTP — 맨 위 [확인] 을 눌러야 고른 시각이 입력됨(고르기만 해서는 안 들어감 · 바깥 클릭/Esc = 취소).
+   body 직계 position:fixed(JS 가 칩 아래로 자리를 잡음). z-index 8800 = 상단 메인 메뉴바(8900) 바로 아래. 브라우저 기본 시각 선택창에는 단추를 못 붙여서 직접 만든 것. 날짜 칸은 예전 그대로. ── */
+.slp-tp{display:none;position:fixed;z-index:8800;box-sizing:border-box;width:136px;padding:8px;background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 10px 28px rgba(15,23,42,.3);font-family:'Malgun Gothic','Noto Sans KR','Apple SD Gothic Neo','Segoe UI',sans-serif;line-height:1.2;user-select:none;-webkit-user-select:none}
+.slp-tp.on{display:block}
+.slp-tp:focus{outline:none}
+.slp-tp *{box-sizing:border-box}
+.slp-tp-ok{display:block;width:100%;height:30px;min-height:0;margin:0;padding:0;border:0;border-radius:7px;background:#2563eb;color:#fff;font-family:inherit;font-size:13px;font-weight:800;line-height:30px;text-align:center;cursor:pointer}
+.slp-tp-ok:hover{background:#1d4ed8}
+.slp-tp-ok:focus-visible{outline:2px solid #93c5fd;outline-offset:2px}
+.slp-tp-hd,.slp-tp-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.slp-tp-hd{margin:8px 0 3px;font-size:10px;font-weight:700;line-height:12px;color:#64748b;text-align:center}
+.slp-tp-col{position:relative;height:clamp(104px,calc(100vh - 150px),182px);overflow-y:auto;overflow-x:hidden;padding:3px;border:1px solid #e2e8f0;border-radius:7px;background:#f8fafc;outline:none;scrollbar-width:thin;overscroll-behavior:contain}   /* 높이 = 7줄(182px) — 창이 아주 낮으면 줄여서 드롭다운이 화면 밖으로 안 나가게 */
+.slp-tp-col:focus-visible{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.25)}
+.slp-tp-op{height:26px;line-height:26px;border-radius:5px;text-align:center;font-size:13px;font-weight:600;cursor:pointer}
+.slp-tp-op:hover{background:#dbeafe}
+.slp-tp-op.sel{background:#2563eb;color:#fff;font-weight:800}
+@media print{.slp-tp{display:none!important}}
 #sleepCardGrip{cursor:ns-resize}   /* v346: 세로(높이)만 — 이 카드는 열 폭을 꽉 채워 가로 조절은 뜻이 없음. 모양은 공용 .text-bot-grip */
 /* ── v343: My Schedule · Snowball Effect 한 쌍 — 머리줄 단추(.pair-btn) · My Schedule 카드(BTMMySched) · Snowball '단'(.sb-blk) ──
    머리줄: 카드가 반폭(약 134px)이라 '제목 + 단추'가 한 줄에 안 들어가면 단추가 둘째 줄 오른쪽으로 내려감(flex-wrap) — 넓으면 한 줄 */
@@ -4475,7 +4508,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.346 Updated</div>
+    <div class="auth-ver">ver.348 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -5409,13 +5442,19 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     <!-- 우측: 발행번호 라벨 + FIVE카운팅 + 시스템 버전 -->
     <div class="toolbar-issue" style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.3;">
       <span style="font-size:10px;color:#94a3b8;font-weight:400;letter-spacing:.3px;">발행 번호</span>
-      <span id="autoFiveCount" class="headline-five"
-        contenteditable="true"
-        title="클릭하여 발행 번호 직접 수정"
-        style="outline:none;cursor:text;min-width:20px;"
-        oninput="_onFiveCountEdit(this)"
-        onblur="_saveFiveCountEdit(this)"
-        onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">…</span>
+      <div class="five-row">
+        <div class="five-adj pdf-export-hide" role="group" aria-label="발행 번호 조절">
+          <button type="button" id="fiveMinusBtn" class="five-adj-btn" onclick="_adjFiveCount(-1)" title="발행 번호 −1 (왼쪽·오른쪽 숫자 모두)" aria-label="발행 번호 1 줄이기"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 5h7"/></svg></button>
+          <button type="button" id="fivePlusBtn" class="five-adj-btn" onclick="_adjFiveCount(1)" title="발행 번호 +1 (왼쪽·오른쪽 숫자 모두)" aria-label="발행 번호 1 올리기"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 5h7M5 1.5v7"/></svg></button>
+        </div>
+        <span id="autoFiveCount" class="headline-five"
+          contenteditable="true"
+          title="클릭하여 발행 번호 직접 수정"
+          style="outline:none;cursor:text;min-width:20px;"
+          oninput="_onFiveCountEdit(this)"
+          onblur="_saveFiveCountEdit(this)"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">…</span>
+      </div>
       <div id="sinceDateLabel" contenteditable="true" title="클릭하여 수정" style="font-size:10px;color:#fff;font-weight:400;letter-spacing:.2px;outline:none;cursor:text;text-align:right;line-height:1.5;" oninput="localStorage.setItem('BTMSinceDate',this.innerHTML)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.blur();}">INVESTMENT REPORT<br>Since Oct 2024</div>
     </div>
     <!-- reportNum: 호환성 유지를 위해 숨김 보존 -->
@@ -19225,9 +19264,9 @@ window.BTMSleep=(()=>{
   const HIST_MAX=62, DAY=86400000, SCALE_MIN=600;   /* h 에 두는 밤의 수 · 막대 눈금의 가장 낮은 꼭대기 = 10시간 */
   const $=id=>document.getElementById(id);
   const TXT={
-    ko:{bed:'취침',wake:'기상',total:'오늘 수면',dur:(h,m)=>h+'시간 '+m+'분',avg:'주간 평균',none:'최근 7일 기록이 없어요',pick:'시각을 골라 주세요',bad:'기상이 취침보다 빨라요',long:'24시간이 넘어요',prev:'직전 기록',fit:'날짜 맞추기',wd:['일','월','화','수','목','금','토'],day:(md,w)=>md+' ('+w+')',graph:'그래프',foldG:'그래프 접기',openG:'그래프 펴기',grip:'드래그하여 높이 조절 · 더블클릭: 기본 높이'},
-    en:{bed:'Bed',wake:'Wake',total:"Today's sleep",dur:(h,m)=>h+'h '+m+'m',avg:'Weekly avg',none:'No records in 7 days',pick:'Pick the times',bad:'Wake is before bed',long:'Over 24 hours',prev:'Previous',fit:'Use report date',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],day:(md,w)=>md+' '+w,graph:'Graph',foldG:'Hide graph',openG:'Show graph',grip:'Drag to resize height · double-click: default'},
-    zh:{bed:'就寝',wake:'起床',total:'今日睡眠',dur:(h,m)=>h+'小时'+m+'分',avg:'周平均',none:'近7天没有记录',pick:'请选择时间',bad:'起床早于就寝',long:'超过24小时',prev:'上次记录',fit:'改为本日',wd:['日','一','二','三','四','五','六'],day:(md,w)=>md+' 周'+w,graph:'图表',foldG:'收起图表',openG:'展开图表',grip:'拖动调整高度 · 双击恢复默认'}
+    ko:{bed:'취침',wake:'기상',total:'오늘 수면',dur:(h,m)=>h+'시간 '+m+'분',avg:'주간 평균',none:'최근 7일 기록이 없어요',pick:'시각을 골라 주세요',bad:'기상이 취침보다 빨라요',long:'24시간이 넘어요',prev:'직전 기록',fit:'날짜 맞추기',wd:['일','월','화','수','목','금','토'],day:(md,w)=>md+' ('+w+')',graph:'그래프',foldG:'그래프 접기',openG:'그래프 펴기',grip:'드래그하여 높이 조절 · 더블클릭: 기본 높이',ok:'확인',hh:'시',mm:'분',tp:'시각 선택'},
+    en:{bed:'Bed',wake:'Wake',total:"Today's sleep",dur:(h,m)=>h+'h '+m+'m',avg:'Weekly avg',none:'No records in 7 days',pick:'Pick the times',bad:'Wake is before bed',long:'Over 24 hours',prev:'Previous',fit:'Use report date',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],day:(md,w)=>md+' '+w,graph:'Graph',foldG:'Hide graph',openG:'Show graph',grip:'Drag to resize height · double-click: default',ok:'OK',hh:'Hour',mm:'Min',tp:'Pick time'},
+    zh:{bed:'就寝',wake:'起床',total:'今日睡眠',dur:(h,m)=>h+'小时'+m+'分',avg:'周平均',none:'近7天没有记录',pick:'请选择时间',bad:'起床早于就寝',long:'超过24小时',prev:'上次记录',fit:'改为本日',wd:['日','一','二','三','四','五','六'],day:(md,w)=>md+' 周'+w,graph:'图表',foldG:'收起图表',openG:'展开图表',grip:'拖动调整高度 · 双击恢复默认',ok:'确定',hh:'时',mm:'分',tp:'选择时间'}
   };
   const lang=()=>TXT[typeof _btmLang!=='undefined'?_btmLang:'ko']||TXT.ko;
 
@@ -19331,6 +19370,7 @@ window.BTMSleep=(()=>{
     $('slpTot').title=m===null?T.pick:'';   /* v314: 값 자체가 정확한 '7시간 30분' 이라 같은 글을 되풀이하던 설명은 뺌 — 값이 없을 때만 이유를 보여 줌 */
     $('slpNote').innerHTML=(S.wd&&S.wd<r)?('<span>'+T.prev+'</span>'+(canEdit()?'<button type="button" class="slp-fit pdf-export-hide" onclick="BTMSleep.fit()" title="취침·기상 날짜를 이 보고서 날짜('+md(r)+')에 맞춰요 — 시각은 그대로">'+T.fit+'</button>':'')):'';
     drawChart(T,r);
+    if(tp.on){ if(canEdit()) tpLabels(); else tpClose(false); }   /* v348: 열려 있는 시각 드롭다운 — 언어가 바뀌면 글을 다시, 더는 편집할 수 없는 상태(폭·게시)면 닫음 */
   }
   const wk=w=>w.length>1?'<i>'+w+'</i><u>'+w.charAt(0)+'</u>':w;   /* v309: 한 글자 요일(한·중)은 그대로, 'Mon' 은 <i>전체</i><u>첫 글자</u> — 어느 쪽을 보일지는 CSS(그래프 폭) */
   function drawChart(T,r){   /* 보고서 날짜(그보다 늦게 일어났으면 그 날짜)까지의 7일 */
@@ -19358,8 +19398,147 @@ window.BTMSleep=(()=>{
     S.t=Date.now();
     render(); saveData();
   }
-  function pick(e,inp){ if(!canEdit()){ e.preventDefault(); return; } try{ inp.showPicker(); }catch(_){} }
-  function key(e,inp){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(e,inp); } }
+  function pick(e,inp){   /* v348: 시각 칸(type=time)은 브라우저 기본 선택창 대신 맨 위에 [확인] 이 있는 드롭다운(아래 tp*) · 날짜 칸(type=date)은 예전처럼 기본 선택창 */
+    if(!canEdit()){ e.preventDefault(); return; }
+    if(inp.type==='time'){ e.preventDefault(); tpToggle(inp,false); return; }   /* preventDefault — 입력칸 자체의 기본 시각 선택창(시계 아이콘)이 같이 뜨지 않게 */
+    try{ inp.showPicker(); }catch(_){}
+  }
+  function key(e,inp){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); if(inp.type==='time'){ if(canEdit()) tpToggle(inp,true); } else pick(e,inp); } }
+
+  /* ── v348: 시각 칸(취침·기상 시각) 드롭다운 — 맨 위 [확인] 을 눌러야 고른 시각이 입력됨 ──
+     브라우저 기본 시각 선택창(showPicker)은 모양을 못 바꿔 단추를 붙일 수 없어서, 칩 바로 아래에 직접 만든 드롭다운(#slpTP)을 띄움:
+       [확인] / 시(00~23)·분(00~59) 목록. 목록에서 눌러 고르기만 해서는 입력되지 않고 [확인]을 눌러야 칩에 들어감(바깥을 누르거나 Esc = 취소 — 아무것도 안 바뀜).
+     값이 있으면 그 값에서 시작, 비었으면 취침 23:00 / 기상 07:00 에서 시작(고르기만 한 것이라 [확인] 전엔 입력 안 됨). 24시간 표기 — 칩에 보이는 글(23:30)과 같게.
+     키보드: Enter/Space(칸에서) 열기 · ↑↓ 값 바꾸기(끝에서 돌아감) · ←→ 시/분 칸 이동 · 숫자 두 자리 치기(시를 채우면 분 칸으로) · Enter = 확인 · Esc = 취소 · Tab 은 드롭다운 안에서만 돎.
+     드롭다운은 body 직계 position:fixed(칩을 따라 위치를 다시 잡음 — 아래가 모자라면 칩 위로) · data-btm-nomin = 팝업 최소화(BTMMin) 대상이 아님 · pdf-export-hide no-print. */
+  const p2=n=>(n<10?'0':'')+n;
+  const tp={on:false,el:null,inp:null,k:'',h:0,m:0,viaKey:false,buf:'',bufT:0};
+  const tpCol=c=>tp.el.querySelector(c==='h'?'#slpTPh':'#slpTPm');
+  function tpBuild(){
+    if(tp.el&&tp.el.isConnected) return tp.el;
+    let hs='', ms='';
+    for(let i=0;i<24;i++) hs+='<div class="slp-tp-op" role="option" aria-selected="false" data-v="'+i+'">'+p2(i)+'</div>';
+    for(let i=0;i<60;i++) ms+='<div class="slp-tp-op" role="option" aria-selected="false" data-v="'+i+'">'+p2(i)+'</div>';
+    const el=document.createElement('div');
+    el.id='slpTP'; el.className='slp-tp pdf-export-hide no-print'; el.setAttribute('role','group'); el.setAttribute('data-btm-nomin','1'); el.tabIndex=-1;   /* tabindex=-1 — 바탕(여백·머리줄)을 눌러도 포커스가 드롭다운 안에 남아 Tab·Esc 가 계속 먹음 */
+    el.innerHTML='<button type="button" class="slp-tp-ok mobile-keep" id="slpTPok"></button>'
+      +'<div class="slp-tp-hd"><span id="slpTPhh"></span><span id="slpTPmm"></span></div>'
+      +'<div class="slp-tp-cols"><div class="slp-tp-col" id="slpTPh" data-c="h" role="listbox" tabindex="0">'+hs+'</div><div class="slp-tp-col" id="slpTPm" data-c="m" role="listbox" tabindex="0">'+ms+'</div></div>';
+    el.addEventListener('click',tpClick);
+    el.addEventListener('keydown',tpKeydown);
+    document.body.appendChild(el); tp.el=el; return el;
+  }
+  function tpLabels(){   /* 언어 따라 — 열 때마다(언어가 바뀌면 render 도) */
+    const T=lang(), el=tp.el; if(!el) return;
+    el.querySelector('#slpTPok').textContent=T.ok;
+    el.querySelector('#slpTPhh').textContent=T.hh; el.querySelector('#slpTPmm').textContent=T.mm;
+    tpCol('h').setAttribute('aria-label',T.hh); tpCol('m').setAttribute('aria-label',T.mm);
+    el.setAttribute('aria-label',T.tp+' — '+(tp.k==='bt'?T.bed:T.wake));
+  }
+  function tpReveal(col,op,center){   /* 고른 줄이 목록 안에 보이게 — center: 가운데로(열 때) / 아니면 가장자리에 걸릴 때만 최소로 */
+    const t=op.offsetTop, b=t+op.offsetHeight, vh=col.clientHeight;
+    if(center) col.scrollTop=Math.max(0,t-(vh-op.offsetHeight)/2);
+    else if(t<col.scrollTop+3) col.scrollTop=Math.max(0,t-3);
+    else if(b>col.scrollTop+vh-3) col.scrollTop=b-vh+3;
+  }
+  function tpSet(c,v,reveal){   /* 시·분 하나를 고름(아직 입력 아님) — 범위 밖이면 돌려서(23→00 · 59→00) */
+    const n=c==='h'?24:60; v=((Math.round(+v)%n)+n)%n; tp[c]=v;
+    const col=tpCol(c), cur=col.querySelector('.slp-tp-op.sel');
+    if(cur){ cur.classList.remove('sel'); cur.setAttribute('aria-selected','false'); }
+    const op=col.children[v]; op.classList.add('sel'); op.setAttribute('aria-selected','true');
+    if(reveal) tpReveal(col,op,reveal===2);
+  }
+  function tpFocus(c){ try{ tpCol(c).focus({preventScroll:true}); }catch(_){} }
+  function tpPlace(){   /* 칩 바로 아래(왼쪽 맞춤) — 아래가 모자라면 칩 위로, 좌우·위는 화면 안으로(상단 메뉴바 밑까지) */
+    const el=tp.el, a=tp.inp.parentElement.getBoundingClientRect();
+    const w=el.offsetWidth, h=el.offsetHeight, vw=document.documentElement.clientWidth, vh=document.documentElement.clientHeight, G=4, M=6;
+    const bar=document.querySelector('.main-btn-bar'), top0=bar?Math.max(M,Math.round(bar.getBoundingClientRect().bottom)+M):M;
+    const left=Math.min(Math.max(M,a.left),Math.max(M,vw-w-M));
+    let top=a.bottom+G;
+    if(top+h>vh-M){ const up=a.top-G-h; top=up>=top0?up:Math.max(top0,vh-h-M); }
+    el.style.left=Math.round(left)+'px'; el.style.top=Math.round(top)+'px';
+  }
+  function tpOpen(inp,viaKey){
+    const k=KEYS.find(x=>INP[x]===inp.id); if(!k||k[1]!=='t'||!canEdit()) return;
+    tpClose(false);
+    const el=tpBuild(), cur=isT(S[k])?S[k]:(isT(inp.value)?inp.value:''), d=(cur||(k==='bt'?'23:00':'07:00')).split(':');
+    tp.inp=inp; tp.k=k; tp.viaKey=!!viaKey; tp.buf=''; tp.bufT=0; tp.on=true;
+    inp.setAttribute('aria-expanded','true');
+    tpLabels();
+    el.classList.add('on');
+    tpSet('h',+d[0],2); tpSet('m',+d[1],2);   /* 보이게 한 뒤에 가운데로 맞춤(안 보이면 높이를 못 잼) */
+    tpPlace();
+    document.addEventListener('pointerdown',tpOut,true);
+    document.addEventListener('keydown',tpEsc,true);
+    window.addEventListener('scroll',tpFollow,true); window.addEventListener('resize',tpFollow);
+    tpFocus('h');
+  }
+  const tpToggle=(inp,viaKey)=>{ if(tp.on&&tp.inp===inp) tpClose(false); else tpOpen(inp,viaKey); };   /* 같은 칸을 다시 누르면 닫힘(취소) */
+  function tpClose(refocus){   /* 입력하지 않고 닫음 — refocus: 키보드로 열었을 때만 칸으로 포커스를 돌려줌(마우스로 열었으면 안 돌려줌 = 칸에 파란 테두리가 남지 않게) */
+    if(!tp.on) return;
+    tp.on=false;
+    const inp=tp.inp; tp.inp=null;
+    if(tp.el) tp.el.classList.remove('on');
+    document.removeEventListener('pointerdown',tpOut,true); document.removeEventListener('keydown',tpEsc,true);
+    window.removeEventListener('scroll',tpFollow,true); window.removeEventListener('resize',tpFollow);
+    if(inp){ inp.removeAttribute('aria-expanded'); if(refocus&&tp.viaKey&&inp.isConnected){ try{ inp.focus({preventScroll:true}); }catch(_){} } }
+  }
+  function tpCommit(){   /* [확인] — 이제야 입력됨(changed 가 날짜 자동 채움·저장까지) · 값이 그대로면 아무것도 안 하고 닫기만 */
+    if(!tp.on) return;
+    const inp=tp.inp, k=tp.k, v=p2(tp.h)+':'+p2(tp.m);
+    tpClose(true);
+    if(!canEdit()||S[k]===v) return;
+    inp.value=v; changed(inp);
+  }
+  function tpClick(e){
+    const t=e.target, op=t.closest&&t.closest('.slp-tp-op');
+    if(op){ tpSet(op.parentElement.dataset.c,+op.dataset.v,0); tp.buf=''; return; }
+    if(t.closest&&t.closest('#slpTPok')) tpCommit();
+  }
+  function tpDigit(c,d){   /* 숫자 두 자리: '2' 다음 '3' = 23 · 범위를 넘으면 새로 시작('2' 다음 '5' = 05) · 시를 다 쳤으면 분 칸으로 */
+    const mx=c==='h'?23:59, now=Date.now();
+    if(now-tp.bufT>1200) tp.buf='';
+    tp.bufT=now;
+    let b=tp.buf+d; if(+b>mx) b=String(d);
+    const n=+b, done=b.length>=2||n*10>mx;
+    tp.buf=done?'':b;
+    tpSet(c,n,1);
+    if(done&&c==='h') tpFocus('m');
+  }
+  function tpTab(e){   /* 포커스가 드롭다운 밖(문서 맨 끝)으로 새지 않게 [확인] → 시 → 분 → [확인] */
+    const els=[tp.el.querySelector('#slpTPok'),tpCol('h'),tpCol('m')], i=Math.max(0,els.indexOf(document.activeElement)), n=els.length;
+    e.preventDefault(); e.stopPropagation();
+    els[(i+(e.shiftKey?-1:1)+n)%n].focus({preventScroll:true});
+  }
+  function tpKeydown(e){
+    if(!tp.on) return;
+    const k=e.key;
+    if(k==='Tab'){ tpTab(e); return; }
+    const col=e.target.closest&&e.target.closest('.slp-tp-col'); if(!col) return;   /* [확인] 단추의 Enter·Space 는 단추 기본 동작(click)에 맡김 */
+    const c=col.dataset.c;
+    if(k==='ArrowUp'||k==='ArrowDown'){ e.preventDefault(); e.stopPropagation(); tpSet(c,tp[c]+(k==='ArrowUp'?-1:1),1); tp.buf=''; }
+    else if(k==='ArrowLeft'||k==='ArrowRight'){ e.preventDefault(); e.stopPropagation(); tpFocus(k==='ArrowLeft'?'h':'m'); tp.buf=''; }
+    else if(k==='Home'||k==='End'){ e.preventDefault(); e.stopPropagation(); tpSet(c,k==='Home'?0:(c==='h'?23:59),1); tp.buf=''; }
+    else if(k==='PageUp'||k==='PageDown'){ e.preventDefault(); e.stopPropagation(); tpSet(c,Math.min(c==='h'?23:59,Math.max(0,tp[c]+(k==='PageUp'?-5:5))),1); tp.buf=''; }   /* 5칸씩(끝에서 멈춤 — 방향키와 달리 돌지 않음) */
+    else if(k===' '){ e.preventDefault(); e.stopPropagation(); }   /* 스페이스가 목록을 한 쪽 스크롤하지 않게 */
+    else if(k==='Enter'){ e.preventDefault(); e.stopPropagation(); tpCommit(); }
+    else if(/^\d$/.test(k)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){ e.preventDefault(); e.stopPropagation(); tpDigit(c,+k); }
+  }
+  function tpOut(e){   /* 드롭다운·열었던 칸 밖을 누르면 취소 — 열었던 칸을 다시 누르는 건 pick 이 토글로 닫음 */
+    if(!tp.on) return;
+    const t=e.target; if(!t||!t.nodeType) return;
+    if(tp.el.contains(t)) return;
+    const chip=tp.inp&&tp.inp.parentElement; if(chip&&chip.contains(t)) return;
+    tpClose(false);
+  }
+  function tpEsc(e){ if(tp.on&&e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); tpClose(true); } }
+  function tpFollow(e){   /* 쪽을 스크롤·창 크기를 바꾸면 칩을 따라감 · 칩이 화면 밖으로 나가면 닫음. 드롭다운 목록 자체의 스크롤은 무시 */
+    if(!tp.on) return;
+    const t=e&&e.target; if(t&&t.nodeType&&tp.el.contains(t)) return;
+    const a=tp.inp.parentElement.getBoundingClientRect(), bar=document.querySelector('.main-btn-bar'), top0=bar?Math.max(0,bar.getBoundingClientRect().bottom):0;
+    if(!a.width||a.bottom<=top0||a.top>document.documentElement.clientHeight){ tpClose(false); return; }   /* 칩이 화면 밖이거나 상단 메뉴바 밑으로 완전히 숨으면 닫음 — 안 그러면 맨 위 [확인] 이 메뉴바(z 8900)에 가려짐 */
+    tpPlace();
+  }
   function fit(){   /* [날짜 맞추기] — 시각은 두고 날짜만 이 보고서 날짜로 */
     if(!canEdit()) return;
     const r=reportDay();
@@ -19418,7 +19597,7 @@ window.BTMSleep=(()=>{
     if(isFinite(h)&&h>=SET_MIN) c.style.minHeight=Math.min(SET_MAX,h)+'px'; else c.style.removeProperty('min-height');
   }
 
-  function load(o){ S=clean(o); AUTO.clear(); render(true); }
+  function load(o){ tpClose(false); S=clean(o); AUTO.clear(); render(true); }   /* v348: 다른 리포트를 불러오면 열려 있던 시각 드롭다운은 입력 없이 닫음 */
   const snapshot=()=>pack(S);
   let timer=0; const soon=()=>{ clearTimeout(timer); timer=setTimeout(()=>render(),80); };
   function init(){
@@ -22498,6 +22677,47 @@ function _saveFiveCountEdit(el){
   /* fiveCount 입력란에 동기화 */
   const fc=g('fiveCount');
   if(fc) { fc.value=val; saveData(); }
+}
+
+/* ── v347: 발행 번호 [−][+] — 【The FIVE】#197-124 의 두 숫자(왼쪽·오른쪽)를 함께 ±1 ──
+   두 숫자를 같이 움직이는 건 새 리포트를 만들 때 자동으로 올리는 규칙(_incrementFiveCount: #X-Y → #X+1-Y+1)과 같은 규칙이라서.
+   · 기준은 화면에 보이는 #autoFiveCount 글. 직접 고치던 중이면 단추를 누르는 순간 그 칸이 blur 되어 입력칸에 먼저 반영된 뒤 계산함.
+     숫자 앞뒤의 다른 글(【The FIVE】 등)은 그대로 둠.
+   · 앞자리 0 은 자릿수를 지킴(#009-009 → #010-010 → #009-009, 단 #100-100 → #99-99). 어느 한쪽이라도 0 아래로 내려가면 − 는 비활성(음수·형식 깨짐 방지).
+     '#숫자-숫자' 모양이 아니거나 숫자가 너무 길면(10자리 이상) 둘 다 비활성.
+   · 저장은 직접 고칠 때(_saveFiveCountEdit)와 똑같이: 숨은 입력칸 #fiveCount 에 쓰고 saveData() — 달성률(recalcRates)은 바로 갱신. Archive 에는 💾 Save 때 들어감.
+   · 단추 상태·툴팁(누르면 어떻게 되는지 미리보기)은 #autoFiveCount 의 글이 바뀔 때마다(자동 계산·직접 입력·단추) MutationObserver 가 맞춤. */
+function _stepFiveCountText(txt,delta){
+  txt=String(txt==null?'':txt);
+  const m=/#(\d+)-(\d+)/.exec(txt); if(!m) return null;
+  if(m[1].length>9||m[2].length>9) return null;
+  const n1=parseInt(m[1],10)+delta, n2=parseInt(m[2],10)+delta;
+  if(n1<0||n2<0) return null;
+  const pad=(n,orig)=>orig.charAt(0)==='0'?String(n).padStart(orig.length,'0'):String(n);
+  return txt.slice(0,m.index)+'#'+pad(n1,m[1])+'-'+pad(n2,m[2])+txt.slice(m.index+m[0].length);
+}
+function _syncFiveAdjBtns(){
+  const el=g('autoFiveCount'), mi=g('fiveMinusBtn'), pl=g('fivePlusBtn'); if(!el||!mi||!pl) return;
+  const txt=(el.textContent||'').trim(), up=_stepFiveCountText(txt,1), dn=_stepFiveCountText(txt,-1);
+  const tag=t=>{ const m=/#\d+-\d+/.exec(t||''); return m?m[0]:''; };
+  const bad='발행 번호가 \'#숫자-숫자\' 모양일 때만 쓸 수 있어요 (예: #12-34)';
+  pl.disabled=!up; mi.disabled=!dn;
+  pl.title=up?('발행 번호 +1 → '+tag(up)+' (왼쪽·오른쪽 숫자 모두)'):bad;
+  mi.title=dn?('발행 번호 −1 → '+tag(dn)+' (왼쪽·오른쪽 숫자 모두)'):(up?'더 줄일 수 없어요 — 숫자는 0 아래로 내려갈 수 없어요':bad);
+}
+function _adjFiveCount(delta){
+  const el=g('autoFiveCount'); if(!el) return;
+  const nx=_stepFiveCountText((el.textContent||'').trim(),delta); if(!nx) return;   /* 단추가 비활성이면 클릭이 안 와서 보통 여기 오지 않음 */
+  el.textContent=nx; el.style.outline='none';
+  const fc=g('fiveCount'); if(fc) fc.value=nx;
+  try{ recalcRates(); }catch(_){}
+  saveData();
+}
+function _bindFiveAdj(){
+  const el=g('autoFiveCount'); if(!el||el._fiveObs) return;
+  el._fiveObs=new MutationObserver(_syncFiveAdjBtns);
+  el._fiveObs.observe(el,{childList:true,characterData:true,subtree:true});
+  _syncFiveAdjBtns();
 }
 
 async function initAutoFiveCount(){
@@ -38106,6 +38326,7 @@ window.addEventListener('DOMContentLoaded',async ()=>{
     }
   });
   _ini('_initInvestorStatus',()=>_initInvestorStatus());                             /* Investor Status 스코어 아이템 렌더링 */
+  _ini('bindFiveAdj',()=>_bindFiveAdj());   /* v347 — 발행 번호 [−][+] 단추가 #autoFiveCount 글을 따라 켜지고 꺼지게(아래 initAutoFiveCount 가 글을 채우기 전에 감시 시작) */
   _ini('initAutoFiveCount',()=>initAutoFiveCount());        /* toolbar 다음 FIVE카운팅 자동 표시 */
   _ini('updateHeadlineDateDisplay',()=>updateHeadlineDateDisplay()); /* 헤드라인 날짜 텍스트 초기화 */
   _ini('_loadPrevArchive',()=>_loadPrevArchive());  /* 직전 archive 로드 → 전일비 표시 */
