@@ -4508,7 +4508,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.348 Updated</div>
+    <div class="auth-ver">ver.349 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -7819,7 +7819,7 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
         <span id="stid-mindmap" class="stid-edit" contenteditable="false" spellcheck="false" oninput="MM.titleChanged()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ MindMap</span>
         <span class="pdf-export-hide mm-hdr-r" style="display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 5px;min-width:0">
           <button id="mmAiRstBtn" type="button" class="mmai-b mm-e" onclick="if(window.BTMMmAi)BTMMmAi.openReset()" title="Reset — 지금까지 누적한 [스크립트](시황 흐름 기록)와 주제의 변화 표시를 비우고 새로 시작합니다. 누르면 먼저 확인창이 뜨고, 초기화 전 사본은 📜 History 에 남아요">Reset</button>
-          <button id="mmAiRunBtn" type="button" class="mmai-b mm-e" onclick="if(window.BTMMmAi)BTMMmAi.run()" title="AI 업데이트 — [AI분석 설정]에서 고른 REPORT 반영 기간의 자료(시황·테마 분석 등)를 읽고 지금 마인드맵에 시장 흐름의 변화를 반영합니다. 업데이트 전 지도는 📜 History 에 저장돼 되돌릴 수 있어요">AI 업데이트</button>
+          <button id="mmAiRunBtn" type="button" class="mmai-b mm-e" onclick="if(window.BTMMmAi)BTMMmAi.ask()" title="AI 업데이트 — 누르면 먼저 '이번에만 강조할 내용'을 적는 창이 뜨고, [AI분석 설정]에서 고른 REPORT 반영 기간의 자료(시황·테마 분석 등)를 읽어 지금 마인드맵에 시장 흐름의 변화를 반영합니다. 업데이트 전 지도는 📜 History 에 저장돼 되돌릴 수 있어요">AI 업데이트</button>
           <button id="mmAiCfgBtn" type="button" class="mmai-b mm-e" onclick="if(window.BTMMmAi)BTMMmAi.openCfg()" title="AI분석 설정 — AI 업데이트에 쓸 자료(데이터 소스)와 분석 방향(프롬프트)을 정합니다">AI분석 설정</button>
           <button id="mmAiScrBtn" type="button" class="mmai-b mm-v mobile-keep" onclick="if(window.BTMMmAi)BTMMmAi.openScript()" title="스크립트 — 지금 마인드맵이 어떤 시장 환경·분석으로 만들어졌는지, AI 업데이트 때마다 쌓인 시황분석 글(Reset 전까지 누적)">스크립트<span class="mmai-n"></span></button>
           <button id="mmHistBtn" type="button" class="mm-e" onclick="if(window.BTMMmHist)BTMMmHist.open()" title="MindMap History — 💾 Save 한 마인드맵을 중심주제별로 모아 둔 목록(날짜 최신순). 누르면 그 마인드맵이 표시되고, 같은 중심주제는 Save 할 때마다 하나로 덮어써져요">📜 History<span class="mmh-n"></span></button>
@@ -50341,7 +50341,7 @@ function cleanAiDoc(a){
   a.log.slice(-AI_EMBED).forEach(e=>{
     if(!e||typeof e!=='object'||!e.id) return;
     const o={id:aiStr(e.id,30)};
-    [['prev',30],['cyc',30],['d',10],['at',30],['ai',40],['dir',300],['head',80],['env',600],['script',5000],['per',60]].forEach(kv=>{ if(e[kv[0]]) o[kv[0]]=aiStr(e[kv[0]],kv[1]); });
+    [['prev',30],['cyc',30],['d',10],['at',30],['ai',40],['dir',300],['head',80],['env',600],['script',5000],['per',60],['focus',300]].forEach(kv=>{ if(e[kv[0]]) o[kv[0]]=aiStr(e[kv[0]],kv[1]); });
     if(Array.isArray(e.src)) o.src=e.src.slice(0,16).map(x=>aiStr(x,60));
     o.chg=(Array.isArray(e.chg)?e.chg:[]).slice(0,30).filter(c=>c&&typeof c==='object').map(c=>({k:AI_KINDS[c.k]?c.k:'upd',t:aiStr(c.t,60),p:aiStr(c.p,60),b:aiStr(c.b,60),a:aiStr(c.a,60),why:aiStr(c.why,120)}));
     log.push(o);
@@ -54644,6 +54644,7 @@ window.BTMMmHist={open,close,onSave,savePre,refresh,mergeArchives,infoOf,keyOf,l
 .mmai-sub label{display:inline-flex;align-items:center;gap:3px;margin:0;cursor:pointer;white-space:nowrap}
 .mmai-sub input{width:13px;height:13px;min-height:0;margin:0;accent-color:#7c3aed}
 .mmai-dlg textarea#mmAiDir{min-height:86px}
+.mmai-dlg textarea#mmAiFocus{min-height:96px;margin-top:8px}
 .mmai-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
 .mmai-chips button{height:24px;padding:0 9px;border:1px solid #ddd6fe;border-radius:12px;background:#f5f3ff;color:#5b21b6;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit}
 .mmai-opt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
@@ -54699,6 +54700,8 @@ window.BTMMmHist={open,close,onSave,savePre,refresh,mergeArchives,infoOf,keyOf,l
    · 설정(localStorage BTMMmAiCfg): 반영할 자료(데이터 소스) · 분석 방향(프롬프트) · 옵션
    · REPORT 반영 기간(기본 '오늘' = 지금 화면): 3일·1주·2주·30일·직접 설정 → 그 기간에 저장한 REPORT(Archive)를 날짜별로 읽음(rangeOf·periodRecords·periodScan·fitPeriod)
    · 업데이트: 자료 수집 → AI(JSON 한 덩이) → 업데이트 전 지도를 📜 History 에 따로 저장 → 지도에 반영(MM.showDoc — Ctrl+Z 도 됨)
+   · v349: 머리줄 [AI 업데이트]는 먼저 '이번에만 강조할 내용' 창(ask)을 띄움 — 설정에 저장하지 않고 이번 프롬프트에만 붙음(적지 않으면 보내는 글이 예전과 같음). 기록(entry.focus)에는 남겨 결과 창·[스크립트]에 보임
+     ([AI분석 설정]의 [저장하고 AI 업데이트]는 창 없이 바로 run)
    · 기록(스크립트): 지도의 doc.ai(최근 20건 — 저장·백업에 함께 감) + IndexedDB BTM_MmAiDB(전체). 지도의 last 에서 prev 를 거슬러 '지금 지도를 만든' 기록만 보임
      → 되돌리면 되돌린 업데이트의 글은 빠짐. Reset 하면 새 cyc 로 다시 쌓임
    · 리포트에 확정하려면 💾 Save(마인드맵의 기존 규칙 그대로)
@@ -55005,7 +55008,7 @@ function outline(d){
 }
 
 /* ───────── AI 에게 시키는 말 ───────── */
-function buildSys(cfg,fresh,per){
+function buildSys(cfg,fresh,per,focus){
   const T=per?',"trail":[{"date":"YYYY-MM-DD","state":""}]':'';   /* 기간 반영 — 중간 날짜의 상태 */
   return [
     "당신은 개인 투자자를 위한 '시장 흐름 마인드맵' 편집자입니다. 아래 [자료]만 근거로 마인드맵을 지금 시장 상황에 맞게 고치고, 무엇이 어떻게 달라졌는지 남기고, 이 지도가 어떤 시장 환경과 분석으로 만들어졌는지 설명하는 '시황분석 글(script)'을 씁니다.",
@@ -55027,17 +55030,19 @@ function buildSys(cfg,fresh,per){
       "9. [자료]는 "+per.from+" ~ "+per.to+" 기간에 저장한 REPORT 를 날짜순(오래된 것 → 최신)으로 담았습니다. after 는 가장 최신 REPORT("+per.latest+")까지 본 지금의 상태로 쓰고, 기간 안에서 달라진 것은 before·why·script 에 담습니다. 여러 날 같은 글은 가장 최신 날짜에 한 번만 적었습니다."+(per.past?" 지난 기간을 읽는 것이라 [현재 마인드맵]이 더 최근 상태를 담고 있을 수 있습니다 — [자료]에 없다는 이유로 end 하지 않습니다.":""),
       "10. trail: update·add 항목에서 기간 중간의 상태가 달랐던 날이 있으면 {\"date\":\"YYYY-MM-DD\",\"state\":\"18자 이내\"} 를 날짜순으로 많아도 3개 넣습니다. date 는 [반영 기간]에 적힌 REPORT 날짜만 쓰고 "+per.latest+" 는 넣지 않습니다. 근거가 없으면 빈 배열. 중간에만 달라졌다가 되돌아온 주제도 update 에 넣습니다."
     ]:[]),
+    ...(focus?["★ 입력의 [이번에만 강조할 내용]은 사용자가 이번 업데이트에서 특히 보고 싶은 것입니다. update·add·headline·env·script 에서 그 내용을 먼저, 비중 있게 다루세요. 다만 [자료]에 근거가 없는 것은 만들지 않고, 근거가 부족하면 script 에 그렇다고 짧게 밝힙니다."]:[]),
     '',
     'JSON 객체 하나만 출력하세요(설명·코드블록 없이). script 는 마지막 키로 둡니다. 글 안의 큰따옴표는 \\" 로 쓰거나 작은따옴표를 쓰세요.',
     '{"headline":"","env":"",'+(fresh?'"root":"",':'')+'"update":[{"id":"n3","text":"","before":"","after":"","why":""'+T+'}],"add":[{"ref":"a1","parent":"n2","text":"","after":"","why":""'+T+'}],"end":[{"id":"n5","why":""}],"script":""}'
   ].join('\n');
 }
-function buildUser(cur,cfg,G,chain,date,fresh){
+function buildUser(cur,cfg,G,chain,date,fresh,focus){
   const L=[], last=chain[chain.length-1];
   L.push('[리포트 날짜] '+date+'   [직전 업데이트] '+(last?last.d:'없음(첫 업데이트)'));
   const P=G.per&&G.per.n?G.per:null;
   if(P) L.push('[반영 기간] '+P.from+' ~ '+P.to+' · REPORT '+P.n+'건: '+P.dates.map(x=>x+'('+wd(x)+')').join(', ')+(P.dropped?' (자료가 너무 길어 오래된 '+P.dropped+'일치의 글은 뺐음)':''));
   L.push('[사용자가 정한 분석 방향]\n'+(cfg.dir.trim()||'따로 정하지 않음 — 시장의 큰 흐름과 자금의 이동, 위험 요인을 중심으로'));
+  if(focus) L.push('[이번에만 강조할 내용 — 이번 업데이트에 한해 위 분석 방향보다 우선]\n'+focus);
   L.push(fresh?'[현재 마인드맵]\n(새로 만들기'+(cur.root&&cur.root.t&&cur.root.t!=='중심 주제'?' — 중심 주제 이름은 "'+one(cur.root.t,40)+'"':'')+')':'[현재 마인드맵] (대괄호 안이 id)\n'+outline(cur));
   if(chain.length){
     L.push('[지난 기록]\n'+chain.slice(-4).map(e=>'- '+e.d+' '+(e.head||'')+(e.env?' / '+e.env:'')).join('\n'));
@@ -55189,6 +55194,7 @@ function applyPlan(cur,P,m){
   const entry={id:eid,prev:ai?ai.last:'',cyc:ai?ai.cyc:'c'+Date.now().toString(36),d:today,at:ymd(now)+' '+pad(now.getHours())+':'+pad(now.getMinutes()),
     ai:m.prov,src:m.src.slice(0,16),dir:one(m.dir,300),head:P.headline,env:P.env,script:P.script,chg:chg.slice(0,30)};
   if(per) entry.per=md(per.from)+'~'+md(per.to)+' · REPORT '+per.n+'건';
+  if(m.focus) entry.focus=one(m.focus,300);   /* v349: 이번에만 강조한 내용 — cleanAiDoc 에도 'focus' 를 통과시켜야 Save 때 남음 */
   d.ai={v:1,cyc:entry.cyc,since:ai?ai.since:today,n:(ai?ai.n:0)+1,last:eid,log:((ai&&ai.log)||[]).concat([entry]).slice(-20)};
   d.seq=seq; d.mt=Date.now();
   return {doc:d,entry,chg,removed,added};
@@ -55234,6 +55240,7 @@ function copyText(text){
 function entryText(e){
   const L=['['+e.d+'] '+(e.head||'')];
   if(e.per) L.push('반영 기간: '+e.per);
+  if(e.focus) L.push('이번 강조: '+e.focus);
   if(e.env) L.push('시장 환경: '+e.env);
   if(e.chg&&e.chg.length) L.push('바뀐 것:\n'+e.chg.map(c=>'- '+(c.k==='new'?'(NEW) ':c.k==='end'?'(종료) ':'')+c.t+': '+(c.b?c.b+' → ':'')+(c.a||'')+(c.why?' ('+c.why+')':'')).join('\n'));
   if(e.script) L.push('\n'+e.script);
@@ -55253,7 +55260,7 @@ async function openScript(){
       +'<div class="mmai-h">기록 (최신이 위)</div>'
       +chain.map((e,i)=>({e,i})).reverse().map((x,k)=>{ const e=x.e; return '<details class="mmai-ent" data-i="'+x.i+'"'+(k===0?' open':'')+'><summary><b>'+esc(md(e.d))+'</b><span>'+esc(e.head||'업데이트')+'</span><i>'+(x.i+1)+'회차</i></summary><div class="in">'
         +(e.env?'<div class="mmai-env">'+esc(e.env)+'</div>':'')+chgTable(e.chg)+(e.script?'<div class="mmai-script">'+esc(e.script)+'</div>':'')
-        +'<div class="mmai-meta">'+esc([e.at,e.ai,e.per?'기간 '+e.per:'',(e.src||[]).join(' · ')].filter(Boolean).join('  |  '))+(e.dir?'<br>분석 방향: '+esc(e.dir):'')+'</div></div></details>'; }).join('');
+        +'<div class="mmai-meta">'+esc([e.at,e.ai,e.per?'기간 '+e.per:'',(e.src||[]).join(' · ')].filter(Boolean).join('  |  '))+(e.dir?'<br>분석 방향: '+esc(e.dir):'')+(e.focus?'<br>이번 강조: '+esc(e.focus):'')+'</div></div></details>'; }).join('');
   }
   const w=dlg('mmAiScrModal','📄 MindMap 스크립트 — 시장 흐름 기록',body,chain.length?[{t:'전체 복사',f:()=>{ copyText('■ MindMap 스크립트 (누적 '+chain.length+'회)\n\n'+chain.map(entryText).join('\n\n────────\n\n')); return false; }},{t:'닫기',pri:1}]:[{t:'닫기',pri:1}],{w:760});
   w.querySelector('.mm-db').addEventListener('click',ev=>{ const a=ev.target.closest('[data-go]'); if(!a) return; const d=w.querySelector('details[data-i="'+a.dataset.go+'"]'); if(d){ d.open=true; d.scrollIntoView({block:'start',behavior:'smooth'}); } });
@@ -55369,6 +55376,7 @@ async function doReset(toSample){
 
 /* ───────── AI 업데이트 ───────── */
 const S={busy:false};
+let lastFocus='';   /* v349: 실패·중단했을 때만 적은 '강조할 내용'을 다음 창에 다시 채움(성공하면 비움). 저장하지 않음 */
 function progress(onStop){
   const card=$('mmCard'), hd=card&&card.querySelector(':scope>.card-header');
   const w=document.createElement('div'); w.className='mmai-prog no-print pdf-export-hide';
@@ -55382,17 +55390,39 @@ function setBusy(on){
   const r=$('mmAiRunBtn'); if(r){ r.disabled=on; r.textContent=on?'분석 중…':'AI 업데이트'; }
   const x=$('mmAiRstBtn'); if(x) x.disabled=on;
 }
-async function run(){
-  if(S.busy){ toast('AI 업데이트가 이미 진행 중이에요.'); return; }
-  const M=window.MM; if(!M||!M.serialize) return;
-  if(!M.canEdit()){ toast('이 화면(번역 보기·게스트·Publish·좁은 화면)에서는 AI 업데이트를 할 수 없어요.'); return; }
+/* 시작 전 점검 — 걸리면 알리고 null. 강조 창을 띄우기 전에도 같은 점검을 해서, 글을 적은 뒤에야 '안 돼요'가 나오지 않게 함 */
+function preflight(){
+  const M=window.MM; if(!M||!M.serialize) return null;
+  if(!M.canEdit()){ toast('이 화면(번역 보기·게스트·Publish·좁은 화면)에서는 AI 업데이트를 할 수 없어요.'); return null; }
   M.flush();
   const cfg=loadCfg(), chosen=rangeOf(cfg,rdate());
-  if(chosen&&chosen.bad){ toast('[AI분석 설정]의 REPORT 반영 기간을 확인해 주세요 — '+chosen.bad,true); window.BTMMmAi.openCfg(); return; }
+  if(chosen&&chosen.bad){ toast('[AI분석 설정]의 REPORT 반영 기간을 확인해 주세요 — '+chosen.bad,true); window.BTMMmAi.openCfg(); return null; }
   const prov=typeof _resolveAiProvider==='function'?_resolveAiProvider('mindmapAi'):null;
-  if(!prov||typeof _runTextPrompt!=='function'){ toast('AI 기능을 찾지 못했어요 — 페이지를 새로고침해 주세요.',true); return; }
-  if(prov.provider==='notebooklm'||!prov.key){ toast((prov.provider==='notebooklm'?'NotebookLM 은 이 기능에 쓸 수 없어요':prov.name+' API Key 가 없어요')+' — 분석할 AI 를 바꾸거나 관리 메뉴 > 🧩 AI 공급자에서 키를 넣어 주세요.',true); window.BTMMmAi.openCfg(); return; }
-  if(!cfg.src.length){ toast('[AI분석 설정]에서 자료를 하나 이상 골라 주세요.',true); window.BTMMmAi.openCfg(); return; }
+  if(!prov||typeof _runTextPrompt!=='function'){ toast('AI 기능을 찾지 못했어요 — 페이지를 새로고침해 주세요.',true); return null; }
+  if(prov.provider==='notebooklm'||!prov.key){ toast((prov.provider==='notebooklm'?'NotebookLM 은 이 기능에 쓸 수 없어요':prov.name+' API Key 가 없어요')+' — 분석할 AI 를 바꾸거나 관리 메뉴 > 🧩 AI 공급자에서 키를 넣어 주세요.',true); window.BTMMmAi.openCfg(); return null; }
+  if(!cfg.src.length){ toast('[AI분석 설정]에서 자료를 하나 이상 골라 주세요.',true); window.BTMMmAi.openCfg(); return null; }
+  return {M,cfg,prov};
+}
+/* [AI 업데이트] 단추(v349) — 이번 한 번만 강조할 내용을 적는 창. 비워 두고 시작해도 됨 */
+function ask(){
+  if(S.busy){ toast('AI 업데이트가 이미 진행 중이에요.'); return; }
+  const old=$('mmAiAskModal'); if(old&&isMin(old)){ try{ BTMMin.restore(old); }catch(_){} return; }
+  if(!preflight()) return;
+  const body='<div class="mmai-note" style="font-size:12px">이번 업데이트에만 적용돼요(저장하지 않아요). 비워 두면 평소대로 업데이트해요.<br>[AI분석 설정]의 자료·분석 방향은 그대로 두고 그 위에 더해져요.</div>'
+    +'<textarea id="mmAiFocus" maxlength="1000" aria-label="이번에만 강조할 내용" placeholder="예) 이번에는 반도체와 금리의 흐름을 더 비중 있게 다뤄 줘. 환율이 수출주에 주는 영향도 짚어 줘.">'+esc(lastFocus)+'</textarea>'
+    +'<div class="mmai-note" style="margin-top:4px">Ctrl+Enter 로도 바로 시작할 수 있어요</div>';
+  const start=w=>{ const f=w.querySelector('#mmAiFocus').value; setTimeout(()=>run({focus:f}),30); };
+  const w=dlg('mmAiAskModal','🧠 AI 업데이트 — 이번에만 강조할 내용',body,[{t:'취소'},{t:'AI 업데이트 시작',pri:1,f:start}],{w:520,keep:1});   /* keep: 적던 글이 바깥을 잘못 눌러 사라지지 않게 */
+  const ta=w.querySelector('#mmAiFocus');
+  ta.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){ e.preventDefault(); start(w); w._close(); } });
+  setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); },30);
+}
+async function run(opt){
+  if(S.busy){ toast('AI 업데이트가 이미 진행 중이에요.'); return; }
+  const pre=preflight(); if(!pre) return;
+  const {M,cfg,prov}=pre;
+  const focus=String((opt&&opt.focus)||'').trim().slice(0,1000);
+  if(opt&&opt.focus!=null) lastFocus=focus;
   setBusy(true);
   const ctrl=new AbortController(), ui=progress(()=>ctrl.abort());
   const stopped=()=>{ if(ctrl.signal.aborted) throw new Error('abort'); };
@@ -55408,7 +55438,7 @@ async function run(){
     if(cur0.ai&&cur0.ai.log) await harvest(cur0.ai.log);
     const chain=await chainOf(cur0.ai);
     ui.step('② '+prov.name+' 가 '+(per?md(per.from)+'~'+md(per.to)+' REPORT '+per.n+'건의 ':'')+'시장 흐름을 분석하는 중… (보통 30초~2분)');
-    const call=_runTextPrompt('mindmapAi',buildSys(cfg,fresh,per),buildUser(cur0,cfg,G,chain,date,fresh),{signal:ctrl.signal,
+    const call=_runTextPrompt('mindmapAi',buildSys(cfg,fresh,per,focus),buildUser(cur0,cfg,G,chain,date,fresh,focus),{signal:ctrl.signal,
       onDelta:t=>ui.sub(t.length.toLocaleString('ko-KR')+'자 받는 중'),onRetry:(a,m)=>ui.step('AI 서버가 바빠 다시 시도해요 ('+a+'/'+m+')')});
     raw=await until(call); stopped();
     const P=readPlan(raw);
@@ -55419,8 +55449,9 @@ async function run(){
     const before=M.serialize(true);   /* 분석을 기다리는 동안 손본 것도 살림 */
     let kept=false; if(before.mt&&window.BTMMmHist&&BTMMmHist.savePre) kept=await BTMMmHist.savePre(before,'AI 업데이트 전',date);
     if(M.generation()!==gen) throw new Error('분석하는 동안 다른 지도로 바뀌어 반영하지 않았어요. 다시 실행해 주세요.');
-    const R=applyPlan(before,P,{date,fresh,max:cfg.max,keep:cfg.keep,prov:prov.name,src:G.used,dir:cfg.dir,per});
+    const R=applyPlan(before,P,{date,fresh,max:cfg.max,keep:cfg.keep,prov:prov.name,src:G.used,dir:cfg.dir,per,focus});
     if(!M.showDoc(R.doc)) throw new Error('마인드맵에 반영하지 못했어요.');
+    lastFocus='';
     await dbPut([R.entry]);
     badge();
     const sc=$('mmAiScrModal'); if(sc&&sc._close) sc._close();
@@ -55441,6 +55472,7 @@ function showResult(R,before,G,kept){
   const body='<div class="mmai-headline">'+esc(e.head||'업데이트 완료')+'</div>'+(e.env?'<div class="mmai-env">'+esc(e.env)+'</div>':'')
     +chgTable(R.chg)
     +(per?'<div class="mmai-meta">반영 기간 '+md(per.from)+'~'+md(per.to)+' — REPORT '+per.n+'건('+(per.n>8?md(per.dates[0])+' … '+md(per.dates[per.n-1]):per.dates.map(md).join(' · '))+')'+(per.dropped?' · 자료가 길어 오래된 '+per.dropped+'일치의 글은 뺐어요':'')+(per.trimmed?' · 긴 글은 줄여서 보냈어요':'')+'</div>':'')
+    +(e.focus?'<div class="mmai-meta">이번에 강조한 내용: '+esc(e.focus)+'</div>':'')
     +(R.removed?'<div class="mmai-meta">오래 전에 끝난 주제 '+R.removed+'개는 지도에서 뺐어요(📜 History 의 사본에는 남아 있어요).</div>':'')
     +(miss.length?'<div class="mmai-meta">읽지 못한 자료: '+esc(miss.join(', '))+'</div>':'')
     +'<div class="mmai-warnbox">아직 <b>저장 전</b>이에요 — <b>💾 Save</b> 를 눌러야 리포트에 남아요.<br>'+(kept?'업데이트 전 지도는 📜 History 에 저장했어요. ':'')+'마음에 안 들면 <b>되돌리기</b>를 누르세요.</div>';
@@ -55466,7 +55498,7 @@ function badge(){
   if(el&&el.textContent!==v) el.textContent=v;
 }
 
-window.BTMMmAi={run,openCfg,openScript,openReset,badge,harvestArchives,harvest,exportLog:dbAll,
+window.BTMMmAi={run,ask,openCfg,openScript,openReset,badge,harvestArchives,harvest,exportLog:dbAll,
   _dbg:{SOURCES,loadCfg,saveCfg,rangeOf,periodRecords,periodScan,fitPeriod,recText,mergeState,gather,readLocal,buildSys,buildUser,parseJson,readPlan,applyPlan,chainOf,dbAll,isBlank,outline,doReset,state:S}};
 badge();
 })();
@@ -80240,7 +80272,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
      (30일 작성/빠진 날짜·연속 기록·늦게 몰아 저장(archivedAt)·작성 충실도·Snowball 달성·연간 FIVE/독서 목표) + 점수를 매길 항목(key·이름·현재 점수) — 항목 이름은 사용자가 바꿀 수 있어 이름의 뜻으로 해석.
    · AI: 관리 › 🧩 AI 공급자 의 'investorStatusAi' 설정(기본 Claude) — window._runMediaPrompt/_runTextPrompt 재사용. DeepSeek 는 이미지를 못 읽어 글만.
    · 결과(JSON): 9개 지수(신앙·마음가짐·절제력·포용력·운동·체력근력·건강영양·독서학습·성실도)+항목별 점수(5점 단위·근거 없으면 prev 유지)+총평·칭찬·건의.
-   · 반영: _isItems 점수(우측 첫 항목은 앱 규칙대로 왼쪽 평균 자동) → _initInvestorStatus → #investorStatusNote 에 [data-isai] 블록(총평·👍·💡 세 줄만 — 지수 점수 글씨는 v236 에서 뺌, 속성·툴팁으로만 보관; 다시 누르면 그 블록만 교체, 사용자가 쓴 글은 보존)
+   · 반영: _isItems 점수(우측 첫 항목은 앱 규칙대로 왼쪽 평균 자동) → _initInvestorStatus → #investorStatusNote 에 [data-isai] 블록(총평·👍·💡 를 줄바꿈 없이 한 문단으로(v349) — 지수 점수 글씨는 v236 에서 뺌, 속성·툴팁으로만 보관; 다시 누르면 그 블록만 교체, 사용자가 쓴 글은 보존)
      → BTMBoxTools.fit 으로 메모 높이 맞춤·카드가 모자라면 섹션 높이를 같이 늘림. [↩ 되돌리기] = 점수·메모·높이 복원(결과 창·알림).
    · 지수·항목별 근거·성실도 통계는 결과 창에만 보임(저장 안 함). 메모(#investorStatusNote)는 report 와 함께 저장·Archive 됨.
    · 한국어 화면에서만 실행(번역 화면에서는 메모·항목 이름이 번역본이라). 게스트·PDF 출력에서는 버튼이 숨겨짐(pdf-export-hide·guest-mode).
@@ -80702,13 +80734,14 @@ function setScores(map,keepFirstR){
   _lastStatusAvg=avg;                                                                       /* _initInvestorStatus 안의 _updateBattery 가 방금 정한 값을 덮어쓰지 않게 */
   _initInvestorStatus();
 }
-/* 메모에는 총평·칭찬·건의 세 줄만 보임(v236 — 처음엔 아래에 회색 글씨로 지수·기준일·AI 이름 한 줄이 더 있었으나 사용자가 빼 달라고 함).
-   지수·기준 report·AI 이름은 보이지 않게 블록 속성(data-idx·data-basis·data-ai)과 마우스를 올렸을 때의 툴팁(title)로만 보관 — 결과 창엔 그대로 있음 */
+/* 메모에는 총평·칭찬·건의 세 가지만 보임(v236 — 처음엔 아래에 회색 글씨로 지수·기준일·AI 이름 한 줄이 더 있었으나 사용자가 빼 달라고 함).
+   세 가지는 줄을 바꾸지 않고 한 문단으로 이어 씀(v349). 그림 글자(🤖👍💡)가 줄 끝에 홀로 남지 않게 뒤 글과 붙임 공백(\u00a0)으로 묶음.
+   지수·기준 report·AI 이름은 보이지 않게 블록 속성(data-idx·data-basis·data-ai)과 마우스를 올렸을 때의 툴팁(title)로만 보관 — 결과 창엔 그대로 있음. data-fmt="inline" = 이미 이어 쓴 블록(stripLegacy 가 다시 손대지 않음) */
+const sumParts=res=>['<b>🤖\u00a0'+esc(res.overall)+'</b>',res.praise?'👍\u00a0'+esc(res.praise):'',res.advice?'💡\u00a0'+esc(res.advice):''].filter(Boolean).join(' ');   /* 메모·결과 창이 같이 씀 */
 function memoBlock(res,g,name){
   const idx=IDX.map(d=>d.k+':'+res.indices[d.k].score).join(';');
-  const lines=['<b>🤖 '+esc(res.overall)+'</b>',res.praise?'👍 '+esc(res.praise):'',res.advice?'💡 '+esc(res.advice):''].filter(Boolean).join('<br>');
   const ds=(Array.isArray(res.days)&&res.days.length)?res.days:null, W=normW(res.wts)||W_DEF;
-  return '<div data-isai="1" data-basis="'+esc(ds?ds[0].date:g.P.date)+'"'+(ds?' data-w="'+esc(W.join(':'))+'"':'')+' data-ai="'+esc(name)+'" data-idx="'+esc(idx)+'" title="'+esc('AI 상태 평가 — '+basisOf(res,g)+' · '+name)+'" style="font-size:12px;line-height:1.55">'+lines+'</div>';
+  return '<div data-isai="1" data-fmt="inline" data-basis="'+esc(ds?ds[0].date:g.P.date)+'"'+(ds?' data-w="'+esc(W.join(':'))+'"':'')+' data-ai="'+esc(name)+'" data-idx="'+esc(idx)+'" title="'+esc('AI 상태 평가 — '+basisOf(res,g)+' · '+name)+'" style="font-size:12px;line-height:1.55">'+sumParts(res)+'</div>';
 }
 function markMemo(res){   /* 다시 계산한 지수·가중치를 메모 블록의 보이지 않는 속성에만 반영(보이는 총평·칭찬·건의 글은 그대로) */
   const el=$('investorStatusNote'), blk=el&&el.querySelector('[data-isai]'); if(!blk) return;
@@ -80905,7 +80938,7 @@ function render(){
     return '<tr><td class="l">'+esc(x.label)+'<span class="isai-tag">'+(x.side==='L'?'좌':'우')+'</span></td><td class="s">'+x.prev+' → <span style="color:'+colorOf(x.score)+'">'+x.score+'</span> <small class="'+cls+'">'+(x.basis==='auto'?'자동':dlt>0?'▲'+dlt:dlt<0?'▼'+(-dlt):'―')+'</small></td><td class="m">'+(x.basis==='kept'?'<span class="isai-tag">유지</span> ':'')+esc(x.note||'')+(ds&&x.by&&x.basis==='evidence'?'<span class="isai-by">'+esc(byText(x.by))+'</span>':'')+'</td></tr>';
   }).join('');
   const tk=L.tk, tkTxt=tk?(' · 전송한 글 '+nf(tk.sent)+'자'+(tk.saved>0?' (기존 평가 재사용으로 약 '+nf(tk.saved)+'자 절약)':'')):'';
-  b.innerHTML='<div class="isai-sum"><b>🤖 '+esc(res.overall)+'</b>'+(res.praise?'<br>👍 '+esc(res.praise):'')+(res.advice?'<br>💡 '+esc(res.advice):'')+'</div>'
+  b.innerHTML='<div class="isai-sum">'+sumParts(res)+'</div>'
     +wtPanel(ds,L)+evSummary(ds)
     +'<h4>'+(ds?'지수 — 3일 가중평균 ('+esc(wText(W))+')':'지수 ('+(g.P.date?'직전 report '+esc(mdw(g.P.date))+' 기준':'직전 report 기준')+')')+'</h4><div class="isai-idx">'+idxRows+'</div>'
     +'<h4>Investor Status 항목 점수 — 이전 → 새 점수</h4><table class="isai-tb">'+itemRows+'</table>'
@@ -80975,11 +81008,16 @@ async function run(opt){
 }
 
 /* v236: 처음 버전(v235)이 이미 써 둔 메모의 맨 아래 회색 '지수 …' 줄을 불러올 때(보고서 열기·Archive·되돌리기 등 메모가 채워질 때마다) 지움 — 그 줄(블록의 직계 작은 회색 span)과 앞의 줄바꿈만.
+   v349: 예전처럼 세 줄(<br>)로 저장된 블록은 같은 때에 한 문단으로 이음 — 블록마다 한 번만(data-fmt 표식)이라, 사용자가 나중에 블록 안에 넣은 줄바꿈은 건드리지 않음.
    저장은 따로 부르지 않음(다음 저장·Archive Save 때 깨끗해진 메모가 들어감) */
 function stripLegacy(el){
   let n=0; if(!el) return n;
   el.querySelectorAll('[data-isai] > span').forEach(s=>{
     if(s.style.fontSize==='11px'&&/^지수\s/.test((s.textContent||'').trim())){ const p=s.previousSibling; if(p&&p.nodeName==='BR') p.remove(); s.remove(); n++; }
+  });
+  el.querySelectorAll('[data-isai]:not([data-fmt])').forEach(blk=>{
+    blk.setAttribute('data-fmt','inline');
+    blk.querySelectorAll(':scope > br').forEach(br=>{ br.replaceWith(document.createTextNode(' ')); n++; });
   });
   return n;
 }
