@@ -870,7 +870,7 @@ table.pf-table .chart-cell>div{width:100%;height:88px;overflow:hidden;}
 
   /* ── 버튼 숨김 (로그인 모달·모달 X버튼·접근가능 모달 제외) ── */
   button:not(.mobile-keep):not(.mx){display:none!important;}
-  #authModal button,#adminModal button,.mobile-header-menu button,#aiChatModal button,#aiPresetModal button,#_memoStkModal button,#mscModal button,#mscListModal button,#acModal button,#plnModal button,#addEcoModal button{display:inline-block!important;pointer-events:auto!important;}
+  #authModal button,#adminModal button,.mobile-header-menu button,#aiChatModal button,#aiPresetModal button,#_memoStkModal button,#mscModal button,#mscListModal button,#acModal button,#plnModal button,#addEcoModal button,#teamModal button{display:inline-block!important;pointer-events:auto!important;}
   label.btn:not(.mobile-keep){display:none!important;}
   .idx-refresh-btn{display:none!important;}
 
@@ -885,7 +885,8 @@ table.pf-table .chart-cell>div{width:100%;height:88px;overflow:hidden;}
   body:not(.guest-mode) #plnModal textarea,
   body:not(.guest-mode) #plnModal select,
   body:not(.guest-mode) #addEcoModal input,
-  body:not(.guest-mode) #addEcoModal select{pointer-events:auto!important;}
+  body:not(.guest-mode) #addEcoModal select,
+  body:not(.guest-mode) #teamModal textarea{pointer-events:auto!important;}
   .rich-editor{pointer-events:none!important;cursor:default!important;}
 
   /* ── 기타 ── */
@@ -4518,7 +4519,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.350 Updated</div>
+    <div class="auth-ver">ver.351 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -5329,6 +5330,8 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
   </div>
   <button id="plnMenuBtn" class="btn mobile-keep" style="background:#1f6f8b" onclick="BTMPlanner.open()" title="일정 / To Do List — 날짜 미정 To Do 를 달력에 끌어다 놓고, 구글 캘린더(폰)와 양방향 동기화">일정</button>
   <button class="btn mobile-keep" style="background:#2a5f65" onclick="openMemoModal()">메모장</button>
+  <!-- 리서치팀(v351) — 총괄에게 지시·오늘 분석 불러오기·블로그용 내보내기 (mobile-keep 없음: 게스트·좁은 화면에서는 숨김) -->
+  <button id="teamBtn" class="btn" style="background:#7c2d12" onclick="if(window.BTMTeam)BTMTeam.open()" title="리서치팀 — 총괄에게 지시하고, 만든 시황·테마 분석을 불러와요 (이 노트북의 도우미 프로그램 필요)">리서치팀</button>
   <button id="adminMenuBtn" class="btn" style="background:#3d5068;display:none" onclick="openAdminPanel()">관리</button>
   <!-- Archive 검색창 -->
   <div class="main-search-wrap" onclick="if(event.target.tagName!=='BUTTON')g('mainSearchInput').focus()">
@@ -46179,6 +46182,7 @@ ${viz?'':`<RESULT>
   function _vizImgStyle(w){ return 'width:100%;max-width:100%;height:auto;display:inline-block;vertical-align:bottom;'; }
   function _vzBn(e){ e=(e===undefined)?_eid:e; return (e&&g(e+'__vz'))?'인포그래픽 본문':'본문'; }   /* v276: e = 붙일 섹션(기본은 이 팝업의 섹션) */   /* 붙여넣는 곳의 이름 — 섹션 본문이 '텍스트'/'인포그래픽' 두 쪽이면 인포그래픽 쪽 */
   function _vizImgBlockHtml(src,alt,w){ return _vizPngOk(src)?'<div><img src="'+src+'" alt="'+_ahEsc(alt||'인포그래픽')+'" style="'+_vizImgStyle(w)+'"></div>':''; }
+  window._vizImgBlockHtml=_vizImgBlockHtml;   /* v351: 리서치팀 '오늘 분석 불러오기'가 씀 */
   /* ═══ 덮어쓰기 뒤 텍스트 박스 높이를 이미지에 딱 맞춤 (2026-10-21) ═══════════════════════════════════════
      인포그래픽을 본문에 '덮어쓰기'(본문에 반영 · 붙여넣기의 '전체를 이것으로 바꾸기' · Radar 📡 자동 반영)하면 본문에는 이미지만 남으므로, 그 섹션의 텍스트 박스 높이를 이미지 높이에 맞춤 —
      박스가 작아 이미지가 잘리거나 박스가 커서 아래가 비어 보이는 일이 없게.
@@ -90183,6 +90187,243 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <!-- BTMPRAY-END -->
+<!-- BTMTEAM-START (v351) — 리서치팀 창: 총괄에게 지시 · 오늘 분석 불러오기 · 블로그용 내보내기.
+     도우미 프로그램(transcript_server.py)의 /team/* 를 씀. 지시는 이 노트북의 '작업/지시함' 파일이 되고, Claude 앱의 총괄 대기 세션이 처리함 -->
+<style>
+.team-ov{position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:12px;}
+.team-card{width:min(640px,100%);height:min(760px,92vh);background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.35);color:#1e293b;font-size:13px;}
+.team-hd{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#1e3a5f;color:#fff;}
+.team-title{font-weight:700;font-size:14px;}
+.team-state{font-size:11.5px;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.14);}
+.team-state.on{background:#047857;}
+.team-state.busy{background:#b45309;}
+.team-sp{flex:1;}
+.team-card .team-x{background:transparent;border:0;color:#fff;font-size:16px;cursor:pointer;padding:2px 6px;}
+.team-help{padding:8px 14px;background:#fff7ed;color:#9a3412;font-size:12px;line-height:1.55;border-bottom:1px solid #fed7aa;}
+.team-help:empty{display:none;}
+.team-help a{color:#1d4ed8;font-weight:700;margin-left:6px;}
+.team-list{flex:1;overflow-y:auto;padding:12px 14px;background:#f1f5f9;display:flex;flex-direction:column;gap:8px;}
+.team-empty{color:#64748b;text-align:center;margin:auto;line-height:1.7;}
+.team-msg{max-width:88%;padding:8px 11px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;}
+.team-msg.me{align-self:flex-end;background:#1e40af;color:#fff;}
+.team-msg.dir{align-self:flex-start;background:#fff;border:1px solid #e2e8f0;}
+.team-meta{font-size:10.5px;opacity:.75;margin-top:3px;display:flex;gap:8px;align-items:center;justify-content:flex-end;}
+.team-card .team-meta button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:6px;font-size:10.5px;cursor:pointer;padding:0 6px;}
+.team-chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px 0;}
+.team-card .team-chips button{background:#e2e8f0;border:0;border-radius:999px;padding:4px 11px;font-size:11.5px;cursor:pointer;color:#1e293b;}
+.team-send{display:flex;gap:8px;padding:8px 14px;align-items:stretch;}
+.team-send textarea{flex:1;resize:none;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font:inherit;line-height:1.5;}
+.team-card .team-send button{background:#1e40af;color:#fff;border:0;border-radius:8px;padding:0 18px;font-weight:700;cursor:pointer;}
+.team-acts{display:flex;flex-wrap:wrap;gap:8px;padding:2px 14px 8px;}
+.team-card .team-acts button{border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;}
+.team-card .team-acts button.primary{background:#0f766e;border-color:#0f766e;color:#fff;}
+.team-note{padding:0 14px 10px;font-size:11.5px;color:#475569;line-height:1.5;}
+.team-note.bad{color:#b91c1c;font-weight:700;}
+</style>
+<div id="teamModal" class="team-ov no-print" style="display:none">
+  <div class="team-card" role="dialog" aria-label="리서치팀">
+    <div class="team-hd">
+      <span class="team-title">🧑‍💼 리서치팀 · 총괄</span>
+      <span id="teamState" class="team-state">확인 중…</span>
+      <span class="team-sp"></span>
+      <button type="button" class="team-x" id="teamClose" aria-label="닫기" title="닫기">✕</button>
+    </div>
+    <div id="teamHelp" class="team-help"></div>
+    <div id="teamList" class="team-list" aria-live="polite"></div>
+    <div class="team-chips" id="teamChips">
+      <button type="button">오늘 분석 시작해</button>
+      <button type="button">지금 어디까지 했는지 알려 줘</button>
+      <button type="button">테마를 2순위 영상으로 바꿔 줘</button>
+      <button type="button">글을 더 간결하게 다시 써 줘</button>
+    </div>
+    <div class="team-send">
+      <textarea id="teamInput" rows="2" maxlength="4000" placeholder="총괄에게 지시 (Enter 보내기 · Shift+Enter 줄바꿈)"></textarea>
+      <button type="button" id="teamSend">보내기</button>
+    </div>
+    <div class="team-acts">
+      <button type="button" id="teamLoadBtn" class="primary">⬇ 오늘 분석 불러오기</button>
+      <button type="button" id="teamBlogBtn">📝 블로그용 내보내기</button>
+      <button type="button" id="teamUndoBtn" style="display:none">↶ 불러오기 취소</button>
+    </div>
+    <div id="teamNote" class="team-note">글·영상 올리기는 여기서 하지 않고, Claude 대화창에서 확인한 뒤 진행해요.</div>
+  </div>
+</div>
+<script>
+window.BTMTeam=(()=>{
+  const $=id=>document.getElementById(id);
+  const srv=()=>String(localStorage.getItem('BTMOpenAILocalServer')||'http://localhost:15050').replace(/\/+$/,'');
+  const BOXES=[['market','marketAnalysis','시황 분석'],['theme','sectorAnalysis','테마 분석']];
+  let timer=0, sig='', undo=null, sending=false, loading=false;
+  const isOpen=()=>$('teamModal').style.display!=='none';
+  const isMin=()=>!!(window.BTMMin&&BTMMin.isMin&&BTMMin.isMin($('teamModal')));
+
+  async function call(path, body){
+    const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(), 15000);
+    try{
+      const opt={signal:ctl.signal, cache:'no-store'};
+      if(body){ opt.method='POST'; opt.headers={'Content-Type':'application/json'}; opt.body=JSON.stringify(body); }
+      const r=await fetch(srv()+path, opt);
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok) throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status, code:j.code});
+      return j;
+    } finally { clearTimeout(t); }
+  }
+  function note(msg, bad){ const n=$('teamNote'); n.textContent=msg; n.className='team-note'+(bad?' bad':''); }
+  function state(kind, label, help, startLink){
+    const s=$('teamState'); s.className='team-state '+kind; s.textContent=label;
+    const h=$('teamHelp'), key=(help||'')+(startLink?'+':'');
+    if(h.dataset.key===key) return;
+    h.dataset.key=key; h.textContent=help||'';
+    if(startLink){ const a=document.createElement('a'); a.href='miraclelife-server://start'; a.textContent='▶ 도우미 켜기'; h.appendChild(a); }
+  }
+  const STATE_LABEL={'대기':'보냄 · 총괄이 아직 안 받음','받음':'총괄이 받음','작업중':'작업 중…','완료':'완료','실패':'하지 못함','취소':'취소함'};
+  function render(orders){
+    const next=JSON.stringify(orders); if(next===sig) return; sig=next;
+    const list=$('teamList'), bottom=list.scrollHeight-list.scrollTop-list.clientHeight<60;
+    list.textContent='';
+    if(!orders.length){
+      const e=document.createElement('div'); e.className='team-empty';
+      e.textContent='아직 지시가 없어요.\n아래에 적어 보내면 총괄이 직원에게 나눠 맡기고,\n검토를 마친 뒤 여기로 보고해요.'; e.style.whiteSpace='pre-line';
+      list.appendChild(e); return;
+    }
+    for(const o of orders){
+      const me=document.createElement('div'); me.className='team-msg me'; me.textContent=o.text;
+      const meta=document.createElement('div'); meta.className='team-meta';
+      const info=document.createElement('span'); info.textContent=(o.time||'').slice(5)+' · '+(STATE_LABEL[o.state]||o.state); meta.appendChild(info);
+      if(o.state==='대기'){
+        const x=document.createElement('button'); x.type='button'; x.textContent='취소';
+        x.onclick=async()=>{ try{ await call('/team/cancel',{id:o.id}); }catch(e){ note(e.message,true); } refresh(); };
+        meta.appendChild(x);
+      }
+      me.appendChild(meta); list.appendChild(me);
+      if(o.reply){ const d=document.createElement('div'); d.className='team-msg dir'; d.textContent=o.reply; list.appendChild(d); }
+    }
+    if(bottom) list.scrollTop=list.scrollHeight;
+  }
+  async function refresh(){
+    try{
+      const s=await call('/team/status');
+      if(s.standby) state('on','● 총괄 대기 중','');
+      else if(s.busy) state('busy','● 작업 중','총괄이 일하는 중이에요. 확인이 필요한 일은 Claude 앱에서 물어봐요.');
+      else state('off','○ 총괄 대기 안 함','Claude 앱에서 이 폴더를 열고 "총괄 대기해" 라고 한 번 말씀해 주세요. 지시는 지금 보내 두면 저장돼요.');
+      render(s.orders||[]);
+      $('teamLoadBtn').textContent='⬇ 오늘 분석 불러오기'+(s.report?' ('+s.report.date.slice(5)+' · '+s.report.made_at.slice(6)+')':'');
+      return true;
+    }catch(e){
+      if(e.status===404) state('off','○ 도우미가 옛 버전','도우미 프로그램(검은 창)을 닫고 다시 켜 주세요.');
+      else if(e.status===403) state('off','○ 이 주소에서는 못 씀','The FIVE 주소(paullovegod.github.io) 또는 localhost 에서만 쓸 수 있어요.');
+      else state('off','○ 도우미 꺼짐','이 노트북의 도우미 프로그램이 꺼져 있어요.',true);
+      return false;
+    }
+  }
+  function tick(){ clearTimeout(timer); if(!isOpen()) return; timer=setTimeout(async()=>{ if(!isMin()&&!document.hidden) await refresh(); tick(); }, 4000); }
+  function open(){
+    if(document.body.classList.contains('guest-mode')) return;
+    $('teamModal').style.display='flex'; sig=''; refresh(); tick();
+    setTimeout(()=>{ try{ $('teamInput').focus(); }catch(_){} }, 50);
+  }
+  function close(){ $('teamModal').style.display='none'; clearTimeout(timer); }
+  async function send(text){
+    const v=String(text!=null?text:$('teamInput').value).trim();
+    if(!v||sending) return; sending=true;
+    try{ await call('/team/order',{text:v}); if(text==null) $('teamInput').value=''; note('지시를 지시함에 넣었어요.'); await refresh(); }
+    catch(e){ note('보내지 못했어요 — '+(e.status?e.message:'도우미 프로그램이 꺼져 있어요'), true); }
+    finally{ sending=false; }
+  }
+
+  /* ── 분석 불러오기 ── */
+  function snapshot(eid){
+    const ed=$(eid), vz=$(eid+'__vz');
+    return {eid, html:ed.innerHTML, height:ed.style.height, vz:vz?vz.innerHTML:null, mode:window.BTMVz?BTMVz.mode(eid):'text'};
+  }
+  function textHtml(text){   /* 글은 태그로 읽지 않고 한 줄 = 한 칸 */
+    const box=document.createElement('div');
+    String(text).split('\n').forEach(line=>{ const d=document.createElement('div'); if(line.trim()) d.textContent=line; else d.appendChild(document.createElement('br')); box.appendChild(d); });
+    return box.innerHTML;
+  }
+  function put(el, html){
+    el.innerHTML=html; el.dispatchEvent(new Event('input',{bubbles:true}));
+    if(typeof _ftEditor!=='undefined'&&_ftEditor===el&&typeof _savedRange!=='undefined') _savedRange=null;
+  }
+  async function load(){
+    if(loading||document.body.classList.contains('guest-mode')) return;
+    if(typeof _btmBlockIfIncomplete==='function'&&_btmBlockIfIncomplete('분석을 불러오면')) return;
+    if(typeof _btmLang!=='undefined'&&_btmLang!=='ko'){ alert('한국어 화면에서 불러와 주세요 (🌐 언어 → 한국어).'); return; }
+    if(typeof _isPublished!=='undefined'&&_isPublished){ alert('Publish(잠금) 상태예요. ✏️ 수정하기를 누른 뒤 다시 불러와 주세요.'); return; }
+    loading=true;
+    try{
+      let d; try{ d=await call('/team/report'); }catch(e){ alert(e.code==='no_report'?'아직 만들어진 분석이 없어요.':'불러오지 못했어요 — '+(e.status?e.message:'도우미 프로그램이 꺼져 있어요')); return; }
+      const parts=BOXES.filter(([k,eid])=>d[k]&&$(eid)&&(d[k].text||d[k].image));
+      if(!parts.length){ alert('분석 파일에 글·그림이 없어요.'); return; }
+      const rd=gv('reportDate')||todayStr();
+      let msg=d.date+' 분석을 불러옵니다.\n'+parts.map(p=>' · '+p[2]+' 칸: '+[d[p[0]].text?'글':'',d[p[0]].image?'인포그래픽':''].filter(Boolean).join(' + ')).join('\n')+'\n지금 들어 있는 내용은 이것으로 바뀝니다. 계속할까요?';
+      if(d.date!==rd) msg='⚠ 분석 날짜('+d.date+')와 지금 리포트 날짜('+rd+')가 달라요.\n\n'+msg;
+      if(!confirm(msg)) return;
+      undo=parts.map(([,eid])=>snapshot(eid));
+      for(const [k,eid] of parts){
+        const item=d[k], vz=$(eid+'__vz');
+        if(item.text) put($(eid), textHtml(item.text));
+        const img=(item.image&&vz&&window._vizImgBlockHtml)?window._vizImgBlockHtml(item.image,'리서치팀 인포그래픽'):'';
+        if(img) put(vz, img);
+        if(window.BTMVz){ BTMVz.show(eid, img?'viz':'text', {silent:true}); BTMVz.touch(eid); }
+      }
+      if(typeof saveData==='function') saveData();
+      for(const [k,eid] of parts) if(d[k].image&&window._vizFitBox) await window._vizFitBox(eid);
+      $('teamUndoBtn').style.display='';
+      note(d.date+' 분석을 불러왔어요. 화면에서 확인한 뒤 💾 Save 해 주세요.');
+      if(typeof _showMainToast==='function') _showMainToast('✅ 분석을 불러왔어요 — 확인 후 Save 해 주세요');
+    } finally { loading=false; }
+  }
+  function revert(){
+    if(!undo) return;
+    for(const s of undo){
+      const ed=$(s.eid), vz=$(s.eid+'__vz');
+      put(ed, s.html); ed.style.height=s.height;
+      if(vz&&s.vz!==null) put(vz, s.vz);
+      if(window.BTMVz){ BTMVz.show(s.eid, s.mode, {silent:true}); BTMVz.touch(s.eid); }
+    }
+    undo=null; $('teamUndoBtn').style.display='none';
+    if(typeof saveData==='function') saveData();
+    note('불러오기 전 상태로 되돌렸어요.');
+  }
+
+  /* ── 블로그용 내보내기: 메모장의 '리포트 본문'(없으면 지금 화면에서 모음)을 작업 폴더에 저장 ── */
+  function plainText(html){
+    const box=document.createElement('div');
+    box.style.cssText='position:fixed;left:-9999px;top:0;width:600px;white-space:pre-wrap;';
+    box.innerHTML=html; box.querySelectorAll('img,script,style,iframe').forEach(e=>e.remove());
+    document.body.appendChild(box); const t=box.innerText; box.remove(); return t.trim();
+  }
+  async function blog(){
+    if(document.body.classList.contains('guest-mode')) return;
+    const date=gv('reportDate')||todayStr();
+    const memo=(typeof _loadMemos==='function'?_loadMemos():[]).find(x=>x&&x.reportCompile&&x.date===date&&x.content);
+    const content=memo?memo.content:_buildReportBodyMemoText(date);
+    if(!content){ alert('붙일 리포트 글이 없어요 — 관리 › 섹션 관리에서 체크한 섹션이 없거나 비어 있어요.'); return; }
+    const title=memo?memo.title:_composeReportTitle(date);
+    try{
+      const r=await call('/team/blog',{date, title, blogTitle:_composeReportTitle(date).replace('_[The FIVE]_','_'),
+        html:'<div style="white-space:pre-wrap">'+content+'</div>', text:plainText(content), source:memo?'메모장':'화면'});
+      note('블로그용 글을 '+r.folder+' 에 저장했어요 ('+(memo?'메모장의 리포트 본문':'지금 화면에서 모은 글')+').');
+    }catch(e){ note('저장하지 못했어요 — '+(e.status?e.message:'도우미 프로그램이 꺼져 있어요'), true); return; }
+    if(typeof _exportPdfAndImage==='function'&&confirm('블로그용 글을 저장했어요.\n이어서 PDF / 이미지도 저장할까요?')){ close(); _exportPdfAndImage(); }
+  }
+
+  /* ── 이벤트 ── */
+  $('teamClose').addEventListener('click',close);
+  $('teamSend').addEventListener('click',()=>send());
+  $('teamInput').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){ e.preventDefault(); send(); } });
+  $('teamChips').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ $('teamInput').value=b.textContent; $('teamInput').focus(); } });
+  $('teamLoadBtn').addEventListener('click',load);
+  $('teamBlogBtn').addEventListener('click',blog);
+  $('teamUndoBtn').addEventListener('click',revert);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&isOpen()&&!isMin()) close(); });
+
+  return {open, close, refresh, load, blog};
+})();
+</script>
+<!-- BTMTEAM-END -->
+
 <!-- BTMMIN-START (v260) — 팝업창 최소화 · 하단 바. 모든 팝업창(메뉴·도구줄·알림 제외)의 머리줄 ✕ 옆에 [─] 를 넣고, 누르면 창을 숨기고 맨 아래 바에 제목만 남김 -->
 <style id="btmMinStyle">
 /* ═══ 팝업창 최소화 · 하단 바 (v260) ═══
@@ -90253,7 +90494,7 @@ const OPEN_FN=[['openAIChat','aiChatModal'],['openMemoModal','memoModal'],['open
   ['openSecTitleMgr','secTitleMgrModal'],['openAiRadarTargetModal','aiRadarTargetModal'],['openAiRadarHistory','aiRadarHistModal'],['openNewsFlash','newsFlashModal'],['openAddEcoModal','addEcoModal'],
   ['openCatManager','catManagerModal'],['openAutoCheck','acModal'],['openMscModal','mscModal'],['openPdfQualityModal','pdfQualityModal'],['openQuoteEditor','qeModal'],['showArchiveChart','archiveChartModal'],['_tsChartNoteOpen','tsChartNotePopup']];
 const OPEN_OBJ=[['BTMPlanner','open','plnModal'],['BTMPlanner','reveal','plnModal'],['BTMPlanner','openNew','plnDlg'],['BTMPlanner','openDlg','plnDlg'],['BTMPlanner','edit','plnDlg'],['BTMPlanner','wkOpen','plnWk'],['BTMPlanner','ckOpen','plnCk'],['BTMPlanner','xShow','plnXEv'],['BTMBible','open','bmOv'],['BTMMmHist','open','mmHistModal'],['BTMMmAi','openCfg','mmAiCfgModal'],['BTMMmAi','openScript','mmAiScrModal'],['BTMMmAi','openReset','mmAiRstModal'],
-  ['BTMIsAI','showDetail','isAiModal'],['BTMIsAI','show','isAiModal'],['BTMImgEd','open','imgEdModal'],['BTMMail','open','btmMailModal'],['BTMMail','memo','btmMailModal'],['BTMPrayer','open','prayModal'],['BTMVideo','open','vsModal'],['BTMScript','openMaker','scMakerModal'],['BTMScript','openHistory','scHistModal']];
+  ['BTMIsAI','showDetail','isAiModal'],['BTMIsAI','show','isAiModal'],['BTMImgEd','open','imgEdModal'],['BTMMail','open','btmMailModal'],['BTMMail','memo','btmMailModal'],['BTMPrayer','open','prayModal'],['BTMVideo','open','vsModal'],['BTMScript','openMaker','scMakerModal'],['BTMScript','openHistory','scHistModal'],['BTMTeam','open','teamModal']];
 
 const TOGGLE_FN=[['_tsChartNoteToggle','tsChartNotePopup']];
 const cands=new Set();            /* 팝업 후보 요소 */
