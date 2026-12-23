@@ -1514,6 +1514,16 @@ body.sd-block-drag .sd-rowfold{max-height:56px;overflow:hidden}
 }
 #sb-above{ padding-top:6px; }
 #sb-below{ padding-bottom:6px; }
+/* v350: 표 위·아래 메모 칸은 글·그림이 없으면 숨김(빈 행 제거 — _sbSyncMemos 가 sb-memo-empty 를 붙임). 적어 둔 글이 있는 옛 기록은 예전처럼 보임.
+   빈 칸 대신 위 8px · 아래 12px(오른쪽 아래 ⠿ 손잡이 자리)만 남기고 카드는 내용 높이를 따름 — min-height:fit-content 라 손잡이·열 밑변 싱크가 더 낮게 잡아도 표가 잘리지 않음 */
+#sbCard{ min-height:fit-content; }
+#sbTableWrap{ flex-basis:auto; }   /* flex:1 의 basis 0% 로는 표 영역이 min-height:fit-content 에 안 잡힘(카드 높이 = 머리줄만) — auto 라야 내용 높이가 들어감 */
+#sbTableWrap>.sb-text-area.sb-memo-empty{ display:none; }
+#sbTableWrap>#sb-above.sb-memo-empty+#sb-tbl-box{ margin-top:8px; }
+#sbTableWrap>#sb-tbl-box:has(+#sb-below.sb-memo-empty){ margin-bottom:12px; }
+/* 카드를 손잡이로 더 키웠을 때의 표 위아래 정렬(서식박스) — 메모 칸이 숨어 있어도 먹게 */
+#sbTableWrap[data-valign="center"]{ justify-content:center; }
+#sbTableWrap[data-valign="bottom"]{ justify-content:flex-end; }
 /* Snowball 표 선택 상자 */
 #sb-tbl-box{ position:relative;flex-shrink:0; }
 .snowball-tbl.sb-tbl-focus{ outline:2px solid #3b82f6;outline-offset:2px;border-radius:2px; }
@@ -4508,7 +4518,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.349 Updated</div>
+    <div class="auth-ver">ver.350 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -7329,11 +7339,11 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
                 <div id="schedCardGrip" class="text-bot-grip" onclick="event.stopPropagation()" title="드래그하여 크기 조절">⠿</div>
               </div>
               <!-- Snowball Effect — v343: 목표 두 칸 = 한 '단'(.sb-blk). 머리줄 [+추가]로 아래에 한 단씩 더함(_sbAddBlock) · 칸 id(sb-t0.. / sb-s0..)는 화면 순서대로 붙음(_sbRenumber) -->
-              <div id="sbCard" class="routine-sub-card" style="height:178px;"
-                   onclick="(e=>{if(e.target.closest('.sb-cell-editor,.sb-sel,.sb-text-area,.sb-tbl-drag-handle,.text-bot-grip'))return;if(e.target.closest('#sb-tbl-box')){_sbTblClick();return;}const tbl=document.querySelector('#sb-tbl-box');const r=tbl.getBoundingClientRect();const below=(e.clientY>(r.top+r.height/2));const ta=g(below?'sb-below':'sb-above');if(!ta)return;ta.focus();const rng=document.createRange();rng.selectNodeContents(ta);rng.collapse(!below);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(rng);})(event)">
+              <div id="sbCard" class="routine-sub-card"
+                   onclick="(e=>{if(e.target.closest('.sb-cell-editor,.sb-sel,.sb-text-area,.sb-tbl-drag-handle,.text-bot-grip'))return;if(e.target.closest('#sb-tbl-box')){_sbTblClick();return;}const tbl=document.querySelector('#sb-tbl-box');const r=tbl.getBoundingClientRect();const below=(e.clientY>(r.top+r.height/2));const ta=g(below?'sb-below':'sb-above');if(!ta||ta.classList.contains('sb-memo-empty'))return;ta.focus();const rng=document.createRange();rng.selectNodeContents(ta);rng.collapse(!below);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(rng);})(event)">
                 <div class="routine-sub-hdr pair-hdr"><span id="stid-snowball" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ Snowball Effect</span><button type="button" id="sbAddBtn" class="pair-btn pdf-export-hide no-print" onclick="_sbAddBlock(event)" title="목표 두 칸을 아래에 추가" aria-label="목표 두 칸 추가">+추가</button></div>
                 <div id="sbTableWrap" tabindex="-1" onblur="ftBlur()">
-                  <div id="sb-above" class="sb-text-area" contenteditable="true"
+                  <div id="sb-above" class="sb-text-area sb-memo-empty" contenteditable="true"
                        onfocus="ftFocus(this)" onblur="ftBlur()" oninput="saveData()"></div>
                   <div id="sb-tbl-box">
                     <div class="sb-blk">
@@ -7366,7 +7376,7 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
                          title="위아래로 끌어 표 높이 조절 · 더블클릭: 기본 높이"
                          onmousedown="_sbTblResizeStart(event)" ontouchstart="_sbTblResizeStart(event)" ondblclick="_sbTblResetH(event)" onclick="event.stopPropagation()"></div>
                   </div>
-                  <div id="sb-below" class="sb-text-area" contenteditable="true"
+                  <div id="sb-below" class="sb-text-area sb-memo-empty" contenteditable="true"
                        onfocus="ftFocus(this)" onblur="ftBlur()" oninput="saveData()"></div>
                 </div>
                 <div id="sbCardGrip" class="text-bot-grip" onclick="event.stopPropagation()" title="드래그하여 크기 조절">⠿</div>
@@ -9465,7 +9475,7 @@ function setBoxValign(align){
 }
 function _syncValignBtns(){
   if(!_ftEditor) return;
-  const defaultV=(_ftEditor.id==='sbTableWrap')?'center':'top';
+  const defaultV='top';   /* v350: Snowball 표도 기본은 위(예전 가운데) */
   const cur=_ftEditor.dataset.valign||defaultV;
   ['Top','Center','Bottom'].forEach(v=>{
     const btn=g(`ftValign${v}`);
@@ -19845,7 +19855,7 @@ window.BTMPairSize=(()=>{
     const p=pair(), sb=$('sbCard'), sc=$('schedCard');
     const mode=(p&&p.side)?(card===p.L?'two':'one'):'own';   /* two: 왼쪽 자리(가로·세로) · one: 오른쪽 자리(세로 — 짝 높이) · own: 짝이 아님(자기 높이) */
     const drv=(mode==='own')?card:sb;   /* 높이를 정하는 카드 — 짝이면 늘 Snowball */
-    const h0=drv.offsetHeight, wl0=p?p.wl:0, tot=p?p.wl+p.wr:0; let movedW=false;
+    const h0=drv.offsetHeight, wl0=p?p.wl:0, tot=p?p.wl+p.wr:0; let movedW=false, movedH=false;
     const cur=document.createElement('style'); cur.id='_pairResizeCursor';
     cur.textContent='*{cursor:'+(mode==='two'?'se-resize':'ns-resize')+'!important;user-select:none!important}';
     document.head.appendChild(cur);
@@ -19857,6 +19867,8 @@ window.BTMPairSize=(()=>{
         if(Math.abs(wl-wl0)>.5) movedW=true;
         setF(Math.abs(wl-tot/2)<=SNAP?.5:wl/tot);
       }
+      if(Math.abs(t.clientY-sy)>=3) movedH=true;
+      if(!movedH) return;   /* v350: 가로로만 끌면 높이는 건드리지 않음(자동 높이 유지) */
       const nh=Math.max(MINH,Math.round(h0+(t.clientY-sy)));
       drv.style.height=nh+'px';
       if(drv===sb) sb.style.flex='0 0 auto';   /* 예전 Snowball 손잡이와 같게(boxFlex 로 저장되던 값) */
@@ -19867,6 +19879,7 @@ window.BTMPairSize=(()=>{
       document.removeEventListener('mousemove',move); document.removeEventListener('mouseup',up);
       document.removeEventListener('touchmove',move); document.removeEventListener('touchend',up); document.removeEventListener('touchcancel',up);
       if(movedW){ try{ _sbFitCard(); }catch(_){} }   /* Snowball 이 좁아져 표 글이 줄바꿈으로 길어졌으면(아래가 잘림 — 스크롤바 없음) 높이를 그만큼 늘림(줄이지는 않음) */
+      if(movedH&&drv===sb&&sb.style.height&&parseFloat(sb.style.height)<=_sbNeedH()+6) sb.style.height='';   /* v350: 끝까지 줄이면(내용 높이) 자동 높이로 되돌아감 */
       saveData();
     };
     document.addEventListener('mousemove',move); document.addEventListener('mouseup',up);
@@ -19892,6 +19905,36 @@ window.BTMPairSize=(()=>{
 })();
 
 /* ─── Snowball Effect 헬퍼 ─── */
+/* v350 — 표 위·아래 메모 칸(빈 행)은 글·그림이 없으면 숨김. 카드 높이는 style.height 가 없으면 내용 높이(자동) — 손잡이·싱크로 직접 정한 높이만 인라인으로 남음 */
+function _sbMemoEmpty(el){
+  return !el.querySelector('img,table,video,audio,iframe,svg,canvas,hr,li,input')&&!(el.textContent||'').replace(/[\s\u00a0\u200b\ufeff]/g,'');
+}
+function _sbSyncMemos(){   /* 지금 적고 있는 칸은 건드리지 않음(글을 다 지워도 커서가 나간 뒤에 숨김) */
+  ['sb-above','sb-below'].forEach(id=>{ const el=g(id); if(!el||el===document.activeElement) return; el.classList.toggle('sb-memo-empty',_sbMemoEmpty(el)); });
+}
+function _sbInitMemos(){   /* 불러오기·번역 등 어떤 길로 글이 바뀌어도 따라가게 */
+  ['sb-above','sb-below'].forEach(id=>{ const el=g(id); if(!el) return;
+    new MutationObserver(_sbSyncMemos).observe(el,{childList:true,subtree:true,characterData:true});
+    el.addEventListener('blur',()=>setTimeout(_sbSyncMemos,0));
+  });
+  _sbSyncMemos();
+}
+function _sbNeedH(){   /* 카드가 내용에 딱 맞는 높이(px) — 1px 로 눌러도 CSS min-height:fit-content 가 받쳐 주는 값. 화면에 안 보이면 0 */
+  const card=g('sbCard'); if(!card) return 0;
+  const keep=card.style.height; card.style.height='1px';
+  const need=card.offsetHeight; card.style.height=keep;
+  return need;
+}
+function _sbRestoreCardH(d){   /* applyData — 저장된 카드 높이를 빈 행이 없는 모양에 맞춤. 늘 '불러온 데이터' 값으로 계산해서 몇 번 불러도 같음 */
+  const card=g('sbCard'); if(!card) return;
+  _sbSyncMemos();
+  const bh=d.boxHeights; if(!bh||!('sbCard' in bh)) return;   /* 높이 기록이 아예 없는 아주 옛 저장본 — 화면 값 그대로 */
+  let h=parseFloat(bh.sbCard)||0;
+  if(h>0&&((d.snowball&&d.snowball.sbV)||0)<4)   /* v349 까지의 저장본: 높이에 빈 메모 칸(하나에 24px)이 들어 있음 → 그만큼 뺌 */
+    h-=24*['sb-above','sb-below'].filter(id=>{ const el=g(id); return el&&el.classList.contains('sb-memo-empty'); }).length;
+  if(h>0){ const need=_sbNeedH(); if(need&&h<=need+6) h=0; }   /* 내용 높이와 거의 같으면 자동으로 */
+  card.style.height=h>0?h+'px':'';
+}
 function _sbStatusChange(sel){
   if(!sel) return;
   sel.className='sb-sel '+(sel.value==='OK'?'ok':'not-ok');
@@ -19952,8 +19995,8 @@ function _sbSetBlocks(n){   /* 단 수를 정확히 n(1~8)개로 — 모자라�
   _sbRenumber();
   return n;
 }
-function _sbCardHeightFor(nb){   /* 단 수가 nb 일 때의 카드 높이 문자열('178px') — 지금 화면의 카드 높이에서 단 수 차이만큼 더하고 뺌. 같거나 잴 수 없으면 '' (Create New 가 씀) */
-  const card=g('sbCard'), tbls=_sbTbls(); if(!card||!tbls.length) return '';
+function _sbCardHeightFor(nb){   /* 단 수가 nb 일 때의 카드 높이 문자열('178px') — 지금 화면의 카드 높이에서 단 수 차이만큼 더하고 뺌. 같거나 잴 수 없으면(v350: 높이가 자동이어도) '' (Create New 가 씀) */
+  const card=g('sbCard'), tbls=_sbTbls(); if(!card||!tbls.length||!card.style.height) return '';
   const n=tbls.length; if(n===nb) return '';
   const c0=card.getBoundingClientRect().height, r0=tbls[0].getBoundingClientRect(); if(!(c0>0)||!(r0.height>0)) return '';
   let gap=n>1?(tbls[1].getBoundingClientRect().top-r0.bottom):6; if(!(gap>=0)) gap=6;
@@ -19984,7 +20027,7 @@ function _sbAddBlock(ev){   /* 머리줄 [+추가] — 아래에 한 단(목표 
   const b0=box.getBoundingClientRect().height, c0=card.getBoundingClientRect().height;
   _sbSetBlocks(n+1);
   const b1=box.getBoundingClientRect().height;
-  card.style.height=(Math.round(Math.max(72,c0+(b1-b0))*100)/100)+'px';
+  if(card.style.height) card.style.height=(Math.round(Math.max(72,c0+(b1-b0))*100)/100)+'px';   /* v350: 자동 높이면 그대로 두면 알아서 늘어남 */
   _sbFitCard();
   _sbSyncAddBtn();
   const nb=_sbBlocks()[n], c=nb&&nb.querySelector('.sb-cell-editor'); if(c) c.focus();   /* 바로 목표를 적을 수 있게 */
@@ -20001,7 +20044,7 @@ function _sbRemoveBlock(btn,ev){   /* 단 오른쪽 위 ✕ — 그 단(목표 �
   blk.remove();
   _sbRenumber();
   const b1=box.getBoundingClientRect().height;
-  card.style.height=(Math.round(Math.max(72,c0+(b1-b0))*100)/100)+'px';
+  if(card.style.height) card.style.height=(Math.round(Math.max(72,c0+(b1-b0))*100)/100)+'px';
   _sbSyncAddBtn();
   saveData();
 }
@@ -20119,7 +20162,7 @@ function _sbTblSetH(h){   /* h: 숫자(px — 한 단의 표 높이) 또는 null
     if(!t.getAttribute('style')) t.removeAttribute('style');
   });
   const b1=box?box.getBoundingClientRect().height:0;
-  if(card&&Math.abs(b1-b0)>0.01){
+  if(card&&card.style.height&&Math.abs(b1-b0)>0.01){   /* v350: 자동 높이면 손댈 것 없음 */
     card.style.height=(Math.round(Math.max(72,c0+(b1-b0))*100)/100)+'px';
     _sbFitCard();   /* 반올림·메모 칸 최소 높이 때문에 아직 1px 넘게 잘리면 그만큼만 더 */
   }
@@ -20935,10 +20978,10 @@ function collectData(opt){   /* opt.mmSaved: 마인드맵은 화면의 수정본
     snowball:{
       titles:_sbCells().map(c=>c.innerHTML||''),   /* v343: 단(목표 두 칸)을 더하면 늘어남 — 화면 순서대로(옛 저장본은 4칸 = 2단) */
       statuses:_sbSels().map(x=>x.value||'NOT OK'),
-      sbV:3,   /* v343: 목표 칸 수 = 단 수 × 2 */
+      sbV:4,   /* v343: 목표 칸 수 = 단 수 × 2 · v350(4): boxHeights.sbCard 에 빈 메모 칸 높이가 들어 있지 않음(3 이하면 불러올 때 뺌 — _sbRestoreCardH) */
       above:g('sb-above')?.innerHTML||'',
       below:g('sb-below')?.innerHTML||'',
-      tblValign:(g('sbTableWrap')||{}).dataset?.valign||'center',
+      tblValign:(g('sbTableWrap')||{}).dataset?.valign||'top',
       tblHeight:document.querySelector('.snowball-tbl')?.style.height||'',
       tblHeightV:2,   /* v312: 표 높이 저장 방식 버전 — 이게 없는(v311 이전) 저장본의 높이는 불러올 때 한 번 절반으로 줄임(applyData) */
       tblFont:_sbGetFont(),   /* v313: 서식박스로 정한 표 안 글자 크기(px) — 자동(카드 너비 비례)이면 '' */
@@ -22128,7 +22171,7 @@ function applyData(d){
     _sbSels().forEach((si,i)=>{ si.value=(_s[i]==='OK'?'OK':'NOT OK'); _sbStatusChange(si); });
     const abEl=g('sb-above'); if(abEl) abEl.innerHTML=_sb.above||'';
     const blEl=g('sb-below'); if(blEl) blEl.innerHTML=_sb.below||'';
-    _applySbTblValign(_sb.tblValign||'top');
+    _applySbTblValign(((_sb.sbV||0)<4&&_sb.tblValign==='center')?'top':(_sb.tblValign||'top'));   /* v350: 옛 저장본의 'center' 는 정한 적 없는 기본값 — 키운 카드에서 표 위에 빈 칸이 생기지 않게 위로 */
     if(_sb.cellValign&&_sb.cellValign!=='top') _applySbCellValign(_sb.cellValign);
     _sbSetFont(_sb.tblFont,{save:false});   /* v313: 표 글자 크기 — 저장본에 없으면 자동으로(앞 리포트 값이 남지 않게) */
     if(_sb.tblHeight){
@@ -22240,6 +22283,7 @@ function applyData(d){
     if(bf.flex) el.style.flex=bf.flex;
     if(bf.width && id==='dibCard') el.style.width=bf.width;
   });
+  try{ _sbRestoreCardH(d); }catch(_){}   /* v350: 빈 메모 칸 숨김에 맞춰 Snowball 카드 높이 정리(높이 복원 뒤라야 함) */
   try{ _sbSyncAddBtn(); _sbFitCard(); }catch(_){}   /* v343: 단 수에 맞춰 [+추가] 상태 · 카드가 표보다 낮으면(옛 저장본은 2단이 돼 카드가 모자람) 그만큼 늘림 — 아래 rebase 의 기준 높이가 되게 이 자리 */
   try{ if(window.BTMSecDrag){ BTMSecDrag.mirrorDib(); if(BTMSecDrag.rebase) BTMSecDrag.rebase(); } }catch(_){}   /* Daily Inbody 칸 너비 반영 · (v182) 방금 복원한 박스 높이를 '직접 조절'로 오해하지 않게 열 밑변 싱크의 기준 높이를 다시 잡음 */
   try{ if(window.BTMSecDrag&&d.secLayout&&document.body.classList.contains('guest-mode')) BTMSecDrag.applyForViewer(d.secLayout); }catch(_){}   /* 게스트: 작성자가 옮겨 둔 섹션 배치 그대로 */
@@ -22408,7 +22452,7 @@ async function confirmNewReport(){
     snowball:{
       titles: _sbTitlesNew,
       statuses: _sbTitlesNew.map(()=>'NOT OK'),   /* v343: 목표 수만큼 */
-      sbV:3,
+      sbV:4,   /* v350: 화면에서 이어받은 카드 높이는 이미 새 방식 */
       tblValign:'top',
       tblFont:_sbFontCarry,   /* v313 */
       /* 목표 아래 메모: 직전(최신) archive 내용 그대로 유지 */
@@ -38301,6 +38345,7 @@ window.addEventListener('DOMContentLoaded',async ()=>{
   _ini('BTMSleep.init',()=>{ if(window.BTMSleep) BTMSleep.init(); });   /* 수면 기록(v292) */
   _ini('BTMMySched.init',()=>{ if(window.BTMMySched) BTMMySched.init(); });   /* My Schedule(v343) */
   _ini('_sbSyncAddBtn',()=>_sbSyncAddBtn());   /* Snowball [+추가] 상태(v343) */
+  _ini('_sbInitMemos',()=>_sbInitMemos());   /* Snowball 표 위·아래 빈 메모 칸 숨김(v350) */
   /* 묵상·삶·Footprints 하단 드래그 핸들 (밑변만 이동, 아래 항목 위치 연동) */
   _ini('_initTextBotResize(qtMemo)',()=>_initTextBotResize('qtMemoGrip',    'qtMemo'));
   _ini('_initTextBotResize(myLife)',()=>_initTextBotResize('myLifeGrip',        'myLifeContent'));
