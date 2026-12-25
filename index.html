@@ -1655,6 +1655,7 @@ body.guest-mode .slp-chip:hover,#report-root.published-mode .slp-chip:hover{bord
 .pair-hdr>.stid-edit{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .pair-btn{flex-shrink:0;margin-left:auto;height:16px;min-height:0;padding:0 6px;font-size:10px;font-weight:700;line-height:14px;font-family:inherit;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);border-radius:5px;cursor:pointer;white-space:nowrap}
 .pair-btn:hover{background:rgba(255,255,255,.3)}
+#sbAddBtn{width:22px;padding:0;font-size:14px;line-height:13px}   /* v353: [+추가] → [+] */
 .pair-btn[disabled],.pair-btn.dis{opacity:.45;cursor:not-allowed}   /* pointer-events 는 안 막음 — 흐린 단추에 올리면 이유(title)가 보이게(눌러도 _sbAddBlock 이 막음) */
 .pair-btn.dis:hover{background:rgba(255,255,255,.14)}
 .pair-btn.ok{background:rgba(134,239,172,.35);border-color:rgba(187,247,208,.9)}
@@ -1668,20 +1669,44 @@ body.guest-mode .slp-chip:hover,#report-root.published-mode .slp-chip:hover{bord
 .sch-wrap{flex:1;min-height:0;position:relative}
 .sch-body{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;min-height:0}
 .sch-dates{display:grid;grid-template-columns:1fr 1fr;flex-shrink:0;background:#e8edf2;border-bottom:1px solid var(--border)}
-.sch-dh{position:relative;min-width:0;text-align:center;font-size:10px;font-weight:700;line-height:18px;padding:0 2px;color:#334155;white-space:nowrap;overflow:hidden;cursor:pointer}
+.sch-dh{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:3px;min-width:0;text-align:center;font-size:10px;font-weight:700;line-height:18px;padding:0 2px;color:#334155;white-space:nowrap;overflow:hidden;cursor:pointer}
 .sch-dh+.sch-dh{border-left:1px solid var(--border)}
 .sch-dh:hover{background:#dbe4ee}
 .sch-dh.mod{color:#1d4ed8}
 .sch-dh>input[type]{position:absolute;left:0;top:0;width:100%;height:100%;min-height:0;box-sizing:border-box;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+/* v353: 날짜 옆 [+] — 날짜 고르기용 투명 칸(input) 위에 올려 따로 눌리게. 칸이 좁으면 둘째 줄로 내려감 */
+.sch-add{position:relative;z-index:2;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;min-height:0;margin:0;padding:0;border:1px solid #b6c2d1;border-radius:3px;background:#fff;color:#1e3a5f;font-family:inherit;font-size:11px;font-weight:700;line-height:11px;cursor:pointer}
+.sch-add:hover{background:#1e3a5f;border-color:#1e3a5f;color:#fff}
 .sch-lists{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(100%,auto);overflow-x:hidden;overflow-y:auto;scrollbar-width:thin}
 .sch-lists::-webkit-scrollbar{width:4px}
 .sch-lists::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:2px}
 .sch-col{min-width:0;box-sizing:border-box;padding:3px 3px 2px}
 .sch-col+.sch-col{border-left:1px solid var(--border);padding-bottom:16px}   /* v344: 카드 우하단 크기 조절 손잡이(⠿)에 마지막 줄이 가리지 않게 */
-.sch-it{position:relative;display:block;margin:0 0 2px;padding:1px 3px 1px 6px;font-size:10px;font-weight:500;line-height:1.3;color:var(--text);word-break:break-word;border-radius:2px;cursor:pointer}
+.sch-it{position:relative;display:block;margin:0 0 2px;padding:1px 3px 1px 6px;font-size:10px;font-weight:500;line-height:1.3;color:var(--text);word-break:break-word;border-radius:2px;cursor:default}
+.sch-it.can{cursor:grab;-webkit-user-select:none;user-select:none;min-height:15px}
 .sch-it::before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:2px;border-radius:1px;background:var(--sch-c,#94a3b8)}
-.sch-it:hover{background:rgba(220,38,38,.07)}
-.sch-it:hover::after{content:'✕';position:absolute;right:1px;top:1px;padding:0 2px;border-radius:2px;font-size:9px;line-height:11px;color:#dc2626;background:#fff}
+.sch-it.can:hover{background:rgba(37,99,235,.08)}
+/* v353: 줄에 마우스를 올리면(또는 골라 두면) 오른쪽 위에 [✏ 고치기][✕ 숨기기] */
+.sch-act{position:absolute;right:0;top:0;z-index:1;display:none;align-items:center;gap:1px;padding:0 1px;border-radius:3px;background:#fff;box-shadow:0 0 0 1px #cbd5e1}
+.sch-it.can:hover>.sch-act,.sch-it.can:focus-within>.sch-act{display:flex}
+.sch-act>button{display:inline-flex;align-items:center;justify-content:center;width:14px;height:13px;min-height:0;margin:0;padding:0;border:0;border-radius:2px;background:none;font-family:inherit;font-size:9px;line-height:13px;cursor:pointer}
+.sch-act>button:hover{background:#e2e8f0}
+.sch-act>.sch-ed{color:#1d4ed8}
+.sch-act>.sch-x{color:#dc2626}
+.sch-act svg{display:block;width:10px;height:10px;pointer-events:none}
+.sch-it.drag{opacity:.65;background:#dbeafe;outline:1px dashed #2563eb}
+body.sch-dragging,body.sch-dragging *{cursor:grabbing!important;-webkit-user-select:none!important;user-select:none!important}
+body.sch-dragging .sch-act{display:none!important}
+/* v353: 직접 넣기·고치기 작은 창 */
+.sch-pop{position:absolute;z-index:9500;width:250px;max-width:calc(100vw - 16px);box-sizing:border-box;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 10px 28px rgba(15,23,42,.28);overflow:hidden;color:#1e293b;font-size:12px;text-align:left}
+.sch-pop-hd{display:flex;align-items:center;gap:6px;padding:5px 5px 5px 10px;background:#1e3a5f;color:#fff;font-weight:700}
+.sch-pop-hd>.sch-pop-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sch-pop .sch-pop-x{border:0;background:none;color:#fff;font-family:inherit;font-size:13px;line-height:1;padding:3px 6px;cursor:pointer}
+.sch-pop .sch-pop-in{display:block;width:calc(100% - 20px);box-sizing:border-box;margin:8px 10px 0;padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;font-family:inherit;font-size:12px;color:#1e293b}
+.sch-pop-hint{margin:5px 10px 0;font-size:10.5px;line-height:1.5;color:#64748b}
+.sch-pop-ft{display:flex;justify-content:flex-end;gap:6px;padding:8px 10px}
+.sch-pop .sch-pop-ft>button{border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:7px;padding:4px 12px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.sch-pop .sch-pop-ft>.sch-pop-ok{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
 .sch-tm{margin-right:3px;font-size:9px;font-weight:700;color:#64748b}
 .sch-it.x{opacity:.5}   /* 완료·취소 일정은 흐리게만 — v345: 취소선(line-through)은 상태와 상관없이 쓰지 않음 */
 .sch-it.pl{padding-left:10px}
@@ -1694,13 +1719,13 @@ body.guest-mode #schedCard input,#report-root.published-mode #schedCard input{po
 body.guest-mode .sch-dh,#report-root.published-mode .sch-dh,body.guest-mode .sch-it,#report-root.published-mode .sch-it{cursor:default}
 body.guest-mode .sch-dh:hover,#report-root.published-mode .sch-dh:hover{background:none}
 body.guest-mode .sch-it:hover,#report-root.published-mode .sch-it:hover{background:none}
-body.guest-mode .sch-it:hover::after,#report-root.published-mode .sch-it:hover::after{display:none}
+body.guest-mode .sch-add,#report-root.published-mode .sch-add{display:none!important}
 body.guest-mode .sch-foot,#report-root.published-mode .sch-foot,#report-root.published-mode .pair-btn,#report-root.published-mode .pair-btns,#report-root.published-mode .sb-blk-x{display:none!important}
 @media(max-width:679px){
   #schedCard input{pointer-events:none!important}
   .sch-dh,.sch-it{cursor:default}
   .sch-dh:hover,.sch-it:hover{background:none}
-  .sch-it:hover::after{display:none}
+  .sch-add{display:none!important}
   .sch-foot{display:none!important}
 }
 /* Snowball '단'(.sb-blk) — 목표 두 칸 + 그 밑 OK/NOT OK 두 칸 = 표 한 개. [+추가]가 아래에 한 단씩 더함. 단 사이 6px, 마우스를 올리면 오른쪽 위에 ✕(그 단 지우기) */
@@ -4519,7 +4544,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.352 Updated</div>
+    <div class="auth-ver">ver.353 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -7358,13 +7383,13 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
                 <div id="sleepCardGrip" class="text-bot-grip pdf-export-hide" onclick="event.stopPropagation()" title="드래그하여 높이 조절 · 더블클릭: 기본 높이">⠿</div>
               </div>
               <!-- My Schedule (v343, BTMMySched) — Snowball Effect 왼쪽에 반폭으로 나란히. 두 날짜(기본: 오른쪽 = 리포트 날짜(오늘), 왼쪽 = 그 전날 — 날짜 칸을 눌러 바꿈)의 일정을 [일정](BTMPlanner)에서 가져와 보여 줌.
-                   일정을 누르면 '표시만' 숨김(일정 자체는 그대로) · [업데이트] = 일정에서 다시 가져오기. 칸 내용은 BTMMySched 가 채움(높이는 옆의 Snowball 카드가 정함) -->
+                   날짜 옆 [+] = 직접 넣기 · 줄에 올리면 [✏][✕](숨김은 '표시만') · 끌어서 순서(v353) · [업데이트] = 일정에서 다시 가져오기. 칸 내용은 BTMMySched 가 채움(높이는 옆의 Snowball 카드가 정함) -->
               <div id="schedCard" class="routine-sub-card">
                 <div class="routine-sub-hdr pair-hdr"><span id="stid-sched" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ My Schedule</span><span class="pair-btns"><button type="button" id="schedEyeBtn" class="pair-btn pair-ico pdf-export-hide no-print" onclick="BTMMySched.showAll(event)" title="숨긴 일정 다시 보이기" aria-label="숨긴 일정 다시 보이기" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" id="schedUpdBtn" class="pair-btn pdf-export-hide no-print" onclick="BTMMySched.update(event)" title="일정에서 다시 가져오기" aria-label="일정에서 다시 가져오기">업데이트</button></span></div>
                 <div class="sch-wrap"><div class="sch-body">
                   <div class="sch-dates">
-                    <div class="sch-dh" id="schDhL"><span id="schDtL"></span><input type="date" id="schInL" class="pdf-export-hide" aria-label="왼쪽 날짜" title="눌러서 날짜 바꾸기" onclick="BTMMySched.pick(event,this)" onkeydown="BTMMySched.key(event,this)" onchange="BTMMySched.changed(this)"></div>
-                    <div class="sch-dh" id="schDhR"><span id="schDtR"></span><input type="date" id="schInR" class="pdf-export-hide" aria-label="오른쪽 날짜" title="눌러서 날짜 바꾸기" onclick="BTMMySched.pick(event,this)" onkeydown="BTMMySched.key(event,this)" onchange="BTMMySched.changed(this)"></div>
+                    <div class="sch-dh" id="schDhL"><span id="schDtL"></span><button type="button" id="schAddL" class="sch-add mobile-keep pdf-export-hide no-print" onclick="BTMMySched.add(event,'l')" title="일정 직접 넣기" aria-label="일정 직접 넣기" style="display:none">+</button><input type="date" id="schInL" class="pdf-export-hide" aria-label="왼쪽 날짜" title="눌러서 날짜 바꾸기" onclick="BTMMySched.pick(event,this)" onkeydown="BTMMySched.key(event,this)" onchange="BTMMySched.changed(this)"></div>
+                    <div class="sch-dh" id="schDhR"><span id="schDtR"></span><button type="button" id="schAddR" class="sch-add mobile-keep pdf-export-hide no-print" onclick="BTMMySched.add(event,'r')" title="일정 직접 넣기" aria-label="일정 직접 넣기" style="display:none">+</button><input type="date" id="schInR" class="pdf-export-hide" aria-label="오른쪽 날짜" title="눌러서 날짜 바꾸기" onclick="BTMMySched.pick(event,this)" onkeydown="BTMMySched.key(event,this)" onchange="BTMMySched.changed(this)"></div>
                   </div>
                   <div class="sch-lists" id="schLists"><div class="sch-col" id="schColL"></div><div class="sch-col" id="schColR"></div></div>
                   <div class="sch-foot pdf-export-hide no-print" id="schFoot"></div>
@@ -7374,7 +7399,7 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
               <!-- Snowball Effect — v343: 목표 두 칸 = 한 '단'(.sb-blk). 머리줄 [+추가]로 아래에 한 단씩 더함(_sbAddBlock) · 칸 id(sb-t0.. / sb-s0..)는 화면 순서대로 붙음(_sbRenumber) -->
               <div id="sbCard" class="routine-sub-card"
                    onclick="(e=>{if(e.target.closest('.sb-cell-editor,.sb-sel,.sb-text-area,.sb-tbl-drag-handle,.text-bot-grip'))return;if(e.target.closest('#sb-tbl-box')){_sbTblClick();return;}const tbl=document.querySelector('#sb-tbl-box');const r=tbl.getBoundingClientRect();const below=(e.clientY>(r.top+r.height/2));const ta=g(below?'sb-below':'sb-above');if(!ta||ta.classList.contains('sb-memo-empty'))return;ta.focus();const rng=document.createRange();rng.selectNodeContents(ta);rng.collapse(!below);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(rng);})(event)">
-                <div class="routine-sub-hdr pair-hdr"><span id="stid-snowball" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ Snowball Effect</span><button type="button" id="sbAddBtn" class="pair-btn pdf-export-hide no-print" onclick="_sbAddBlock(event)" title="목표 두 칸을 아래에 추가" aria-label="목표 두 칸 추가">+추가</button></div>
+                <div class="routine-sub-hdr pair-hdr"><span id="stid-snowball" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ Snowball Effect</span><button type="button" id="sbAddBtn" class="pair-btn pdf-export-hide no-print" onclick="_sbAddBlock(event)" title="목표 두 칸을 아래에 추가" aria-label="목표 두 칸 추가">+</button></div>
                 <div id="sbTableWrap" tabindex="-1" onblur="ftBlur()">
                   <div id="sb-above" class="sb-text-area sb-memo-empty" contenteditable="true"
                        onfocus="ftFocus(this)" onblur="ftBlur()" oninput="saveData()"></div>
@@ -8507,7 +8532,7 @@ const _LS_LABELS={
   'BTM_CUSTOM_TICKERS':'사용자 티커','btm_church_calendar':'교회력 말씀','BTMSectionTitleMgmt':'섹션 제목 관리','BTMSecMemoSel_v1':'메모장 취합 섹션 선택',
   'BTMExRate_v1':'환율 기록','BTMPublished':'Publish 상태','BTMAutoCheck_v1':'Auto Check 업체 목록','BTMSleepFold':'수면 그래프 접기','BTMPrayerNote_v1':'기도 노트',
   'BTMPlanner_v1':'일정 목록','BTMPlannerG_v1':'일정 구글 연결 설정',
-  'BTM_printAllow_v1':'PDF/이미지 출력 허용 설정','BTMPlannerUI_v1':'일정 화면 설정','BTMPlannerWork_v1':'오늘 업무','BTMPlannerCheck_v1':'CHECK LIST(내 체크 항목)','BTMPlannerX_v1':'일정 · 계정별 캘린더 설정','BTMPlannerXC_v1':'일정 · 다른 캘린더 일정 사본(다시 받을 수 있음)','BTMPlannerXH_v1':'일정 · 숨긴 다른 캘린더 일정','BTMPlannerMail_v1':'이메일 주소록·발송 기록(일정·메모·AI)','BTMMailMode_v1':'이메일 보내는 방식(본문·txt)',
+  'BTM_printAllow_v1':'PDF/이미지 출력 허용 설정','BTMPlannerUI_v1':'일정 화면 설정','BTMPlannerWork_v1':'오늘 업무','BTMPlannerCheck_v1':'CHECK LIST(내 체크 항목)','BTMPlannerX_v1':'일정 · 계정별 캘린더 설정','BTMPlannerXC_v1':'일정 · 다른 캘린더 일정 사본(다시 받을 수 있음)','BTMPlannerXH_v1':'일정 · 숨긴 다른 캘린더 일정','BTMSchedMine_v1':'My Schedule 직접 넣은 일정·고친 글·순서','BTMPlannerMail_v1':'이메일 주소록·발송 기록(일정·메모·AI)','BTMMailMode_v1':'이메일 보내는 방식(본문·txt)',
   'BTM_halfBreak_v1':'Shift+Enter 줄바꿈 간격 설정',
   'BTMBibleMem_v1':'성경암송 기록(암송 완료·복습 일정)',
   'BTMVideoDir':'동영상·음성 받기 폴더 설정','BTMVideoQuality':'영상받기 화질 기억',
@@ -19728,31 +19753,41 @@ window.BTMSleep=(()=>{
   return {init,load,snapshot,carry,render,soon,changed,pick,key,fit,fold,history,layoutSnapshot,layoutLoad};
 })();
 
-/* ═══ My Schedule (2026-12-22, v343) — '■ My Schedule' 카드(Snowball Effect 왼쪽에 반폭으로 나란히) ═══════════════════════════
+/* ═══ My Schedule (2026-12-22, v343 · v353) — '■ My Schedule' 카드(Snowball Effect 왼쪽에 반폭으로 나란히) ═══════════════════════════
    두 날짜의 일정을 [일정](BTMPlanner)에서 가져와 보여 줌. 오른쪽 = 리포트 날짜(오늘), 왼쪽 = 그 전날 — 날짜 칸(머리)을 눌러 각각 바꿀 수 있음.
-   · 일정을 하나씩 누르면 '여기서 표시만' 숨김(일정 자체는 그대로 — BTMPlanner 는 읽기만 하고 아무것도 쓰지 않음). 숨긴 일정은 아래 [숨긴 일정 N개 · 다시 보이기]로 되살림.
-   · [업데이트] = 일정에서 지금 다시 가져오기(숨긴 표시·바꾼 날짜는 그대로). 일정이 바뀌면(BTMPlanner.save → window._btmPlnChanged) 저절로도 다시 그림.
+   · v353: 날짜 옆 [+] 로 그 날짜에 직접 일정을 넣음 · 줄에 마우스를 올리면 [✏ 고치기][✕ 숨기기] · 줄을 마우스로 끌어 위아래 순서를 바꿈(키보드: Enter 고치기 · Delete 숨기기 · Alt+↑↓ 이동).
+     직접 넣은 일정·고친 글·순서는 localStorage 'BTMSchedMine_v1' 에만 둠 — [일정] 창·구글 캘린더에는 아무것도 쓰지 않음(BTMPlanner 는 읽기만 함).
+   · ✕ 는 '여기서 표시만' 숨김(일정 자체는 그대로) — 머리줄 눈 아이콘으로 되살림. [업데이트] = 일정에서 지금 다시 가져오기(숨김·직접 넣은 것·고친 글·순서·바꾼 날짜는 그대로).
+     일정이 바뀌면(BTMPlanner.save → window._btmPlnChanged) 저절로도 다시 그림.
    · 어디서 가져오나: Mentors 로그인(= body.member-mode)이고 이 기기에 일정이 있으면 늘 '지금의 일정'(BTMPlanner.dayList). 게스트·게시(잠금)·일정이 없는 기기는 리포트에 함께 저장된 사본(snap)을 그대로 보여 줌.
      다른 계정 캘린더·와이프 캘린더·오늘 업무·CHECK LIST·날짜 미정 일정은 가져오지 않음(이 계정 캘린더의 날짜 있는 일정만).
-   · 저장: 리포트 데이터 d.mySched = {v:1, l, r, hide, snap} — l·r 은 직접 바꾼 날짜(없으면 자동 = 리포트 날짜·그 전날) / hide 는 숨긴 '일정id|날짜' / snap 은 두 날짜의 일정 사본(숨긴 일정은 사본에서도 뺌).
-     Create New 는 이어받지 않고 새로 시작(날짜는 새 리포트 날짜에 맞춰짐).
-   · 게스트·게시·좁은 화면(<680px)에서는 보기만(날짜 바꾸기·숨기기·[업데이트] 없음). 높이는 옆 Snowball 카드가 정함(CSS stretch) — 목록은 카드 안에서 스크롤. */
+   · 저장: 리포트 데이터 d.mySched = {v:1, l, r, hide, snap} — l·r 은 직접 바꾼 날짜(없으면 자동 = 리포트 날짜·그 전날) / hide 는 숨긴 '일정id|날짜' /
+     snap 은 두 날짜를 '보이는 그대로' 담은 사본(고친 글·직접 넣은 것·순서 반영, 숨긴 것은 뺌 · 직접 넣은 것은 m:1). Create New 는 이어받지 않고 새로 시작(직접 넣은 일정은 날짜에 붙어 있어 그대로 남음).
+   · 게스트·게시·좁은 화면(<680px)에서는 보기만(날짜 바꾸기·+·고치기·숨기기·끌기·[업데이트] 없음). 높이는 옆 Snowball 카드가 정함(CSS stretch) — 목록은 카드 안에서 스크롤. */
 window.BTMMySched=(()=>{
   'use strict';
   const DAY=86400000, HIDE_MAX=300, SNAP_MAX=60;
+  const MKEY='BTMSchedMine_v1', ADD_MAX=1000, ED_MAX=500, ORD_MAX=90;
+  const PEN_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   const $=id=>document.getElementById(id);
   const TXT={
     ko:{upd:'업데이트',updT:'일정에서 지금 다시 가져오기',done:'가져옴',empty:'일정 없음',allHid:'모두 숨김',unk:'—',unkT:'이 기기에는 일정 정보가 없어요',
-        hideT:'누르면 이 일정을 여기서 숨겨요 (일정 자체는 지워지지 않아요)',dateT:'눌러서 날짜 바꾸기',dl:'왼쪽 날짜',dr:'오른쪽 날짜',
+        hideT:'이 일정 숨기기 (일정 자체는 지워지지 않아요)',dateT:'눌러서 날짜 바꾸기',dl:'왼쪽 날짜',dr:'오른쪽 날짜',
         show:n=>'숨긴 일정 다시 보이기 ('+n+'개)',reset:'날짜 되돌리기',resetT:'두 날짜를 기본으로 되돌려요 (오른쪽 = 리포트 날짜, 왼쪽 = 그 전날)',
+        addT:d=>d+' 일정 직접 넣기',editT:'고치기',dragT:'끌어서 순서 바꾸기 · 두 번 누르면 고치기',mineT:'직접 넣은 일정',edT:'이 카드에서만 고친 일정',was:'원래',
+        popAdd:d=>d+' 일정 넣기',popEdit:d=>d+' 일정 고치기',popPh:'예) 15:00 치과 (시간은 안 써도 돼요)',popHint:'이 카드에만 적용돼요. 메뉴의 [일정]과 구글 캘린더는 바뀌지 않아요.',revert:'원래대로',save:'저장',close:'닫기',
         doneT:'완료',cxT:'취소',wd:['일','월','화','수','목','금','토'],day:(md,w)=>md+'('+w+')'},
     en:{upd:'Update',updT:'Re-read the schedule now',done:'Done',empty:'No events',allHid:'All hidden',unk:'—',unkT:'No schedule data on this device',
-        hideT:'Click to hide this event here (the event itself is not deleted)',dateT:'Click to change the date',dl:'Left date',dr:'Right date',
+        hideT:'Hide this event here (the event itself is not deleted)',dateT:'Click to change the date',dl:'Left date',dr:'Right date',
         show:n=>'Show hidden events ('+n+')',reset:'Reset dates',resetT:'Back to default (right = report date, left = the day before)',
+        addT:d=>'Add an event on '+d,editT:'Edit',dragT:'Drag to reorder · double-click to edit',mineT:'Added here',edT:'Edited on this card only',was:'was',
+        popAdd:d=>'New event · '+d,popEdit:d=>'Edit event · '+d,popPh:'e.g. 15:00 Dentist (time is optional)',popHint:'Only this card changes. The Schedule menu and Google Calendar stay as they are.',revert:'Revert',save:'Save',close:'Close',
         doneT:'Done',cxT:'Cancelled',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],day:(md,w)=>md+'('+w+')'},
     zh:{upd:'更新',updT:'立即从日程重新获取',done:'已更新',empty:'无日程',allHid:'已全部隐藏',unk:'—',unkT:'此设备没有日程数据',
-        hideT:'点击在此隐藏该日程(日程本身不会被删除)',dateT:'点击更改日期',dl:'左侧日期',dr:'右侧日期',
+        hideT:'在此隐藏该日程(日程本身不会被删除)',dateT:'点击更改日期',dl:'左侧日期',dr:'右侧日期',
         show:n=>'显示已隐藏的日程('+n+'项)',reset:'恢复日期',resetT:'恢复默认(右侧 = 报告日期,左侧 = 前一天)',
+        addT:d=>'在'+d+'添加日程',editT:'编辑',dragT:'拖动调整顺序 · 双击编辑',mineT:'在此添加的日程',edT:'仅在此卡片修改过',was:'原内容',
+        popAdd:d=>d+' 添加日程',popEdit:d=>d+' 编辑日程',popPh:'例) 15:00 看牙 (时间可不填)',popHint:'只改变此卡片,菜单中的[日程]和谷歌日历不会改变。',revert:'恢复原样',save:'保存',close:'关闭',
         doneT:'完成',cxT:'取消',wd:['日','一','二','三','四','五','六'],day:(md,w)=>md+'(周'+w+')'}
   };
   const lang=()=>TXT[typeof _btmLang!=='undefined'?_btmLang:'ko']||TXT.ko;
@@ -19764,16 +19799,17 @@ window.BTMMySched=(()=>{
   const addDays=(d,n)=>iso(utc(d)+n*DAY);
   const isD=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&iso(utc(v))===v;
   const isT=v=>typeof v==='string'&&/^\d{1,2}:\d{2}$/.test(v);
+  const pad5=t=>t&&t.length===4?'0'+t:(t||'');                                        /* '9:00' → '09:00' (시간 비교용) */
   const md=d=>(+d.slice(5,7))+'/'+(+d.slice(8));
   const wday=d=>new Date(utc(d)).getUTCDay();
 
   /* 화면(지금 리포트)의 값 — l·r: 직접 바꾼 날짜('' = 자동) / hide: 숨긴 '일정id|날짜' / snap: {날짜:[일정…]} 일정 사본 */
   let S={l:'',r:'',hide:[],snap:{}};
-  let flashT=0;
+  let flashT=0, M=null, drag=null, again=false, pop=null;
 
   const reportDay=()=>{ const v=($('reportDate')||{}).value; return isD(v)?v:todayStr(); };
   const member=()=>document.body.classList.contains('member-mode')&&!document.querySelector('#report-root.published-mode');   /* '지금의 일정'을 읽어도 되는 상태 */
-  const canEdit=()=>member()&&!(window.matchMedia&&matchMedia('(max-width:679px)').matches);                                      /* 날짜 바꾸기·숨기기·[업데이트] */
+  const canEdit=()=>member()&&!(window.matchMedia&&matchMedia('(max-width:679px)').matches);                                      /* 날짜 바꾸기·+·고치기·숨기기·끌기·[업데이트] */
 
   function dates(){   /* 지금 보여 줄 두 날짜 — 직접 바꾼 게 없으면 오른쪽 = 리포트 날짜, 왼쪽 = 오른쪽의 전날 */
     const r=isD(S.r)?S.r:reportDay();
@@ -19781,22 +19817,83 @@ window.BTMMySched=(()=>{
     return {l,r};
   }
 
+  /* ── v353: 카드에서 직접 넣은 일정·고친 글·순서(이 브라우저에만 — 리포트와 따로) ──
+     add:[{id:'m…',d,s,t,h(숨김),u}] · ed:{일정id:{s?,t?,u}} · ord:{날짜:['p:일정id'|'m:id'…]} */
+  function cleanMine(o){
+    const out={v:1,add:[],ed:Object.create(null),ord:Object.create(null)};
+    if(!o||typeof o!=='object') return out;
+    const seen=new Set();
+    if(Array.isArray(o.add)) o.add.forEach(a=>{
+      if(!a||typeof a.id!=='string'||!/^m[0-9a-z]{4,30}$/.test(a.id)||seen.has(a.id)||!isD(a.d)) return;
+      const s=String(a.s==null?'':a.s).slice(0,300); if(!s.trim()) return;
+      seen.add(a.id); out.add.push({id:a.id,d:a.d,s,t:isT(a.t)?a.t:'',h:a.h?1:0,u:+a.u||0});
+    });
+    if(o.ed&&typeof o.ed==='object') Object.keys(o.ed).forEach(k=>{
+      const e=o.ed[k]; if(!e||typeof e!=='object'||!k||k.length>64) return;
+      const r={u:+e.u||0};
+      if(typeof e.s==='string'&&e.s.trim()) r.s=e.s.slice(0,300);
+      if(typeof e.t==='string'&&(e.t===''||isT(e.t))) r.t=e.t;
+      if('s' in r||'t' in r) out.ed[k]=r;
+    });
+    if(o.ord&&typeof o.ord==='object') Object.keys(o.ord).forEach(d=>{
+      if(isD(d)&&Array.isArray(o.ord[d])) out.ord[d]=o.ord[d].filter(k=>typeof k==='string'&&/^[pm]:/.test(k)&&k.length<80).slice(0,200);
+    });
+    return out;
+  }
+  function mine(){
+    if(!M){ let o=null; try{ o=JSON.parse(localStorage.getItem(MKEY)||'null'); }catch(_){} M=cleanMine(o); }
+    return M;
+  }
+  function saveMine(){
+    const m=mine();
+    if(m.add.length>ADD_MAX) m.add=m.add.slice().sort((a,b)=>a.d<b.d?-1:(a.d>b.d?1:0)).slice(-ADD_MAX);   /* 너무 많아지면 오래된 날짜부터 */
+    const ek=Object.keys(m.ed); if(ek.length>ED_MAX) ek.sort((a,b)=>m.ed[a].u-m.ed[b].u).slice(0,ek.length-ED_MAX).forEach(k=>{ delete m.ed[k]; });
+    const ok=Object.keys(m.ord); if(ok.length>ORD_MAX) ok.sort().slice(0,ok.length-ORD_MAX).forEach(d=>{ delete m.ord[d]; });
+    try{ localStorage.setItem(MKEY,JSON.stringify(m)); }catch(e){ console.warn('[My Schedule] 직접 넣은 일정을 저장하지 못했습니다:',e); }   /* 한도 초과는 앱의 저장 공간 경고 배너가 알림 */
+  }
+  const keyOf=it=>(it.m?'m:':'p:')+it.id;
+  const newId=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  function edited(it,e){   /* [일정]에서 온 일정에 이 카드의 고친 글을 덧씌움 — 고친 칸만 바뀌고 나머지는 원본을 따라감 */
+    if(!e) return it;
+    const r=Object.assign({},it);
+    if('s' in e){ r.os=it.s; r.s=e.s; }
+    if('t' in e){ r.ot=it.t||''; r.t=e.t; if(pad5(e.t)!==pad5(it.t)) r.t2=''; }
+    r.ed=1; return r;
+  }
+  function compose(d,src){   /* 보여 줄 목록 = 일정(고친 글 반영) + 직접 넣은 것, 정해 둔 순서대로. 둘 다 없으면 null */
+    const m=mine();
+    const own=m.add.filter(a=>a.d===d).map(a=>({id:a.id,s:a.s,t:a.t,t2:'',d:'',d2:'',x:0,cx:0,c:'',m:1,h:a.h?1:0}));
+    if(!src&&!own.length) return null;
+    let list=(src||[]).filter(it=>!it.m).map(it=>edited(it,m.ed[it.id])).concat(own);
+    const ord=m.ord[d];
+    if(ord&&ord.length){
+      const pos=new Map(ord.map((k,i)=>[k,i])), at=(it,i)=>pos.has(keyOf(it))?pos.get(keyOf(it)):ord.length+i;   /* 순서를 정한 뒤 새로 생긴 것은 맨 아래 */
+      list=list.map((it,i)=>[at(it,i),it]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+    }
+    return list;
+  }
+
   /* ── 일정 가져오기 ── */
   function live(d){   /* 일정(BTMPlanner)의 그 날짜 일정 목록 — 일정 자료가 없으면 null */
     try{ return (window.BTMPlanner&&typeof BTMPlanner.dayList==='function')?BTMPlanner.dayList(d):null; }catch(_){ return null; }
   }
-  function items(d){   /* 그 날짜에 보여 줄 일정(숨김 걸러 내기 전) — 지금의 일정 → 없으면 저장된 사본 → 없으면 null(모름) */
-    if(member()){ const l=live(d); if(Array.isArray(l)){ S.snap[d]=l; return l; } }
-    return S.snap[d]||null;
+  function items(d){   /* 그 날짜에 보여 줄 일정(숨김 걸러 내기 전) — 회원: 지금의 일정(없으면 저장된 사본) + 직접 넣은 것 / 게스트·게시: 저장된 사본 그대로 / 아무것도 없으면 null(모름) */
+    if(!member()) return S.snap[d]||null;
+    const l=live(d), out=compose(d,Array.isArray(l)?l:(S.snap[d]||null));
+    if(out) S.snap[d]=out;
+    return out;
   }
   const hk=(id,d)=>id+'|'+d;
   const hidSet=()=>new Set(S.hide);
+  const isHid=(it,d,hs)=>it.m?!!it.h:hs.has(hk(it.id,d));
 
   /* ── 저장본 ↔ 안전한 모양 ── */
   function cleanIt(x){
     if(!x||typeof x!=='object') return null;
     const id=String(x.id==null?'':x.id).slice(0,64); if(!id) return null;
-    return {id, s:String(x.s==null?'':x.s).slice(0,300), t:isT(x.t)?x.t:'', t2:isT(x.t2)?x.t2:'', d:isD(x.d)?x.d:'', d2:isD(x.d2)?x.d2:'', x:x.x?1:0, cx:x.cx?1:0, c:/^#[0-9a-f]{3,8}$/i.test(x.c||'')?x.c:''};
+    const r={id, s:String(x.s==null?'':x.s).slice(0,300), t:isT(x.t)?x.t:'', t2:isT(x.t2)?x.t2:'', d:isD(x.d)?x.d:'', d2:isD(x.d2)?x.d2:'', x:x.x?1:0, cx:x.cx?1:0, c:/^#[0-9a-f]{3,8}$/i.test(x.c||'')?x.c:''};
+    if(x.m) r.m=1;
+    return r;
   }
   function clean(o){
     const out={l:'',r:'',hide:[],snap:{}};
@@ -19807,11 +19904,11 @@ window.BTMMySched=(()=>{
     if(o.snap&&typeof o.snap==='object') Object.keys(o.snap).slice(0,6).forEach(d=>{ if(isD(d)&&Array.isArray(o.snap[d])) out.snap[d]=o.snap[d].map(cleanIt).filter(Boolean).slice(0,SNAP_MAX); });
     return out;
   }
-  function pack(){   /* 저장 모양 — 두 날짜의 사본(지금의 일정으로 새로고침 · 숨긴 일정은 뺌)·직접 바꾼 날짜·숨긴 목록. 아무것도 없으면 undefined */
+  function pack(){   /* 저장 모양 — 두 날짜의 사본(보이는 그대로 · 숨긴 일정은 뺌)·직접 바꾼 날짜·숨긴 목록. 아무것도 없으면 undefined */
     const ds=dates(), hs=hidSet(), o={v:1}, snap={};
     [ds.l,ds.r].forEach(d=>{
       const list=items(d); if(!list) return;
-      snap[d]=list.filter(it=>!hs.has(hk(it.id,d))).slice(0,SNAP_MAX).map(it=>{ const r={id:it.id,s:it.s,d:it.d,d2:it.d2}; if(it.t) r.t=it.t; if(it.t2) r.t2=it.t2; if(it.x) r.x=1; if(it.cx) r.cx=1; if(it.c) r.c=it.c; return r; });
+      snap[d]=list.filter(it=>!isHid(it,d,hs)).slice(0,SNAP_MAX).map(it=>{ const r={id:it.id,s:it.s,d:it.d,d2:it.d2}; if(it.t) r.t=it.t; if(it.t2) r.t2=it.t2; if(it.x) r.x=1; if(it.cx) r.cx=1; if(it.c) r.c=it.c; if(it.m) r.m=1; return r; });
     });
     if(S.l) o.l=S.l;
     if(S.r) o.r=S.r;
@@ -19828,28 +19925,35 @@ window.BTMMySched=(()=>{
   function itemHTML(it,d,T,can){
     const cont=!!it.d&&it.d<d;                                                   /* 여러 날에 걸친 일정의 둘째 날부터 */
     const tm=(it.t&&!cont)?'<span class="sch-tm">'+esc(it.t)+'</span>':'';
-    const tip=it.s+(it.t?' · '+it.t+(it.t2?'–'+it.t2:''):'')+(it.d2&&it.d2>it.d?' · '+md(it.d)+'~'+md(it.d2):'')+(it.cx?' · '+T.cxT:(it.x?' · '+T.doneT:''))+(can?'\n'+T.hideT:'');
+    let tip=it.s+(it.t?' · '+it.t+(it.t2?'–'+it.t2:''):'')+(it.d2&&it.d2>it.d?' · '+md(it.d)+'~'+md(it.d2):'')+(it.cx?' · '+T.cxT:(it.x?' · '+T.doneT:''));
+    if(it.m) tip+=' · '+T.mineT;
+    else if(it.ed) tip+='\n'+T.edT+(it.os!=null?' ('+T.was+': '+it.os+')':'');
+    if(can) tip+='\n'+T.dragT;
     const col=/^#[0-9a-f]{3,8}$/i.test(it.c||'')?it.c:'';
-    return '<div class="sch-it'+((it.x||it.cx)?' x':'')+'" data-k="'+esc(it.id)+'"'+(col?' style="--sch-c:'+col+'"':'')+' title="'+esc(tip)+'"'+(can?' role="button" tabindex="0"':'')+'>'+(cont?'↳ ':'')+tm+'<span class="sch-s">'+esc(it.s)+'</span></div>';
+    const act=can?'<span class="sch-act pdf-export-hide no-print"><button type="button" class="sch-ed mobile-keep" data-a="edit" title="'+esc(T.editT)+'" aria-label="'+esc(T.editT)+'">'+PEN_SVG+'</button>'
+      +'<button type="button" class="sch-x mobile-keep" data-a="hide" title="'+esc(T.hideT)+'" aria-label="'+esc(T.hideT)+'">✕</button></span>':'';
+    return '<div class="sch-it'+((it.x||it.cx)?' x':'')+(can?' can':'')+'" data-k="'+esc(keyOf(it))+'"'+(col?' style="--sch-c:'+col+'"':'')+' title="'+esc(tip)+'"'+(can?' tabindex="0"':'')+'>'+(cont?'↳ ':'')+tm+'<span class="sch-s">'+esc(it.s)+'</span>'+act+'</div>';
   }
   function render(force){
     if(!$('schedCard')) return;
-    const T=lang(), ds=dates(), can=canEdit(), hs=hidSet(), lists={};
+    if(drag&&drag.on){ again=true; return; }                                     /* 끄는 중에는 다시 그리지 않고 놓은 뒤에 */
+    const T=lang(), ds=dates(), can=canEdit(), hs=hidSet();
     const ub=$('schedUpdBtn');
     if(ub&&!flashT){ ub.textContent=T.upd; ub.title=T.updT; ub.setAttribute('aria-label',T.updT); }
     let hiddenN=0;
     [['L',ds.l,S.l,T.dl],['R',ds.r,S.r,T.dr]].forEach(a=>{
       const k=a[0], d=a[1], mod=a[2], nm=a[3];
-      const inp=$('schIn'+k), txt=$('schDt'+k), col=$('schCol'+k), dh=$('schDh'+k);
+      const inp=$('schIn'+k), txt=$('schDt'+k), col=$('schCol'+k), dh=$('schDh'+k), ab=$('schAdd'+k);
       if(!inp||!txt||!col||!dh) return;
       if(force||document.activeElement!==inp) inp.value=d;                        /* 고르는 중인 칸의 값은 건드리지 않음 */
       txt.textContent=dayLabel(T,d,ds.r);
       dh.classList.toggle('mod',!!mod);
       inp.setAttribute('aria-label',nm+' '+d); inp.title=d+(can?' · '+T.dateT:'');
+      if(ab){ ab.style.display=can?'':'none'; const tt=T.addT(dayLabel(T,d,ds.r)); ab.title=tt; ab.setAttribute('aria-label',tt); }
       col.dataset.d=d;
-      const list=items(d); lists[d]=list;
+      const list=items(d);
       if(!list){ col.innerHTML='<div class="sch-none" title="'+esc(T.unkT)+'">'+T.unk+'</div>'; return; }
-      const vis=list.filter(it=>!hs.has(hk(it.id,d)));
+      const vis=list.filter(it=>!isHid(it,d,hs));
       hiddenN+=list.length-vis.length;
       col.innerHTML=vis.length?vis.map(it=>itemHTML(it,d,T,can)).join(''):'<div class="sch-none">'+(list.length?T.allHid:T.empty)+'</div>';
     });
@@ -19861,6 +19965,7 @@ window.BTMMySched=(()=>{
     }
     const ft=$('schFoot');   /* 아래 줄은 날짜를 직접 바꿨을 때의 [날짜 되돌리기] 만 */
     if(ft) ft.innerHTML=(can&&(S.l||S.r))?'<button type="button" onclick="BTMMySched.resetDates()" title="'+esc(T.resetT)+'">'+esc(T.reset)+'</button>':'';
+    if(!can) popClose();
   }
 
   /* ── 입력 ── */
@@ -19871,31 +19976,23 @@ window.BTMMySched=(()=>{
     if(!isD(v)) S[side]='';                                                       /* 날짜를 지우면 자동으로 */
     else if(side==='r') S.r=(v===reportDay())?'':v;                               /* 기본값과 같으면 '자동'으로 둠 */
     else S.l=(v===addDays(isD(S.r)?S.r:reportDay(),-1))?'':v;
-    render(true); saveData();
+    popClose(); render(true); saveData();
   }
   function pick(e,inp){ if(!canEdit()){ e.preventDefault(); return; } try{ inp.showPicker(); }catch(_){} }
   function key(e,inp){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(e,inp); } }
-  function hide(id,d){
-    const k=hk(id,d); if(S.hide.indexOf(k)<0) S.hide.push(k);
-    if(S.hide.length>HIDE_MAX) S.hide=S.hide.slice(-HIDE_MAX);
+  function hide(k,d){   /* ✕ — 여기서 표시만 숨김(직접 넣은 것은 그 항목에, 일정에서 온 것은 '일정id|날짜'로) */
+    if(k.indexOf('m:')===0){ const a=mine().add.find(x=>x.id===k.slice(2)); if(a){ a.h=1; a.u=Date.now(); saveMine(); } }
+    else{ const kk=hk(k.slice(2),d); if(S.hide.indexOf(kk)<0) S.hide.push(kk); if(S.hide.length>HIDE_MAX) S.hide=S.hide.slice(-HIDE_MAX); }
     render(true); saveData();
-  }
-  function onListClick(e){
-    const it=e.target&&e.target.closest?e.target.closest('.sch-it'):null; if(!it||!canEdit()) return;
-    const col=it.closest('.sch-col'); if(col&&col.dataset.d) hide(it.getAttribute('data-k'),col.dataset.d);
-  }
-  function onListKey(e){
-    if(e.key!=='Enter'&&e.key!==' ') return;
-    const it=e.target&&e.target.closest?e.target.closest('.sch-it'):null; if(!it) return;
-    e.preventDefault(); onListClick(e);
   }
   function showAll(ev){   /* 지금 보이는 두 날짜의 숨긴 일정을 모두 되살림(다른 날짜에 숨겨 둔 것은 그대로) — v345: 머리줄 눈 아이콘이 부름 */
     if(ev){ ev.stopPropagation(); ev.preventDefault(); }
     if(!canEdit()) return;
     const ds=dates(); S.hide=S.hide.filter(k=>!(k.endsWith('|'+ds.l)||k.endsWith('|'+ds.r)));
+    let n=0; mine().add.forEach(a=>{ if(a.h&&(a.d===ds.l||a.d===ds.r)){ a.h=0; a.u=Date.now(); n++; } }); if(n) saveMine();
     render(true); saveData();
   }
-  function resetDates(){ if(!canEdit()) return; S.l=''; S.r=''; render(true); saveData(); }
+  function resetDates(){ if(!canEdit()) return; S.l=''; S.r=''; popClose(); render(true); saveData(); }
   function update(ev){   /* [업데이트] — 일정에서 지금 다시 가져오기 */
     if(ev){ ev.stopPropagation(); ev.preventDefault(); }
     if(!canEdit()) return;
@@ -19905,28 +20002,188 @@ window.BTMMySched=(()=>{
     saveData();
   }
 
-  function load(o){ S=clean(o); render(true); soon(); }
+  /* ── v353: 직접 넣기·고치기 작은 창(바깥을 눌러도 안 닫힘 — ✕ 또는 Esc) ── */
+  function popEl(){
+    if(pop) return pop;
+    const el=document.createElement('div'); el.id='schPop'; el.className='sch-pop no-print'; el.setAttribute('role','dialog'); el.style.display='none';
+    el.innerHTML='<div class="sch-pop-hd"><span class="sch-pop-title"></span><button type="button" class="sch-pop-x mobile-keep">✕</button></div>'
+      +'<input type="text" class="sch-pop-in" id="schPopIn" maxlength="200" autocomplete="off">'
+      +'<div class="sch-pop-hint"></div>'
+      +'<div class="sch-pop-ft"><button type="button" class="sch-pop-orig mobile-keep"></button><button type="button" class="sch-pop-ok mobile-keep"></button></div>';
+    document.body.appendChild(el);
+    const q=s=>el.querySelector(s);
+    pop={el, title:q('.sch-pop-title'), x:q('.sch-pop-x'), inp:q('.sch-pop-in'), hint:q('.sch-pop-hint'), orig:q('.sch-pop-orig'), ok:q('.sch-pop-ok'), ctx:null};
+    pop.x.addEventListener('click',popClose); pop.ok.addEventListener('click',popSave); pop.orig.addEventListener('click',popRevert);
+    el.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); popClose(); }
+      else if(e.key==='Enter'&&e.target===pop.inp&&!e.isComposing&&e.keyCode!==229){ e.preventDefault(); popSave(); }
+    });
+    return pop;
+  }
+  const popOn=()=>!!(pop&&pop.el.style.display!=='none');
+  function popClose(){ if(pop){ pop.el.style.display='none'; pop.ctx=null; } }
+  function popOpen(mode,d,k,anchor){
+    if(!canEdit()) return;
+    const T=lang(), P=popEl(), label=dayLabel(T,d,dates().r);
+    let val='', orig=null, cont=false, revert=false;
+    if(mode==='edit'){
+      const it=(items(d)||[]).find(x=>keyOf(x)===k); if(!it) return;
+      cont=!!it.d&&it.d<d;
+      val=(it.t&&!cont?it.t+' ':'')+it.s;
+      if(!it.m){
+        const src=(live(d)||[]).find(x=>x.id===it.id);
+        orig=src?{s:src.s,t:src.t||''}:{s:it.os!=null?it.os:it.s,t:it.ot!=null?it.ot:(it.t||'')};
+        revert=!!mine().ed[it.id];
+      }
+    }
+    P.ctx={mode,d,k,cont,orig,val};
+    P.title.textContent=(mode==='add'?T.popAdd:T.popEdit)(label);
+    P.el.setAttribute('aria-label',P.title.textContent);
+    P.inp.value=val; P.inp.placeholder=T.popPh; P.inp.setAttribute('aria-label',P.title.textContent);
+    P.hint.textContent=T.popHint;
+    P.orig.textContent=T.revert; P.orig.style.display=revert?'':'none';
+    P.ok.textContent=T.save;
+    P.x.title=T.close; P.x.setAttribute('aria-label',T.close);
+    P.el.style.display='block';
+    const a=(anchor||$('schedCard')).getBoundingClientRect(), w=P.el.offsetWidth, h=P.el.offsetHeight, vw=document.documentElement.clientWidth;
+    const x=Math.max(8,Math.min(a.left+a.width/2-w/2,vw-w-8));
+    const y=(a.bottom+4+h>window.innerHeight&&a.top-4-h>0)?a.top-4-h:a.bottom+4;   /* 아래가 모자라면 위로 */
+    P.el.style.left=(x+window.scrollX)+'px'; P.el.style.top=(y+window.scrollY)+'px';
+    P.inp.focus({preventScroll:true}); P.inp.setSelectionRange(val.length,val.length);
+  }
+  function parseLine(v){   /* '15:00 치과' → 시간 15:00 + 글 '치과' */
+    const m=v.match(/^(\d{1,2}):(\d{2})\s+(\S.*)$/);
+    return (m&&+m[1]<24&&+m[2]<60)?{t:pad5(m[1]+':'+m[2]),s:m[3]}:{t:'',s:v};
+  }
+  function popSave(){
+    const P=pop, c=P&&P.ctx; if(!c) return;
+    if(!canEdit()){ popClose(); return; }
+    const v=P.inp.value.replace(/\s+/g,' ').trim(); if(!v||(c.mode==='edit'&&v===c.val.replace(/\s+/g,' ').trim())){ popClose(); return; }   /* 비우거나 그대로면 아무것도 안 바꿈 */
+    const p=parseLine(v), m=mine(), now=Date.now();
+    if(c.mode==='add') m.add.push({id:newId(),d:c.d,s:p.s,t:p.t,h:0,u:now});
+    else if(c.k.indexOf('m:')===0){ const a=m.add.find(x=>x.id===c.k.slice(2)); if(a){ a.s=p.s; a.t=p.t; a.u=now; } }
+    else{
+      const id=c.k.slice(2), e={u:now};
+      if(p.s!==c.orig.s) e.s=p.s;
+      if(c.cont){ if(p.t) e.t=p.t; else if(m.ed[id]&&'t' in m.ed[id]) e.t=m.ed[id].t; }   /* 이어지는 날(↳)은 시간이 안 보이므로, 적었을 때만 바꿈 */
+      else if(p.t!==pad5(c.orig.t)) e.t=p.t;
+      if('s' in e||'t' in e) m.ed[id]=e; else delete m.ed[id];
+    }
+    saveMine(); popClose(); render(true); saveData();
+  }
+  function popRevert(){
+    const c=pop&&pop.ctx; if(!c||c.mode!=='edit'||!canEdit()) return;
+    delete mine().ed[c.k.slice(2)]; saveMine(); popClose(); render(true); saveData();
+  }
+
+  /* ── 목록: ✏·✕ 누르기, 두 번 누르기, 키보드 ── */
+  function rowOf(t){ const it=t&&t.closest?t.closest('.sch-it'):null, col=it&&it.closest('.sch-col'); return (col&&col.dataset.d)?{it,col,d:col.dataset.d,k:it.getAttribute('data-k')}:null; }
+  function onListClick(e){
+    const b=e.target&&e.target.closest?e.target.closest('button[data-a]'):null; if(!b||!canEdit()) return;
+    e.stopPropagation(); e.preventDefault();
+    const r=rowOf(b); if(!r) return;
+    if(b.getAttribute('data-a')==='hide') hide(r.k,r.d); else popOpen('edit',r.d,r.k,r.it);
+  }
+  function onListDbl(e){ if(!canEdit()||(e.target.closest&&e.target.closest('button'))) return; const r=rowOf(e.target); if(r) popOpen('edit',r.d,r.k,r.it); }
+  function onListKey(e){
+    if(!canEdit()||!e.target.classList||!e.target.classList.contains('sch-it')) return;   /* ✏·✕ 단추의 Enter 는 단추가 처리 */
+    const r=rowOf(e.target); if(!r) return;
+    if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
+      e.preventDefault();
+      const up=e.key==='ArrowUp', sib=up?r.it.previousElementSibling:r.it.nextElementSibling;
+      if(!sib||!sib.classList.contains('sch-it')) return;
+      if(up) r.col.insertBefore(r.it,sib); else r.col.insertBefore(sib,r.it);
+      commitOrder(r.col);
+      const f=Array.from(r.col.querySelectorAll('.sch-it')).find(n=>n.getAttribute('data-k')===r.k); if(f) f.focus();
+    }
+    else if(e.key==='Enter'){ e.preventDefault(); popOpen('edit',r.d,r.k,r.it); }
+    else if(e.key==='Delete'||e.key==='Backspace'){ e.preventDefault(); hide(r.k,r.d); }
+  }
+
+  /* ── 줄을 끌어 순서 바꾸기(마우스·펜 — 손가락 터치는 목록 스크롤 그대로) ── */
+  function commitOrder(col){   /* 화면의 새 순서를 저장 — 숨긴 항목의 자리는 그대로 두고 보이는 것끼리만 바꿈 */
+    const d=col.dataset.d; if(!d) return;
+    const vis=Array.from(col.querySelectorAll('.sch-it'),n=>n.getAttribute('data-k'));
+    const full=(items(d)||[]).map(keyOf), seen=new Set(vis); let j=0;
+    mine().ord[d]=full.map(k=>(seen.has(k)&&j<vis.length)?vis[j++]:k);
+    saveMine(); render(true); saveData();
+  }
+  function onDown(e){
+    if(drag||!canEdit()||e.button!==0||e.pointerType==='touch') return;
+    if(e.target.closest&&e.target.closest('button')) return;
+    const r=rowOf(e.target); if(!r) return;
+    drag={it:r.it,col:r.col,x:e.clientX,y:e.clientY,on:false};
+    window.addEventListener('pointermove',onMove,true); window.addEventListener('pointerup',onUp,true);
+    window.addEventListener('pointercancel',onStop,true); window.addEventListener('keydown',onDragKey,true);
+  }
+  function onMove(e){
+    if(!drag) return;
+    if(!drag.it.isConnected){ endDrag(false); return; }                           /* 그 사이 목록이 다시 그려짐 */
+    if(!(e.buttons&1)){ endDrag(true); return; }                                  /* 놓는 것을 놓침(창 밖에서 뗌) */
+    if(!drag.on){
+      if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)<5) return;
+      drag.on=true; drag.it.classList.add('drag'); document.body.classList.add('sch-dragging');
+      try{ window.getSelection().removeAllRanges(); }catch(_){}
+    }
+    e.preventDefault();
+    const box=$('schLists'); if(box){ const b=box.getBoundingClientRect(); if(e.clientY<b.top+14) box.scrollTop-=8; else if(e.clientY>b.bottom-14) box.scrollTop+=8; }
+    const next=Array.from(drag.col.querySelectorAll('.sch-it')).find(n=>{ if(n===drag.it) return false; const b=n.getBoundingClientRect(); return e.clientY<b.top+b.height/2; })||null;
+    if(next){ if(drag.it.nextElementSibling!==next) drag.col.insertBefore(drag.it,next); }
+    else if(drag.col.lastElementChild!==drag.it) drag.col.appendChild(drag.it);
+  }
+  function onUp(){ endDrag(true); }
+  function onStop(){ endDrag(false); }
+  function onDragKey(e){ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); endDrag(false); } }
+  function endDrag(commit){
+    const g=drag; if(!g) return; drag=null;
+    window.removeEventListener('pointermove',onMove,true); window.removeEventListener('pointerup',onUp,true);
+    window.removeEventListener('pointercancel',onStop,true); window.removeEventListener('keydown',onDragKey,true);
+    g.it.classList.remove('drag'); document.body.classList.remove('sch-dragging');
+    const later=again; again=false;
+    if(!g.on){ if(later) render(true); return; }
+    if(commit&&canEdit()&&g.it.isConnected) commitOrder(g.col); else render(true);
+  }
+
+  /* ── v353: 전체 백업에 함께 담기·되살리기 ── */
+  const exportMine=()=>{ const m=mine(); return (m.add.length||Object.keys(m.ed).length||Object.keys(m.ord).length)?JSON.parse(JSON.stringify(m)):null; };
+  function importMine(o){   /* 합치기 — 같은 항목은 나중에 고친 쪽, 순서는 여기 없는 날짜만 */
+    const inc=cleanMine(o); M=null; const m=mine(); let n=0;
+    const byId=new Map(m.add.map(a=>[a.id,a]));
+    inc.add.forEach(a=>{ const cur=byId.get(a.id); if(!cur){ m.add.push(a); n++; } else if(a.u>cur.u){ Object.assign(cur,a); n++; } });
+    Object.keys(inc.ed).forEach(k=>{ const cur=m.ed[k]; if(!cur||inc.ed[k].u>cur.u){ m.ed[k]=inc.ed[k]; n++; } });
+    Object.keys(inc.ord).forEach(d=>{ if(!m.ord[d]) m.ord[d]=inc.ord[d]; });
+    saveMine(); render(true); return n;
+  }
+
+  function load(o){ popClose(); S=clean(o); render(true); soon(); }
   const snapshot=()=>{ try{ return pack(); }catch(e){ console.warn('[My Schedule] 저장 실패:',e); return undefined; } };
   /* 메모장(BTMSecMemo)용 — 보이는 일정만 줄 단위로 */
   function memoText(){
     const T=lang(), ds=dates(), hs=hidSet(), L=[];
     [ds.l,ds.r].forEach(d=>{
       const list=items(d); if(!list) return;
-      const vis=list.filter(it=>!hs.has(hk(it.id,d)));
+      const vis=list.filter(it=>!isHid(it,d,hs));
       L.push(dayLabel(T,d,ds.r)+(vis.length?'':' — '+T.empty));
       vis.forEach(it=>L.push('  · '+((it.t&&!(it.d&&it.d<d))?it.t+' ':'')+it.s));
     });
     return L;
   }
+  function add(ev,side){   /* 날짜 옆 [+] */
+    if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+    const ds=dates(); popOpen('add',side==='l'?ds.l:ds.r,'',$(side==='l'?'schDhL':'schDhR'));
+  }
   let timer=0; const soon=()=>{ clearTimeout(timer); timer=setTimeout(()=>render(),80); };
   function init(){
     render(true);
-    const ls=$('schLists'); if(ls){ ls.addEventListener('click',onListClick); ls.addEventListener('keydown',onListKey); }
+    const ls=$('schLists');
+    if(ls){ ls.addEventListener('click',onListClick); ls.addEventListener('dblclick',onListDbl); ls.addEventListener('keydown',onListKey); ls.addEventListener('pointerdown',onDown); }
     window._btmPlnChanged=soon;   /* 일정(BTMPlanner)이 저장·다른 탭에서 바뀔 때마다 알려 줌 */
+    window.addEventListener('storage',e=>{ if(e.key===MKEY||e.key===null){ M=null; soon(); } });   /* 다른 탭에서 직접 넣은 일정이 바뀜 */
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&popOn()&&(e.target===document.body||(e.target.closest&&e.target.closest('#schedCard')))) popClose(); });
     try{ _arcReadyPromise.then(soon); }catch(_){}
     try{ matchMedia('(max-width:679px)').addEventListener('change',soon); }catch(_){}
   }
-  return {init,load,snapshot,render,soon,changed,pick,key,update,showAll,resetDates,memoText};
+  return {init,load,snapshot,render,soon,changed,pick,key,update,showAll,resetDates,memoText,add,exportMine,importMine};
 })();
 
 /* ═══ v344 — My Schedule ↔ Snowball Effect 짝의 크기 조절 (BTMPairSize) ═══
@@ -20112,9 +20369,9 @@ function _sbCardHeightFor(nb){   /* 단 수가 nb 일 때의 카드 높이 문�
   return (Math.round(Math.max(72,c0+(nb-n)*(r0.height+gap))*100)/100)+'px';
 }
 const _SB_TXT={
-  ko:{add:'+추가',tAdd:'목표 두 칸을 아래에 추가',tFull:'목표는 최대 '+(_SB_MAX_BLK*2)+'개('+_SB_MAX_BLK+'단)까지예요',tLock:'번역 화면에서는 목표 칸을 더하거나 지울 수 없어요 — 한국어 화면에서 해 주세요',x:'이 목표 두 칸 지우기'},
-  en:{add:'+ Add',tAdd:'Add two more goal cells below',tFull:'Up to '+(_SB_MAX_BLK*2)+' goals ('+_SB_MAX_BLK+' rows)',tLock:'Goal cells can only be added or removed in the Korean view',x:'Remove these two goals'},
-  zh:{add:'+ 添加',tAdd:'在下方添加两个目标格',tFull:'最多'+(_SB_MAX_BLK*2)+'个目标('+_SB_MAX_BLK+'行)',tLock:'只能在韩语界面添加或删除目标格',x:'删除这两个目标'}
+  ko:{add:'+',tAdd:'목표 두 칸을 아래에 추가',tFull:'목표는 최대 '+(_SB_MAX_BLK*2)+'개('+_SB_MAX_BLK+'단)까지예요',tLock:'번역 화면에서는 목표 칸을 더하거나 지울 수 없어요 — 한국어 화면에서 해 주세요',x:'이 목표 두 칸 지우기'},
+  en:{add:'+',tAdd:'Add two more goal cells below',tFull:'Up to '+(_SB_MAX_BLK*2)+' goals ('+_SB_MAX_BLK+' rows)',tLock:'Goal cells can only be added or removed in the Korean view',x:'Remove these two goals'},
+  zh:{add:'+',tAdd:'在下方添加两个目标格',tFull:'最多'+(_SB_MAX_BLK*2)+'个目标('+_SB_MAX_BLK+'行)',tLock:'只能在韩语界面添加或删除目标格',x:'删除这两个目标'}
 };
 function _sbSyncAddBtn(){   /* [+추가] 와 ✕ 의 사용 가능 여부·글 — 8단이면 [+추가] 흐리게, 번역 화면이면 둘 다 막음(번역문이 칸 id 에 묶여 있어서) */
   const btn=g('sbAddBtn'), card=g('sbCard'); if(!btn||!card) return;
@@ -33883,6 +34140,7 @@ async function _restoreFullBackup(event){
     }
     if(raw && Array.isArray(raw.prayers) && window.BTMPrayer){ const n=BTMPrayer.restore(raw.prayers); if(n) memoMsg+=`\n기도 노트 복원: ${n}건`; }   /* v302 */
     if(raw && Array.isArray(raw.mmAiLog) && window.BTMMmAi){ const n=await BTMMmAi.harvest(raw.mmAiLog); if(n) memoMsg+=`\nMindMap 시황 기록 복원: ${n}건`; }   /* v335 */
+    if(raw && raw.mySchedMine && window.BTMMySched){ const n=BTMMySched.importMine(raw.mySchedMine); if(n) memoMsg+=`\nMy Schedule 직접 넣은 일정 복원: ${n}건`; }   /* v353 */
     if(btn){ btn.textContent='✅ 복구 완료!'; btn.style.background='#065f46'; }
     setTimeout(()=>{ if(btn){ btn.textContent=origText; btn.style.background='#10b981'; btn.disabled=false; } },2500);
     renderArchiveList(); renderSummaryChart();
@@ -33931,6 +34189,7 @@ async function archiveImportFromFile(event){
     }
     if(raw && Array.isArray(raw.prayers) && window.BTMPrayer){ const n=BTMPrayer.restore(raw.prayers); if(n) memoMsg+=`\n기도 노트 복원: ${n}건`; }   /* v302 */
     if(raw && Array.isArray(raw.mmAiLog) && window.BTMMmAi){ const n=await BTMMmAi.harvest(raw.mmAiLog); if(n) memoMsg+=`\nMindMap 시황 기록 복원: ${n}건`; }   /* v335 */
+    if(raw && raw.mySchedMine && window.BTMMySched){ const n=BTMMySched.importMine(raw.mySchedMine); if(n) memoMsg+=`\nMy Schedule 직접 넣은 일정 복원: ${n}건`; }   /* v353 */
 
     btn.textContent='✅ 완료!'; btn.style.background='#065f46';
     setTimeout(()=>{btn.textContent=origText;btn.style.background='#1e40af';btn.disabled=false;},2000);
@@ -36787,8 +37046,9 @@ async function _autoBackupArchiveJSON(){
     const memos = _loadMemos();
     const prayers = window.BTMPrayer ? BTMPrayer.snapshot() : [];   /* v302: 기도 노트(리포트와 따로 저장)도 전체백업에 함께 */
     const mmAiLog = window.BTMMmAi ? await BTMMmAi.exportLog() : [];   /* v335: MindMap 시황 기록(스크립트) 전체 */
-    if(!all.length && !memos.length && !prayers.length && !mmAiLog.length) return;
-    const backup = { archives:all, memos:memos, prayers:prayers, mmAiLog:mmAiLog, exportedAt:new Date().toISOString(), version:2 };
+    const schedMine = window.BTMMySched ? BTMMySched.exportMine() : null;   /* v353: My Schedule 에서 직접 넣은 일정·고친 글·순서 */
+    if(!all.length && !memos.length && !prayers.length && !mmAiLog.length && !schedMine) return;
+    const backup = { archives:all, memos:memos, prayers:prayers, mmAiLog:mmAiLog, mySchedMine:schedMine||undefined, exportedAt:new Date().toISOString(), version:2 };
     const d   = new Date();
     const ymd = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
     const fh  = await _dlArcDirHandle.getFileHandle(`${ymd}_Archive 전체백업.json`,{create:true});
@@ -90300,9 +90560,15 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 .team-card{width:min(640px,100%);height:min(760px,92vh);background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.35);color:#1e293b;font-size:13px;}
 .team-hd{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#1e3a5f;color:#fff;}
 .team-title{font-weight:700;font-size:14px;}
-.team-state{font-size:11.5px;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.14);}
+.team-state{font-size:11.5px;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.14);white-space:nowrap;}
 .team-state.on{background:#047857;}
 .team-state.busy{background:#b45309;}
+.team-state.paused{background:#64748b;}
+@media (max-width:479px){ .team-card .team-hd{gap:6px;padding:9px 10px;} .team-card .team-title{font-size:12.5px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;} .team-card .team-sp{min-width:0;} .team-card .team-hd>button{flex-shrink:0;} .team-card .team-state.paused{display:none;}   /* 좁은 화면: 상태는 아래 안내 글과 단추로 보임 */ .team-card .team-state{padding:2px 7px;font-size:11px;} .team-card .team-pause{padding:2px 8px;font-size:11px;} }
+.team-card .team-pause{border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:2px 12px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.team-card .team-pause:hover{background:rgba(255,255,255,.28);}
+.team-card .team-pause.on{background:#f59e0b;border-color:#fbbf24;color:#1f2937;}
+.team-card .team-send textarea:disabled,.team-card .team-send button:disabled,.team-card .team-chips button:disabled{opacity:.5;cursor:not-allowed;}
 .team-sp{flex:1;}
 .team-card .team-x{background:transparent;border:0;color:#fff;font-size:16px;cursor:pointer;padding:2px 6px;}
 .team-help{padding:8px 14px;background:#fff7ed;color:#9a3412;font-size:12px;line-height:1.55;border-bottom:1px solid #fed7aa;}
@@ -90331,6 +90597,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
     <div class="team-hd">
       <span class="team-title">🧑‍💼 리서치팀 · 총괄</span>
       <span id="teamState" class="team-state">확인 중…</span>
+      <button type="button" class="team-pause" id="teamPauseBtn" style="display:none">⏸ 일시정지</button>
       <span class="team-sp"></span>
       <button type="button" class="team-x" id="teamClose" aria-label="닫기" title="닫기">✕</button>
     </div>
@@ -90359,7 +90626,7 @@ window.BTMTeam=(()=>{
   const $=id=>document.getElementById(id);
   const srv=()=>String(localStorage.getItem('BTMOpenAILocalServer')||'http://localhost:15050').replace(/\/+$/,'');
   const BOXES=[['market','marketAnalysis','시황 분석'],['theme','sectorAnalysis','테마 분석']];
-  let timer=0, sig='', undo=null, sending=false, loading=false;
+  let timer=0, sig='', undo=null, sending=false, loading=false, paused=null, pausing=false;
   const isOpen=()=>$('teamModal').style.display!=='none';
   const isMin=()=>!!(window.BTMMin&&BTMMin.isMin&&BTMMin.isMin($('teamModal')));
 
@@ -90381,6 +90648,24 @@ window.BTMTeam=(()=>{
     if(h.dataset.key===key) return;
     h.dataset.key=key; h.textContent=help||'';
     if(startLink){ const a=document.createElement('a'); a.href='miraclelife-server://start'; a.textContent='▶ 도우미 켜기'; h.appendChild(a); }
+  }
+  /* v353: 일시정지 — p: true/false = 도우미가 알려 준 상태, null = 모름(옛 도우미). 멈춘 동안은 지시를 못 보냄 */
+  function paintPause(p, shown){
+    paused=p; const b=$('teamPauseBtn'), off=p===true;
+    b.style.display=shown?'':'none'; b.classList.toggle('on',off);
+    b.textContent=off?'▶ 다시 시작':'⏸ 일시정지';
+    b.title=off?'일시정지를 풀고 리서치팀이 다시 일하게 해요':'리서치팀의 아침 분석과 지시 처리를 잠시 멈춰요';
+    $('teamInput').disabled=off; $('teamSend').disabled=off;
+    $('teamInput').placeholder=off?'일시정지 중이에요 — [▶ 다시 시작]을 누르면 지시를 보낼 수 있어요':'총괄에게 지시 (Enter 보내기 · Shift+Enter 줄바꿈)';
+    $('teamChips').querySelectorAll('button').forEach(c=>{ c.disabled=off; });
+  }
+  async function togglePause(){
+    if(pausing) return;
+    if(paused===null){ note('일시정지를 쓰려면 도우미 프로그램을 한 번 껐다 다시 켜 주세요 (노트북을 다시 시작해도 돼요).', true); return; }
+    pausing=true; const want=!paused;
+    try{ await call('/team/pause',{paused:want}); note(want?'일시정지했어요 — [▶ 다시 시작]을 누르기 전까지 팀이 일하지 않아요.':'다시 시작했어요 — 아침 06:00 분석과 지시 처리가 다시 돌아가요.'); await refresh(); }
+    catch(e){ note((want?'멈추지':'다시 시작하지')+' 못했어요 — '+(e.status===404?'도우미 프로그램을 껐다 다시 켜 주세요':(e.status?e.message:'도우미 프로그램이 꺼져 있어요')), true); }
+    finally{ pausing=false; }
   }
   const STATE_LABEL={'대기':'보냄 · 총괄이 아직 안 받음','받음':'총괄이 받음','작업중':'작업 중…','완료':'완료','실패':'하지 못함','취소':'취소함'};
   function render(orders){
@@ -90409,13 +90694,16 @@ window.BTMTeam=(()=>{
   async function refresh(){
     try{
       const s=await call('/team/status');
-      if(s.standby) state('on','● 총괄 대기 중','');
+      paintPause(typeof s.paused==='boolean'?s.paused:null, true);
+      if(s.paused===true) state('paused','⏸ 일시정지 중','일시정지 중 — 아침 자동 분석과 지시 처리를 하지 않아요. [▶ 다시 시작]을 누르면 다시 움직여요.'+(s.paused_since?' (멈춘 때 '+String(s.paused_since).slice(5,16)+')':''));
+      else if(s.standby) state('on','● 총괄 대기 중','');
       else if(s.busy) state('busy','● 작업 중','총괄이 일하는 중이에요. 확인이 필요한 일은 Claude 앱에서 물어봐요.');
       else state('off','○ 총괄 대기 안 함','Claude 앱에서 이 폴더를 열고 "총괄 대기해" 라고 한 번 말씀해 주세요. 지시는 지금 보내 두면 저장돼요.');
       render(s.orders||[]);
       $('teamLoadBtn').textContent='⬇ 오늘 분석 불러오기'+(s.report?' ('+s.report.date.slice(5)+' · '+s.report.made_at.slice(6)+')':'');
       return true;
     }catch(e){
+      paintPause(null, false);
       if(e.status===404) state('off','○ 도우미가 옛 버전','도우미 프로그램(검은 창)을 닫고 다시 켜 주세요.');
       else if(e.status===403) state('off','○ 이 주소에서는 못 씀','The FIVE 주소(paullovegod.github.io) 또는 localhost 에서만 쓸 수 있어요.');
       else state('off','○ 도우미 꺼짐','이 노트북의 도우미 프로그램이 꺼져 있어요.',true);
@@ -90431,7 +90719,9 @@ window.BTMTeam=(()=>{
   function close(){ $('teamModal').style.display='none'; clearTimeout(timer); }
   async function send(text){
     const v=String(text!=null?text:$('teamInput').value).trim();
-    if(!v||sending) return; sending=true;
+    if(!v||sending) return;
+    if(paused===true){ note('일시정지 중이에요 — [▶ 다시 시작]을 누른 뒤 보내 주세요.', true); return; }
+    sending=true;
     try{ await call('/team/order',{text:v}); if(text==null) $('teamInput').value=''; note('지시를 지시함에 넣었어요.'); await refresh(); }
     catch(e){ note('보내지 못했어요 — '+(e.status?e.message:'도우미 프로그램이 꺼져 있어요'), true); }
     finally{ sending=false; }
@@ -90517,6 +90807,7 @@ window.BTMTeam=(()=>{
 
   /* ── 이벤트 ── */
   $('teamClose').addEventListener('click',close);
+  $('teamPauseBtn').addEventListener('click',togglePause);
   $('teamSend').addEventListener('click',()=>send());
   $('teamInput').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){ e.preventDefault(); send(); } });
   $('teamChips').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ $('teamInput').value=b.textContent; $('teamInput').focus(); } });
