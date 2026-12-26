@@ -1588,7 +1588,7 @@ body.guest-mode .sb-tbl-drag-handle,#report-root.published-mode .sb-tbl-drag-han
 .slp-avg b{color:#fcd34d}
 .slp-inf b.mut{color:rgba(255,255,255,.5);font-weight:700}   /* --시간 --분 : 아직 값이 없음(시각을 안 골랐거나 최근 7일 기록이 없음) — 이유는 글에 올리면 뜨는 설명(title) */
 .slp-warn{color:#fcd34d;font-weight:700}   /* 기상이 취침보다 빨라요 · 24시간이 넘어요 */
-.slp-note{grid-column:1/-1;margin-top:-5px;display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:10px;color:#94a3b8}   /* 칩 두 줄 아래 한 줄(그리드 줄 사이 8px − 5px = 3px) */
+.slp-note{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:500;line-height:16px;white-space:nowrap;color:rgba(255,255,255,.75)}   /* v356: '직전 기록 [날짜 맞추기]' — 제목 오른쪽(남색 헤더). v355 까지는 몸통 아랫줄 */
 .slp-note:empty{display:none}
 .slp-fit{padding:0 6px;height:16px;font-size:9.5px;font-weight:700;line-height:14px;font-family:inherit;color:#1e3a5f;background:#fff;border:1px solid #cbd5e1;border-radius:9px;cursor:pointer}
 .slp-fit:hover{background:#eff6ff;border-color:#93c5fd}
@@ -1604,7 +1604,7 @@ body.guest-mode .sb-tbl-drag-handle,#report-root.published-mode .sb-tbl-drag-han
 .slp-days{display:flex;gap:3px;flex-shrink:0}
 .slp-days span{flex:1 1 0;min-width:0;text-align:center;font-size:9px;line-height:13px;color:#94a3b8;white-space:nowrap;overflow:hidden}
 .slp-days span.today{color:#1e3a5f;font-weight:800}
-/* v299: 그래프 접기. v309: 그래프가 맨 아래로 내려가는 좁은 카드(<254px)에서만 뜻이 있어 그때만 단추를 보여 줌. v311: 헤더가 [제목][오늘 수면·주간 평균(.slp-hinf)][접기 단추] 셋 — flex-wrap 이라 한 줄에 안 들어가면 글이 다음 줄(오른쪽 맞춤)로 내려감 */
+/* v299: 그래프 접기. v309: 그래프가 맨 아래로 내려가는 좁은 카드(<254px)에서만 뜻이 있어 그때만 단추를 보여 줌. v311: 헤더가 [제목][오늘 수면·주간 평균(.slp-hinf)][접기 단추] 셋(v356: 제목 뒤에 .slp-note) — flex-wrap 이라 한 줄에 안 들어가면 글이 다음 줄(오른쪽 맞춤)로 내려감 */
 .slp-hdr{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px}
 .slp-hdr>.stid-edit{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .slp-foldbtn{flex-shrink:0;height:18px;min-height:0;padding:0 5px;font-size:10px;font-weight:700;line-height:16px;font-family:inherit;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);border-radius:5px;cursor:pointer;white-space:nowrap}
@@ -1616,9 +1616,10 @@ body.guest-mode .sb-tbl-drag-handle,#report-root.published-mode .sb-tbl-drag-han
 @container slpcard (width < 254px){   /* 좁음: 그래프 옆에 둘 폭이 없음(남는 폭 < 108px — 막대 칸이 요일 글자 9px 보다 좁아짐) → 그래프는 맨 아래(칩 덩어리 아래 전체 폭, 58px). 헤더는 두 줄: [제목 ····· 접기 단추] / [오늘 수면 · 주간 평균] */
   .slp-foldbtn{order:2;margin-left:auto}
   .slp-hinf{order:3;flex:1 0 100%}
-  .slp-body{row-gap:0;grid-template-rows:var(--cell-h,21px) auto auto 1fr;grid-template-areas:"lb1 d1 t1 ." "lb2 d2 t2 ." "nt nt nt nt" "ch ch ch ch"}   /* 줄 사이 간격은 직접(row-gap 은 비어 있는 안내 줄에도 붙으므로 0) */
+  .slp-body{row-gap:0;grid-template-rows:var(--cell-h,21px) auto 1fr;grid-template-areas:"lb1 d1 t1 ." "lb2 d2 t2 ." "ch ch ch ch"}   /* 줄 사이 간격은 직접(row-gap 0) */
   #slpLbWake,#slpChipWd,#slpChipWt{margin-top:8px}
-  .slp-note{grid-area:nt;margin-top:3px}
+  .slp-note>span:not(:only-child){display:none}   /* v356: 좁으면 '직전 기록' 글은 접고 [날짜 맞추기] 만(단추가 없는 보기 전용에서는 글을 남김) */
+  .slp-hdr:has(.slp-fit) .slp-foldtx{display:none}   /* v356: 단추가 떠 있는 동안 접기 단추는 ▴ 만 — 제목·단추·▴ 가 한 줄에 남게 */
   .slp-chart{height:auto;min-height:58px;margin:8px 0 0;border-top:1px dashed var(--border)}
   #sleepCard.slp-fold .slp-chart{display:none}
 }
@@ -1707,6 +1708,17 @@ body.sch-dragging .sch-act{display:none!important}
 .sch-pop-ft{display:flex;justify-content:flex-end;gap:6px;padding:8px 10px}
 .sch-pop .sch-pop-ft>button{border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:7px;padding:4px 12px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .sch-pop .sch-pop-ft>.sch-pop-ok{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+/* v355: 월간 달력의 '숨긴 일정' 작은 창 */
+.sch-hpop{width:300px}
+.sch-hpop .sch-hl{max-height:min(45vh,300px);overflow-y:auto;overscroll-behavior:contain;padding:2px 10px}
+.sch-hpop .sch-hr{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eef2f7}
+.sch-hpop .sch-hr:last-child{border-bottom:0}
+.sch-hpop .sch-ht{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.sch-hpop .sch-ht small{margin-right:5px;font-size:10.5px;color:#64748b}
+.sch-pop.sch-hpop .sch-hr>button{flex:none;border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:7px;padding:3px 9px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.sch-pop.sch-hpop .sch-hr>button:hover{background:#f1f5f9}
+.sch-hpop .sch-pop-ft{flex-wrap:wrap;border-top:1px solid #e2e8f0}
+.sch-pop.sch-hpop .sch-pop-ft>.sch-hmore{margin-right:auto}
 /* v354: 월간 달력 — 크기·모양은 [일정] 창의 월간 달력에 맞춤 */
 #schCalModal{display:none;position:fixed;inset:0;z-index:10004;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;overflow:hidden;background:rgba(0,0,0,.58);overscroll-behavior:contain}
 #schCalModal .schc-card{width:min(1326px,98vw);height:min(910px,95vh);display:flex;flex-direction:column;overflow:hidden;background:#fff;color:#1e293b;border-radius:14px;box-shadow:0 8px 50px rgba(0,0,0,.38)}
@@ -1720,7 +1732,6 @@ body.sch-dragging .sch-act{display:none!important}
 #schCalModal .schc-mp{width:1px;height:1px;margin:0 0 0 -7px;padding:0;border:0;opacity:0;pointer-events:none}
 #schCalModal .schc-sb{padding:6px 12px;border:0;border-radius:6px;background:#e2e8f0;color:#475569;font-family:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
 #schCalModal .schc-cnt{font-size:11px;color:#94a3b8}
-#schCalModal .schc-gap{flex:1}
 #schCalModal .schc-wk{flex-shrink:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#f1f5f9;border-bottom:1px solid #e2e8f0}
 #schCalModal .schc-wk div{padding:5px 8px;font-size:11px;font-weight:700;color:#475569}
 #schCalModal .schc-wk div:first-child{color:#dc2626}
@@ -1739,6 +1750,10 @@ body.sch-dragging .sch-act{display:none!important}
 #schCalModal .schc-add{visibility:hidden;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0 0 0 auto;padding:0;border:1px solid #b6c2d1;border-radius:4px;background:#fff;color:#1e3a5f;font-family:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer}
 #schCalModal .schc-cell:hover .schc-add,#schCalModal .schc-add:focus-visible{visibility:visible}
 #schCalModal .schc-add:hover{background:#1e3a5f;border-color:#1e3a5f;color:#fff}
+#schCalModal .schc-hidc{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;margin:0 0 0 4px;padding:0;border:1.5px solid #64748b;border-radius:50%;background:#fff;color:#475569;cursor:pointer}   /* v355: 날짜 옆 👁 */
+#schCalModal .schc-hidc:hover{background:#475569;border-color:#475569;color:#fff}
+#schCalModal .schc-hidc svg{width:11px;height:11px}
+#schCalModal .schc-cell.out .schc-hidc{opacity:.6}
 #schCalModal .schc-sp{flex:none}
 #schCalModal .schc-cl{display:flex;flex-direction:column;gap:2px;flex:1 1 0;min-height:0;padding:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 #schCalModal .sch-it{flex:none;position:relative;display:block;box-sizing:border-box;height:18px;min-height:18px;margin:0;padding:0 5px;border-radius:4px;font-size:11px;font-weight:700;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;user-select:none;cursor:default}
@@ -4595,7 +4610,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.354 Updated</div>
+    <div class="auth-ver">ver.356 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -6329,7 +6344,7 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
 #plnModal .pln-xdl a,#plnModal .pln-xdm a{color:#0369a1;font-weight:700}
 #plnModal .pln-xdm{margin-top:8px;padding:8px 10px;max-height:240px;overflow:auto;border-radius:8px;background:#f8fafc;font-size:12px;line-height:1.55;color:#475569;white-space:pre-wrap;word-break:break-word}
 #plnModal a.pln-pb{display:inline-block;text-decoration:none}
-/* ══ v352: 다른 캘린더 일정 숨기기 — 자세히 창의 [숨기기] 단추 · 월 이동 줄의 👁 단추 · 숨긴 일정 창(#plnXHid) ══ */
+/* ══ v352: 다른 캘린더 일정 숨기기 — 자세히 창의 [숨기기] 단추 · 날짜 옆 👁(v355 · 목록 보기는 월 이동 줄) · 숨긴 일정 창(#plnXHid) ══ */
 #plnModal #plnXEv .pln-df{flex-wrap:wrap;align-items:center}
 #plnModal #plnXEvGo{margin-right:auto}
 #plnModal #plnXEvHd{display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
@@ -6349,6 +6364,14 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
 #plnModal .pln-hidr .c i{flex:none;width:8px;height:8px;border-radius:50%}
 #plnModal .pln-hidr .c span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #plnModal .pln-hidr button{flex:none}
+/* v355: 달력 날짜 옆 👁 — 그날 숨긴 일정이 있는 칸에만 (좁은 화면 전역 규칙 #plnModal button{display:inline-block!important} 보다 우선) */
+#plnModal .pln-hidc{display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:18px;height:18px;margin:0 0 0 3px;padding:0;border:1.5px solid #64748b;border-radius:50%;background:#fff;color:#475569;cursor:pointer}
+#plnModal .pln-hidc:hover{background:#475569;border-color:#475569;color:#fff}
+#plnModal .pln-hidc svg{width:11px;height:11px}
+#plnModal .pln-cell.out .pln-hidc{opacity:.6}
+@media (max-width:679px){ #plnModal .pln-cell{position:relative} #plnModal .pln-hidc.tight{position:absolute;right:1px;bottom:1px;margin:0;z-index:3} }   /* 폰 폭: 오늘(업무 아이콘이 있음)·매월 1일(날짜 글이 김) 칸은 자리가 없어 오른쪽 아래에 */
+#plnModal #plnXHidMore{margin-right:auto}
+#plnModal #plnXHidMore:not(.on){display:none!important}
 /* ══ v262: Daily Check — 일정 창 머리의 체크박스 · 목록 줄 제목 앞 'Daily' 꼬리표 · 달력 칩·막대 앞 ↻ 아이콘 ══ */
 #plnModal .pln-dck{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px 0 7px;border:1px solid rgba(255,255,255,.45);border-radius:7px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:800;line-height:1;white-space:nowrap;cursor:pointer;user-select:none}
 #plnModal .pln-dck:hover{background:rgba(255,255,255,.24)}
@@ -6893,7 +6916,7 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
             <button type="button" id="plnXBtn" class="pln-xb" onclick="BTMPlanner.xMenu()" aria-haspopup="true" aria-expanded="false" title="구글 캘린더 계정별 표시 — 연결한 구글 계정마다 캘린더를 골라 이 달력에 함께 봅니다(읽기 전용)"><span class="ic">👥</span><span>계정별 캘린더</span><span class="pln-xcar">▾</span></button>
             <div id="plnXMenu" class="pln-xm" data-btm-nomin role="group" aria-label="구글 캘린더 계정별 표시" onclick="BTMPlanner.xClick(event)" onchange="BTMPlanner.xChange(event)"></div>
           </span>
-          <!-- v352: 숨긴 '다른 캘린더 일정'이 있을 때만 보임 -->
+          <!-- v352: 숨긴 '다른 캘린더 일정' — v355 부터 달력 보기는 날짜 옆 👁, 이 단추는 목록 보기에서만(숨긴 것이 있을 때) -->
           <span id="plnHidW" class="pln-hidw"><button type="button" id="plnHidBtn" class="pln-hidb mobile-keep" onclick="BTMPlanner.hidOpen()" title="숨긴 일정 보기" aria-label="숨긴 일정 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span>
           <span style="flex:1"></span>
           <button class="pln-sb b" onclick="BTMPlanner.openNew()" title="새 일정 입력">＋ 일정</button>
@@ -7028,12 +7051,12 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
         <div class="pln-df"><span id="plnXEvGo"></span><span id="plnXEvHd"></span><button class="pln-sb" onclick="BTMPlanner.xHide()">닫기</button></div>
       </div>
     </div>
-    <!-- v352: 숨긴 '다른 캘린더 일정' — 월 이동 줄의 👁 단추 -->
+    <!-- v352: 숨긴 '다른 캘린더 일정' — 날짜 옆 👁(v355: 그 날짜 것만) · 목록 보기의 월 이동 줄 👁(전부) -->
     <div id="plnXHid" class="pln-dw">
       <div class="pln-dlg pln-hidd">
-        <div class="pln-dh"><b>👁 숨긴 일정</b><span class="pln-dhr"><button class="pln-ib x mobile-keep" onclick="BTMPlanner.hidClose()" title="닫기">✕</button></span></div>
+        <div class="pln-dh"><b id="plnXHidTitle">👁 숨긴 일정</b><span class="pln-dhr"><button class="pln-ib x mobile-keep" onclick="BTMPlanner.hidClose()" title="닫기">✕</button></span></div>
         <div id="plnXHidBody" class="pln-db" onclick="BTMPlanner.hidClick(event)"></div>
-        <div class="pln-df"><button class="pln-sb" onclick="BTMPlanner.hidAll()">모두 다시 보이기</button><button class="pln-sb" onclick="BTMPlanner.hidClose()">닫기</button></div>
+        <div class="pln-df"><button type="button" class="pln-sb mobile-keep" id="plnXHidMore" onclick="BTMPlanner.hidOpen()">전체 보기</button><button class="pln-sb" id="plnXHidAll" onclick="BTMPlanner.hidAll()">모두 다시 보이기</button><button class="pln-sb" onclick="BTMPlanner.hidClose()">닫기</button></div>
       </div>
     </div>
     <div id="plnToast"></div>
@@ -7418,9 +7441,9 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
                 </div>
                 <div id="kwCardGrip" class="text-bot-grip" onclick="event.stopPropagation()" title="드래그하여 크기 조절">⠿</div>
               </div>
-              <!-- 수면 기록 (v292) — 전날 취침·당일 기상 → 오늘 수면 시간 · 최근 7일 그래프. 값·그래프는 BTMSleep 이 채움(날짜·시각 칩 위의 투명 <input> 을 누르면 선택창). v309: 칸을 .slp-body(그리드)에 곧바로 두고 CSS 칸 이름으로 배치 — 그래프(#slpChart)가 칩과 오른쪽 글 사이로 들어가고, 카드 높이는 기본이 내용에 맞음(v346: 우하단 ⠿ 손잡이로 세로만 늘릴 수 있고 늘린 높이는 d.sleepLayout 에 저장 — 내용보다 낮게는 안 됨). v311: 오늘 수면(#slpTot)·주간 평균(#slpAvg)은 헤더 오른쪽(.slp-hinf)으로 옮김 — v314: 시간은 7시간 30분 꼴 -->
+              <!-- 수면 기록 (v292) — 전날 취침·당일 기상 → 오늘 수면 시간 · 최근 7일 그래프. 값·그래프는 BTMSleep 이 채움(날짜·시각 칩 위의 투명 <input> 을 누르면 선택창). v309: 칸을 .slp-body(그리드)에 곧바로 두고 CSS 칸 이름으로 배치 — 그래프(#slpChart)가 칩과 오른쪽 글 사이로 들어가고, 카드 높이는 기본이 내용에 맞음(v346: 우하단 ⠿ 손잡이로 세로만 늘릴 수 있고 늘린 높이는 d.sleepLayout 에 저장 — 내용보다 낮게는 안 됨). v311: 오늘 수면(#slpTot)·주간 평균(#slpAvg)은 헤더 오른쪽(.slp-hinf)으로 옮김 — v314: 시간은 7시간 30분 꼴. v356: 날짜가 안 맞을 때의 '직전 기록 [날짜 맞추기]'(#slpNote)는 제목 바로 오른쪽 -->
               <div id="sleepCard" class="routine-sub-card">
-                <div class="routine-sub-hdr slp-hdr"><span id="stid-sleep" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ Sleep Check</span><span class="slp-hinf"><span id="slpTot" class="slp-tot slp-inf"></span><span id="slpAvg" class="slp-avg slp-inf"></span></span><button type="button" id="slpFoldBtn" class="slp-foldbtn mobile-keep pdf-export-hide no-print" onclick="BTMSleep.fold()" title="그래프 접기" aria-label="그래프 접기" aria-expanded="true"><span class="slp-foldtx">그래프 </span>▴</button></div>
+                <div class="routine-sub-hdr slp-hdr"><span id="stid-sleep" class="stid-edit" contenteditable="true" spellcheck="false" title="클릭하여 제목 수정" oninput="saveData()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">■ Sleep Check</span><span id="slpNote" class="slp-note"></span><span class="slp-hinf"><span id="slpTot" class="slp-tot slp-inf"></span><span id="slpAvg" class="slp-avg slp-inf"></span></span><button type="button" id="slpFoldBtn" class="slp-foldbtn mobile-keep pdf-export-hide no-print" onclick="BTMSleep.fold()" title="그래프 접기" aria-label="그래프 접기" aria-expanded="true"><span class="slp-foldtx">그래프 </span>▴</button></div>
                 <div class="slp-body">
                   <span class="slp-lb" id="slpLbBed">취침</span>
                   <span class="slp-chip slp-date" id="slpChipBd"><span id="slpBdTxt"></span><input type="date" id="slpBd" class="pdf-export-hide" aria-label="취침 날짜" title="눌러서 취침 날짜 선택" onclick="BTMSleep.pick(event,this)" onkeydown="BTMSleep.key(event,this)" onchange="BTMSleep.changed(this)"></span>
@@ -7428,7 +7451,6 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
                   <span class="slp-lb" id="slpLbWake">기상</span>
                   <span class="slp-chip slp-date" id="slpChipWd"><span id="slpWdTxt"></span><input type="date" id="slpWd" class="pdf-export-hide" aria-label="기상 날짜" title="눌러서 기상 날짜 선택" onclick="BTMSleep.pick(event,this)" onkeydown="BTMSleep.key(event,this)" onchange="BTMSleep.changed(this)"></span>
                   <span class="slp-chip slp-time" id="slpChipWt"><span id="slpWtTxt"></span><input type="time" id="slpWt" class="pdf-export-hide" aria-label="기상 시각" title="눌러서 기상 시각 선택" onclick="BTMSleep.pick(event,this)" onkeydown="BTMSleep.key(event,this)" onchange="BTMSleep.changed(this)"></span>
-                  <div id="slpNote" class="slp-note"></div>
                   <div id="slpChart" class="slp-chart"></div>
                 </div>
                 <div id="sleepCardGrip" class="text-bot-grip pdf-export-hide" onclick="event.stopPropagation()" title="드래그하여 높이 조절 · 더블클릭: 기본 높이">⠿</div>
@@ -14134,11 +14156,11 @@ function renderCal(quiet){
   const grid=$('plnGrid'); if(!grid) return; ensureVm();
   const y=vm.getFullYear(), m=vm.getMonth(), lead=new Date(y,m,1).getDay(), dim=new Date(y,m+1,0).getDate(), weeks=Math.ceil((lead+dim)/7);
   const start=new Date(y,m,1-lead), a=ymd(start), b=ymd(new Date(y,m,1-lead+weeks*7-1)), today=todayY();
-  const map=dayMap(a,b), wb=weekBars(a,weeks); let html='', bars='';
+  const map=dayMap(a,b), wb=weekBars(a,weeks), hm=hidByDay(a,b); let html='', bars='';   /* v355: hm = 날짜 → 그날 숨긴 일정(날짜 옆 👁) */
   for(let i=0;i<weeks*7;i++){
     const dt=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i), day=ymd(dt), dow=dt.getDay(), out=dt.getMonth()!==m;
     const num=dt.getDate()===1?((dt.getMonth()+1)+'월 1일'):String(dt.getDate()), kk=wb.k[Math.floor(i/7)][dow];
-    html+='<div class="pln-cell'+(out?' out':'')+(day===today?' today':'')+(dow===0?' sun':dow===6?' sat':'')+'" data-day="'+day+'"><div class="pln-dn"><span>'+num+'</span>'+(day===today?wkIcon()+ckIcon():'')+'</div>'+(kk?'<div class="pln-sp" style="height:'+(kk*CHIP_H-2)+'px"></div>':'')+'<div class="pln-cl">'+(map.get(day)||[]).map(it=>chipHtml(it,day)).join('')+'</div></div>';
+    html+='<div class="pln-cell'+(out?' out':'')+(day===today?' today':'')+(dow===0?' sun':dow===6?' sat':'')+'" data-day="'+day+'"><div class="pln-dn"><span>'+num+'</span>'+(day===today?wkIcon()+ckIcon():'')+(hm.has(day)?hidIcon(hm.get(day).size,day===today||day.slice(8)==='01'):'')+'</div>'+(kk?'<div class="pln-sp" style="height:'+(kk*CHIP_H-2)+'px"></div>':'')+'<div class="pln-cl">'+(map.get(day)||[]).map(it=>chipHtml(it,day)).join('')+'</div></div>';
   }
   wb.segs.forEach(L=>L.forEach(sg=>{ bars+=barHtml(sg); }));
   const rows='repeat('+weeks+',minmax(0,1fr))', full=html+(bars?'<div class="pln-bars" style="grid-template-rows:'+rows+'">'+bars+'</div>':'');
@@ -14713,6 +14735,7 @@ function calClick(ev){   /* 달력: 칩=수정 · 빈 칸=그날 새 일정 (v22
   if(t.classList&&t.classList.contains('pln-cl')&&onSb(ev,t)) return;      /* 스크롤바 자리를 직접 누름 */
   if(t.closest('.pln-ckic')){ ckOpen(); return; }                          /* CHECK LIST 아이콘(v263) */
   if(t.closest('.pln-wkic')){ wkOpen(); return; }                           /* 오늘 날짜 옆 '오늘 업무' 아이콘(v218) */
+  const hb=t.closest('.pln-hidc'); if(hb){ const c=hb.closest('.pln-cell'); if(c) window.BTMPlanner.hidOpen(c.getAttribute('data-day')); return; }   /* v355: 날짜 옆 👁 = 그날 숨긴 일정 (BTMPlanner 를 거쳐 불러야 최소화해 둔 창도 다시 뜸) */
   const xe=t.closest('[data-xid]'); if(xe){ xShow(xe.getAttribute('data-xid')); return; }   /* v261: 다른 캘린더 일정 = 자세히(읽기 전용) */
   const ch=t.closest('.pln-ch'); if(ch){ openDlg({id:ch.getAttribute('data-id')}); return; }
   const cell=t.closest('.pln-cell'); if(cell) openNew(cell.getAttribute('data-day'));
@@ -15817,7 +15840,8 @@ function wifePaint(){ try{ paintWf(); }catch(_){} try{ paintChip(); }catch(_){} 
    · 이 브라우저에만 저장(구글 캘린더는 그대로) — localStorage 'BTMPlannerXH_v1' = {v:1,list:[{k,ser,s,d,d2,cal,col,at}]}.
      k = 일정 id('x|계정|캘린더|이벤트' · 'w|와이프|이벤트'), 반복 일정 전체는 id 앞부분+'*'+recurringEventId.
    · 숨긴 일정은 달력 칩·여러 날 막대, 목록 보기, '다른 캘린더 N건' 에서 빠짐. 조회(검색)는 그대로 찾아 주고 '숨김' 알약 → 자세히 창에서 [다시 보이기].
-   · 되살리기: 월 이동 줄의 👁 단추(숨긴 것이 있을 때만) → 숨긴 일정 창(#plnXHid). 와이프 일정의 제목은 저장하지 않고 받아 둔 사본에서 찾아 보여 줌(로그아웃하면 사본이 지워지는 것과 같게). */
+   · 되살리기(v355): 달력에서는 숨긴 일정이 있는 날짜 옆 👁 → 숨긴 일정 창(#plnXHid, 그날 것만 + [전체 N개 보기]) · 목록 보기는 월 이동 줄의 👁(전부).
+     와이프 일정의 제목은 저장하지 않고 받아 둔 사본에서 찾아 보여 줌(로그아웃하면 사본이 지워지는 것과 같게). */
 const XHKEY='BTMPlannerXH_v1', XH_MAX=500;
 let hidMemo=null, xShownIt=null;   /* Map k→항목(처음 쓸 때 읽음) · 자세히 창에 지금 보이는 일정 */
 function hidNorm(o){
@@ -15850,7 +15874,7 @@ function hidEvent(ser){   /* [숨기기] — ser=1 이면 반복 일정 전체 *
   const all=!!(ser&&it.xev&&it.xev.r), k=all?hidSerKey(it):it.id;
   hidMap().set(k,{k,ser:all?1:0,s:it.we?'':String(it.s||'').slice(0,120),d:it.d,d2:it.d2,cal:String(it.xcal||'').slice(0,80),col:it.xcol,at:Date.now()});
   const ok=hidSave(); xHide(); hidAfter();
-  toast(ok?'🙈 숨겼습니다'+(all?' (반복 일정 전체)':'')+' — 위의 👁 단추에서 다시 볼 수 있어요':'저장 공간이 부족해 숨김이 저장되지 않았어요 — 새로 고치면 다시 보입니다');
+  toast(ok?'🙈 숨겼습니다'+(all?' (반복 일정 전체)':'')+' — '+(ui.view==='list'?'위의 👁 단추':'그 날짜 옆의 👁')+'에서 다시 볼 수 있어요':'저장 공간이 부족해 숨김이 저장되지 않았어요 — 새로 고치면 다시 보입니다');
 }
 function hidRestore(){   /* 자세히 창의 [다시 보이기] */
   const it=hidCur(); if(!it) return; const m=hidMap();
@@ -15859,31 +15883,54 @@ function hidRestore(){   /* 자세히 창의 [다시 보이기] */
 }
 const hidIsOpen=()=>{ const w=$('plnXHid'); return !!(w&&w.classList.contains('on')); };
 function hidTitle(e){ if(e.s) return e.s; let t=''; qXEach((ev,id,mk)=>{ if(t) return; const o=mk(); if((e.ser?(o.xev.r?hidSerKey(o):''):id)===e.k) t=o.s; }); return t; }   /* 와이프 일정은 받아 둔 사본에서 */
+let hidDay='', hidKeys=null;   /* v355: 창이 한 날짜 것만 보여 줄 때 — 그 날짜와 그날의 숨김 키들('' · null = 전부) */
+const HID_EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const hidIcon=(n,tight)=>{ const tip='숨긴 일정 '+n+'개 — 눌러서 보기'; return '<button type="button" class="pln-hidc mobile-keep'+(tight?' tight':'')+'" title="'+tip+'" aria-label="'+tip+'">'+HID_EYE+'</button>'; };
+function hidByDay(a,b){   /* v355: a~b(달력에 보이는 첫날~끝날)에서 날짜 → 그날에 걸린 숨김 키들. 받아 둔 일정은 지금 날짜로, 지금 없는 것(로그아웃·꺼 둔 캘린더)은 숨길 때 적어 둔 날짜로 */
+  const out=new Map(), m=hidMap(); if(!m.size) return out;
+  const put=(d,d2,k)=>{ const end=d2>d?d2:d; let x=d<a?a:d, g=0; while(x<=end&&x<=b&&g++<400){ let s=out.get(x); if(!s){ s=new Set(); out.set(x,s); } s.add(k); x=addDays(x,1); } };
+  const seen=new Set();
+  xItems().concat(wifeItems()).forEach(o=>{
+    if(!o.d) return;
+    if(m.has(o.id)){ seen.add(o.id); put(o.d,o.d2,o.id); }
+    if(o.xev&&o.xev.r){ const k=hidSerKey(o); if(m.has(k)){ seen.add(k); put(o.d,o.d2,k); } }
+  });
+  m.forEach((e,k)=>{ if(!seen.has(k)&&e.d) put(e.d,e.d2,k); });
+  return out;
+}
 function hidList(){
-  const b=$('plnXHidBody'); if(!b) return; const y=todayY().slice(0,4);
-  const list=[...hidMap().values()].sort((p,q)=>q.at-p.at);
+  const b=$('plnXHidBody'); if(!b) return 0; const y=todayY().slice(0,4);
+  const all=[...hidMap().values()].sort((p,q)=>q.at-p.at), list=hidKeys?all.filter(e=>hidKeys.has(e.k)):all;
+  const ti=$('plnXHidTitle'); if(ti) ti.textContent=hidDay?'👁 '+xDL(hidDay,hidDay.slice(0,4)!==y)+' 숨긴 일정':'👁 숨긴 일정';
+  const al=$('plnXHidAll'); if(al) al.textContent=hidDay?'이 날짜 모두 다시 보이기':'모두 다시 보이기';
+  const mo=$('plnXHidMore'); if(mo){ mo.textContent='전체 '+all.length+'개 보기'; mo.classList.toggle('on',!!hidDay&&all.length>list.length); }
   b.innerHTML=list.length?list.map(e=>{
     const t=hidTitle(e)||(e.k.charAt(0)==='w'?'(와이프 일정)':'(제목 없음)');
     const d=e.ser?'🔁 반복 전체':(validYmd(e.d)?esc((e.d.slice(0,4)!==y?e.d.slice(0,4)+' ':'')+mdOf(e.d)+' ('+WD[parseYmd(e.d).getDay()]+')')+(e.d2>e.d?'<br>~'+esc(mdOf(e.d2)):''):'');
     return '<div class="pln-hidr"><div class="d">'+d+'</div><div class="m"><div class="t" title="'+esc(t)+'">'+esc(t)+'</div><div class="c"><i style="background:'+e.col+'"></i><span>'+esc(e.cal)+'</span></div></div><button type="button" class="pln-sb" data-k="'+esc(e.k)+'">다시 보이기</button></div>';
   }).join(''):'<div class="pln-em">숨긴 일정이 없습니다.</div>';
+  return list.length;
 }
-function hidOpen(){ const w=$('plnXHid'); if(!w) return; hidList(); w.classList.add('on'); }
-function hidClose(){ const w=$('plnXHid'); if(w) w.classList.remove('on'); }
+function hidOpen(day){   /* day(YYYY-MM-DD) = 그 날짜 것만(달력 날짜 옆 👁) · 없으면 전부 */
+  const w=$('plnXHid'); if(!w) return;
+  hidDay=validYmd(day)?day:''; hidKeys=hidDay?(hidByDay(hidDay,hidDay).get(hidDay)||new Set()):null;
+  hidList(); w.classList.add('on');
+}
+function hidClose(){ const w=$('plnXHid'); if(w) w.classList.remove('on'); hidDay=''; hidKeys=null; }
 function hidClick(ev){
   const b=ev.target&&ev.target.closest&&ev.target.closest('button[data-k]'); if(!b) return;
   if(!hidMap().delete(b.getAttribute('data-k'))) return; hidSave(); hidAfter();
-  if(hidMap().size) hidList(); else hidClose();
+  if(!hidList()) hidClose();
   toast('👁 다시 보이게 했습니다');
 }
-function hidAll(){
-  const n=hidMap().size; if(!n){ hidClose(); return; }
-  if(n>3&&!confirm('숨긴 일정 '+n+'개를 모두 다시 보이게 할까요?')) return;
-  hidMemo=new Map(); hidSave(); hidClose(); hidAfter(); toast('👁 숨긴 일정을 모두 다시 보이게 했습니다');
+function hidAll(){   /* 창에 보이는 것 모두 — 한 날짜만 보는 중이면 그날 것만 */
+  const m=hidMap(), one=!!hidKeys, keys=one?[...hidKeys].filter(k=>m.has(k)):[...m.keys()], n=keys.length; if(!n){ hidClose(); return; }
+  if(!one&&n>3&&!confirm('숨긴 일정 '+n+'개를 모두 다시 보이게 할까요?')) return;
+  keys.forEach(k=>m.delete(k)); hidSave(); hidClose(); hidAfter(); toast(one?'👁 이 날짜의 숨긴 일정을 다시 보이게 했습니다':'👁 숨긴 일정을 모두 다시 보이게 했습니다');
 }
-function hidPaint(){   /* 월 이동 줄의 👁 단추 — 숨긴 것이 있을 때만 */
+function hidPaint(){   /* 월 이동 줄의 👁 — v355: 달력 보기는 날짜 옆 👁 가 맡으므로 목록 보기에서만(숨긴 것이 있을 때) */
   const w=$('plnHidW'), b=$('plnHidBtn'); if(!w) return; const n=hidMap().size;
-  w.classList.toggle('on',n>0); if(b){ b.title='숨긴 일정 보기 ('+n+'개)'; b.setAttribute('aria-label',b.title); }
+  w.classList.toggle('on',n>0&&ui.view==='list'); if(b){ b.title='숨긴 일정 보기 ('+n+'개)'; b.setAttribute('aria-label',b.title); }
 }
 /* ══ /v352 ══ */
 const calList=()=>{ const x=xItems(), w=wifeItems(); if(!x.length&&!w.length) return items; const s=x.concat(w).filter(o=>!hidHas(o)); return s.length?items.concat(s):items; };   /* 달력·목록 보기에 그릴 것 = 앱 항목 + 다른 캘린더 일정(숨긴 것 빼고) */
@@ -19810,7 +19857,8 @@ window.BTMSleep=(()=>{
      직접 넣은 일정·고친 글·순서는 localStorage 'BTMSchedMine_v1' 에만 둠 — [일정] 창·구글 캘린더에는 아무것도 쓰지 않음(BTMPlanner 는 읽기만 함).
    · v354: 머리줄 [월간] = 월간 달력(#schCalModal) — 카드와 같은 자료(일정 + 고친 글 + 직접 넣은 것 − 숨긴 것, 정한 순서). 날짜 칸을 누르면 넣기, 일정을 누르면 고치기, ✕ 숨기기, 칸 안 끌어서 순서. 여러 날 일정은 이어진 막대.
      숨김은 이제 리포트뿐 아니라 이 브라우저(BTMSchedMine_v1.hide)에도 남겨, 새 리포트를 만들어도 계속 숨김.
-   · ✕ 는 '여기서 표시만' 숨김(일정 자체는 그대로) — 머리줄 눈 아이콘으로 되살림. [업데이트] = 일정에서 지금 다시 가져오기(숨김·직접 넣은 것·고친 글·순서·바꾼 날짜는 그대로).
+   · v355: 월간 달력은 숨긴 일정이 있는 날짜 옆 👁 → 작은 목록 창(#schHidPop: 하나씩·그날 모두·[전체 N개 보기]) — 윗줄의 [👁 숨긴 일정 N개 보이기] 는 없앰.
+   · ✕ 는 '여기서 표시만' 숨김(일정 자체는 그대로) — 카드는 머리줄 눈 아이콘, 월간 달력은 날짜 옆 👁 로 되살림. [업데이트] = 일정에서 지금 다시 가져오기(숨김·직접 넣은 것·고친 글·순서·바꾼 날짜는 그대로).
      일정이 바뀌면(BTMPlanner.save → window._btmPlnChanged) 저절로도 다시 그림.
    · 어디서 가져오나: Mentors 로그인(= body.member-mode)이고 이 기기에 일정이 있으면 늘 '지금의 일정'(BTMPlanner.dayList). 게스트·게시(잠금)·일정이 없는 기기는 리포트에 함께 저장된 사본(snap)을 그대로 보여 줌.
      다른 계정 캘린더·와이프 캘린더·오늘 업무·CHECK LIST·날짜 미정 일정은 가져오지 않음(이 계정 캘린더의 날짜 있는 일정만).
@@ -19822,6 +19870,7 @@ window.BTMMySched=(()=>{
   const DAY=86400000, HIDE_MAX=300, HIDEG_MAX=3000, SNAP_MAX=60;
   const MAXL=3;                                   /* 월간 달력: 여러 날 일정 막대는 한 주에 세 줄까지(넘치면 칸 안 줄로) */
   const MKEY='BTMSchedMine_v1', ADD_MAX=1000, ED_MAX=500, ORD_MAX=90;
+  const EYE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   const PEN_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   const $=id=>document.getElementById(id);
   const TXT={
@@ -19832,7 +19881,7 @@ window.BTMMySched=(()=>{
         popAdd:d=>d+' 일정 넣기',popEdit:d=>d+' 일정 고치기',popPh:'예) 15:00 치과 (시간은 안 써도 돼요)',popHint:'My Schedule 에만 적용돼요. 메뉴의 [일정]과 구글 캘린더는 바뀌지 않아요.',revert:'원래대로',save:'저장',close:'닫기',
         doneT:'완료',cxT:'취소',wd:['일','월','화','수','목','금','토'],day:(md,w)=>md+'('+w+')',
         cal:'월간',calT:'월간 달력 보기',calName:'월간 달력',prevM:'이전 달',nextM:'다음 달',today:'오늘',pickM:'눌러서 월 고르기',ym:(y,m)=>y+'년 '+m+'월',first:m=>m+'월 1일',cnt:n=>'이 달 '+n+'건',
-        hidN:n=>'숨긴 일정 '+n+'개 보이기',calDragT:'누르면 고치기 · 끌어서 순서 바꾸기',calTapT:'누르면 고치기',hint:'일정을 누르면 고치기 · 날짜 칸을 누르면 넣기 · 여기서 바꾼 것은 메뉴의 [일정]과 구글 캘린더에 반영되지 않아요',hintView:'보기 전용이에요'},
+        eyeT:n=>'숨긴 일정 '+n+'개 — 눌러서 보기',hidD:d=>'👁 '+d+' 숨긴 일정',hidM:'👁 숨긴 일정 전체',one:'다시 보이기',dayAll:'이 날짜 모두 다시 보이기',allBack:'모두 다시 보이기',seeAll:n=>'전체 '+n+'개 보기',calDragT:'누르면 고치기 · 끌어서 순서 바꾸기',calTapT:'누르면 고치기',hint:'일정을 누르면 고치기 · 날짜 칸을 누르면 넣기 · 여기서 바꾼 것은 메뉴의 [일정]과 구글 캘린더에 반영되지 않아요',hintView:'보기 전용이에요'},
     en:{upd:'Update',updT:'Re-read the schedule now',done:'Done',empty:'No events',allHid:'All hidden',unk:'—',unkT:'No schedule data on this device',
         hideT:'Hide this event here (the event itself is not deleted)',dateT:'Click to change the date',dl:'Left date',dr:'Right date',
         show:n=>'Show hidden events ('+n+')',reset:'Reset dates',resetT:'Back to default (right = report date, left = the day before)',
@@ -19840,7 +19889,7 @@ window.BTMMySched=(()=>{
         popAdd:d=>'New event · '+d,popEdit:d=>'Edit event · '+d,popPh:'e.g. 15:00 Dentist (time is optional)',popHint:'Only My Schedule changes. The Schedule menu and Google Calendar stay as they are.',revert:'Revert',save:'Save',close:'Close',
         doneT:'Done',cxT:'Cancelled',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],day:(md,w)=>md+'('+w+')',
         cal:'Month',calT:'Open month view',calName:'Month view',prevM:'Previous month',nextM:'Next month',today:'Today',pickM:'Click to pick a month',ym:(y,m)=>['January','February','March','April','May','June','July','August','September','October','November','December'][m-1]+' '+y,first:m=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]+' 1',cnt:n=>n+' this month',
-        hidN:n=>'Show '+n+' hidden',calDragT:'Click to edit · drag to reorder',calTapT:'Click to edit',hint:'Click an event to edit · click a day to add · changes here do not affect the Schedule menu or Google Calendar',hintView:'View only'},
+        eyeT:n=>n+' hidden — click to view',hidD:d=>'👁 Hidden on '+d,hidM:'👁 All hidden events',one:'Show',dayAll:'Show all on this day',allBack:'Show all',seeAll:n=>'See all '+n,calDragT:'Click to edit · drag to reorder',calTapT:'Click to edit',hint:'Click an event to edit · click a day to add · changes here do not affect the Schedule menu or Google Calendar',hintView:'View only'},
     zh:{upd:'更新',updT:'立即从日程重新获取',done:'已更新',empty:'无日程',allHid:'已全部隐藏',unk:'—',unkT:'此设备没有日程数据',
         hideT:'在此隐藏该日程(日程本身不会被删除)',dateT:'点击更改日期',dl:'左侧日期',dr:'右侧日期',
         show:n=>'显示已隐藏的日程('+n+'项)',reset:'恢复日期',resetT:'恢复默认(右侧 = 报告日期,左侧 = 前一天)',
@@ -19848,7 +19897,7 @@ window.BTMMySched=(()=>{
         popAdd:d=>d+' 添加日程',popEdit:d=>d+' 编辑日程',popPh:'例) 15:00 看牙 (时间可不填)',popHint:'只改变 My Schedule,菜单中的[日程]和谷歌日历不会改变。',revert:'恢复原样',save:'保存',close:'关闭',
         doneT:'完成',cxT:'取消',wd:['日','一','二','三','四','五','六'],day:(md,w)=>md+'(周'+w+')',
         cal:'月历',calT:'打开月历',calName:'月历',prevM:'上个月',nextM:'下个月',today:'今天',pickM:'点击选择月份',ym:(y,m)=>y+'年'+m+'月',first:m=>m+'月1日',cnt:n=>'本月'+n+'项',
-        hidN:n=>'显示'+n+'项已隐藏',calDragT:'点击编辑 · 拖动排序',calTapT:'点击编辑',hint:'点日程即可编辑 · 点日期格即可添加 · 这里的修改不会影响[日程]菜单和谷歌日历',hintView:'仅供查看'}
+        eyeT:n=>'已隐藏'+n+'项 — 点击查看',hidD:d=>'👁 '+d+' 已隐藏',hidM:'👁 全部已隐藏的日程',one:'恢复显示',dayAll:'当天全部恢复',allBack:'全部恢复',seeAll:n=>'查看全部'+n+'项',calDragT:'点击编辑 · 拖动排序',calTapT:'点击编辑',hint:'点日程即可编辑 · 点日期格即可添加 · 这里的修改不会影响[日程]菜单和谷歌日历',hintView:'仅供查看'}
   };
   const lang=()=>TXT[typeof _btmLang!=='undefined'?_btmLang:'ko']||TXT.ko;
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -19865,7 +19914,7 @@ window.BTMMySched=(()=>{
 
   /* 화면(지금 리포트)의 값 — l·r: 직접 바꾼 날짜('' = 자동) / hide: 숨긴 '일정id|날짜' / snap: {날짜:[일정…]} 일정 사본 */
   let S={l:'',r:'',hide:[],snap:{}};
-  let flashT=0, M=null, drag=null, again=false, pop=null, cal=null, dragEndAt=0, sw={x:0,t:0,lock:false};
+  let flashT=0, M=null, drag=null, again=false, pop=null, cal=null, hpop=null, dragEndAt=0, sw={x:0,t:0,lock:false};
 
   const reportDay=()=>{ const v=($('reportDate')||{}).value; return isD(v)?v:todayStr(); };
   const member=()=>document.body.classList.contains('member-mode')&&!document.querySelector('#report-root.published-mode');   /* '지금의 일정'을 읽어도 되는 상태 */
@@ -20103,9 +20152,10 @@ window.BTMMySched=(()=>{
     return pop;
   }
   const popOn=()=>!!(pop&&pop.el.style.display!=='none');
-  function popClose(){ if(pop){ pop.el.style.display='none'; pop.ctx=null; } }
+  function popClose(){ if(pop){ pop.el.style.display='none'; pop.ctx=null; } hpopClose(); }
   function popOpen(mode,d,k,anchor){
     if(!canEdit()) return;
+    hpopClose();
     const T=lang(), P=popEl(), label=dayLabel(T,d,dates().r);
     let val='', orig=null, cont=false, revert=false;
     if(mode==='edit'){
@@ -20255,18 +20305,17 @@ window.BTMMySched=(()=>{
     const el=document.createElement('div'); el.id='schCalModal'; el.className='no-print pdf-export-hide'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.style.display='none';
     el.innerHTML='<div class="schc-card"><div class="schc-hd"><b class="schc-title"></b><button type="button" class="schc-x mobile-keep">✕</button></div>'
       +'<div class="schc-tb"><button type="button" class="schc-nb schc-prev mobile-keep">◀</button><button type="button" class="schc-m mobile-keep"></button><input type="month" class="schc-mp" tabindex="-1">'
-      +'<button type="button" class="schc-nb schc-next mobile-keep">▶</button><button type="button" class="schc-sb schc-today mobile-keep"></button><span class="schc-cnt"></span><span class="schc-gap"></span><button type="button" class="schc-sb schc-eye mobile-keep" style="display:none"></button></div>'
+      +'<button type="button" class="schc-nb schc-next mobile-keep">▶</button><button type="button" class="schc-sb schc-today mobile-keep"></button><span class="schc-cnt"></span></div>'
       +'<div class="schc-wk"></div><div class="schc-grid"></div><div class="schc-ft"></div></div>';
     document.body.appendChild(el);
     const q=s=>el.querySelector(s);
-    cal={el,y:0,m:0,hidDates:[],title:q('.schc-title'),x:q('.schc-x'),prev:q('.schc-prev'),next:q('.schc-next'),month:q('.schc-m'),mp:q('.schc-mp'),today:q('.schc-today'),cnt:q('.schc-cnt'),eye:q('.schc-eye'),wk:q('.schc-wk'),grid:q('.schc-grid'),ft:q('.schc-ft')};
+    cal={el,y:0,m:0,dates:[],title:q('.schc-title'),x:q('.schc-x'),prev:q('.schc-prev'),next:q('.schc-next'),month:q('.schc-m'),mp:q('.schc-mp'),today:q('.schc-today'),cnt:q('.schc-cnt'),wk:q('.schc-wk'),grid:q('.schc-grid'),ft:q('.schc-ft')};
     cal.x.addEventListener('click',calClose);
     cal.prev.addEventListener('click',()=>calMove(-1));
     cal.next.addEventListener('click',()=>calMove(1));
     cal.today.addEventListener('click',()=>calShow(todayStr()));
     cal.month.addEventListener('click',()=>{ cal.mp.value=cal.y+'-'+String(cal.m+1).padStart(2,'0'); try{ cal.mp.showPicker(); }catch(_){ cal.mp.focus(); } });
     cal.mp.addEventListener('change',()=>{ if(/^\d{4}-\d{2}$/.test(cal.mp.value)) calShow(cal.mp.value+'-01'); });
-    cal.eye.addEventListener('click',()=>{ restore(cal.hidDates); });
     cal.grid.addEventListener('click',onCalClick);
     cal.grid.addEventListener('keydown',onListKey);
     cal.grid.addEventListener('pointerdown',onDown);
@@ -20306,12 +20355,11 @@ window.BTMMySched=(()=>{
     C.prev.title=T.prevM; C.prev.setAttribute('aria-label',T.prevM); C.next.title=T.nextM; C.next.setAttribute('aria-label',T.nextM);
     C.month.textContent=T.ym(y,m+1); C.month.title=T.pickM; C.mp.setAttribute('aria-label',T.pickM); C.today.textContent=T.today;
     C.wk.innerHTML=T.wd.map(w=>'<div>'+w+'</div>').join('');
-    const days=[], hidDates=[], seen=new Set(), gone=new Set();
+    const days=[], seen=new Set();
     for(let i=0;i<weeks*7;i++){
       const d=addDays(first,i), list=full(d)||[], vis=list.filter(it=>!isHid(it,d,hs));
-      if(vis.length<list.length){ hidDates.push(d); list.forEach(it=>{ if(isHid(it,d,hs)) gone.add(keyOf(it)); }); }
       if(+d.slice(5,7)===m+1) vis.forEach(it=>seen.add(keyOf(it)));
-      days.push({d,multi:vis.filter(isSpan),one:vis.filter(it=>!isSpan(it)),extra:[]});
+      days.push({d,hid:list.length-vis.length,multi:vis.filter(isSpan),one:vis.filter(it=>!isSpan(it)),extra:[]});
     }
     let bars=''; const lines=days.map(()=>0);
     for(let w=0;w<weeks;w++){   /* 여러 날 일정 = 주마다 이어진 막대(가운데 날만 숨기면 둘로 나뉨) — 언제나 칸의 맨 위 */
@@ -20331,6 +20379,7 @@ window.BTMMySched=(()=>{
     days.forEach((day,i)=>{
       const d=day.d, dow=i%7, num=+d.slice(8), tt=T.addT(dayLabel(T,d,today));
       html+='<div class="schc-cell'+(+d.slice(5,7)!==m+1?' out':'')+(d===today?' today':'')+(dow===0?' sun':dow===6?' sat':'')+'" data-day="'+d+'"><div class="schc-dn"><span>'+(num===1?T.first(+d.slice(5,7)):num)+'</span>'
+        +(can&&day.hid?'<button type="button" class="schc-hidc mobile-keep" title="'+esc(T.eyeT(day.hid))+'" aria-label="'+esc(T.eyeT(day.hid))+'">'+EYE_SVG+'</button>':'')   /* v355 */
         +(can?'<button type="button" class="schc-add mobile-keep" title="'+esc(tt)+'" aria-label="'+esc(tt)+'">+</button>':'')+'</div>'
         +(lines[i]?'<div class="schc-sp" style="height:'+(lines[i]*20-2)+'px"></div>':'')
         +'<div class="sch-col schc-cl" data-d="'+d+'">'+day.extra.concat(day.one).map(it=>calChip(it,d,T,can,null)).join('')+'</div></div>';
@@ -20343,22 +20392,93 @@ window.BTMMySched=(()=>{
     if(!top) C.grid.querySelectorAll('.schc-cl').forEach(e=>{ const v=pos[e.getAttribute('data-d')]; if(v) e.scrollTop=v; });
     if(keep) focusRow(C.grid,keep.d,keep.k);
     C.cnt.textContent=T.cnt(seen.size);
-    C.hidDates=hidDates; C.eye.style.display=(can&&gone.size)?'':'none'; C.eye.textContent='👁 '+T.hidN(gone.size);
+    C.dates=days.map(x=>x.d);
     C.ft.textContent=can?T.hint:T.hintView; C.ft.title=C.ft.textContent;
+    hpopFill();   /* v355: 열려 있는 '숨긴 일정' 창도 지금 자료로 */
   }
+  /* ── v355: 월간 달력 날짜 옆 👁 → '숨긴 일정' 작은 창(바깥을 눌러도 안 닫힘 — ✕ 또는 Esc). 그날 것 · [전체 N개 보기] = 이 달력에 보이는 모든 날짜 ── */
+  function hpopOn(){ return !!(hpop&&hpop.el.style.display!=='none'); }
+  function hpopClose(){ if(hpop){ hpop.el.style.display='none'; hpop.d=''; hpop.month=false; hpop.rows=[]; } }
+  function hpopBack(){ const d=hpop&&hpop.d; hpopClose(); const b=d&&cal&&cal.grid.querySelector('.schc-cell[data-day="'+d+'"] .schc-hidc'); if(b) b.focus({preventScroll:true}); }
+  function hidRows(list){   /* 그 날짜들에서 숨긴 일정 — 여러 날 일정은 한 줄 */
+    const hs=hidSet(), seen=new Map();
+    list.forEach(d=>(full(d)||[]).forEach(it=>{ if(isHid(it,d,hs)&&!seen.has(keyOf(it))) seen.set(keyOf(it),{it,d}); }));
+    return Array.from(seen.values());
+  }
+  function unhide(rows){   /* 그 일정들을 다시 보임 — 여러 날 일정은 걸친 날짜 전부(막대 ✕ 의 반대) */
+    if(!canEdit()||!rows.length) return;
+    const m=mine(), keys=new Set(); let ch=false;
+    rows.forEach(({it,d})=>{
+      if(it.m){ const a=m.add.find(x=>x.id===it.id); if(a&&a.h){ a.h=0; a.u=Date.now(); ch=true; } }
+      else spanDays(it.d&&it.d<d?it.d:d,it.d2).forEach(x=>keys.add(hk(it.id,x)));
+    });
+    if(keys.size){ const keep=k=>!keys.has(k), n=m.hide.length; S.hide=S.hide.filter(keep); m.hide=m.hide.filter(keep); if(m.hide.length!==n) ch=true; }
+    if(ch) saveMine();
+    render(true); saveData();
+  }
+  function hpopEl(){
+    if(hpop) return hpop;
+    const el=document.createElement('div'); el.id='schHidPop'; el.className='sch-pop sch-hpop no-print pdf-export-hide'; el.setAttribute('role','dialog'); el.style.display='none';
+    el.setAttribute('data-btm-nomin','');
+    el.innerHTML='<div class="sch-pop-hd"><span class="sch-pop-title"></span><button type="button" class="sch-pop-x mobile-keep">✕</button></div>'
+      +'<div class="sch-hl"></div><div class="sch-pop-ft"><button type="button" class="sch-hmore mobile-keep"></button><button type="button" class="sch-pop-ok sch-hall mobile-keep"></button></div>';
+    const q=s=>el.querySelector(s);
+    hpop={el, title:q('.sch-pop-title'), x:q('.sch-pop-x'), list:q('.sch-hl'), more:q('.sch-hmore'), all:q('.sch-hall'), d:'', month:false, rows:[], at:null};
+    hpop.x.addEventListener('click',hpopBack);
+    hpop.more.addEventListener('click',()=>{ hpop.month=true; hpopFill(); hpopPlace(); });
+    hpop.all.addEventListener('click',()=>unhide(hpop.rows.slice()));
+    hpop.list.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button[data-i]'), r=b&&hpop.rows[+b.getAttribute('data-i')]; if(r) unhide([r]); });
+    el.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); hpopBack(); } });
+    return hpop;
+  }
+  function hpopFill(){   /* 지금 자료로 다시 씀 — 남은 것이 없으면 닫음 */
+    if(!hpopOn()) return;
+    const T=lang(), P=hpop, day=hidRows([P.d]), all=hidRows(cal.dates), rows=P.month?all:day;
+    if(!rows.length){ hpopClose(); return; }
+    P.rows=rows;
+    P.title.textContent=P.month?T.hidM:T.hidD(dayLabel(T,P.d,todayStr())); P.el.setAttribute('aria-label',P.title.textContent);
+    P.x.title=T.close; P.x.setAttribute('aria-label',T.close);
+    P.list.innerHTML=rows.map(({it,d},i)=>{
+      const when=isSpan(it)?md(it.d)+'~'+md(it.d2):(P.month?md(d):''), tm=(it.t&&!(it.d&&it.d<d))?it.t+' ':'';
+      return '<div class="sch-hr"><span class="sch-ht" title="'+esc(tipOf(it,T,''))+'">'+(when?'<small>'+esc(when)+'</small>':'')+esc(tm+it.s)+'</span><button type="button" class="mobile-keep" data-i="'+i+'">'+esc(T.one)+'</button></div>';
+    }).join('');
+    P.more.textContent=T.seeAll(all.length); P.more.style.display=(!P.month&&all.length>day.length)?'':'none';
+    P.all.textContent=P.month?T.allBack:T.dayAll;
+  }
+  function hpopPlace(){   /* 누른 👁 아래(모자라면 위) — 화면 안에 */
+    const P=hpop, a=P&&P.at; if(!a) return;
+    const w=P.el.offsetWidth, h=P.el.offsetHeight, vw=document.documentElement.clientWidth;
+    const x=Math.max(8,Math.min(a.left+a.width/2-w/2,vw-w-8));
+    let y=(a.bottom+4+h>window.innerHeight&&a.top-4-h>0)?a.top-4-h:a.bottom+4;
+    y=Math.max(8,Math.min(y,window.innerHeight-h-8));
+    P.el.style.left=x+'px'; P.el.style.top=y+'px';
+  }
+  function hpopOpen(d,anchor){
+    if(!canEdit()||!cal) return;
+    if(popOn()){ if(pop.inp.value.trim()!==((pop.ctx&&pop.ctx.val)||'').trim()){ pop.inp.focus(); return; } popClose(); }   /* 적던 글이 있으면 그 창부터 */
+    const P=hpopEl();
+    if(P.el.parentNode!==cal.el) cal.el.appendChild(P.el);
+    P.d=d; P.month=false; P.at=anchor.getBoundingClientRect();
+    P.el.style.position='fixed'; P.el.style.display='block';
+    hpopFill(); if(!hpopOn()) return;
+    hpopPlace();
+    P.x.focus({preventScroll:true});
+  }
+
   function onCalClick(e){
     if(!e.target.closest) return;
     const b=e.target.closest('button');
     if(b){
       if(b.hasAttribute('data-a')) onListClick(e);
       else if(b.classList.contains('schc-add')&&canEdit()){ const c=b.closest('.schc-cell'); popOpen('add',c.getAttribute('data-day'),'',b.parentNode); }
+      else if(b.classList.contains('schc-hidc')) hpopOpen(b.closest('.schc-cell').getAttribute('data-day'),b);   /* v355 */
       return;
     }
     if(!canEdit()||Date.now()-dragEndAt<350) return;           /* 끌어 놓은 직후의 '누름'은 무시 */
     const r=rowOf(e.target);
     if(r){ popOpen('edit',r.d,r.k,r.it); return; }
     const c=e.target.closest('.schc-cell'); if(!c) return;
-    if(popOn()) pop.inp.focus(); else popOpen('add',c.getAttribute('data-day'),'',c.querySelector('.schc-dn'));   /* 창이 떠 있으면 적던 글이 사라지지 않게 그대로 둠 */
+    if(popOn()) pop.inp.focus(); else if(hpopOn()) hpop.x.focus(); else popOpen('add',c.getAttribute('data-day'),'',c.querySelector('.schc-dn'));   /* 창이 떠 있으면 적던 글이 사라지지 않게 그대로 둠 */
   }
   function onCalWheel(e){   /* 터치패드 두 손가락 좌/우 = 전월·다음 달([일정] 달력과 같은 방향) */
     if(e.ctrlKey||e.metaKey||drag) return;
@@ -20367,7 +20487,7 @@ window.BTMMySched=(()=>{
     if(e.cancelable) e.preventDefault();
     if(e.timeStamp-sw.t>150){ sw.x=0; sw.lock=false; }
     sw.t=e.timeStamp;
-    if(sw.lock||popOn()) return;
+    if(sw.lock||popOn()||hpopOn()) return;
     sw.x+=dx;
     if(Math.abs(sw.x)>=80){ sw.lock=true; calMove(sw.x>0?1:-1); }
   }
@@ -20399,6 +20519,7 @@ window.BTMMySched=(()=>{
     document.addEventListener('keydown',e=>{   /* Esc: 작은 창 먼저, 그다음 월간 달력 */
       if(e.key!=='Escape'||e.defaultPrevented) return;
       const up=calOn()&&!(window.BTMMin&&BTMMin.isMin&&BTMMin.isMin(cal.el));
+      if(up&&hpopOn()){ e.preventDefault(); hpopBack(); return; }   /* v355 */
       if(popOn()&&(up||e.target===document.body||(e.target.closest&&e.target.closest('#schedCard')))){ e.preventDefault(); popClose(); return; }
       if(up){ e.preventDefault(); calClose(); }
     });
