@@ -1845,6 +1845,7 @@ body.guest-mode .sch-foot,#report-root.published-mode .sch-foot,#report-root.pub
 #aiNewChatBtn:hover{background:rgba(255,255,255,.32)}
 #aiModalBody{display:flex;flex:1;min-height:0}
 #aiLeftPanel{width:38%;display:flex;flex-direction:column;background:#f8fafc;min-height:0;flex-shrink:0;position:relative}
+#aiLeftPanel:focus{outline:none}   /* v361: 빈 곳을 눌러도 Ctrl+V(이미지 붙여넣기)가 이 패널로 오게 tabindex 를 둠 */
 #aiPanelDivider{width:8px;min-width:8px;cursor:col-resize;background:#e8edf3;display:flex;align-items:center;justify-content:center;flex-shrink:0;user-select:none;transition:background .12s}
 #aiPanelDivider:hover,#aiPanelDivider.dragging{background:#c7d2fe}
 #aiPanelDivider::after{content:'';display:block;width:2px;height:40px;background:#94a3b8;border-radius:2px;transition:background .12s}
@@ -1997,7 +1998,7 @@ body.guest-mode .sch-foot,#report-root.published-mode .sch-foot,#report-root.pub
 #aiFileCancelBtn{background:#e2e8f0;color:#475569}
 #aiFileCancelBtn:hover{background:#cbd5e1}
 /* ── 첨부 파일 표시줄 (v123 이미지·PDF → v124 음성·문서·이미지 모두) — 어느 탭에서도 보임. [TEXT 추출] 버튼·상태줄·덮어쓰기/이어쓰기 확인 줄 포함.
-   첫 줄 = 아이콘·이름·크기·[TEXT 추출]·💾·✕, 둘째 줄 = 상태(진행·결과·오류), 셋째 줄 = 확인 줄. 첨부해도 아래 왼쪽 칼럼은 그대로 쓸 수 있고 둘이 함께 분석됨 ── */
+   첫 줄 = 아이콘·이름·크기·[TEXT 추출](무료 인식)·[AI로 읽기](v362, 이미지·PDF·Word·PPT·Excel)·💾·✕, 둘째 줄 = 상태(진행·결과·오류), 셋째 줄 = 확인 줄. 첨부해도 아래 왼쪽 칼럼은 그대로 쓸 수 있고 둘이 함께 분석됨 ── */
 #aiAttachBar{display:none;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:5px 11px;border-bottom:1px solid #bbf7d0;background:#ecfdf5;font-size:10.5px;color:#166534;flex-shrink:0;min-width:0}
 #aiAttachBar .aab-ic{flex-shrink:0;font-size:12px;line-height:1}
 #aiAttachBar .aab-nm{flex:0 1 auto;max-width:52%;min-width:48px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2006,6 +2007,10 @@ body.guest-mode .sch-foot,#report-root.published-mode .sch-foot,#report-root.pub
 #aiAttachExtract:hover{background:#166534}
 #aiAttachExtract.run{background:#b91c1c}
 #aiAttachExtract:disabled{background:#94a3b8;cursor:default}
+#aiAttachAIWrap{flex-shrink:0}
+#aiAttachAI{height:22px;padding:0 7px;border:1px solid #c4b5fd;border-radius:6px;background:#fff;color:#6d28d9;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+#aiAttachAI:hover{background:#f5f3ff}
+#aiAttachAI:disabled{border-color:#cbd5e1;color:#94a3b8;background:#fff;cursor:default}
 #aiAttachSaveWrap{flex-shrink:0}
 #aiAttachSave{height:22px;padding:0 7px;border:1px solid #86efac;border-radius:6px;background:#fff;color:#15803d;font-size:11px;cursor:pointer}
 #aiAttachSave:hover{background:#dcfce7}
@@ -4610,7 +4615,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.360 Updated</div>
+    <div class="auth-ver">ver.362 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -41845,10 +41850,11 @@ Rules:
   const _XT_ICON={image:'🖼',pdf:'📄',audio:'🎵',doc:'📝'};
   const _XT_TIP={
     audio:'음성을 글로 바꿔(이 PC 의 자막 서버 · Whisper) 아래 왼쪽 칼럼에 넣어요',
-    image:'이미지 속 글자를 AI 로 읽어(OCR) 아래 왼쪽 칼럼에 넣어요 — 선택한 AI 의 사용량이 들어요',
-    pdf:'PDF 의 글을 뽑아 아래 왼쪽 칼럼에 넣어요 — 글자 정보가 없는 스캔본이면 AI 로 읽어요',
-    doc:'문서의 글을 뽑아 아래 왼쪽 칼럼에 넣어요'
+    image:'이미지 속 글자를 무료 인식으로 읽어(AI 토큰 안 씀) 아래 왼쪽 칼럼에 넣어요 — 여러 장이면 차례로 읽어요',
+    pdf:'PDF 의 글을 뽑아 아래 왼쪽 칼럼에 넣어요 — 그림 속 글자·스캔본도 무료 인식으로 읽어요(AI 토큰 안 씀)',
+    doc:'문서의 글을 뽑아 아래 왼쪽 칼럼에 넣어요 — 그림 속 글자도 무료 인식으로 읽어요(AI 토큰 안 씀)'
   };
+  const _xtCanAI=a=>['image','pdf','docx','pptx','xlsx'].includes(a.kind);   /* [AI로 읽기]가 의미 있는 파일 — 그림 속 글자가 있을 수 있는 것 */
   function _renderAttachBar(){
     const bar=g('aiAttachBar'); if(!bar) return;
     const a=_attachedFile;
@@ -41858,7 +41864,7 @@ Rules:
     let hint, cls='';
     if(run) hint=_xtRun.msg||'⌛ 글을 뽑는 중...';
     else if(a.ex&&a.ex.msg){ hint=a.ex.msg; if(a.ex.state==='err') cls='err'; }
-    else if(_sendable(a)){ if(noRead){ hint=_isNl?'⚠ NotebookLM 은 이미지·PDF 를 직접 읽지 못해요 — [TEXT 추출]로 글을 뽑으면 그 글이 전달돼요':'⚠ DeepSeek 은 이미지·PDF 를 읽지 못해요'; cls='warn'; } else hint=a.sent?'대화에 전달됨 · 아래 참고 내용과 함께 분석':'다음 전송 때 아래 참고 내용과 함께 분석'; }
+    else if(_sendable(a)){ if(noRead){ hint=_isNl?'⚠ NotebookLM 은 이미지·PDF 를 직접 읽지 못해요 — [TEXT 추출]로 글을 뽑으면 그 글이 전달돼요':'⚠ DeepSeek 은 이미지·PDF 를 읽지 못해요 — [TEXT 추출](무료)로 글을 뽑으면 그 글이 전달돼요'; cls='warn'; } else hint=a.sent?'대화에 전달됨 · 아래 참고 내용과 함께 분석':'다음 전송 때 아래 참고 내용과 함께 분석'; }
     else hint='[TEXT 추출]을 누르면 글로 뽑아 아래 칼럼에 넣어요 — AI 에는 그 글이 전달돼요';
     g('aiAttachIc').textContent=_XT_ICON[a.type]||'📎';
     g('aiAttachNm').textContent=a.name||'첨부파일';
@@ -41867,8 +41873,10 @@ Rules:
     const bt=g('aiAttachExtract');
     bt.textContent=run?'⏹ 중단':'TEXT 추출'; bt.classList.toggle('run',run); bt.disabled=other;
     bt.title=other?'다른 파일의 TEXT 추출이 진행 중이에요':(run?'눌러서 TEXT 추출을 멈춰요':(_XT_TIP[a.type]||''));
+    const aw=g('aiAttachAIWrap'), ab=g('aiAttachAI');
+    if(aw&&ab){ aw.style.display=(!run&&_xtCanAI(a))?'':'none'; ab.disabled=other; ab.title=other?'다른 파일의 TEXT 추출이 진행 중이에요':'무료 인식 결과가 아쉬울 때 — 선택한 AI 가 읽어요 (AI 토큰·요금이 들어요)'; }
     const sw=g('aiAttachSaveWrap'); if(sw) sw.style.display=(!run&&a.ex&&a.ex.state==='done')?'':'none';   /* 💾 는 뽑은 뒤에만 */
-    bar.title=(a.name||'첨부파일')+' — '+hint;
+    bar.title=(a.name||'첨부파일')+(a.images?' ('+a.images.map(x=>x.name).join(', ')+')':'')+' — '+hint;
     bar.style.display='flex';
   }
   window._removeAttachedFile=function(){
@@ -42199,9 +42207,10 @@ Rules:
   /* ── 파일 첨부 → [TEXT 추출] (v124) ──────────────────────────────────────────────────────────────────────
      음성·문서·이미지 어느 파일이든 먼저 '첨부된 상태'가 되고(왼쪽 패널의 칩 #aiAttachBar), 칩의 [TEXT 추출]을 누르면 글을 뽑아 아래 왼쪽 칼럼(#aiLeftContent)에 넣음.
      · 음성: 이 PC 의 자막 서버(/audio-transcript, faster-whisper)가 글로 바꿈
-     · 이미지: AI 가 글자를 읽음(OCR) — 섹션에서 고른 AI 로(DeepSeek 은 이미지를 못 읽어서 키가 있는 Gemini·ChatGPT·Claude 로 대신)
-     · PDF: pdf.js 로 글을 뽑음(처음 쓸 때 CDN 에서 불러옴) — 글자 정보가 없는 스캔본이면 확인 후 AI 가 읽음
+     · 이미지: v362 부터 [TEXT 추출] = 무료 인식(PaddleOCR, _xtFreeOcr — AI 토큰·API 키 없음), [AI로 읽기] = 섹션에서 고른 AI(DeepSeek 은 이미지를 못 읽어서 키가 있는 Gemini·ChatGPT·Claude 로 대신). v361: 여러 장을 첨부 하나로(파일 선택·끌어다 놓기), Ctrl+V 붙여넣기는 이어서 쌓임
+     · PDF: pdf.js 로 글을 뽑음(처음 쓸 때 CDN 에서 불러옴) — 글자 정보가 없는 스캔본이면 무료 인식이 쪽마다 읽음([AI로 읽기]면 확인 후 AI)
      · 문서: txt·md·csv·json(UTF-8, 아니면 EUC-KR)·html·xlsx/xls(SheetJS)·docx·pptx(ZIP 을 직접 열어 XML 에서 글을 뽑음)
+     · v361 문서 속 그림(PDF·docx·pptx·xlsx): 그림 속 글자를 읽어 그 자리에 '[그림 속 글자]' 로 넣음(_xtImgMark → _xtDocImages) — 무료 인식은 바로, [AI로 읽기]는 확인(AI 사용량) 후
      이미지·PDF 는 추출과 별개로 AI 에 첨부(이미지·PDF 블록)로도 전달됨 — 글만 쓰려면 ✕. 음성·문서는 뽑은 글만 AI 에 전달됨. 칼럼에 이미 글이 있으면 덮어쓰기/이어쓰기를 물음.
      (v123 까지는 파일을 고르는 즉시 음성은 변환하고 텍스트는 불러왔으며, 이미지·PDF 만 첨부로 남았음) */
   const _AUDIO_EXT=['mp3','wav','m4a','ogg','oga','aac','flac','wma','webm'];
@@ -42227,8 +42236,9 @@ Rules:
     c.msg=msg; if(!_xtHere(c)) return;
     const h=g('aiAttachHint'); if(h){ h.textContent=msg; h.classList.remove('warn','err'); }
   }
-  function _xtAsk(on){ const d=g('aiFileAppendDlg'); if(d) d.style.display=on?'flex':'none'; }   /* 칼럼에 글이 있을 때의 덮어쓰기/이어쓰기/취소 줄(칩 안) */
-  window._xtConfirm=function(mode){ _xtAsk(false); window._extractAttachedText(mode); };
+  let _xtAskEng;   /* 확인 줄을 띄운 버튼('ai' = [AI로 읽기]) — 덮어쓰기/이어쓰기를 고르면 그 방식으로 */
+  function _xtAsk(on,engine){ const d=g('aiFileAppendDlg'); if(d) d.style.display=on?'flex':'none'; if(on) _xtAskEng=engine; }   /* 칼럼에 글이 있을 때의 덮어쓰기/이어쓰기/취소 줄(칩 안) */
+  window._xtConfirm=function(mode){ const eng=_xtAskEng; _xtAsk(false); window._extractAttachedText(mode,eng); };
   window._xtCancelAsk=function(){ _xtAsk(false); };
   function _xtAbort(onlyCur){   /* 돌고 있는 추출을 멈춤(onlyCur=true 면 지금 열려 있는 팝업의 것만) */
     const c=_xtRun; if(!c) return;
@@ -42238,7 +42248,52 @@ Rules:
     _renderAttachBar();
   }
 
-  /* 파일 하나를 '첨부된 상태'로만 둠 — 파일 선택(_handleFileSelect)과 끌어다 놓기(_dzDrop)가 같이 씀. 글 뽑기는 칩의 [TEXT 추출] 버튼. note=상태 문구 끝에 덧붙일 말 */
+  /* ── 그림 준비(v361) — AI 에 보낼 수 있는 형식(jpeg·png·gif·webp)이고 너무 크지 않으면 그대로, 크면 캔버스로 줄여 JPEG 로. 못 여는 그림(EMF·WMF·SVG·TIFF·깨진 파일)은 null ── */
+  const _XT_IMG_MAX=10;   /* 이미지를 한 번에 첨부할 수 있는 장수 */
+  const _IMG_MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',bmp:'image/bmp'};
+  const _imgMime=(name,type)=>{ const t=String(type||'').toLowerCase(); return /^image\/(jpeg|png|gif|webp|bmp)$/.test(t)?t:(_IMG_MIME[String(name||'').split('.').pop().toLowerCase()]||''); };
+  async function _xtImgPrep(blob,maxBytes,name){
+    let bm; try{ bm=await createImageBitmap(blob); }catch(e){ return null; }
+    const w=bm.width, h=bm.height, type=_imgMime(name,blob.type);
+    if(/^image\/(jpeg|png|gif|webp)$/.test(type)&&blob.size<=maxBytes&&Math.max(w,h)<=3000){ bm.close(); return {data:await _readB64(blob),mimeType:type,w,h}; }
+    let out=null;
+    for(const [side,q] of [[2576,.9],[1568,.85],[1100,.8]]){
+      const k=Math.min(1,side/Math.max(w,h)), cv=document.createElement('canvas'); cv.width=Math.max(1,Math.round(w*k)); cv.height=Math.max(1,Math.round(h*k));
+      const x=cv.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,cv.width,cv.height); x.drawImage(bm,0,0,cv.width,cv.height);
+      out=_dataURLtoBlob(cv.toDataURL('image/jpeg',q));   /* toBlob 은 브라우저가 바쁘면(PDF 읽는 중 등) 한 장에 1초씩 밀려 바로 바꿈 */
+      if(out&&out.size<=maxBytes) break;
+    }
+    bm.close();
+    return out?{data:await _readB64(out),mimeType:'image/jpeg',w,h}:null;
+  }
+  async function _xtImgData(file,maxBytes){   /* 첨부하는 이미지 파일 → {data,mimeType} — 작으면 원본 그대로 */
+    const mt=_imgMime(file.name,file.type)||'image/jpeg';
+    if(file.size>maxBytes){ const p=await _xtImgPrep(file,maxBytes,file.name); if(p) return {data:p.data,mimeType:p.mimeType}; }
+    return {data:await _readB64(file),mimeType:mt};
+  }
+  const _attImgs=a=>a.images||[{data:a.data,mimeType:a.mimeType,name:a.name,file:a.file}];   /* 이미지 첨부 1장·여러 장을 같은 모양으로 */
+
+  /* 이미지 여러 장을 첨부 하나로 묶음(v361) — data·mimeType·file 은 첫 장(1장짜리 첨부와 같은 모양), images 에 전부 */
+  async function _attachImages(files,note){
+    const status=g('aiFileStatus'), use=files.slice(0,_XT_IMG_MAX);
+    status.textContent=`⌛ 이미지 ${use.length}장 로딩 중...`;
+    try{
+      const per=Math.min(3.5e6,12e6/use.length), list=[];   /* 모두 합쳐 AI 요청 한도를 넘지 않게 장수가 많으면 한 장 크기를 더 줄임 */
+      for(let i=0;i<use.length;i++){ const f=use[i]; list.push({...(await _xtImgData(f,per)),name:f.name||('이미지 '+(i+1)),size:f.size,file:f}); }
+      const prev=_attachedFile;
+      if(_xtRun&&prev&&_xtRun.a===prev) _xtAbort();
+      _attachedFile={type:'image',kind:'image',name:'이미지 '+list.length+'장',size:list.reduce((s,x)=>s+x.size,0),images:list,data:list[0].data,mimeType:list[0].mimeType,file:list[0].file,sent:false,ex:{state:'idle',msg:''}};
+      _xtAsk(false); _renderAttachBar();
+      status.textContent=`✅ 이미지 ${list.length}장을 첨부했어요`+(files.length>use.length?` (한 번에 ${_XT_IMG_MAX}장까지라 ${files.length-use.length}장은 뺐어요)`:'')+(note||'');
+    }catch(e){ status.textContent=`❌ 파일 읽기 오류: ${e.message}`; }
+  }
+  /* 여러 개를 한꺼번에(파일 선택·끌어다 놓기·붙여넣기) — 모두 이미지면 한 첨부로 묶고, 아니면 첫 번째만 */
+  async function _attachMany(files,note){
+    if(files.length>1&&files.every(f=>_xtKind(f)==='image')) return _attachImages(files,note);
+    return _attachFile(files[0],(files.length>1?` (${files.length}개 중 ‘${files[0].name}’ 만 첨부했어요 — 여러 개를 함께 붙일 수 있는 것은 이미지뿐이에요)`:'')+(note||''));
+  }
+
+  /* 파일 하나를 '첨부된 상태'로만 둠 — 파일 선택(_handleFileSelect)·끌어다 놓기(_dzDrop)·붙여넣기(_dzPaste)가 같이 씀(여러 장 이미지는 _attachImages). 글 뽑기는 칩의 [TEXT 추출] 버튼. note=상태 문구 끝에 덧붙일 말 */
   async function _attachFile(file,note){
     const status=g('aiFileStatus'), kind=_xtKind(file);
     if(kind.startsWith('bad:')){ status.textContent='❌ '+file.name+' — '+kind.slice(4); return; }
@@ -42253,8 +42308,8 @@ Rules:
       }
       let a;
       if(kind==='image'||kind==='pdf'){   /* AI 에 첨부로 보낼 수 있는 것은 base64 로 읽어 둠 */
-        const b64=await _readB64(file);
-        a={type:kind,kind,data:b64,mimeType:kind==='image'?(file.type||'image/jpeg'):'application/pdf',name:file.name,size:file.size,file,sent:false,ex:{state:'idle',msg:''}};
+        const d=kind==='image'?await _xtImgData(file,3.5e6):{data:await _readB64(file),mimeType:'application/pdf'};
+        a={type:kind,kind,data:d.data,mimeType:d.mimeType,name:file.name,size:file.size,file,sent:false,ex:{state:'idle',msg:''}};
       } else {
         a={type:kind==='audio'?'audio':'doc',kind,name:file.name,size:file.size,file,ex:{state:'idle',msg:''}};
       }
@@ -42265,12 +42320,13 @@ Rules:
     }catch(e){ status.textContent=`❌ 파일 읽기 오류: ${e.message}`; }
   }
   window._handleFileSelect=async function(input){   /* 파일 선택 창에서 고른 파일 */
-    const file=input.files[0]; if(!file) return;
+    const files=Array.prototype.slice.call(input.files||[]); if(!files.length) return;
     input.value='';
-    await _attachFile(file);
+    await _attachMany(files);
   };
 
-  /* ── 파일 끌어다 놓기 (v125) — 왼쪽 패널 어디에 놓아도 '클릭해서 파일 선택'과 똑같이 첨부됨(한 번에 하나, 폴더는 안 됨).
+  /* ── 파일 끌어다 놓기 (v125) — 왼쪽 패널 어디에 놓아도 '클릭해서 파일 선택'과 똑같이 첨부됨(이미지는 여러 장, 그 밖은 한 번에 하나, 폴더는 안 됨).
+     v361: 캡처·복사한 이미지(·파일)는 Ctrl+V 로 붙여넣어도 첨부됨(_dzPaste) — 붙여넣을 때마다 이어서 쌓임.
      파일을 끌고 오면 패널 위에 안내 틀(#aiDropOverlay)이 뜨고, 놓으면 파일 탭으로 옮겨 첨부함. 글을 끌어다 놓는 것처럼 파일이 아닌 드래그는 건드리지 않음.
      팝업의 다른 곳(오른쪽 채팅 쪽·바깥)에 놓으면 브라우저가 그 파일을 열어 앱을 떠나게 되므로 놓을 수 없게 막음 ── */
   const _dzHasFiles=e=>{ const t=e.dataTransfer&&e.dataTransfer.types; return !!t&&Array.prototype.indexOf.call(t,'Files')>=0; };
@@ -42289,11 +42345,28 @@ Rules:
     const files=list.filter(x=>x.f&&!x.dir).map(x=>x.f), dirs=list.filter(x=>x.dir).length;
     if(_mode!=='file') _setLeftMode('file');   /* 첨부 영역(파일 탭)으로 — 상태 문구가 보이는 곳 */
     if(!files.length){ const st=g('aiFileStatus'); if(st) st.textContent=dirs?'❌ 폴더는 올릴 수 없어요 — 파일을 끌어다 놓아 주세요':'❌ 파일을 읽지 못했어요'; return; }
-    const n=files.length+dirs;
-    _attachFile(files[0],n>1?` (${n}개를 놓았지만 한 번에 하나만 첨부돼요 — ‘${files[0].name}’ 만 첨부했어요)`:'');
+    _attachMany(files,dirs?' (폴더는 올릴 수 없어 뺐어요)':'');
+  }
+  function _dzPaste(files){   /* 붙여넣은 이미지(·파일) — 아직 안 보냈고 안 뽑은 이미지 첨부가 있으면 뒤에 더함(캡처를 한 장씩 붙여도 쌓이게) */
+    if(_mode!=='file') _setLeftMode('file');
+    const a=_attachedFile, add=!!(a&&a.type==='image'&&!a.sent&&a.ex&&a.ex.state!=='done'&&a.ex.state!=='run'&&files.every(f=>_xtKind(f)==='image'));
+    const prev=add?(a.images?a.images.map(x=>x.file):[a.file]):[];
+    const named=files.map((f,i)=>/^image\.\w+$/i.test(f.name||'')||!f.name?new File([f],'붙여넣은 이미지 '+(prev.length+i+1)+'.'+((f.type||'image/png').split('/')[1]||'png'),{type:f.type}):f);   /* 캡처는 이름이 모두 'image.png' */
+    _attachMany(prev.concat(named));
   }
   function _dzInit(){   /* 팝업 HTML 이 이 스크립트보다 뒤에 있어 처음 열 때 한 번 붙임 */
     const p=g('aiLeftPanel'), m=g('aiChatModal'); if(!p||!m||p._dz) return; p._dz=1;
+    p.tabIndex=-1;   /* 빈 곳을 눌러도 Ctrl+V 가 이 패널로 오게 */
+    p.addEventListener('paste',e=>{   /* 글이 함께 있는 붙여넣기(글·엑셀 칸 등)는 원래대로 — 이미지·파일만 있을 때 첨부 */
+      const cd=e.clipboardData; if(!cd) return;
+      if(e.target.closest&&e.target.closest('input,textarea,select')) return;
+      if(String(cd.getData('text/plain')||'').trim()) return;
+      let files=Array.prototype.slice.call(cd.files||[]);
+      if(!files.length) files=Array.prototype.slice.call(cd.items||[]).filter(it=>it.kind==='file').map(it=>it.getAsFile()).filter(Boolean);
+      if(!files.length) return;
+      e.preventDefault(); e.stopPropagation();
+      _dzPaste(files);
+    });
     p.addEventListener('dragenter',e=>{ if(!_dzHasFiles(e)) return; e.preventDefault(); _dzOn(); });
     p.addEventListener('dragover',e=>{ if(!_dzHasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect='copy'; _dzOn(); });
     p.addEventListener('dragleave',e=>{   /* 패널 안의 다른 요소로 옮겨 가는 중이면 유지, 밖으로 나가면 곧 끔(바로 dragover 가 오면 다시 켜짐) */
@@ -42309,8 +42382,8 @@ Rules:
   const _readB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f);});
   const _fmtSz=b=>b<1024?b+'B':b<1048576?(b/1024).toFixed(1)+'KB':(b/1048576).toFixed(1)+'MB';
 
-  /* [TEXT 추출] 버튼 — 첨부한 파일에서 글을 뽑아 왼쪽 칼럼에 넣음. 돌고 있을 땐 [⏹ 중단]. mode: 'overwrite'|'append'(칼럼에 글이 있을 때 확인 줄의 선택) */
-  window._extractAttachedText=async function(mode){
+  /* [TEXT 추출]·[AI로 읽기] 버튼 — 첨부한 파일에서 글을 뽑아 왼쪽 칼럼에 넣음. 돌고 있을 땐 [⏹ 중단]. mode: 'overwrite'|'append'(칼럼에 글이 있을 때 확인 줄의 선택), engine: 'ai' 면 그림 속 글자를 AI 가, 아니면 무료 인식이 읽음 */
+  window._extractAttachedText=async function(mode,engine){
     const a=_attachedFile; if(!a) return;
     if(_xtRun){
       if(_xtRun.a!==a) _showToast('_ahToast','다른 파일의 TEXT 추출이 진행 중이에요 — 끝난 뒤에 눌러 주세요','rgba(180,83,9,.93)');
@@ -42318,18 +42391,18 @@ Rules:
       return;
     }
     const lc=g('aiLeftContent');
-    if(!mode&&String(lc.innerText||lc.textContent||'').trim()){ _xtAsk(true); return; }   /* 칼럼에 이미 글이 있으면 덮어쓰기/이어쓰기를 먼저 물음 — 직접 적은 참고 내용이 사라지지 않게 */
+    if(!mode&&String(lc.innerText||lc.textContent||'').trim()){ _xtAsk(true,engine); return; }   /* 칼럼에 이미 글이 있으면 덮어쓰기/이어쓰기를 먼저 물음 — 직접 적은 참고 내용이 사라지지 않게 */
     _xtAsk(false);
-    const c={a,eid:_eid??'',append:mode==='append',ctrl:new AbortController(),cancelled:false,msg:'',t0:Date.now()};
+    const c={a,eid:_eid??'',append:mode==='append',ai:engine==='ai',ctrl:new AbortController(),cancelled:false,msg:'',t0:Date.now()};
     _xtRun=c; a.ex={state:'run',msg:''};
     const _fs0=g('aiFileStatus'); if(_fs0) _fs0.textContent='';   /* 파일 영역의 '첨부됨' 문구는 비우고 진행·결과는 칩에서만 */
     _xtStatus(c,'⌛ '+(a.name||'파일')+' 에서 글을 뽑는 중...'); _renderAttachBar();
     let text='', err='';
-    try{ text=await _xtDo(a,c); }catch(e){ err=(e&&e.message)||String(e); }
+    try{ text=await _xtDo(a,c); if(c.imgs&&!c.cancelled) text=await _xtDocImages(c,text); }catch(e){ err=(e&&e.message)||String(e); }
     if(_xtRun===c) _xtRun=null;
     if(c.cancelled) return;   /* 사용자가 멈춤 — _xtAbort 가 상태를 이미 고쳐 둠 */
     text=String(text||'').replace(/\r\n?/g,'\n').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
-    if(!err&&!text) err='글자를 찾지 못했어요';
+    if(!err&&!text) err='글자를 찾지 못했어요'+(c.note?' — '+c.note:'')+(!c.ai&&_xtCanAI(a)?' — [AI로 읽기]를 눌러 보세요':'');
     if(err){ a.ex={state:'err',msg:'❌ '+err}; _renderAttachBar(); return; }
     _xtDeliver(c,text);
   };
@@ -42349,18 +42422,20 @@ Rules:
       else msg+=' — 넣을 팝업이 닫혀 있어 반영하지 못했어요';
       if(typeof _showMainToast==='function') _showMainToast('📄 TEXT 추출이 끝났어요 ('+(a.name||'파일')+', '+n.toLocaleString()+'자) — 그 섹션의 AI 팝업을 다시 열면 왼쪽 칼럼에 있어요');
     }
-    if(_sendable(a)) msg+=' · 첨부 원본도 AI 에 함께 가요(글만 쓰려면 ✕)';
+    if(c.freeUsed) msg+=' · 무료 인식(AI 토큰 안 씀)';
+    if(c.note) msg+=' · '+c.note;   /* 그림 몇 개를 읽었는지·못 읽은 것 */
+    if(_sendable(a)) msg+=' · 원본 '+(a.type==='pdf'?'PDF':'그림')+'도 채팅에 함께 가요(토큰이 들어요) — 글만 쓰려면 ✕';
     a.ex={state:'done',n,msg};
     _renderAttachBar();
   }
   function _xtDo(a,c){
     switch(a.kind){
       case 'audio': return _xtAudio(a,c);
-      case 'image': return _xtAI(a,c,'image');
+      case 'image': return _xtImages(a,c);
       case 'pdf':   return _xtPdf(a,c);
-      case 'docx':  return _xtDocx(a);
+      case 'docx':  return _xtDocx(a,c);
       case 'pptx':  return _xtPptx(a,c);
-      case 'xlsx':  return _xtXlsx(a);
+      case 'xlsx':  return _xtXlsx(a,c);
       case 'html':  return _xtDecode(a.file).then(_html2txt);
       default:      return _xtDecode(a.file);
     }
@@ -42404,10 +42479,378 @@ Rules:
     }finally{ clearInterval(tick); clearTimeout(tid); }
   }
 
-  /* ── 이미지(·글자 정보가 없는 PDF): AI 가 글자를 읽음 — _runMediaPrompt(공급자 지정·중단·혼잡 시 재시도). 선택한 AI 의 사용량이 듦 ── */
+  /* ── 무료 글자 인식(v362) — PaddleOCR.js(Apache-2.0)를 별도 작업자(Web Worker)에서 실행. AI 토큰·API 키가 들지 않고 그림은 이 컴퓨터 밖으로 나가지 않음(도구·모델만 jsDelivr·Paddle 저장소에서 받음).
+     한글 모델(PP-OCRv5 korean)은 한자(美·中·韓)와 ▲▼ 를 못 읽어, 작은 보조 모델(PP-OCRv6 tiny)이 읽은 한자·기호만 그 자리에 끼움(merge). 아래 함수는 통째로 작업자가 되므로 바깥 변수를 쓰지 않음 ── */
+  function _xtOcrWorkerMain(){
+    const CDN='https://cdn.jsdelivr.net/npm/';
+    const MODEL='https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/';
+    const ORT=CDN+'onnxruntime-web@1.26.0/';   /* paddleocr-js 0.4.2 (+esm) 가 불러오는 판과 같아야 함 */
+    /* 작업자에는 화면(document)이 없어, 라이브러리가 그림 판(canvas)을 만들 때 쓸 것만 넣어 줌 */
+    self.HTMLCanvasElement=OffscreenCanvas; self.HTMLImageElement=class{}; self.document={createElement:()=>new OffscreenCanvas(1,1)};
+    let engine=null, ort=null, ko=null, aux=null;
+
+    const untar=buf=>{   /* .tar 를 {파일명: 바이트} 로 */
+      const u=new Uint8Array(buf), out={}, td=new TextDecoder();
+      for(let o=0;o+512<=u.length;){
+        const name=td.decode(u.subarray(o,o+100)).replace(/\0[\s\S]*$/,''); if(!name) break;
+        const size=parseInt(td.decode(u.subarray(o+124,o+136)).replace(/\0[\s\S]*$/,'').trim(),8)||0;
+        out[name.split('/').pop()]=u.subarray(o+512,o+512+size);
+        o+=512+Math.ceil(size/512)*512;
+      }
+      return out;
+    };
+    const loadRec=async name=>{   /* 글자 인식 모델 하나 + 글자표 */
+      const r=await fetch(MODEL+name+'_onnx_infer.tar'); if(!r.ok) throw new Error('모델 '+r.status);
+      const f=untar(await r.arrayBuffer());
+      const y=await import(CDN+'js-yaml@4.2.0/+esm'), parse=y.load||y.default.load;
+      const dict=parse(new TextDecoder().decode(f['inference.yml'])).PostProcess.character_dict;
+      const chars=[''].concat(dict.map(String),[' ']);
+      return {chars, hangul:Uint8Array.from(chars,c=>/^[\uAC00-\uD7A3]$/.test(c)?1:0), session:await ort.InferenceSession.create(f['inference.onnx'],{executionProviders:['wasm'], logSeverityLevel:3})};
+    };
+    const init=async progress=>{
+      progress('도구를 준비하는 중… (처음 한 번은 30MB 안팎을 받아 조금 걸려요)');
+      ort=await import(ORT+'+esm'); ort.env.logLevel='error';   /* 모델마다 콘솔에 쏟아지는 수백 줄의 경고를 끔 */
+      const lib=await import(CDN+'@paddleocr/paddleocr-js@0.4.2/+esm');
+      engine=await lib.PaddleOCR.create({textDetectionModelName:'PP-OCRv5_mobile_det', textRecognitionModelName:'PP-OCRv6_tiny_rec',
+        ortOptions:{backend:'wasm', wasmPaths:ORT+'dist/', numThreads:1}});
+      progress('한글 인식 모델을 받는 중…');
+      ko=await loadRec('korean_PP-OCRv5_mobile_rec');   /* 한글·영문·숫자 */
+      aux=await loadRec('PP-OCRv6_tiny_rec');           /* 한자·▲▼ 보조 */
+    };
+
+    /* 잘라 낸 한 줄 → [{c:글자, s·e:시간 칸, p:확신}], .hg = 시간 칸마다 가장 그럴듯했던 한글(빈 칸으로 넘긴 글자를 되살릴 때 씀) */
+    const readLine=async(m,crop)=>{
+      const H=48, rw=Math.min(3200,Math.max(8,Math.ceil(H*crop.width/crop.height))), W=Math.max(320,rw);
+      const cv=new OffscreenCanvas(W,H), x=cv.getContext('2d',{willReadFrequently:true});
+      x.imageSmoothingQuality='high'; x.drawImage(crop,0,0,rw,H);
+      const d=x.getImageData(0,0,W,H).data, t=new Float32Array(3*H*W);
+      for(let y=0;y<H;y++) for(let q=0;q<rw;q++){ const i=(y*W+q)*4, p=y*W+q; t[p]=d[i+2]/127.5-1; t[H*W+p]=d[i+1]/127.5-1; t[2*H*W+p]=d[i]/127.5-1; }   /* BGR, -1~1, 남는 자리는 0 */
+      const out=await m.session.run({[m.session.inputNames[0]]:new ort.Tensor('float32',t,[1,3,H,W])});
+      const o=out[m.session.outputNames[0]], T=o.dims[1], C=o.dims[2], a=o.data, res=[];
+      let last=0; res.hg=[];
+      for(let s=0;s<T;s++){
+        let best=0, bv=a[s*C], hk=0, hv=0;
+        for(let k=1;k<C;k++){ const v=a[s*C+k]; if(v>bv){ bv=v; best=k; } if(v>hv&&m.hangul[k]){ hv=v; hk=k; } }
+        res.hg.push([hk?m.chars[hk]:'', hv]);
+        if(best&&best!==last) res.push({c:m.chars[best]||'', s, e:s, p:bv});
+        else if(best&&res.length) res[res.length-1].e=s;
+        last=best;
+      }
+      return res;
+    };
+
+    const bgOf=(d,w,h)=>{   /* 바탕색 = 위·아래 테두리 화소의 가운데 값 */
+      const edge=[[],[],[]];
+      for(let x=0;x<w;x+=2) for(const y of [0,h-1]){ const i=(y*w+x)*4; edge[0].push(d[i]); edge[1].push(d[i+1]); edge[2].push(d[i+2]); }
+      return edge.map(v=>v.sort((a,b)=>a-b)[v.length>>1]);
+    };
+    /* 글자 높이에 맞춰 위아래 빈 곳을 걷어 냄 — 글 상자 높이가 들쭉날쭉하면 같은 글자도 다르게('줄' 을 '출' 로) 읽힘 */
+    const trimRows=cv=>{
+      const w=cv.width, h=cv.height; if(h<8) return cv;
+      const d=cv.getContext('2d').getImageData(0,0,w,h).data, bg=bgOf(d,w,h), diff=new Uint16Array(w*h); let max=0;
+      for(let i=0;i<w*h;i++){ const v=Math.abs(d[i*4]-bg[0])+Math.abs(d[i*4+1]-bg[1])+Math.abs(d[i*4+2]-bg[2]); diff[i]=v; if(v>max) max=v; }
+      const th=Math.min(110,Math.max(30,max*0.5)); let top=-1, bot=-1;
+      for(let y=0;y<h;y++){ let n=0; for(let x=0;x<w&&n<2;x++) if(diff[y*w+x]>th) n++; if(n>=2){ if(top<0) top=y; bot=y; } }
+      if(top<0) return cv;
+      const pad=Math.max(2,Math.round((bot-top+1)*0.12)), a=Math.max(0,top-pad), b=Math.min(h,bot+1+pad);
+      if(a===0&&b===h) return cv;
+      const t=new OffscreenCanvas(w,b-a); t.getContext('2d',{willReadFrequently:true}).drawImage(cv,0,a,w,b-a,0,0,w,b-a); return t;
+    };
+
+    /* ▲▼△▽ 는 모델이 자주 놓쳐서(놓치면 '▼0.8%' 가 오름처럼 읽힘) 그림에서 삼각형 모양을 직접 찾음 — 색이 빨강·파랑이어도 모양으로 가림 */
+    const triangles=crop=>{
+      const w=crop.width, h=crop.height; if(w<8||h<10) return [];
+      const d=crop.getContext('2d').getImageData(0,0,w,h).data, bg=bgOf(d,w,h);
+      const ink=new Uint8Array(w*h), seen=new Uint8Array(w*h), found=[];
+      for(let i=0;i<w*h;i++) ink[i]=Math.abs(d[i*4]-bg[0])+Math.abs(d[i*4+1]-bg[1])+Math.abs(d[i*4+2]-bg[2])>110?1:0;
+      for(let start=0;start<w*h;start++){
+        if(!ink[start]||seen[start]) continue;
+        const stack=[start], pts=[]; seen[start]=1; let x0=w, x1=0, y0=h, y1=0;
+        while(stack.length){   /* 이어진 덩어리 하나 */
+          const q=stack.pop(), qx=q%w, qy=(q-qx)/w; pts.push(q);
+          if(qx<x0) x0=qx; if(qx>x1) x1=qx; if(qy<y0) y0=qy; if(qy>y1) y1=qy;
+          for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const nx=qx+dx, ny=qy+dy; if(nx<0||ny<0||nx>=w||ny>=h) continue; const n=ny*w+nx; if(ink[n]&&!seen[n]){ seen[n]=1; stack.push(n); } }
+        }
+        const bw=x1-x0+1, bh=y1-y0+1;
+        if(bh<Math.max(6,h*0.26)||bh>h*0.95||bw/bh<0.7||bw/bh>1.9) continue;
+        const lo=new Array(bh).fill(1e9), hi=new Array(bh).fill(-1), cnt=new Array(bh).fill(0);
+        for(const q of pts){ const qx=q%w, r=(q-qx)/w-y0; if(qx<lo[r]) lo[r]=qx; if(qx>hi[r]) hi[r]=qx; cnt[r]++; }
+        const ext=lo.map((v,r)=>cnt[r]?hi[r]-v+1:0);
+        let errUp=0, errDn=0, off=0;   /* 줄마다의 폭이 위(▲)·아래(▼)로 곧게 좁아지는가, 좌우 대칭인가 */
+        for(let r=0;r<bh;r++){ const f=(r+0.5)/bh; errUp+=Math.abs(ext[r]-bw*f); errDn+=Math.abs(ext[r]-bw*(1-f)); off+=cnt[r]?Math.abs((lo[r]+hi[r])/2-(x0+x1)/2):0; }
+        errUp/=bh*bw; errDn/=bh*bw; off/=bh*bw;
+        const up=errUp<errDn;
+        if(Math.min(errUp,errDn)>0.15||off>0.1) continue;
+        /* 왼쪽 변과 오른쪽 변이 서로 반대로 기울어야 삼각형 — 숫자 '7' 처럼 두 변이 같은 쪽으로 흐르는 모양을 거름 */
+        const slope=v=>{ let n=0, sx=0, sy=0, sxx=0, sxy=0; for(let r=0;r<bh;r++){ if(!cnt[r]) continue; n++; sx+=r; sy+=v[r]; sxx+=r*r; sxy+=r*v[r]; } return (n*sxy-sx*sy)/((n*sxx-sx*sx)||1); };
+        const lean=bw/(4*bh), sl=slope(lo), sr=slope(hi);
+        if(up?!(sl<-lean&&sr>lean):!(sl>lean&&sr<-lean)) continue;
+        const fill=ext.map((v,r)=>v?cnt[r]/v:0), fillAll=fill.reduce((s,v)=>s+v,0)/bh;
+        const broad=up?fill.slice(bh>>1):fill.slice(0,Math.ceil(bh/2));   /* 넓은 쪽 절반은 줄마다 꽉 차야 함(한글 'ㅅ' 은 가운데가 비어 걸러짐) */
+        let ch='';
+        if(fillAll>0.85&&Math.min(...broad)>0.8) ch=up?'▲':'▼';
+        else{   /* 속이 빈 △▽ — 밑변은 꽉 차고 가운데 줄은 비어 있음 */
+          const base=up?[bh-1,bh-2]:[0,1], mid=ext.map((v,r)=>r).filter(r=>r>=bh*0.35&&r<=bh*0.65);
+          const baseFill=Math.max(...base.map(r=>cnt[r]/bw)), midFill=mid.reduce((s,r)=>s+(ext[r]?cnt[r]/ext[r]:0),0)/(mid.length||1);
+          if(baseFill>0.75&&midFill<0.65) ch=up?'△':'▽';
+        }
+        if(ch) found.push({c:ch, x0, x1});
+      }
+      return found;
+    };
+    /* 찾은 삼각형은 지운 그림을 한글 모델에 읽힘(남겨 두면 '스'·'이'·'4' 따위로 읽음). 원래 양옆 글자와 붙어 있었는지(tl·tr)도 적어 둠 */
+    const erase=(crop,list)=>{
+      const w=crop.width, h=crop.height, d=crop.getContext('2d').getImageData(0,0,w,h).data, bg=bgOf(d,w,h);
+      const inked=x=>{ for(let y=0;y<h;y++){ const i=(y*w+x)*4; if(Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2])>110) return true; } return false; };
+      const gap=(x,dir)=>{ let n=0; for(let c=x+dir;c>=0&&c<w;c+=dir){ if(inked(c)) return n; n++; } return 1e9; };
+      const out=new OffscreenCanvas(w,h), g=out.getContext('2d'); g.drawImage(crop,0,0); g.fillStyle='rgb('+bg.join(',')+')';
+      for(const t of list){ t.tl=gap(t.x0,-1)<h*0.25; t.tr=gap(t.x1,1)<h*0.25; g.fillRect(t.x0-1,0,t.x1-t.x0+3,h); }
+      return out;
+    };
+
+    /* 한글 모델 결과에 보조 모델의 한자·기호와 그림에서 찾은 삼각형을 끼워 넣음 — 두 모델이 같은 그림을 읽어 시간 칸이 서로 맞음 */
+    const HANJA=/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/, SYM=/[▲▼△▽◆◇■□●○★☆▶◀↑↓→←]/, TRI=/[▲▼△▽]/, WORD=/[\uAC00-\uD7A3\u3131-\u318E0-9A-Za-z]/, HANGUL=/[\uAC00-\uD7A3]/;
+    /* 모양이 다른 같은 글자 — ∆ 는 △ 로, 보조(중국어) 모델이 약자로 읽은 한자는 우리가 쓰는 정자로 */
+    const ALIAS={'∆':'△','∇':'▽','脱':'脫','强':'強','对':'對','韩':'韓','与':'與','发':'發','国':'國','经':'經','价':'價','证':'證','业':'業','场':'場','气':'氣','车':'車','长':'長','欧':'歐','亚':'亞','党':'黨','军':'軍','战':'戰','选':'選','关':'關'};
+    const norm=(c,kor)=>{ const v=ALIAS[c]; return v&&(kor||SYM.test(v))?v:c; };   /* 정자로 바꾸는 것은 한글이 있는 줄에서만(중국어 글은 그대로) */
+    const merge=(k,a,tris)=>{
+      const kor=k.some(q=>HANGUL.test(q.c));
+      let out=k.map(q=>Object.assign({},q,{c:norm(q.c,kor)})), added=0;
+      const gaps=[];
+      for(let i=1;i<k.length;i++) if(HANGUL.test(k[i].c)&&HANGUL.test(k[i-1].c)) gaps.push(k[i].s-k[i-1].s);
+      gaps.sort((p,q)=>p-q);
+      const em=gaps.length?gaps[gaps.length>>1]:5.5;   /* 한글 한 글자가 차지하는 시간 칸 수 */
+      const extra=a.map(z=>Object.assign({},z,{c:norm(z.c,kor)})).filter(z=>{
+        if(HANJA.test(z.c)) return z.p>=0.45;
+        if(!SYM.test(z.c)) return false;
+        if(TRI.test(z.c)) return z.p>=0.35&&!tris.some(t=>z.s>=t.s-3&&z.s<=t.e+3);   /* 모양으로 찾은 것이 우선 */
+        return z.p>=0.6;
+      }).concat(tris).sort((x,y)=>x.s-y.s);
+      for(let z of extra){
+        const win=HANJA.test(z.c)?2:1;
+        if(!z.tri&&out.some(q=>!q.add&&q.s<=z.e+win&&q.e>=z.s-win&&(WORD.test(q.c)||q.c===z.c))) continue;   /* 한글 모델이 그 자리에서 글자를 읽었으면 보조 것은 버림(삼각형은 지우고 읽었으므로 그대로 끼움) */
+        if(HANJA.test(z.c)&&z.p<0.97&&k.hg){   /* 한글 모델이 빈 칸으로 넘긴 자리에 한글 흔적이 있으면 한자가 아니라 빠뜨린 한글('상승' 의 '승' 이 '合') */
+          let h='', hv=0, at=z.s; for(let s=Math.max(0,z.s-1);s<=Math.min(k.hg.length-1,z.e+1);s++) if(k.hg[s][1]>hv){ h=k.hg[s][0]; hv=k.hg[s][1]; at=s; }
+          if(hv>=0.04) z=Object.assign({},z,{c:h, s:at, e:at, p:Math.max(hv,0.5), back:true});
+        }
+        out=out.filter(q=>q.add||q.p>=0.6||q.c===' '||WORD.test(q.c)||q.s>z.e+win||q.e<z.s-win);   /* 그 자리를 흐릿하게 문장부호로 잘못 읽은 것은 뺌 */
+        const at=(z.s+z.e)/2;
+        let n=out.findIndex(q=>q.s>at); if(n<0) n=out.length;
+        if(HANJA.test(z.c)&&z.p<0.6&&[out[n-1],out[n]].some(q=>q&&!q.add&&HANGUL.test(q.c)&&Math.abs(q.s-at)<=em*1.15)) continue;   /* 확신이 낮은데 한글에 바로 붙어 있으면 한글을 잘못 읽은 것 */
+        out.splice(n,0,{c:z.c, s:Math.round(at), e:Math.round(at), p:z.p, add:true, back:z.back, tl:z.tl, tr:z.tr}); added++;
+      }
+      if(added){   /* 끼운 글자 앞뒤의 띄어쓰기 — 두 글자 폭(쉼표는 좁고 한자는 넓음)보다 더 벌어졌으면 띄움 */
+        const half=ch=>HANJA.test(ch)||HANGUL.test(ch)?0.5:SYM.test(ch)?0.45:/[0-9A-Za-z%]/.test(ch)?0.3:0.15;
+        for(let i=out.length-1;i>0;i--){
+          const l=out[i-1], r=out[i];
+          if(l.tr!==undefined||r.tl!==undefined||(HANJA.test(l.c)&&HANJA.test(r.c))) continue;   /* 삼각형 앞뒤와 한자끼리는 뒤에서 그림의 실제 간격으로 */
+          if((l.add||r.add)&&l.c!==' '&&r.c!==' '&&r.s-l.s>=em*(half(l.c)+half(r.c)+(l.back||r.back?0.45:0.1))) out.splice(i,0,{c:' ', s:l.s, e:l.s, p:1});   /* 되살린 한글은 낱말 속일 때가 많아 넉넉히 */
+        }
+        for(let i=out.length-1;i>=0;i--){
+          const q=out[i]; if(!q||q.tr===undefined) continue;
+          if(out[i+1]){ if(q.tr){ if(out[i+1].c===' ') out.splice(i+1,1); } else if(out[i+1].c!==' ') out.splice(i+1,0,{c:' ', s:q.s, e:q.s, p:1}); }
+          if(out[i-1]){ if(q.tl){ if(out[i-1].c===' ') out.splice(i-1,1); } else if(out[i-1].c!==' ') out.splice(i,0,{c:' ', s:out[i-1].s, e:out[i-1].s, p:1}); }
+        }
+      }
+      return out;
+    };
+
+    /* 글 상자의 오른쪽 끝이 2~3px 짧게 잡혀 마침표 따위가 잘리므로 글줄 방향으로 조금 늘림(왼쪽까지 늘리면 오히려 덜 정확) */
+    const widen=p=>{ const m=Math.min(10,Math.round(0.3*Math.hypot(p[3][0]-p[0][0],p[3][1]-p[0][1]))), dx=p[1][0]-p[0][0], dy=p[1][1]-p[0][1], n=Math.hypot(dx,dy)||1, ux=dx/n*m, uy=dy/n*m; return [p[0],[p[1][0]+ux,p[1][1]+uy],[p[2][0]+ux,p[2][1]+uy],p[3]]; };
+
+    /* 검출한 글 상자를 바로 선 그림으로 잘라 냄(기울어진 줄은 폄, 세로쓰기는 눕힘) */
+    const cropBox=(src,p)=>{
+      const dist=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1]);
+      /* 1~2px 어긋난 것은 기울어진 것이 아님 — 돌리면 작은 글자가 흐려지고 획이 어긋나므로 반듯하게 잘라 냄 */
+      const flat=Math.abs(p[1][1]-p[0][1])<=2&&Math.abs(p[2][1]-p[3][1])<=2;
+      const xs=p.map(q=>q[0]), ys=p.map(q=>q[1]), left=Math.floor(Math.min(...xs)), top=Math.floor(Math.min(...ys));
+      const w=Math.max(1,flat?Math.ceil(Math.max(...xs))-left:Math.round(Math.max(dist(p[0],p[1]),dist(p[3],p[2])))), h=Math.max(1,flat?Math.ceil(Math.max(...ys))-top:Math.round(Math.max(dist(p[0],p[3]),dist(p[1],p[2]))));
+      const cv=new OffscreenCanvas(w,h), x=cv.getContext('2d',{willReadFrequently:true}); x.fillStyle='#fff'; x.fillRect(0,0,w,h);
+      x.imageSmoothingQuality='high';
+      if(flat) x.translate(-left,-top);
+      else { x.rotate(-Math.atan2(p[1][1]-p[0][1],p[1][0]-p[0][0])); x.translate(-p[0][0],-p[0][1]); }
+      x.drawImage(src,0,0);
+      if(h<w*2) return trimRows(cv);
+      const r=new OffscreenCanvas(h,w), y=r.getContext('2d',{willReadFrequently:true}); y.translate(0,w); y.rotate(-Math.PI/2); y.drawImage(cv,0,0); return trimRows(r);
+    };
+
+    /* 한글 모델이 자주 빠뜨리는 띄어쓰기(한글↔숫자·영문, '%' 뒤)는 그림의 실제 빈틈으로 되살림 — 같은 종류끼리(한글+한글 등)는 손대지 않음 */
+    const respace=(crop,chars,rw)=>{
+      const w=crop.width, h=crop.height, d=crop.getContext('2d').getImageData(0,0,w,h).data, bg=bgOf(d,w,h), diff=new Uint16Array(w*h); let max=0;
+      for(let i=0;i<w*h;i++){ const v=Math.abs(d[i*4]-bg[0])+Math.abs(d[i*4+1]-bg[1])+Math.abs(d[i*4+2]-bg[2]); diff[i]=v; if(v>max) max=v; }
+      const th=Math.min(110,Math.max(30,max*0.5)), inked=new Uint8Array(w);
+      for(let x=0;x<w;x++) for(let y=0;y<h;y++) if(diff[y*w+x]>th){ inked[x]=1; break; }
+      const px=s=>Math.min(w-1,Math.max(0,Math.round(s*8*w/rw))), kind=c=>/[\uAC00-\uD7A3]/.test(c)?'k':HANJA.test(c)?'h':/[0-9+\-]/.test(c)?'n':/[A-Za-z]/.test(c)?'a':c==='%'?'p':'';
+      const gap=(l,r)=>{   /* 두 글자 사이의 가장 넓은 빈틈 — 양쪽이 잉크로 막히고, 그 가운데가 뒷글자 자리보다 앞인 것만 */
+        let run=0, widest=0, inkSeen=false; const rx=px(r.s);
+        for(let c=px(l.s); c<w; c++){
+          if(!inked[c]){ run++; continue; }
+          if(inkSeen&&c-run/2<=rx&&run>widest) widest=run;
+          inkSeen=true; run=0; if(c>rx) break;
+        }
+        return widest;
+      };
+      const pairs=[];
+      for(let i=1;i<chars.length;i++){
+        const l=chars[i-1], r=chars[i], x=kind(l.c), y=kind(r.c);
+        if(x&&y&&(x===y?(x==='k'||x==='h'):(x==='k'||y==='k'||x==='p'))) pairs.push({i, l, g:gap(l,r), kk:x==='k'&&y==='k'});
+      }
+      const kk=pairs.filter(q=>q.kk).map(q=>q.g).sort((a,b)=>a-b), wide=kk.length>2?kk[Math.floor(kk.length*0.3)]*2.2:0;   /* 자간을 넓게 준 제목은 글자마다 띄지 않게 */
+      for(let j=pairs.length-1;j>=0;j--){
+        const q=pairs[j];
+        if(q.g>=Math.max(h*(q.l.c==='1'?0.42:0.32), wide)) chars.splice(q.i,0,{c:' ', s:q.l.s, e:q.l.s, p:1});   /* 낱말 사이는 높이의 33% 이상, 붙은 글자 사이는 30% 이하. 숫자 1 은 뒤 여백이 넓어('1일') 더 높게 */
+      }
+      return chars;
+    };
+
+    /* 읽은 조각을 읽는 순서(위→아래, 왼쪽→오른쪽)의 글로 — 같은 높이는 한 줄, 칸이 멀면 ' | ', 사이가 넓게 비면 빈 줄 */
+    const layout=items=>{
+      items.sort((a,b)=>a.cy-b.cy||a.x0-b.x0);
+      const rows=[];
+      for(const it of items){
+        const r=rows[rows.length-1];
+        if(r&&Math.abs(it.cy-r.cy)<=Math.max(r.h,it.h)*0.45){ r.list.push(it); r.cy=r.list.reduce((s,q)=>s+q.cy,0)/r.list.length; r.h=Math.max(r.h,it.h); }
+        else rows.push({cy:it.cy, h:it.h, list:[it]});
+      }
+      const step=rows.slice(1).map((r,i)=>r.cy-rows[i].cy).sort((a,b)=>a-b), pitch=step.length>1?step[(step.length-1)>>1]:0;   /* 보통의 줄 간격 — 줄 간격이 넓은 글마다 빈 줄이 끼지 않게 */
+      let out='', prev=null;
+      for(const r of rows){
+        r.list.sort((a,b)=>a.x0-b.x0);
+        let line=r.list[0].t;
+        for(let i=1;i<r.list.length;i++) line+=(r.list[i].x0-r.list[i-1].x1>r.h*1.8?' | ':' ')+r.list[i].t;
+        if(prev){ const th=Math.max(r.h,prev.h); out+=(r.cy-prev.cy>(pitch?Math.max(th*1.8,pitch*1.6):th*2.2)?'\n\n':'\n'); }
+        out+=line; prev=r;
+      }
+      return out;
+    };
+
+    /* 글 위치만 찾음 — engine.predict 는 글자 읽기까지 해 버려(글자는 아래에서 따로 읽음) 글이 많은 그림일수록 그만큼 느려짐 */
+    const DET={limitSideLen:64, limitType:'min', maxSideLimit:4000, thresh:0.3, boxThresh:0.6, unclipRatio:1.5};   /* engine.predict 의 기본값 그대로 */
+    const detect=async cv=>{
+      const bmp=await createImageBitmap(cv);
+      if(!(engine.detModel&&engine.sourceToMat&&engine.cv)) return (await engine.predict(bmp))[0].items;
+      const src=await engine.sourceToMat(engine.cv,bmp);
+      try{ const r=await engine.detModel.predict(engine.cv,[src.mat],DET); return (r[0]&&r[0].boxes)||[]; }
+      finally{ if(src.dispose) src.dispose(); }
+    };
+
+    /* 그림 한 장 → 글. 너무 넓으면 폭을 줄이고, 긴 캡처(세로로 긴 그림)는 겹치게 나눠 읽음 */
+    const readImage=async(bm,progress)=>{
+      const MAXW=2200, TILE=1800, OVER=160, PAD=16, MAXTILES=14;
+      const k=Math.min(1,MAXW/bm.width), W=Math.max(1,Math.round(bm.width*k)), H=Math.max(1,Math.round(bm.height*k));
+      const tops=[0];
+      if(W*H>4.6e6||H>TILE*1.6) for(let y=TILE-OVER;y+OVER<H&&tops.length<MAXTILES;y+=TILE-OVER) tops.push(y);
+      const cut=tops.length>1&&tops[tops.length-1]+TILE<H;   /* 너무 길어 뒷부분을 못 읽음 */
+      const items=[];
+      for(let n=0;n<tops.length;n++){
+        const top=tops[n], h=tops.length===1?H:Math.min(TILE,H-top);
+        const cv=new OffscreenCanvas(W+PAD*2,h+PAD*2), x=cv.getContext('2d',{willReadFrequently:true});
+        x.imageSmoothingQuality='high';
+        x.fillStyle='#fff'; x.fillRect(0,0,cv.width,cv.height);
+        x.drawImage(bm,0,0,1,1,0,0,cv.width,cv.height);   /* 둘레는 그림 왼쪽 위 모서리 색(어두운 캡처에 흰 테두리가 안 생기게) */
+        x.fillRect(PAD,PAD,W,h);                           /* 그림 자리는 흰 바탕(투명한 곳) */
+        x.drawImage(bm,0,top/k,bm.width,h/k,PAD,PAD,W,h);
+        const boxes=await detect(cv);
+        const own0=n===0?-1e9:OVER/2, own1=n===tops.length-1?1e9:h-OVER/2;   /* 겹친 곳의 줄은 한쪽에서만 */
+        for(let i=0;i<boxes.length;i++){
+          const p=boxes[i].poly.map(q=>Array.isArray(q)?q:[q.x,q.y]);
+          const cy=(p[0][1]+p[1][1]+p[2][1]+p[3][1])/4-PAD;
+          if(cy<own0||cy>=own1) continue;
+          progress((tops.length>1?(n+1)+'/'+tops.length+' 구역 · ':'')+'글자 '+(i+1)+'/'+boxes.length+'줄');
+          const crop=cropBox(cv,widen(p));
+          const rw=Math.min(3200,Math.max(8,Math.ceil(48*crop.width/crop.height))), step=x=>x*rw/crop.width/8;   /* 그림의 가로 위치 → 글자 모델의 시간 칸 */
+          /* ▲▼: 그림 모양으로 찾고, 보조 모델도 삼각형으로 봤거나 한글 모델이 그 자리 글자를 확신하지 못할 때만 삼각형으로 침 */
+          const found=triangles(crop), a=await readLine(aux,crop), near=(v,t,m)=>v.s>=step(t.x0)-m&&v.s<=step(t.x1)+m;
+          const seen=t=>a.some(v=>TRI.test(norm(v.c))&&near(v,t,3));
+          let k=null, sure=found;
+          if(!found.every(seen)){ k=await readLine(ko,crop); sure=found.filter(t=>seen(t)||!k.some(v=>HANGUL.test(v.c)&&v.p>=0.97&&near(v,t,1))); }
+          if(sure.length) k=await readLine(ko,erase(crop,sure)); else if(!k) k=await readLine(ko,crop);
+          const cj=a.filter(q=>HANJA.test(q.c));   /* 한글이 하나도 없고 보조 모델이 한자를 확신하는 줄(중국어)은 보조 모델의 읽기를 그대로 씀 */
+          if(!k.some(q=>HANGUL.test(q.c))&&cj.length>=2&&cj.length*2>=a.filter(q=>q.c!==' ').length&&cj.reduce((s,q)=>s+q.p,0)>=cj.length*0.9) k=a.filter(q=>!(TRI.test(q.c)&&sure.some(t=>near(q,t,3))));
+          const chars=respace(crop, merge(k, a, sure.map(t=>({c:t.c, s:step(t.x0), e:step(t.x1), p:1, tri:true, tl:t.tl, tr:t.tr}))), rw);
+          const t=chars.map(q=>q.c).join('').replace(/([,:])(?=[\uAC00-\uD7A3])/g,'$1 ').replace(/([\uAC00-\uD7A3%][,:])(?=\d)/g,'$1 ').replace(/\s+/g,' ').trim().normalize('NFC');
+          if(!t) continue;
+          const solid=chars.filter(q=>q.c!==' ');
+          if(solid.reduce((s,q)=>s+q.p,0)/(solid.length||1)<0.5) continue;   /* 아이콘·무늬를 글자로 잘못 본 것 */
+          const xs=p.map(q=>q[0]), ys=p.map(q=>q[1]);
+          items.push({t, x0:Math.min(...xs), x1:Math.max(...xs), cy:top+cy, h:Math.max(...ys)-Math.min(...ys)});
+        }
+      }
+      return {text:layout(items), cut};
+    };
+
+    self.onmessage=async e=>{
+      const m=e.data, progress=msg=>self.postMessage({id:m.id, progress:msg});
+      try{
+        if(m.type==='init'){ await init(progress); self.postMessage({id:m.id, ok:true}); return; }
+        const out=await readImage(m.img,progress); m.img.close();
+        self.postMessage({id:m.id, ok:true, text:out.text, cut:out.cut});
+      }catch(err){ self.postMessage({id:m.id, ok:false, error:String((err&&err.message)||err).slice(0,200)}); }
+    };
+  }
+
+  let _xtOcrW=null;   /* 무료 인식 작업자 {w,url,wait,seq,ready,reading,idle,say} — 한 번 켜면 5분 동안 다시 씀(모델을 다시 안 올림) */
+  function _xtOcrKill(why){
+    const o=_xtOcrW; if(!o) return; _xtOcrW=null; clearTimeout(o.idle);
+    try{ o.w.terminate(); }catch(e){} URL.revokeObjectURL(o.url);
+    o.wait.forEach(p=>p.rej(new Error(why||'중단'))); o.wait.clear();
+  }
+  function _xtOcrCall(o,msg,transfer,ms){   /* 작업자에게 한 가지 시키고 답을 기다림 — ms 동안 아무 소식이 없으면 작업자를 끔 */
+    return new Promise((res,rej)=>{
+      const id=++o.seq; let tm=0;
+      const arm=()=>{ clearTimeout(tm); tm=setTimeout(()=>{ if(_xtOcrW===o) _xtOcrKill('너무 오래 걸려 멈췄어요'); },ms); };
+      o.wait.set(id,{ping:arm, res:v=>{ clearTimeout(tm); res(v); }, rej:e=>{ clearTimeout(tm); rej(e); }});
+      arm(); o.w.postMessage(Object.assign({id},msg),transfer||[]);
+    });
+  }
+  function _xtOcrEngine(){   /* 작업자를 켜고(켜져 있으면 그대로) 모델 준비 — o.ready 가 끝나면 읽을 수 있음 */
+    if(_xtOcrW){ clearTimeout(_xtOcrW.idle); return _xtOcrW; }
+    if(!/^https?:$/.test(location.protocol)) throw new Error('파일을 직접 연 화면('+location.protocol+')에서는 무료 인식을 쓸 수 없어요 — 배포한 사이트(https)에서 열거나 [AI로 읽기]를 눌러 주세요');   /* 글자 모델 서버가 파일 주소를 막음 */
+    let url='', w=null;
+    try{ url=URL.createObjectURL(new Blob(['('+_xtOcrWorkerMain.toString()+')();'],{type:'text/javascript'})); w=new Worker(url,{type:'module'}); }
+    catch(e){ if(url) URL.revokeObjectURL(url); throw new Error('이 브라우저에서는 무료 인식을 켤 수 없어요'); }
+    const o={w,url,wait:new Map(),seq:0,idle:0,say:null,ready:null,reading:false};
+    w.onmessage=e=>{
+      const d=e.data, p=o.wait.get(d.id); if(!p) return;
+      if(d.progress!==undefined){ p.ping(); if(o.say) o.say(d.progress); return; }
+      o.wait.delete(d.id); if(d.ok) p.res(d); else p.rej(new Error(d.error));
+    };
+    w.onerror=e=>{ if(e&&e.preventDefault) e.preventDefault(); if(_xtOcrW===o) _xtOcrKill('작업자를 켜지 못했어요'); };
+    _xtOcrW=o;
+    o.ready=_xtOcrCall(o,{type:'init'},null,180000).catch(e=>{
+      if(_xtOcrW===o) _xtOcrKill();
+      throw new Error('무료 인식 도구를 받지 못했어요 — 인터넷 연결을 확인해 주세요 ('+String((e&&e.message)||e).slice(0,60)+')');
+    });
+    o.ready.catch(()=>{});
+    return o;
+  }
+  async function _xtFreeOcr(c,src,what){   /* 그림 하나(Blob·canvas)를 무료 인식으로 → 글(글자가 없으면 ''), 실패하면 오류. ⏹ 중단하면 '' */
+    const say=t=>{ if(!c.cancelled) _xtStatus(c,`⌛ 무료 인식 · ${what} — ${t}`); };
+    say('준비 중…');
+    let bm; try{ bm=await createImageBitmap(src); }catch(e){ throw new Error(what+'을(를) 열지 못했어요'); }
+    if(c.cancelled){ bm.close(); return ''; }
+    const o=_xtOcrEngine(); o.say=say;
+    const sig=c.ctrl.signal; let stop=null;
+    const stopped=new Promise((res,rej)=>{ stop=()=>rej(new Error('중단')); sig.addEventListener('abort',stop,{once:true}); });
+    try{
+      await Promise.race([o.ready,stopped]);   /* 준비 중에 멈추면 내려받기는 이어 두고 손만 뗌 — 다음에 바로 씀 */
+      o.reading=true;
+      const r=await Promise.race([_xtOcrCall(o,{type:'read',img:bm},[bm],180000),stopped]);
+      if(r.cut) c.longCut=true;
+      return r.text;
+    }catch(e){
+      if(c.cancelled){ if(o.reading&&_xtOcrW===o) _xtOcrKill(); return ''; }   /* 읽던 중이면 작업자를 끔(계속 돌며 컴퓨터를 쓰지 않게) */
+      throw e;
+    }finally{
+      sig.removeEventListener('abort',stop); o.reading=false;
+      if(_xtOcrW===o){ clearTimeout(o.idle); o.idle=setTimeout(()=>{ if(_xtOcrW===o&&!o.reading) _xtOcrKill(); },300000); }
+    }
+  }
+
+  /* ── [AI로 읽기] — 이미지(·글자 정보가 없는 PDF)를 AI 가 읽음: _runMediaPrompt(공급자 지정·중단·혼잡 시 재시도). 선택한 AI 의 사용량이 듦 ── */
   const _XT_AI_SYS='당신은 이미지·문서 속 글자를 그대로 옮겨 적는 OCR 도우미입니다. 보이는 글자만 정확히 옮기고, 요약·해석·번역·설명은 하지 않습니다.';
   const _XT_AI_REQ='첨부한 파일에 보이는 모든 글자를 빠짐없이 그대로 옮겨 적어 주세요.\n- 읽는 순서(위→아래, 왼쪽→오른쪽)를 지키고, 줄바꿈과 단락 구분을 최대한 살리세요.\n- 표는 한 행을 한 줄로, 칸은 " | " 로 구분해 적으세요.\n- 머리말·꼬리말·설명·요약을 덧붙이지 말고, 마크다운 서식(**, #, ``` 등)도 쓰지 마세요. 글자만 출력하세요.\n- 글자가 전혀 없으면 "(글자 없음)" 한 줄만 출력하세요.';
-  async function _xtAI(a,c,kind){
+  function _xtAiPick(c){   /* 글자를 읽을 AI → {pv,nm}. 키가 없으면 안내 오류, NotebookLM 은 먼저 물어봄 */
     const keyOf=pv=>pv.startsWith('deepseek')?localStorage.getItem(AK_DS):pv.startsWith('gemini')?localStorage.getItem(AK_GM):pv.startsWith('chatgpt')?localStorage.getItem(AK_OA):localStorage.getItem(AK);
     const names={claude:'Claude','gemini-flash':'Gemini','gemini-pro':'Gemini','chatgpt-flash':'ChatGPT','chatgpt-pro':'ChatGPT'};
     let pv=window._resolveAiProvider(c.eid).provider;
@@ -42417,18 +42860,79 @@ Rules:
       if(!pv) throw new Error('이미지·PDF 의 글자를 읽으려면 Claude·Gemini·ChatGPT 중 하나의 API Key 가 필요해요 — 관리 메뉴 > 🧩 AI 공급자에서 설정해 주세요.');
       if(_was==='notebooklm'&&!confirm('NotebookLM 은 이미지·PDF 를 읽지 못해요.\n대신 '+(names[pv]||'Claude')+' 로 글자를 읽을까요?\n(그 AI 의 API 사용량·요금이 들어요)')) throw new Error('글자 읽기를 취소했어요');
     } else if(!keyOf(pv)) throw new Error((names[pv]||'Claude')+' API Key가 없습니다. 관리 메뉴 > 🧩 AI 공급자에서 설정하세요.');
-    const nm=names[pv]||'Claude', what=kind==='pdf'?'PDF':'이미지';
-    _xtStatus(c,`⌛ ${nm} 로 ${what}의 글자를 읽는 중...`);
-    const block=kind==='pdf'
-      ?{type:'document',source:{type:'base64',media_type:'application/pdf',data:a.data}}
-      :{type:'image',source:{type:'base64',media_type:a.mimeType||'image/png',data:a.data}};
+    return {pv,nm:names[pv]||'Claude'};
+  }
+  const _xtImgBlock=(data,mimeType)=>({type:'image',source:{type:'base64',media_type:mimeType||'image/png',data}});
+  async function _xtOcr(c,ai,block,what){   /* 그림(·PDF) 하나를 AI 에게 읽혀 글로 — 글자가 없으면 '' */
+    _xtStatus(c,`⌛ ${ai.nm} 로 ${what}의 글자를 읽는 중...`);
     const out=await window._runMediaPrompt(c.eid,_XT_AI_SYS,[block],_XT_AI_REQ,{
-      provider:pv, signal:c.ctrl.signal,
-      onDelta:t=>_xtStatus(c,`⌛ ${nm} 가 ${what}의 글자를 읽는 중... ${String(t||'').length.toLocaleString()}자`),
+      provider:ai.pv, signal:c.ctrl.signal,
+      onDelta:t=>_xtStatus(c,`⌛ ${ai.nm} 가 ${what}의 글자를 읽는 중... ${String(t||'').length.toLocaleString()}자`),
       onRetry:(i,m)=>_xtStatus(c,`AI 서버가 혼잡해 다시 시도하는 중… (${i}/${m})`)
     });
     const t=String(out||'').trim().replace(/^```[a-z]*\n?/i,'').replace(/\n?```$/,'').trim();
     return /^\(?\s*글자 없음\s*\)?\.?$/.test(t)?'':t;
+  }
+  async function _xtAI(a,c){   /* 글자 정보가 없는 PDF(스캔본) 전체를 AI 에게 */
+    return _xtOcr(c,_xtAiPick(c),{type:'document',source:{type:'base64',media_type:'application/pdf',data:a.data}},'PDF');
+  }
+  async function _xtImages(a,c){   /* 이미지 첨부 — 1장은 글만, 여러 장은 '[이미지 N · 파일명]' 머리줄을 달아 차례로 */
+    const ai=c.ai?_xtAiPick(c):null, list=_attImgs(a);
+    const read=(it,what)=>ai?_xtOcr(c,ai,_xtImgBlock(it.data,it.mimeType),what):_xtFreeOcr(c,it.file||_dataURLtoBlob('data:'+it.mimeType+';base64,'+it.data),what);
+    if(!ai) c.freeUsed=true;
+    if(list.length===1) return read(list[0],'이미지');
+    const out=[]; let done=0, found=0;
+    for(let i=0;i<list.length;i++){
+      if(c.cancelled) return '';
+      const it=list[i], head='[이미지 '+(i+1)+(/^붙여넣은 이미지/.test(it.name)?'':' · '+it.name)+']';
+      try{ const t=await read(it,`이미지 ${i+1}/${list.length}`); done++; if(t) found++; out.push(head+'\n'+(t||'(글자 없음)')); }
+      catch(e){ if(c.cancelled) return ''; if(!done) throw e; c.note=`${list.length}장 중 ${done}장만 읽었어요 — ${(e&&e.message)||e}`; break; }   /* 읽은 데까지는 살림 */
+    }
+    return found?out.join('\n\n'):'';
+  }
+
+  /* ── 문서(PDF·Word·PPT·Excel) 속 그림의 글자(v361) — 각 추출기가 글 안에 자리 표시(\uE000번호\uE001)를 남기고, _xtDocImages 가 읽어(무료 인식, [AI로 읽기]면 AI) 그 자리를 채움 ── */
+  const _XT_DOCIMG_MAX=30, _XT_DOCIMG_FREE=100;   /* 문서 하나에서 읽을 그림 수 상한 — AI / 무료 인식 */
+  function _xtImgMark(c,key,get){   /* 그림 하나를 기록하고 자리 표시를 돌려줌(같은 그림은 한 번만). get → Blob|null */
+    c.imgs=c.imgs||[]; c.imgKeys=c.imgKeys||new Set();
+    if(c.imgKeys.has(key)) return ''; c.imgKeys.add(key);
+    c.imgs.push({get}); return '\uE000'+(c.imgs.length-1)+'\uE001';
+  }
+  const _xtHash=s=>{ let h=2166136261; for(let i=0;i<s.length;i+=7){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return s.length+':'+(h>>>0); };
+  async function _xtDocImages(c,text){
+    const mark=/\uE000(\d+)\uE001/g, list=c.imgs||[];
+    const fill=got=>String(text||'').replace(mark,(m,i)=>got[i]?'\n[그림 속 글자]\n'+got[i]+'\n':'')
+      .split(/\n\n(?=\[슬라이드 )/).filter(s=>!/^\[슬라이드 \d+\]\s*$/.test(s)).join('\n\n');   /* 글도 그림 글자도 없는 슬라이드 머리줄은 뺌 */
+    if(!list.length) return fill({});
+    _xtStatus(c,'⌛ 문서 속 그림을 확인하는 중...');
+    const use=[], seen=new Set(), cap=c.ai?_XT_DOCIMG_MAX:_XT_DOCIMG_FREE; let unread=0;
+    for(let i=0;i<list.length&&!c.cancelled;i++){
+      if(use.length>=cap*2){ c.imgMore=true; break; }
+      let p=null, blob=null; try{ blob=await list[i].get(); if(blob) p=await _xtImgPrep(blob,3.5e6); }catch(e){}
+      if(!p){ unread++; continue; }
+      if(p.w<40||p.h<16||p.w*p.h<8000) continue;   /* 아주 작은 아이콘·장식선은 뺌 */
+      const sig=_xtHash(p.data); if(seen.has(sig)) continue; seen.add(sig);
+      use.push({i,p,blob});
+    }
+    if(c.cancelled) return '';
+    const bad=unread?` · 벡터(EMF 등) 그림 ${unread}개는 못 읽어요(PDF 로 저장해 올리면 읽혀요)`:'';
+    if(!use.length){ if(unread) c.note=bad.slice(3); return fill({}); }
+    const n=Math.min(use.length,cap);
+    let ai=null;
+    if(c.ai){
+      if(!confirm('이 문서에는 그림·사진이 '+use.length+(c.imgMore?'개 이상':'개')+' 있어요.\n그림 속 글자도 AI 로 읽을까요? (선택한 AI 의 사용량이 들어요'+(use.length>n?' — 앞의 '+n+'개만 읽어요':'')+')\n\n[취소]를 누르면 문서의 글만 뽑아요.')){ c.note='그림 '+use.length+'개 속 글자는 읽지 않았어요'+bad; return fill({}); }
+      try{ ai=_xtAiPick(c); }catch(e){ c.note='그림 속 글자는 읽지 못했어요 — '+((e&&e.message)||e); return fill({}); }
+    }
+    const got={}; let done=0, found=0, fail='';
+    for(let k=0;k<n;k++){
+      if(c.cancelled) return '';
+      const {i,p,blob}=use[k], what=`그림 ${k+1}/${n}`;
+      try{ const t=ai?await _xtOcr(c,ai,_xtImgBlock(p.data,p.mimeType),what):await _xtFreeOcr(c,blob,what); done++; if(t){ got[i]=t; found++; } }
+      catch(e){ if(c.cancelled) return ''; fail=(e&&e.message)||String(e); break; }   /* 문서의 글은 살림 */
+    }
+    if(!ai) c.freeUsed=done>0;
+    c.note=(!fail?`그림 ${n}개 중 ${found}개에서 글자를 읽었어요`+(use.length>n?` (그림이 많아 앞의 ${n}개만)`:''):done?`그림 ${n}개 중 ${done}개만 읽었어요 — ${fail}`:`그림 속 글자는 읽지 못했어요 — ${fail}`)+bad;
+    return fill(got);
   }
 
   /* ── PDF: pdf.js 로 글을 뽑음(처음 쓸 때만 CDN 에서 불러옴 — 앱의 다른 라이브러리들과 같은 방식). 글자 정보가 없으면 확인 후 AI ── */
@@ -42472,7 +42976,7 @@ Rules:
       let doc;
       try{ doc=await lib.getDocument({data:new Uint8Array(await a.file.arrayBuffer())}).promise; }
       catch(e){ if(e&&e.name==='PasswordException') throw new Error('암호가 걸린 PDF 라 읽을 수 없어요'); throw new Error('PDF 를 열지 못했어요 — '+((e&&e.message)||e)); }
-      const N=doc.numPages, pages=[]; let chars=0;
+      const N=doc.numPages, pages=[]; let chars=0, scan='';
       try{
         for(let p=1;p<=N&&!c.cancelled;p++){
           _xtStatus(c,`⌛ PDF 글을 뽑는 중... ${p}/${N}쪽`);
@@ -42480,13 +42984,77 @@ Rules:
           chars+=t.replace(/\s/g,'').length; pages.push(t);
           try{ page.cleanup(); }catch(e){}
         }
+        if(chars>=10){   /* 글이 있는 PDF — 쪽 속 그림·사진의 글자는 따로 읽음(v361). 스캔본은 아래에서 쪽마다(무료 인식) 또는 PDF 전체(AI) */
+          const cap=(c.ai?_XT_DOCIMG_MAX:_XT_DOCIMG_FREE)*2;
+          for(let p=1;p<=N&&!c.cancelled;p++){
+            if(c.imgs&&c.imgs.length>=cap){ c.imgMore=true; break; }   /* 그림이 아주 많은 PDF 는 여기서 그만 찾음 */
+            _xtStatus(c,`⌛ PDF 속 그림을 찾는 중... ${p}/${N}쪽`);
+            const page=await doc.getPage(p), marks=await _xtPdfPics(lib,page,c);
+            if(marks) pages[p-1]+='\n'+marks;
+            try{ page.cleanup(); }catch(e){}
+          }
+        } else if(!c.ai&&!c.cancelled) scan=await _xtPdfScan(doc,c);
       } finally { try{ doc.destroy(); }catch(e){} }
       if(c.cancelled) return '';
       if(chars>=10) return pages.join('\n\n');
+      if(!c.ai) return scan;
     }
-    /* 글자 정보가 없는 PDF(스캔본)이거나 해석 도구를 못 불러옴 → AI 가 읽게 함(사용량이 드니 확인) */
+    else if(!c.ai) throw new Error('PDF 해석 도구를 불러오지 못했어요 — 인터넷 연결을 확인하고 다시 누르거나 [AI로 읽기]를 눌러 주세요');
+    /* [AI로 읽기] — 글자 정보가 없는 PDF(스캔본)이거나 해석 도구를 못 불러옴 → AI 가 읽게 함(사용량이 드니 확인) */
     if(!confirm((lib?'이 PDF 에는 글자 정보가 거의 없어요(스캔본·이미지 PDF 로 보여요).':'PDF 해석 도구를 불러오지 못했어요.')+'\nAI 에게 PDF 를 읽혀 글자를 뽑을까요?\n(선택한 AI 의 사용량이 들어요 — 쪽이 많으면 오래 걸리고 비쌀 수 있어요)')) throw new Error(lib?'PDF 에서 글자를 뽑지 못했어요(글자 정보가 없는 스캔본이에요)':'PDF 해석 도구를 불러오지 못해 글을 뽑지 못했어요 — 인터넷 연결을 확인하고 다시 눌러 주세요');
-    return _xtAI(a,c,'pdf');
+    return _xtAI(a,c);
+  }
+  const _XT_SCAN_MAX=50;   /* 스캔본 PDF 를 무료 인식으로 읽을 쪽 수 상한 */
+  async function _xtPdfScan(doc,c){   /* 글자 정보가 없는 PDF(스캔본) — 쪽마다 그림으로 그려 무료 인식. 여러 쪽이면 '[N쪽]' 머리줄 */
+    const N=doc.numPages, n=Math.min(N,_XT_SCAN_MAX), out=[]; let done=0;
+    for(let p=1;p<=n&&!c.cancelled;p++){
+      try{
+        _xtStatus(c,`⌛ PDF ${p}/${n}쪽을 그림으로 바꾸는 중...`);
+        const page=await doc.getPage(p), v=page.getViewport({scale:1}), vp=page.getViewport({scale:Math.min(4,2000/Math.max(v.width,v.height))});
+        const cv=document.createElement('canvas'); cv.width=Math.ceil(vp.width); cv.height=Math.ceil(vp.height);
+        await page.render({canvasContext:cv.getContext('2d'),viewport:vp,intent:'print'}).promise;   /* 'print' = 창이 가려져 있어도 멈추지 않음 */
+        try{ page.cleanup(); }catch(e){}
+        const t=await _xtFreeOcr(c,cv,`PDF ${p}/${n}쪽`); cv.width=cv.height=0; done++;
+        if(t) out.push(N>1?`[${p}쪽]\n${t}`:t);
+      }catch(e){ if(c.cancelled) return ''; if(!done) throw e; c.note=`${N}쪽 중 ${done}쪽만 읽었어요 — ${(e&&e.message)||e}`; break; }   /* 읽은 데까지는 살림 */
+    }
+    if(!c.note&&N>n) c.note=`${N}쪽 중 앞의 ${n}쪽만 읽었어요`;
+    c.freeUsed=done>0;
+    return out.join('\n\n');
+  }
+  async function _xtPdfImgBlob(img){   /* pdf.js 의 그림 객체(bitmap 또는 픽셀 data) → PNG(투명한 곳은 흰 바탕). 못 바꾸면 null */
+    const w=img.width, h=img.height, cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+    const x=cv.getContext('2d');
+    try{
+      if(img.bitmap) x.drawImage(img.bitmap,0,0);
+      else if(img.data){
+        const src=img.data, id=x.createImageData(w,h), d=id.data;
+        if(img.kind===1){ const rb=(w+7)>>3; for(let y=0;y<h;y++) for(let q=0;q<w;q++){ const v=((src[y*rb+(q>>3)]>>(7-(q&7)))&1)?255:0, o=(y*w+q)*4; d[o]=d[o+1]=d[o+2]=v; d[o+3]=255; } }
+        else if(img.kind===2){ for(let s=0,o=0;o<d.length;s+=3,o+=4){ d[o]=src[s]; d[o+1]=src[s+1]; d[o+2]=src[s+2]; d[o+3]=255; } }
+        else if(img.kind===3) d.set(src.subarray(0,d.length));
+        else return null;
+        x.putImageData(id,0,0);
+      } else return null;
+    }catch(e){ return null; }
+    const bg=document.createElement('canvas'); bg.width=w; bg.height=h;
+    const b=bg.getContext('2d'); b.fillStyle='#fff'; b.fillRect(0,0,w,h); b.drawImage(cv,0,0);
+    try{ return _dataURLtoBlob(bg.toDataURL('image/png')); }catch(e){ return null; }   /* toBlob 을 쓰면 PDF 를 읽는 동안 그림마다 약 1초씩 걸렸음 */
+  }
+  async function _xtPdfPics(lib,page,c){   /* 한 쪽에 그려진 그림들 → 자리 표시(_xtImgMark). 아주 작은 것은 뺌 */
+    let ops; try{ ops=await page.getOperatorList(); }catch(e){ return ''; }
+    const O=lib.OPS, marks=[];
+    const objOf=id=>new Promise(res=>{ const tm=setTimeout(()=>res(null),8000); try{ (String(id).startsWith('g_')?page.commonObjs:page.objs).get(id,o=>{ clearTimeout(tm); res(o); }); }catch(e){ clearTimeout(tm); res(null); } });
+    for(let i=0;i<ops.fnArray.length&&!c.cancelled;i++){
+      const fn=ops.fnArray[i], arg=ops.argsArray[i];
+      let img=null, key='';
+      if(fn===O.paintImageXObject||fn===O.paintImageXObjectRepeat){ key='pdf:'+arg[0]; if(c.imgKeys&&c.imgKeys.has(key)) continue; img=await objOf(arg[0]); }
+      else if(fn===O.paintInlineImageXObject){ img=arg[0]; key='pdfi:'+page.pageNumber+':'+i; }
+      else continue;
+      if(!img||!(img.width>=40&&img.height>=16&&img.width*img.height>=8000)) continue;
+      const blob=await _xtPdfImgBlob(img); if(!blob) continue;
+      const m=_xtImgMark(c,key,async()=>blob); if(m) marks.push(m);
+    }
+    return marks.join('');
   }
 
   /* ── Office 문서(docx·pptx): ZIP 을 라이브러리 없이 열어(DecompressionStream) XML 에서 글을 뽑음 ── */
@@ -42514,18 +43082,23 @@ Rules:
   const _xtZipStr=async(z,name)=>{ const u=await _xtZipGet(z,name); return u?new TextDecoder('utf-8').decode(u):''; };
   function _xtXml(s){ const d=new DOMParser().parseFromString(s,'application/xml'); if(d.getElementsByTagName('parsererror').length) throw new Error('파일 안의 XML 을 읽지 못했어요'); return d; }
   function _xtZipPath(base,t){ if(!t) return ''; if(t[0]==='/') return t.slice(1); const seg=base.split('/'); seg.pop(); t.split('/').forEach(p=>{ if(p==='..') seg.pop(); else if(p&&p!=='.') seg.push(p); }); return seg.join('/'); }
-  async function _xtDocx(a){
+  const _xtZipImg=async(z,path)=>{ const mt=_IMG_MIME[String(path).split('.').pop().toLowerCase()], u=mt?await _xtZipGet(z,path):null; return u?new Blob([u],{type:mt}):null; };   /* ZIP 안의 그림 → Blob(EMF·WMF·SVG 등은 null) */
+  async function _xtDocx(a,c){
     const z=_xtZip(await a.file.arrayBuffer()), x=await _xtZipStr(z,'word/document.xml');
     if(!x) throw new Error('올바른 Word(.docx) 파일이 아니에요');
-    const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main', d=_xtXml(x), out=[];
-    const para=p=>{ let s=''; (function walk(n){ for(const ch of n.childNodes){ if(ch.nodeType!==1) continue; const ln=ch.localName; if(ln==='t') s+=ch.textContent; else if(ln==='tab') s+='\t'; else if(ln==='br'||ln==='cr') s+='\n'; else walk(ch); } })(p); return s; };
+    const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main', R='http://schemas.openxmlformats.org/officeDocument/2006/relationships', d=_xtXml(x), out=[];
+    const rels={}, rs=await _xtZipStr(z,'word/_rels/document.xml.rels');   /* 그림 rId → ZIP 안 경로 */
+    if(rs) Array.from(_xtXml(rs).getElementsByTagName('Relationship')).forEach(r=>{ if(r.getAttribute('TargetMode')!=='External') rels[r.getAttribute('Id')]=_xtZipPath('word/document.xml',r.getAttribute('Target')); });
+    const pics=[];   /* 방금 읽은 문단·표에 들어 있던 그림의 자리 표시 */
+    const flush=()=>{ if(pics.length) out.push(pics.splice(0).join('')); };
+    const para=p=>{ let s=''; (function walk(n){ for(const ch of n.childNodes){ if(ch.nodeType!==1) continue; const ln=ch.localName; if(ln==='t') s+=ch.textContent; else if(ln==='tab') s+='\t'; else if(ln==='br'||ln==='cr') s+='\n'; else { if(ln==='blip'||ln==='imagedata'){ const path=rels[ch.getAttributeNS(R,ln==='blip'?'embed':'id')]; if(path&&z.ents.has(path)) pics.push(_xtImgMark(c,path,()=>_xtZipImg(z,path))); } walk(ch); } } })(p); return s; };
     const blocks=n=>{
       for(const ch of n.childNodes){
         if(ch.nodeType!==1) continue; const ln=ch.localName;
-        if(ln==='p') out.push(para(ch));
+        if(ln==='p'){ out.push(para(ch)); flush(); }
         else if(ln==='tbl'){   /* 표 — 한 행을 한 줄로, 칸은 ' | ' */
           for(const tr of ch.childNodes){ if(tr.nodeType!==1||tr.localName!=='tr') continue; out.push(Array.from(tr.childNodes).filter(tc=>tc.nodeType===1&&tc.localName==='tc').map(tc=>Array.from(tc.getElementsByTagNameNS(W,'p')).map(para).join(' ').trim()).join(' | ')); }
-          out.push('');
+          flush(); out.push('');
         }
         else if(ln==='sdt'){ const sc=Array.from(ch.childNodes).find(q=>q.nodeType===1&&q.localName==='sdtContent'); if(sc) blocks(sc); }
       }
@@ -42559,18 +43132,23 @@ Rules:
       if(c&&c.cancelled) return '';
       if(c) _xtStatus(c,`⌛ 슬라이드 글을 뽑는 중... ${i+1}/${order.length}`);
       const sx=await _xtZipStr(z,order[i]); if(!sx) continue;
-      const lines=[], tree=_xtXml(sx).getElementsByTagNameNS(P,'spTree')[0]; if(tree) shapes(tree,lines);
-      let note=''; const nr=Object.values(await rels(order[i])).find(r=>/notesSlide$/.test(r.type));
+      const sdoc=_xtXml(sx), rl=await rels(order[i]);
+      const lines=[], tree=sdoc.getElementsByTagNameNS(P,'spTree')[0]; if(tree) shapes(tree,lines);
+      const pics=c?Array.from(sdoc.getElementsByTagNameNS(A,'blip')).map(b=>{ const r=rl[b.getAttributeNS(R,'embed')]; return r&&z.ents.has(r.path)?_xtImgMark(c,r.path,()=>_xtZipImg(z,r.path)):''; }).join(''):'';   /* 슬라이드 속 그림(배경 포함) */
+      let note=''; const nr=Object.values(rl).find(r=>/notesSlide$/.test(r.type));
       if(nr){ const ns=await _xtZipStr(z,nr.path); if(ns) note=Array.from(_xtXml(ns).getElementsByTagNameNS(P,'sp')).filter(sp=>{ const ph=sp.getElementsByTagNameNS(P,'ph')[0]; return ph&&ph.getAttribute('type')==='body'; }).map(sp=>Array.from(sp.getElementsByTagNameNS(A,'p')).map(aPara).filter(Boolean).join(' ')).join(' ').trim(); }   /* 발표자 노트(본문 칸) */
       const text=lines.filter(Boolean).join('\n');
-      if(text||note) parts.push('[슬라이드 '+(i+1)+']\n'+text+(note?'\n(발표자 노트) '+note:''));
+      if(text||note||pics) parts.push('[슬라이드 '+(i+1)+']\n'+text+(pics?'\n'+pics:'')+(note?'\n(발표자 노트) '+note:''));
     }
     return parts.join('\n\n');
   }
-  async function _xtXlsx(a){   /* 엑셀 — 앱에 이미 불러 둔 SheetJS(XLSX). 시트마다 CSV 로 */
+  async function _xtXlsx(a,c){   /* 엑셀 — 앱에 이미 불러 둔 SheetJS(XLSX). 시트마다 CSV 로. 붙여 넣은 그림(xlsx)은 맨 뒤에 */
     if(typeof XLSX==='undefined') throw new Error('엑셀 해석 도구(XLSX)를 불러오지 못했어요 — 인터넷 연결을 확인해 주세요');
-    const wb=XLSX.read(new Uint8Array(await a.file.arrayBuffer()),{type:'array'}), many=wb.SheetNames.length>1;
-    return wb.SheetNames.map(nm=>{ const csv=XLSX.utils.sheet_to_csv(wb.Sheets[nm],{blankrows:false}).trim(); return csv?((many?'[시트: '+nm+']\n':'')+csv):''; }).filter(Boolean).join('\n\n');
+    const buf=await a.file.arrayBuffer(), wb=XLSX.read(new Uint8Array(buf),{type:'array'}), many=wb.SheetNames.length>1;
+    const text=wb.SheetNames.map(nm=>{ const csv=XLSX.utils.sheet_to_csv(wb.Sheets[nm],{blankrows:false}).trim(); return csv?((many?'[시트: '+nm+']\n':'')+csv):''; }).filter(Boolean).join('\n\n');
+    let pics='';
+    try{ const z=_xtZip(buf); pics=Array.from(z.ents.keys()).filter(k=>/^xl\/media\//.test(k)).map(k=>_xtImgMark(c,k,()=>_xtZipImg(z,k))).join(''); }catch(e){}   /* 옛 .xls 는 ZIP 이 아니라 그림을 못 꺼냄 */
+    return pics?text+'\n\n'+pics:text;
   }
 
   /* 왼쪽 칼럼에 뽑아 넣은 글(현재 칼럼 내용)을 .txt 파일로 저장 */
@@ -48250,10 +48828,10 @@ ${_ctxStr}
     _pendingImages=[];_renderImgStrip();
     const aiTxt=_refCompose(refs,txt);   /* 참조한 AI 답변 블록 + 이번 요청 (참조가 없으면 txt 그대로) — 웹 검색어(txt)와 말풍선·기록엔 요청 글만 */
     if(_sendAtt){
-      const filePart=_sendAtt.type==='image'
-        ?{type:'image',source:{type:'base64',media_type:_sendAtt.mimeType,data:_sendAtt.data}}
-        :{type:'document',source:{type:'base64',media_type:'application/pdf',data:_sendAtt.data}};
-      userContent=[filePart,...imgParts,...(aiTxt?[{type:'text',text:aiTxt}]:[])];
+      const fileParts=_sendAtt.type==='image'
+        ?_attImgs(_sendAtt).map(x=>({type:'image',source:{type:'base64',media_type:x.mimeType,data:x.data}}))   /* v361: 이미지 여러 장 */
+        :[{type:'document',source:{type:'base64',media_type:'application/pdf',data:_sendAtt.data}}];
+      userContent=[...fileParts,...imgParts,...(aiTxt?[{type:'text',text:aiTxt}]:[])];
       _sendAtt.sent=true; _renderAttachBar();   /* 이 대화엔 이미 실었으니 다음 메시지부턴 다시 보내지 않음(문맥에 남아 있음) */
     } else if(imgParts.length){
       userContent=[...imgParts,...(aiTxt?[{type:'text',text:aiTxt}]:[])];
@@ -56356,7 +56934,7 @@ badge();
           <button id="aiTabChurch" onclick="_fetchChurchCalVerses()" title="교회력 말씀을 prs.app에서 불러옵니다">교회력</button>
           <button class="ai-tab-btn active" id="aiTabText" onclick="_setLeftMode('text')">TEXT</button>
           <button class="ai-tab-btn" id="aiTabUrl" onclick="_setLeftMode('url')">URL</button>
-          <button class="ai-tab-btn" id="aiTabFile" onclick="_setLeftMode('file')">문서/음성파일</button>
+          <button class="ai-tab-btn" id="aiTabFile" onclick="_setLeftMode('file')" title="이미지·문서·음성 파일 첨부 — [TEXT 추출]로 그림 속 글자까지 글로 바꿔요 (이미지는 여러 장·Ctrl+V 붙여넣기 가능)">이미지/파일</button>
           <div style="position:relative;flex-shrink:0"><button id="aiTabBody" onclick="_toggleBodyDropdown(event)" title="섹션 본문 가져오기">본문</button><div id="aiBodyDropdown"><div id="aiBodyDropdownList"></div></div></div>
           <div style="position:relative;flex-shrink:0"><button id="aiTabLeftHist" class="mobile-keep" onclick="_toggleLeftHist(event)" title="이 섹션에서 ‘본문에 반영’했던 왼쪽 칼럼 내용의 이력 — 골라서 왼쪽 칼럼에 다시 불러옵니다">이력</button><div id="aiLeftHistDD"><div class="alh-head"><b id="aiLeftHistTitle">🕘 왼쪽 칼럼 이력</b><select id="aiLeftHistScope" class="mobile-keep" title="어느 범위의 이력을 볼지"><option value="sec">이 섹션</option><option value="all">전체 섹션</option></select><input id="aiLeftHistSearch" class="mobile-keep" type="search" placeholder="🔍 검색" autocomplete="off" spellcheck="false"></div><div class="alh-list" id="aiLeftHistList"></div><div class="alh-foot" id="aiLeftHistFoot"></div></div></div><button id="aiTabClear" onclick="_clearLeftContent()" title="왼쪽 참고자료 영역(글 + 첨부 파일)을 비웁니다">삭제</button>
         </div>
@@ -56381,11 +56959,11 @@ badge();
         <!-- 문서/음성파일 첨부 영역 -->
         <div id="aiFileArea">
           <div id="aiFileDropZone" onclick="g('aiFileInput').click()" title="클릭해서 파일을 고르거나, 파일을 끌어다 놓아 첨부해요">
-            📎 클릭하여 파일 선택 — 또는 파일을 여기로 끌어다 놓으세요<br>
-            <span style="font-size:10px;opacity:.65">문서(TXT·PDF·Word·PPT·Excel·HTML) · 이미지(JPG/PNG/GIF/WEBP) · 음성(MP3/WAV 등)</span><br>
-            <span style="font-size:10px;opacity:.65">먼저 첨부된 뒤 [TEXT 추출]을 누르면 글을 뽑아 아래 칼럼에 넣어요 — 이미지·PDF 는 첨부로도 AI 에 전달돼요</span>
+            📎 클릭하여 파일 선택 — 끌어다 놓기 · 붙여넣기(Ctrl+V)도 돼요<br>
+            <span style="font-size:10px;opacity:.65">문서(TXT·PDF·Word·PPT·Excel·HTML) · 이미지(JPG/PNG/GIF/WEBP, 여러 장) · 음성(MP3/WAV 등)</span><br>
+            <span style="font-size:10px;opacity:.65">[TEXT 추출]을 누르면 이미지·문서 속 그림의 글자까지 무료로(AI 토큰 안 씀) 뽑아 아래 칼럼에 넣어요 — 이미지·PDF 는 첨부로도 AI 에 전달돼요</span>
           </div>
-          <input type="file" id="aiFileInput" style="display:none"
+          <input type="file" id="aiFileInput" style="display:none" multiple
             accept=".txt,.md,.csv,.json,.html,.htm,.pdf,.docx,.pptx,.xlsx,.xls,.jpg,.jpeg,.png,.gif,.webp,audio/*,.mp3,.wav,.m4a,.ogg,.oga,.aac,.flac,.wma,.webm"
             onchange="_handleFileSelect(this)">
           <div id="aiFileStatus"></div>
@@ -56435,6 +57013,7 @@ badge();
           <span class="aab-nm" id="aiAttachNm"></span>
           <span class="aab-sz" id="aiAttachSz"></span>
           <button type="button" id="aiAttachExtract" class="mobile-keep" onclick="_extractAttachedText()">TEXT 추출</button>
+          <span id="aiAttachAIWrap" style="display:none"><button type="button" id="aiAttachAI" class="mobile-keep" onclick="_extractAttachedText(undefined,'ai')">AI로 읽기</button></span>
           <span id="aiAttachSaveWrap" style="display:none"><button type="button" id="aiAttachSave" class="mobile-keep" onclick="_downloadTranscriptTxt()" title="아래 칼럼의 글을 .txt 파일로 저장해요" aria-label="TXT 로 저장">💾</button></span>
           <button type="button" id="aiAttachDel" class="mobile-keep" onclick="_removeAttachedFile()" title="첨부 해제" aria-label="첨부 해제">✕</button>
           <span class="aab-hint" id="aiAttachHint"></span>
@@ -56466,7 +57045,7 @@ badge();
           </div>
         </div>
         <!-- 파일을 이 패널 위로 끌고 오면 뜨는 안내 틀(v125) — 놓으면 파일이 첨부됨. 이벤트는 통과(pointer-events:none)하고 JS(_dzInit)가 .dz-on 으로 켬 -->
-        <div id="aiDropOverlay" aria-hidden="true"><div><b>📎 여기에 파일을 놓으면 첨부돼요</b><small>음성 · 문서(PDF·Word·PPT·Excel·TXT) · 이미지 — 한 번에 하나<br>놓은 뒤 [TEXT 추출]을 누르면 글을 뽑아 아래 칼럼에 넣어요</small></div></div>
+        <div id="aiDropOverlay" aria-hidden="true"><div><b>📎 여기에 파일을 놓으면 첨부돼요</b><small>음성 · 문서(PDF·Word·PPT·Excel·TXT) · 이미지(여러 장 가능)<br>놓은 뒤 [TEXT 추출]을 누르면 그림 속 글자까지 무료로 뽑아 아래 칼럼에 넣어요</small></div></div>
       </div>
       <div id="aiPanelDivider" onmousedown="_startAIPanelResize(event)"></div>
       <!-- 오른쪽: AI 채팅 -->
