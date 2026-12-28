@@ -4615,7 +4615,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.365 Updated</div>
+    <div class="auth-ver">ver.366 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -91878,6 +91878,7 @@ body:not(.guest-mode) #aiTrendModal select,body:not(.guest-mode) #aiTrendModal i
 #aiTrendModal table.atr-t th{font-size:11px;color:#666;font-weight:700;background:#fafafa;white-space:nowrap}
 #aiTrendModal table.atr-t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #aiTrendModal table.atr-t tr.go{cursor:pointer}
+#aiTrendModal table.atr-t td:first-child{white-space:nowrap}   /* 좁은 화면에서 영역 이름이 한 글자씩 세로로 쪼개지지 않게 */
 #aiTrendModal table.atr-t tr.go:hover td{background:#f7f5ff}
 #aiTrendModal table.atr-t tr.sel td{background:#efeaff}
 #aiTrendModal svg.atr-spark{display:inline-block;width:92px;height:28px;flex-shrink:0;vertical-align:middle}
@@ -91936,6 +91937,14 @@ body:not(.guest-mode) #aiTrendModal select,body:not(.guest-mode) #aiTrendModal i
 #aiTrendModal #atrToast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:21;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;background:#14532d;color:#fff;border-radius:10px;padding:10px 14px;font-size:12.5px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 #aiTrendModal #atrToast.bad{background:#92400e}
 #aiTrendModal #atrToast button{font:700 12px/1.2 inherit;padding:6px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
+#aiTrendModal .atr-period{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:7px 16px;border-bottom:1px solid #e7e7e7;background:#fbfaff;font-size:12px;color:#1e1b4b;flex-shrink:0}
+#aiTrendModal .atr-period[hidden]{display:none}
+#aiTrendModal .atr-period .atr-seg{flex-wrap:wrap;background:#fff}
+#aiTrendModal .atr-period small{font-size:11px;color:#666}
+#aiTrendModal .atr-per-c{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center}
+#aiTrendModal .atr-per-c input{font-size:12px;padding:4px 6px;border:1px solid #c9c4e8;border-radius:7px;background:#fff;color:#191919}
+#aiTrendModal .atr-per-c .atr-b{background:#4c3d8f;border-color:#4c3d8f;padding:5px 11px}
+#aiTrendModal .atr-warn{font-size:11.5px;color:#a14c00;margin-top:6px;line-height:1.6}
 .atr-flash{outline:3px solid #6a4ce2!important;outline-offset:2px}
 @media(max-width:760px){
   #aiTrendModal{padding:0}
@@ -91950,6 +91959,8 @@ body:not(.guest-mode) #aiTrendModal select,body:not(.guest-mode) #aiTrendModal i
   #aiTrendModal .atr-tab{padding:7px 8px;font-size:12px}
   #aiTrendModal .atr-secbox{padding:8px 10px 0;max-height:68%}
   #aiTrendModal .atr-sec-g>i{width:100%}
+  #aiTrendModal .atr-period{padding:6px 10px;gap:6px}
+  #aiTrendModal .atr-period .atr-seg button{padding:6px 8px;font-size:11px}
 }
 @media print{#aiTrendModal{display:none!important}}
 </style>
@@ -91959,6 +91970,7 @@ body:not(.guest-mode) #aiTrendModal select,body:not(.guest-mode) #aiTrendModal i
    · 저장해 온 리포트 글(v363: [📑 반영할 섹션]에서 고름, 기본 = 시황·테마 분석)을 날짜·섹션별로 한 번만 AI 가 읽어 영역별 근거 문장을 쌓고,
      대표 ETF 시세(야후)와 겹쳐 '말과 돈'이 같이 가는지 보여 줌
    · 자동 실행 없음 — [▶ 새 기록 반영] 을 눌러야 AI 를 부름
+   · v366: [기간] 전체·최근 1/3/6개월·직접 선택 — 숫자·그래프·근거·전망 모두 고른 기간의 기록만 씀 + '최근 vs 전체' 비교표
    · 토큰 절약: 원문은 날짜당 1회, AI 는 문장 번호만 답함(인용은 앱이 원문에서), 전망은 통계·월 요약·최근 근거만 전달
    · 지어내기 방지: 근거 문장은 원문에서 복사, 전망은 근거 ID 없으면 버림, 3일 미만 '근거 부족'
    · 저장: IndexedDB BTM_TrendDB(days·months·notes·prices) — 전체백업 JSON 의 trend 로 함께 저장·복구
@@ -92128,7 +92140,37 @@ function view(d,sel,base){
   }
   return has?{date:d.date,has:1,hm,items}:null;
 }
-const dayList=()=>{ const keys=selKeys(), sel=new Set(keys), base=baseOf(keys); return Object.values(S.days).map(d=>view(d,sel,base)).filter(Boolean).sort((a,b)=>a.date.localeCompare(b.date)); };
+/* 고른 섹션의 기록 전체 — 기간과 상관없는 곳(읽기·백업·월 요약 지문·상태 줄)은 이것을 씀 */
+const allDays=()=>{ const keys=selKeys(), sel=new Set(keys), base=baseOf(keys); return Object.values(S.days).map(d=>view(d,sel,base)).filter(Boolean).sort((a,b)=>a.date.localeCompare(b.date)); };
+
+/* ════════ 분석 기간 (v366) ════════
+   화면의 숫자·그래프·근거와 AI 전망은 고른 기간의 기록만 씀. all=전체, 1m·3m·6m=마지막 기록일에서 거꾸로, c=직접 고른 날짜.
+   WIN = 계산하는 동안만 고정해 두는 기간(inWin). 비어 있으면 화면에서 고른 기간 */
+const PERIODS=[['all','전체'],['1m','최근 1개월'],['3m','최근 3개월'],['6m','최근 6개월'],['c','직접 선택']];
+let period={k:'all'}, WIN=null, pickOpen=false, pickDraft=null;
+function addMonths(d,n){ const [y,m,day]=d.split('-').map(Number), last=new Date(Date.UTC(y,m+n,0)).getUTCDate(); return new Date(Date.UTC(y,m-1+n,Math.min(day,last))).toISOString().slice(0,10); }
+function resolveWin(p){
+  const l=allDays(), today=new Date().toISOString().slice(0,10), first=l.length?l[0].date:today, last=l.length?l[l.length-1].date:today;
+  if(p.k==='c') return {k:'c',from:p.from>first?p.from:first,to:p.to<last?p.to:last,req:p.from+'~'+p.to};
+  const n={'1m':1,'3m':3,'6m':6}[p.k];
+  if(!n) return {k:'all',from:first,to:last};
+  const from=addDays(addMonths(last,-n),1);
+  return {k:p.k,from:from>first?from:first,to:last};
+}
+const curWin=()=>WIN||resolveWin(period);
+const inWin=(w,fn)=>{ const keep=WIN; WIN=w; try{ return fn(); } finally{ WIN=keep; } };
+const dayList=()=>{ const w=curWin(); return allDays().filter(d=>d.date>=w.from&&d.date<=w.to); };
+/* 전망 노트는 기간별로 따로 이어짐. v365 까지의 노트(win 없음)는 '전체' 줄에 붙임 */
+const winKey=w=>w.k==='c'?'c:'+w.req:w.k;
+const noteKey=n=>n.win?winKey(n.win):'all';
+const noteFor=w=>S.notes.find(n=>noteKey(n)===winKey(w))||null;
+const curNote=()=>noteFor(curWin());
+const winName=w=>w.k==='c'?'직접 고른 기간':w.k==='all'?'전체 기간':PERIODS.find(p=>p[0]===w.k)[1];
+const rangeText=(a,b)=>a.slice(0,4)===b.slice(0,4)?md(a)+'~'+md(b):a.slice(2,4)+'.'+md(a)+'~'+b.slice(2,4)+'.'+md(b);
+const winText=w=>winName(w)+' '+rangeText(w.from,w.to);
+const noteRange=n=>n.win?winText(n.win):'최근 4주 중심(이전 방식)';
+/* 기간에 일부만 걸친 달 — 저장해 둔 월 요약은 달 전체를 본 것이라 따로 알려 줌 */
+function partialMonths(){ const w=curWin(), s=new Set(); allDays().forEach(d=>{ if(d.date<w.from||d.date>w.to) s.add(d.date.slice(0,7)); }); return s; }
 
 /* ════════ 설정 · AI 선택 ════════ */
 function rawCfg(){ try{ return JSON.parse(localStorage.getItem(CFG_KEY)||'{}')||{}; }catch(_){ return {}; } }
@@ -92315,14 +92357,17 @@ let scanChain=Promise.resolve();
 function scanSafe(report,signal){ const p=scanChain.catch(()=>{}).then(()=>scan(report,signal)); scanChain=p; return p; }
 
 /* ════════ 시세 — 앱의 야후 조회(BTMCmp)와 같은 경로, 6시간 캐시 ════════ */
+/* 시세는 2025-12-01 부터, 기록이 그보다 앞서면 그만큼 앞에서부터 받음 */
+const PX_FROM='2025-12-01';
+function pxNeed(){ const first=Object.keys(S.days).sort()[0], f=first?addDays(first,-14):PX_FROM; return f<PX_FROM?f:PX_FROM; }
 async function price(t,force){
-  const c=await idbGet('prices',t).catch(()=>null);
-  if(c&&!force&&Date.now()-c.at<6*3600e3) return c;
+  const c=await idbGet('prices',t).catch(()=>null), need=pxNeed();
+  if(c&&!force&&Date.now()-c.at<6*3600e3&&(c.from||PX_FROM)<=need) return c;
   try{
     const f=window.BTMCmp&&BTMCmp._dbg&&BTMCmp._dbg.fetchSeries;
     if(!f) throw new Error('시세 모듈 없음');
-    const p=await f(t,'2025-12-01');
-    const v={t,d:p.d,c:p.c,at:Date.now()};
+    const p=await f(t,need);
+    const v={t,d:p.d,c:p.c,at:Date.now(),from:need};
     await idbPut('prices',v); return v;
   }catch(e){ if(c) return c; throw e; }
 }
@@ -92355,20 +92400,30 @@ const SIG={lead:['주도','말 ↑ 돈 ↑',1],early:['말이 먼저','말 ↑ �
   weak:['가격만 약세','말은 조용',6],cool:['식는 중','말 ↓',7],out:['소외','말 ↓ 돈 ↓',8],na:['근거 부족','언급 3일 미만',9],nopx:['시세 없음','말만 표시',5]};
 function signalOf(st){
   if(st.cur.mention<3&&st.prev.mention<3) return 'na';
-  if(st.rel4==null) return 'nopx';
+  if(st.rel==null) return 'nopx';
   const tn=st.cur.up+st.cur.down+st.cur.mix, net=tn?(st.cur.up-st.cur.down)/tn:0;
-  const word=net<0?-1:(st.mom<=-10?-1:(st.mom>=10||st.cur.posShare>=0.5?1:0));
-  const money=st.rel4>=2?1:(st.rel4<=-2?-1:0);
+  const lt=st.late, ltn=lt.up+lt.down+lt.mix, lateNet=ltn?(lt.up-lt.down)/ltn:0;
+  /* 말: 앞 절반→뒤 절반의 변화가 크면 그 방향(좋아졌어도 뒤 절반에 악재가 더 많으면 '뚜렷하지 않음'), 아니면 기간 전체의 톤 */
+  const word=st.mom<=-10?-1:(st.mom>=10?(lateNet<0?0:1):(net<0?-1:(st.cur.posShare>=0.5?1:0)));
+  const money=st.rel>=st.th?1:(st.rel<=-st.th?-1:0);
   if(word>0) return money>0?'lead':'early';
   if(word<0) return money>0?'late':(money<0?'out':'cool');
   return money>0?'money':(money<0?'weak':'flat');
 }
+/* 기간이 길수록 ETF 가격은 크게 움직이므로 '돈이 올랐다·내렸다'의 기준폭도 넓힘 (4주 = ±2%p) */
+const moneyTh=days=>Math.max(2,Math.round(2*Math.sqrt(days/28)*2)/2);
+const winDays=asOf=>Math.max(1,daysBetween(curWin().from,asOf)+1);
+const halfOf=asOf=>Math.max(7,Math.round(winDays(asOf)/2));   /* '중간까지 본 자리' = 기간 끝에서 이만큼 앞 */
+/* 기간 중간에 시세가 시작된 ETF(새로 상장 등)는 있는 날부터 계산 */
+function pxFrom(a,from){ const p=S.px[cfg().etf[a]]; return p&&p.d&&p.d.length&&p.d[0]>from?p.d[0]:from; }
+const sinceMark=s=>s&&s.since?'<sup title="시세가 '+md(s.since)+'부터 있음">*</sup>':'';
 function allStats(asOf){
-  const list=dayList(), o={};
+  const list=dayList(), o={}, from=curWin().from, days=winDays(asOf), mid=addDays(from,Math.floor(days/2)-1), etf=cfg().etf;
   AID.forEach(a=>{
-    const cur=windowStat(list,a,addDays(asOf,-27),asOf), prev=windowStat(list,a,addDays(asOf,-55),addDays(asOf,-28));
-    const st={cur,prev,mom:prev.mdays?(cur.posShare-prev.posShare)*100:0,
-      abs4:ret(S.px[cfg().etf[a]],addDays(asOf,-28),asOf),rel4:relRet(a,addDays(asOf,-28),asOf),rel12:relRet(a,addDays(asOf,-84),asOf)};
+    const cur=windowStat(list,a,from,asOf), prev=windowStat(list,a,from,mid), late=windowStat(list,a,addDays(mid,1),asOf);   /* prev=기간 앞 절반, late=뒤 절반 */
+    const f2=pxFrom(a,from), since=f2>addDays(from,7)?f2:null, span=Math.max(1,daysBetween(f2,asOf)+1), tooShort=!!since&&span<28;   /* 시세가 4주도 안 되면 계산하지 않음 */
+    const st={cur,prev,late,days,span,since,th:moneyTh(span),mom:prev.mdays&&late.mdays?(late.posShare-prev.posShare)*100:0,
+      abs:tooShort?null:ret(S.px[etf[a]],f2,asOf),rel:tooShort?null:relRet(a,f2,asOf),rel2:tooShort?null:relRet(a,f2>mid?f2:mid,asOf)};
     const tn=cur.up+cur.down+cur.mix; st.net=tn?(cur.up-cur.down)/tn:0;
     st.sig=signalOf(st);
     o[a]=st;
@@ -92376,8 +92431,8 @@ function allStats(asOf){
   return o;
 }
 /* ── 방향 — 지금 위치만으로는 오르는 중인지 내리는 중인지 안 보여서 따로 계산 ──
-   ① 12주 추세(▲▼–⇅): '좋게 말한 날' 비율(4주 묶음)과 대표 ETF의 시장 대비 누적이 12주 동안 오른 것인지 내린 것인지
-   ② 4주 이동(↗↘→⇅): 사분면 위의 점이 4주 전 자리에서 어디로 옮겨 갔는지 */
+   ① 기간 추세(▲▼–⇅): 기간 처음부터 끝까지 '좋게 말한 날' 비율과 대표 ETF의 시장 대비 누적이 오른 것인지 내린 것인지
+   ② 중간→끝 이동(↗↘→⇅): 사분면 위의 점이 '기간 중간까지 본 자리'에서 '끝까지 본 자리'로 어디로 옮겨 갔는지 */
 const TR={up:['▲','상승 추세'],down:['▼','하락 추세'],flat:['–','정체'],mix:['⇅','엇갈림'],na:['·','판단 어려움']};
 const MV={up:['↗','힘 붙는 중'],down:['↘','힘 빠지는 중'],flat:['→','제자리'],mix:['⇅','말·돈 따로'],na:['·','비교 어려움']};
 function dirOf(dx,dy,tx,ty){
@@ -92385,26 +92440,28 @@ function dirOf(dx,dy,tx,ty){
   const sx=dx==null?0:(dx>=tx?1:dx<=-tx?-1:0), sy=dy==null?0:(dy>=ty?1:dy<=-ty?-1:0);
   return sx*sy<0?'mix':sx+sy>0?'up':sx+sy<0?'down':'flat';
 }
+const trendTh=days=>Math.max(1.5,Math.round(3*Math.sqrt(days/84)*2)/2);
 function trendOf(a,asOf){
-  const list=dayList(), c=cfg(), talk=[];
-  for(let k=84;k>=0;k-=7){
-    const to=addDays(asOf,-k), w=windowStat(list,a,addDays(to,-27),to);
-    if(w.mdays>=5) talk.push({k,v:w.posShare*100,n:w.mention});
-  }
-  /* 12주 전부터 지금까지 있고, 언급이 3일 이상인 때가 있어야 '말의 추세'로 봄 */
-  const tOk=talk.length>=2&&talk[0].k===84&&talk[talk.length-1].k===0&&talk.some(x=>x.n>=3);
+  const list=dayList(), c=cfg(), from=curWin().from, days=winDays(asOf), talk=[];
+  /* 말: 묶음(기간의 절반, 최대 4주)을 처음부터 끝까지 한 주씩 밀며 '좋게 말한 날' 비율을 봄 */
+  const span=Math.min(28,Math.max(7,Math.floor(days/2))), minD=span<20?3:5, ks=[];
+  for(let k=0;k<days-span;k+=7) ks.unshift(k);
+  ks.unshift(Math.max(0,days-span));
+  ks.forEach(k=>{ const to=addDays(asOf,-k), w=windowStat(list,a,addDays(to,1-span),to); if(w.mdays>=minD) talk.push({k,v:w.posShare*100,n:w.mention}); });
+  /* 처음 묶음과 마지막 묶음이 모두 있고, 언급이 3일 이상인 때가 있어야 '말의 추세'로 봄 */
+  const tOk=talk.length>=2&&talk[0].k===ks[0]&&talk[talk.length-1].k===0&&talk.some(x=>x.n>=3);
   const dTalk=tOk?talk[talk.length-1].v-talk[0].v:null;
-  const p=S.px[c.etf[a]], b=S.px[c.bench], from=addDays(asOf,-84), money=[];
-  if(p&&b){ const i0=idxAt(p,from), k0=idxAt(b,from);
+  const p=S.px[c.etf[a]], b=S.px[c.bench], money=[], f2=pxFrom(a,from), since=f2>addDays(from,7)?f2:null, pxSpan=daysBetween(f2,asOf)+1;
+  if(p&&b&&!(since&&pxSpan<28)){ const i0=idxAt(p,f2), k0=idxAt(b,f2);
     if(i0>=0&&k0>=0) for(let i=i0;i<p.d.length&&p.d[i]<=asOf;i++){ const k=idxAt(b,p.d[i]); if(k>=0) money.push(((p.c[i]/p.c[i0])-(b.c[k]/b.c[k0]))*100); }
   }
   const dMoney=money.length>1?money[money.length-1]:null;
-  return {talk:talk.map(x=>x.v),dTalk,money,dMoney,dir:dirOf(dTalk,dMoney,10,3)};
+  return {talk:talk.map(x=>x.v),dTalk,money,dMoney,since,dir:dirOf(dTalk,dMoney,10,trendTh(Math.max(1,pxSpan)))};
 }
 /* 지난 시점의 사분면 위치 — 그때 기록이 모자라면(분석일 5일 미만·시세 없음·언급 3일 미만) 그리지 않음 */
 const trendText=(a,asOf)=>{ const t=trendOf(a,asOf); return TR[t.dir][1]+(t.dTalk==null?'':' ('+Math.round(t.talk[0])+'→'+Math.round(t.talk[t.talk.length-1])+')'); };
-const usable=s=>!!s&&s.rel4!=null&&s.sig!=='na'&&s.cur.mdays>=5&&s.prev.mdays>=5;
-function moveOf(now,past){ return usable(past)&&now.rel4!=null?dirOf(now.mom-past.mom,now.rel4-past.rel4,10,2):'na'; }
+const usable=s=>!!s&&s.rel!=null&&s.sig!=='na'&&s.cur.mdays>=5&&s.prev.mdays>=3;
+function moveOf(now,past){ return usable(past)&&now.rel!=null?dirOf(now.mom-past.mom,now.rel-past.rel,10,2):'na'; }
 /* 월별 말 — 톤 합계 */
 function monthStat(list){
   const o={};
@@ -92420,15 +92477,15 @@ const nextYm=ym=>{ const [y,m]=ym.split('-').map(Number); return new Date(Date.U
 const prevEnd=ym=>addDays(ym+'-01',-1);
 /* '이번 달 말 → 다음 달 돈' 방향이 맞았는지 */
 function hitRates(){
-  const ms=monthStat(dayList()), thisYm=new Date().toISOString().slice(0,7), out={};
+  const ms=monthStat(dayList()), thisYm=new Date().toISOString().slice(0,7), out={}, wn=curWin(), cut=wn.k==='c'?wn.to:'9999';   /* 직접 고른 기간이면 그 뒤의 가격은 안 봄 */
   AID.forEach(a=>{
     const r={lead:0,leadHit:0,same:0,sameHit:0};
     Object.values(ms).filter(x=>x.a===a).forEach(x=>{
       if(x.up+x.down<3) return;
       const s=Math.sign(x.up-x.down); if(!s) return;
-      if(x.ym<thisYm){ const v=relRet(a,prevEnd(x.ym),monthEnd(x.ym)); if(v!=null&&Math.abs(v)>=1){ r.same++; if(Math.sign(v)===s) r.sameHit++; } }
+      if(x.ym<thisYm&&monthEnd(x.ym)<=cut){ const v=relRet(a,prevEnd(x.ym),monthEnd(x.ym)); if(v!=null&&Math.abs(v)>=1){ r.same++; if(Math.sign(v)===s) r.sameHit++; } }
       const n=nextYm(x.ym);
-      if(n<thisYm){ const v=relRet(a,prevEnd(n),monthEnd(n)); if(v!=null&&Math.abs(v)>=1){ r.lead++; if(Math.sign(v)===s) r.leadHit++; } }
+      if(n<thisYm&&monthEnd(n)<=cut){ const v=relRet(a,prevEnd(n),monthEnd(n)); if(v!=null&&Math.abs(v)>=1){ r.lead++; if(Math.sign(v)===s) r.leadHit++; } }
     });
     out[a]=r;
   });
@@ -92471,6 +92528,7 @@ const SYS_SYNTH=[
 '- 매수·매도·목표가 같은 투자 권유 금지. 흐름, 이유, 앞으로 확인할 신호를 제시',
 '- 말(리포트)과 돈(ETF 시세)이 엇갈리면 반드시 짚음. 일회성 뉴스와 여러 날 이어진 흐름을 구분',
 '- 문체: 문장 어미를 생략한 보고서 문체, 쉬운 말. 번호·ID 는 글 속에 쓰지 않음',
+'- [분석 기간] 안의 자료만 근거. 기간 전체의 흐름과 앞 절반→뒤 절반의 변화를 짚고, 기간 밖의 일은 말하지 않음',
 '[인사이트 k] lead=주도 흐름 지속, rise=새로 부상, turn=방향 전환(꺾임·반등), gap=말과 돈 엇갈림, risk=위험 신호',
 '[출력] 설명 없이 JSON 만:',
 '{"headline":"지금 흐름 한 줄",',
@@ -92491,23 +92549,32 @@ function pickRecent(list,a,asOf){
   });
   return out.slice(-32);
 }
+/* 긴 기간: 최근 30일은 촘촘히, 그 앞은 기간 전체에서 고르게 뽑음 (기간이 길어도 보내는 양은 비슷) */
+function pickPeriod(list,a,from,asOf){
+  if(daysBetween(from,asOf)<45) return pickRecent(list,a,asOf);
+  const cut=addDays(asOf,-29), older=[];
+  list.forEach(d=>{ if(d.date>=cut) return; const its=(d.items||[]).map((x,i)=>({x,i,d})).filter(y=>y.x.a===a).sort((p,q)=>(p.x.t==='0')-(q.x.t==='0')); if(its.length) older.push(its[0]); });
+  const n=16, sample=older.length<=n?older:Array.from({length:n},(_,i)=>older[Math.floor(i*older.length/n)]);
+  return sample.concat(pickRecent(list.filter(d=>d.date>=cut),a,asOf).slice(-20));
+}
 function lineOf(y){ return itemId(y.d,y.i)+'|'+md(y.d.date)+'|'+y.x.a+'|'+y.x.t+'|'+(y.x.p||y.x.q.slice(0,60)); }
 function synthInput(affected,asOf,stats,prev){
-  const list=dayList(), L=[], c=cfg();
+  const list=dayList(), L=[], c=cfg(), w=curWin();
   L.push('[기준일] '+asOf+' · [자료] '+(list[0]?list[0].date:asOf)+' ~ '+asOf+' · 분석한 날 '+list.length+'일');
+  L.push('[분석 기간] '+(w.k==='all'?'전체 기간':'고른 기간')+' '+w.from+' ~ '+asOf+' ('+winDays(asOf)+'일)');
   L.push('[판단할 영역] '+affected.map(a=>a+'('+AM[a].n+')').join(', '));
-  L.push('[영역 통계 — 앱 계산] 영역|최근4주 언급일(전4주)|좋게 말한 날 비율 %(전4주)|최근4주 호재/악재/혼조|ETF 4주 %|'+c.bench+' 대비 4주 %p|12주 %p|신호|12주 추세(말·돈 종합 판정, 괄호 = 좋게 말한 날 % 12주 전→지금)');
+  L.push('[영역 통계 — 앱 계산] 영역|기간 언급일|좋게 말한 날 비율 %(앞 절반→뒤 절반)|호재/악재/혼조|ETF 기간 %|'+c.bench+' 대비 기간 %p|뒤 절반 %p|신호|기간 추세(말·돈 종합 판정, 괄호 = 좋게 말한 날 % 기간 처음→끝)');
   const f=v=>v==null?'?':(Math.round(v*10)/10);
-  AID.forEach(a=>{ const s=stats[a]; L.push(a+'|'+s.cur.mention+'('+s.prev.mention+')|'+Math.round(s.cur.posShare*100)+'('+Math.round(s.prev.posShare*100)+')|'+s.cur.up+'/'+s.cur.down+'/'+s.cur.mix+'|'+c.etf[a]+' '+f(s.abs4)+'|'+f(s.rel4)+'|'+f(s.rel12)+'|'+SIG[s.sig][0]+'|'+trendText(a,asOf)); });
+  AID.forEach(a=>{ const s=stats[a]; L.push(a+'|'+s.cur.mention+'|'+Math.round(s.cur.posShare*100)+'('+Math.round(s.prev.posShare*100)+'→'+Math.round(s.late.posShare*100)+')|'+s.cur.up+'/'+s.cur.down+'/'+s.cur.mix+'|'+c.etf[a]+' '+f(s.abs)+(s.since?'('+md(s.since)+'부터)':'')+'|'+f(s.rel)+'|'+f(s.rel2)+'|'+SIG[s.sig][0]+'|'+trendText(a,asOf)); });
   if(prev){
     L.push('[지난 전망] 기준일 '+prev.asOf+' — 영역|판단|요지|확인하던 점');
     AID.forEach(a=>{ const p=prev.areas&&prev.areas[a]; if(p) L.push(a+'|'+p.st+'|'+String(p.now||'').slice(0,90)+'|'+String(p.watch||'').slice(0,60)); });
   }
-  L.push('[근거 목록 — 최근 45일] ID|날짜|영역|tone|요지');
-  affected.forEach(a=>pickRecent(list,a,asOf).forEach(y=>L.push(lineOf(y))));
-  const recentFrom=addDays(asOf,-44).slice(0,7), want=[], older=[];
+  L.push('[근거 목록 — 분석 기간에서 뽑음] ID|날짜|영역|tone|요지');
+  affected.forEach(a=>pickPeriod(list,a,w.from,asOf).forEach(y=>L.push(lineOf(y))));
+  const recentFrom=addDays(asOf,-44).slice(0,7), want=[], older=[], part=partialMonths();
   affected.forEach(a=>{
-    uniq(list.map(d=>d.date.slice(0,7))).forEach(ym=>{
+    uniq(list.map(d=>d.date.slice(0,7))).filter(ym=>!part.has(ym)).forEach(ym=>{   /* 월 요약은 달 전체가 기간 안일 때만 */
       const sig=monthSig(list,a,ym); if(!sig) return;
       const m=S.months[a+'|'+ym];
       if(!m||m.sig!==sig) want.push({a,ym,sig}); else if(ym<recentFrom) older.push(m);
@@ -92564,8 +92631,9 @@ function readSynth(json,affected,inp,stats,prev,asOf,usage){
     const w=m&&inp.want.find(x=>x.a===m.a&&x.ym===m.ym);
     if(w&&m.story) months.push({key:w.a+'|'+w.ym,a:w.a,ym:w.ym,sig:w.sig,story:String(m.story).slice(0,300),ev:evidence(m.ids,map),at:now()});
   });
-  const snap={}; AID.forEach(a=>{ const s=stats[a]; snap[a]={mention:s.cur.mention,pos:s.cur.posShare,mom:s.mom,rel4:s.rel4,sig:s.sig}; });
-  return {note:{id:now(),asOf,ai:selected(),secs:selKeys(),headline:String(json.headline||'').slice(0,200),insights,areas,stats:snap,usage:{in:usage.in,out:usage.out,model:usage.model}},months};
+  const snap={}; AID.forEach(a=>{ const s=stats[a]; snap[a]={mention:s.cur.mention,pos:s.cur.posShare,mom:s.mom,rel:s.rel,sig:s.sig}; });
+  const wn=curWin(), win=wn.k==='c'?{k:'c',from:wn.from,to:wn.to,req:wn.req}:{k:wn.k,from:wn.from,to:wn.to};
+  return {note:{id:now(),asOf,win,ai:selected(),secs:selKeys(),headline:String(json.headline||'').slice(0,200),insights,areas,stats:snap,usage:{in:usage.in,out:usage.out,model:usage.model}},months};
 }
 function affectedAreas(prev,stats,newDates,asOf,force){
   if(!prev||force) return AID.slice();
@@ -92575,21 +92643,27 @@ function affectedAreas(prev,stats,newDates,asOf,force){
   if(daysBetween(prev.asOf,asOf)>=14) AID.forEach(a=>t.add(a));
   return AID.filter(a=>t.has(a));
 }
-async function synthesize(force,newDates,usage,signal){
-  if(!dayList().length) throw new Error('분석할 기록이 없습니다');
+async function synthesize(force,newDates,usage,signal,win){
+  if(!inWin(win,()=>dayList().length)) throw new Error('분석할 기록이 없습니다');
   await loadPrices(false);
-  const asOf=asOfDate(), stats=allStats(asOf), prev=S.notes[0]||null;
-  const affected=affectedAreas(prev,stats,newDates,asOf,force);
-  if(!affected.length) return false;
-  const inp=synthInput(affected,asOf,stats,prev);
+  const q=inWin(win,()=>{                       /* 기간을 고정한 채 계산 — AI 를 기다리는 동안 화면에서 기간을 바꿔도 섞이지 않게 */
+    const asOf=asOfDate(), stats=allStats(asOf), prev=noteFor(win);
+    const fresh=prev?uniq(newDates.concat(dayList().filter(d=>d.date>prev.asOf).map(d=>d.date))):newDates;   /* 다른 기간을 보며 읽은 날도 '새 날' */
+    /* 새로 읽은 날이 모두 고른 기간 밖이면(지난 구간을 보며 새 글을 읽은 경우) 전망을 다시 쓰지 않음 — AI 비용 절약 */
+    if(!force&&S.notes.length&&!fresh.some(d=>d>=win.from&&d<=asOf)) return {skip:true};
+    const affected=affectedAreas(prev,stats,fresh,asOf,force||win.k!=='all'||!!(prev&&!prev.win));
+    return {asOf,stats,prev,affected,inp:affected.length?synthInput(affected,asOf,stats,prev):null};
+  });
+  if(q.skip) return 'outside';
+  if(!q.affected.length) return false;
   let json=null;
   for(let i=0;i<2&&!json;i++){
-    const r=await callAI(SYS_SYNTH,inp.text+(i?'\n\n(주의: 설명 없이 JSON 만 출력)':''),'medium',signal);
+    const r=await callAI(SYS_SYNTH,q.inp.text+(i?'\n\n(주의: 설명 없이 JSON 만 출력)':''),'medium',signal);
     addUsage(usage,r);
     try{ json=parseJson(r.text); }catch(_){}
   }
   if(!json) throw new Error('전망 답을 읽지 못했습니다(형식 오류) — 다시 눌러 주세요');
-  const res=readSynth(json,affected,inp,stats,prev,asOf,usage);
+  const res=inWin(win,()=>readSynth(json,q.affected,q.inp,q.stats,q.prev,q.asOf,usage));
   await idbPut('notes',res.note);
   await idbPut('months',res.months);
   return true;
@@ -92608,7 +92682,7 @@ async function run(o){
   if(document.body.classList.contains('guest-mode')) return;
   if(!selected()){ status('연결된 AI 가 없습니다 — 관리 메뉴 > 🧩 AI 공급자에서 API Key 를 넣어 주세요',true); return; }
   busy=true; ctrl=new AbortController(); paintHead();
-  const usage={in:0,out:0,calls:0,model:''};
+  const usage={in:0,out:0,calls:0,model:''}, pick=Object.assign({},period);   /* 누를 때 보고 있던 기간의 전망을 씀 */
   const conf=g('atrConfirm'); if(conf) conf.remove();
   const secBox=g('atrSecBox'); if(secBox) secBox.hidden=true;
   try{
@@ -92619,8 +92693,8 @@ async function run(o){
     S.pending=total;
     if(o.recent){ const from=addDays(new Date().toISOString().slice(0,10),-30); todo=todo.filter(p=>p.date>=from); }
     if(todo.length>5&&!o.confirmed){ showConfirm(todo,o.force); status('새로 읽을 날이 많아 먼저 확인합니다'); return; }
-    const redo=secsChanged();                                        /* 섹션을 바꿨으면 새 글이 없어도 전망을 다시 씀 */
-    if(!todo.length&&!o.force&&!redo&&S.notes.length){ status('새로 반영할 기록 없음 — AI 호출 없음(0원)'); return; }
+    const redo=inWin(resolveWin(pick),secsChanged);                /* 섹션을 바꿨으면 새 글이 없어도 전망을 다시 씀 */
+    if(!todo.length&&!o.force&&!redo&&S.notes.length){ status('새로 반영할 기록 없음 — AI 호출 없음(0원)'+(noteFor(resolveWin(pick))?'':' · 이 기간의 전망은 [✨ 이 기간으로 전망 쓰기]')); return; }
     let done=0, failed=0;
     for(const b of batches(todo)){
       status('새 기록 읽는 중… '+done+'/'+todo.length+'일 (AI: '+aiName(selected())+')');
@@ -92630,11 +92704,12 @@ async function run(o){
       await idbPut('days',rows);
       failed+=b.length-rows.length; done+=b.length;
     }
-    status('전망 정리 중… (AI: '+aiName(selected())+')');
-    const made=await synthesize(o.force||redo,todo.map(p=>p.date),usage,ctrl.signal);
+    const win=resolveWin(pick), has=inWin(win,()=>dayList().length);     /* 새로 읽은 날까지 넣어 기간을 정함 */
+    if(has) status('전망 정리 중… ('+winName(win)+' · AI: '+aiName(selected())+')');
+    const made=has?await synthesize(o.force||redo,todo.map(p=>p.date),usage,ctrl.signal,win):false;
     await load();
     S.pending=total-(done-failed);
-    status((made?'반영 완료':'새 판단 없음')+' · 새로 읽은 날 '+(done-failed)+'일'+(failed?' (못 읽은 '+failed+'일은 다음에 다시)':'')+usageText(usage));
+    status((made==='outside'?'새로 읽은 날이 고른 기간 밖 — 이 기간 전망은 그대로':made?'반영 완료 ('+winName(win)+' 전망)':(has?'새 판단 없음':'고른 기간에 기록이 없어 전망은 쓰지 않음'))+' · 새로 읽은 날 '+(done-failed)+'일'+(failed?' (못 읽은 '+failed+'일은 다음에 다시)':'')+usageText(usage));
   }catch(e){
     if(ctrl.signal.aborted) status('멈춤 — 여기까지 읽은 날은 저장됨'+usageText(usage));
     else status('실패: '+(e&&e.message||e)+usageText(usage),true);
@@ -92643,6 +92718,12 @@ async function run(o){
 }
 function stop(){ if(ctrl) ctrl.abort(); }
 let costTodo=null;
+/* 읽은 뒤 어느 기간의 전망을 쓰는지 — 직접 고른 지난 구간 밖의 날만 읽으면 전망은 안 씀 */
+function confirmPeriod(todo,force){
+  const w=resolveWin(period), nm=esc(winName(w));
+  if(!force&&period.k==='c'&&S.notes.length&&!todo.some(p=>p.date>=period.from&&p.date<=period.to)) return '읽을 날이 '+nm+'('+esc(rangeText(w.from,w.to))+') 밖이라 <b>전망은 새로 쓰지 않음</b>';
+  return '읽은 뒤 전망을 쓸 기간: <b>'+nm+'</b>';
+}
 function showConfirm(todo,force,bak){
   const body=g('atrBody'); if(!body) return;
   const old=g('atrConfirm'); if(old) old.remove();
@@ -92653,6 +92734,7 @@ function showConfirm(todo,force,bak){
   box.dataset.kind='cost'; if(bak) box.dataset.bak=bak;
   box.innerHTML='<b>새로 읽을 날 '+todo.length+'일</b> ('+esc(md(todo[0].date))+' ~ '+esc(md(todo[todo.length-1].date))+') · AI: '+esc(aiName(v))+
     '<br>읽을 섹션: '+esc(SECS.map(s=>s[0]).filter(k=>todo.some(p=>p.todo.includes(k))).map(secLabel).join(', '))+
+    '<br>'+confirmPeriod(todo,force)+
     '<br>예상 토큰 약 '+(e.in+e.out).toLocaleString('ko-KR')+(c!=null?' · <b>약 '+c.toLocaleString('ko-KR')+'원</b>':' (이 AI 의 요금은 앱이 모름)')+
     (bak?'<br>초기화 전으로 되돌리려면 <b>[⬆ 지난 기록 가져오기]</b> → 다운로드 폴더의 <b>'+esc(bak)+'</b> (AI 비용 없음)'
         :'<br>지난 기록 파일이 있으면 <b>[⬆ 지난 기록 가져오기]</b> 를 먼저 하면 대부분 건너뜀(AI 비용 없음).')+
@@ -92722,7 +92804,7 @@ function secTitle(k){
   return t||s.name;
 }
 const secLabel=k=>secTitle(k)+(k==='wl'||k==='is'?' 메모':'');
-const secsChanged=()=>{ const n=S.notes[0]; return !!n&&sigOf(n.secs||LEGACY)!==sigOf(selKeys()); };
+const secsChanged=()=>{ const n=curNote(); return !!n&&sigOf(n.secs||LEGACY)!==sigOf(selKeys()); };
 /* 섹션마다 글이 있는 날 수·기간 (AI 없이, 태그만 걷고 셈) */
 async function secCounts(){
   const arcs=await getAllArchives(), out={}; SECS.forEach(s=>{ out[s[0]]={n:0,from:'',to:''}; });
@@ -92809,13 +92891,13 @@ async function importFile(file){
 }
 /* 가져온 월 요약의 지문을 지금 저장 값으로 맞춰 다시 쓰지 않게 함 */
 async function months_verify(src){
-  const list=dayList(), rows=[];
+  const list=allDays(), rows=[];
   (src.months||[]).forEach(m=>{ const cur=S.months[m.key]; if(!cur) return; const sig=monthSig(list,cur.a,cur.ym); if(sig&&cur.sig!==sig){ cur.sig=sig; rows.push(cur); } });
   await idbPut('months',rows);
 }
 
 /* ════════ 화면 ════════ */
-let tab='ins', pickArea='semi', range='6m', showTable=false, heatSel=null, built=false, qFocus=null;
+let tab='ins', pickArea='semi', showTable=false, heatSel=null, built=false, qFocus=null;
 const TABS=[['ins','💡 투자 인사이트'],['money','💰 말 vs 돈'],['map','🗺 흐름 지도'],['area','📖 영역별'],['note','📝 전망 노트']];
 function build(){
   if(built) return; built=true;
@@ -92826,7 +92908,7 @@ function build(){
     '<button type="button" class="atr-b mobile-keep" id="atrSecBtn" data-act="secs" title="AI 흐름의 원자료로 쓸 REPORT 섹션 고르기">📑 반영할 섹션</button>'+
     '<select id="atrAi" aria-label="분석에 쓸 AI"></select>'+
     '<button type="button" class="atr-b mobile-keep pri" id="atrRun" data-act="run">▶ 새 기록 반영</button>'+
-    '<button type="button" class="atr-b mobile-keep" data-act="redo" title="새 기록이 없어도 전망을 다시 씀(AI 호출)">↻ 전망 다시 쓰기</button>'+
+    '<button type="button" class="atr-b mobile-keep" data-act="redo" title="지금 고른 기간의 전망을 다시 씀(AI 호출)">↻ 전망 다시 쓰기</button>'+
     '<button type="button" class="atr-b mobile-keep" data-act="import">⬆ 지난 기록 가져오기</button>'+
     '<button type="button" class="atr-b mobile-keep" data-act="reset" title="AI 가 읽어 쌓은 근거·월 요약·전망 노트를 모두 지움(리포트 원본은 그대로)">🗑 초기화</button>'+
     '<input type="file" id="atrFile" accept=".json,application/json" style="display:none">'+
@@ -92834,6 +92916,7 @@ function build(){
     '<button type="button" class="atr-x mobile-keep" data-act="close" aria-label="닫기">✕</button>'+
     '<div class="atr-status" id="atrStatus"></div></div>'+
     '<div class="atr-secbox" id="atrSecBox" hidden></div>'+
+    '<div class="atr-period" id="atrPeriod" hidden></div>'+
     '<div class="atr-tabs" id="atrTabs"></div>'+
     '<div class="atr-body" id="atrBody"></div></div>';
   document.body.appendChild(m);
@@ -92863,9 +92946,10 @@ async function open(){
   }catch(e){ status('기록을 읽지 못했습니다: '+e.message,true); }
 }
 function statusLine(){
-  const n=S.notes[0], l=dayList();
+  const l=allDays();
   if(!l.length) return S.pending?'아직 읽은 기록 없음 · 반영할 날 '+S.pending+'일':'고른 섹션에 저장된 글이 없습니다 — [📑 반영할 섹션]에서 확인';
-  return '읽은 날 '+l.length+'일 (~'+md(l[l.length-1].date)+')'+(n?' · 마지막 전망 '+md(n.id.slice(0,10))+' ('+aiName(n.ai)+')':' · 아직 전망 없음')+(S.pending?' · 새로 반영할 날 '+S.pending+'일':' · 새 기록 없음')+(secsChanged()?' · 섹션이 바뀜 → [▶ 새 기록 반영]을 누르면 전망도 다시 씀':'');
+  const w=curWin(), n=noteFor(w);
+  return '읽은 날 '+l.length+'일 (~'+md(l[l.length-1].date)+')'+(n?' · '+winName(w)+' 전망 '+md(n.id.slice(0,10))+' ('+aiName(n.ai)+')':' · '+winName(w)+' 전망 없음')+(S.pending?' · 새로 반영할 날 '+S.pending+'일':' · 새 기록 없음')+(secsChanged()?' · 섹션이 바뀜 → [▶ 새 기록 반영]을 누르면 전망도 다시 씀':'');
 }
 function close(){ closeSend(); const at=g('atrToast'); if(at) at.remove(); const m=g('aiTrendModal'); if(m) m.classList.remove('on'); const b=g('atrSecBox'); if(b) b.hidden=true; const c=g('atrConfirm'); if(c&&c.dataset.kind==='reset') c.remove(); }
 function paintHead(){
@@ -92881,17 +92965,55 @@ function paintHead(){
 function renderTabs(){ const t=g('atrTabs'); if(t) t.innerHTML=TABS.map(x=>'<button type="button" class="atr-tab mobile-keep'+(x[0]===tab?' on':'')+'" data-tab="'+x[0]+'">'+x[1]+'</button>').join(''); }
 function renderBody(){
   const b=g('atrBody'); if(!b||!g('aiTrendModal').classList.contains('on')) return;
-  const keep=g('atrConfirm'), top=b.scrollTop;
-  if(!dayList().length){ b.innerHTML=emptyHtml(); }
-  else if(tab==='money') b.innerHTML=moneyHtml();
-  else if(tab==='map') b.innerHTML=mapHtml();
-  else if(tab==='area') b.innerHTML=areaHtml();
-  else if(tab==='note') b.innerHTML=noteHtml();
-  else b.innerHTML=insightHtml();
-  if(keep) b.prepend(keep);
-  b.scrollTop=top;
-  if(tab==='money'&&dayList().length) drawMoney();
-  if(tab==='area'&&dayList().length) fillCompanyPrices();
+  paintPeriod();
+  inWin(resolveWin(period),()=>{
+    const keep=g('atrConfirm'), top=b.scrollTop, any=allDays().length, has=dayList().length;
+    if(!any) b.innerHTML=emptyHtml();
+    else if(tab==='note') b.innerHTML=noteHtml();
+    else if(!has) b.innerHTML=noDataHtml();
+    else if(tab==='money') b.innerHTML=moneyHtml();
+    else if(tab==='map') b.innerHTML=mapHtml();
+    else if(tab==='area') b.innerHTML=areaHtml();
+    else b.innerHTML=insightHtml();
+    if(keep) b.prepend(keep);
+    b.scrollTop=top;
+    if(tab==='money'&&has) drawMoney();
+    if(tab==='area'&&has) fillCompanyPrices();
+  });
+}
+const noDataHtml=()=>'<div class="atr-empty"><b>고른 기간에는 읽은 기록이 없습니다.</b><br>위의 <b>기간</b>에서 다른 기간을 고르거나, <b>[▶ 새 기록 반영]</b>으로 아직 안 읽은 날을 읽어 주세요.</div>';
+/* ── 기간 줄 ── */
+function paintPeriod(){
+  const el=g('atrPeriod'); if(!el) return;
+  const l=allDays(); if(!l.length){ el.hidden=true; el.innerHTML=''; return; }
+  if(document.activeElement&&el.contains(document.activeElement)&&document.activeElement.type==='date') return;   /* 날짜를 고르는 중에는 다시 그리지 않음 */
+  const w=curWin(), n=dayList().length, open=pickOpen||period.k==='c', on=open?'c':period.k;
+  let h='<b>기간</b><span class="atr-seg">'+PERIODS.map(p=>'<button type="button" class="mobile-keep'+(on===p[0]?' on':'')+'" data-period="'+p[0]+'">'+p[1]+'</button>').join('')+'</span>';
+  if(open){
+    const d=pickDraft||(period.k==='c'?period:w), a=l[0].date, z=l[l.length-1].date;
+    const input=(id,label,v)=>'<input type="date" id="'+id+'" aria-label="'+label+'" min="'+a+'" max="'+z+'" value="'+esc(v)+'">';
+    h+='<span class="atr-per-c">'+input('atrFrom','시작일',d.from)+'<span>~</span>'+input('atrTo','끝일',d.to)+'<button type="button" class="atr-b mobile-keep" data-act="period-ok">적용</button></span>';
+  }
+  h+='<small>'+(n?(pickOpen&&period.k!=='c'?'날짜를 고르고 [적용] · 지금 보는 것: ':'')+esc(rangeText(w.from,w.to))+' · 기록 '+n+'일':'이 기간에는 기록 없음')+'</small>';
+  el.innerHTML=h; el.hidden=false;
+}
+function changePeriod(p){
+  period=p; heatSel=null; closeSend();
+  const b=g('atrBody'); if(b) b.scrollTop=0;
+  renderBody(); if(!busy) status(statusLine());
+  const c=g('atrConfirm'); if(c&&c.dataset.kind==='cost'&&costTodo) showConfirm(costTodo,!!c.dataset.force,c.dataset.bak||'');
+}
+function onPeriodBtn(k){
+  pickDraft=null; pickOpen=k==='c';
+  if(k==='c') return paintPeriod();
+  changePeriod({k});
+}
+function applyPick(){
+  const f=g('atrFrom'), t=g('atrTo'), from=f?f.value:'', to=t?t.value:'', ok=v=>/^\d{4}-\d{2}-\d{2}$/.test(v);
+  if(!ok(from)||!ok(to)) return status('시작일과 끝일을 모두 골라 주세요',true);
+  if(from>to) return status('시작일이 끝일보다 늦습니다',true);
+  if(daysBetween(from,to)<13) return status('기간을 2주 이상으로 골라 주세요 — 너무 짧으면 흐름을 볼 수 없습니다',true);
+  pickDraft=null; pickOpen=false; changePeriod({k:'c',from,to});
 }
 const emptyHtml=()=>'<div class="atr-empty"><b>아직 쌓인 기록이 없습니다.</b><br>① 지난 기록 파일이 있으면 <b>[⬆ 지난 기록 가져오기]</b> (AI 비용 없음)<br>② 그다음 <b>[▶ 새 기록 반영]</b> — <b>[📑 반영할 섹션]</b>에서 고른 리포트 글을 AI 가 읽어 영역별로 쌓음<br><span style="font-size:11.5px;color:#888">AI 는 위의 버튼을 눌렀을 때만 사용합니다.</span></div>';
 const KN={lead:'주도',rise:'부상',turn:'전환',gap:'말·돈 엇갈림',risk:'위험'};
@@ -92907,33 +93029,68 @@ const sigOrder=stats=>AID.slice().sort((a,b)=>SIG[stats[a].sig][2]-SIG[stats[b].
 function signalTable(stats,asOf){
   const rows=sigOrder(stats);
   const c=cfg();
-  return '<div class="atr-scroll"><table class="atr-t"><thead><tr><th>영역</th><th>신호</th><th title="최근 12주 말·돈이 오르는지 내리는지">12주 추세</th><th title="최근 4주 '+baseName()+'에서 좋게 말한 날의 비율">좋게 말한 날(4주)</th><th>전 4주 대비</th><th>호재/악재</th><th>대표 ETF 4주</th><th title="'+esc(c.bench)+'(나스닥100)보다 얼마나 더 올랐나">'+esc(c.bench)+' 대비</th><th>12주 대비</th><th>내 종목</th></tr></thead><tbody>'+
-    rows.map(a=>{ const s=stats[a]; return '<tr class="go" data-go="'+a+'"><td><b>'+AM[a].n+'</b></td><td>'+sigBadge(s.sig)+'</td><td>'+trBadge(trendOf(a,asOf).dir)+'</td><td class="n">'+Math.round(s.cur.posShare*100)+'%</td><td class="n '+cls(s.mom)+'">'+fmtPp(s.mom)+'</td><td class="n"><span class="up">'+s.cur.up+'</span> / <span class="dn">'+s.cur.down+'</span></td><td class="n">'+esc(c.etf[a])+' <span class="'+cls(s.abs4)+'">'+fmtPct(s.abs4)+'</span></td><td class="n '+cls(s.rel4)+'">'+fmtPp(s.rel4)+'</td><td class="n '+cls(s.rel12)+'">'+fmtPp(s.rel12)+'</td><td>'+(mineHtml(a,3)||'<span style="color:#bbb">-</span>')+'</td></tr>'; }).join('')+'</tbody></table></div>';
+  return '<div class="atr-scroll"><table class="atr-t"><thead><tr><th>영역</th><th>신호</th><th title="기간 처음부터 끝까지 말·돈이 오르는지 내리는지">기간 추세</th><th title="기간 안에서 '+baseName()+'이 좋게 말한 날의 비율">좋게 말한 날</th><th title="좋게 말한 날 비율: 기간의 뒤 절반 − 앞 절반">앞→뒤 변화</th><th>호재/악재</th><th>대표 ETF</th><th title="'+esc(c.bench)+'(나스닥100)보다 얼마나 더 올랐나">'+esc(c.bench)+' 대비</th><th title="기간의 뒤 절반만 본 '+esc(c.bench)+' 대비">뒤 절반</th><th>내 종목</th></tr></thead><tbody>'+
+    rows.map(a=>{ const s=stats[a]; return '<tr class="go" data-go="'+a+'"><td><b>'+AM[a].n+'</b></td><td>'+sigBadge(s.sig)+'</td><td>'+trBadge(trendOf(a,asOf).dir)+'</td><td class="n">'+Math.round(s.cur.posShare*100)+'%</td><td class="n '+cls(s.mom)+'">'+fmtPp(s.mom)+'</td><td class="n"><span class="up">'+s.cur.up+'</span> / <span class="dn">'+s.cur.down+'</span></td><td class="n">'+esc(c.etf[a])+' <span class="'+cls(s.abs)+'">'+fmtPct(s.abs)+'</span>'+sinceMark(s)+'</td><td class="n '+cls(s.rel)+'">'+fmtPp(s.rel)+'</td><td class="n '+cls(s.rel2)+'">'+fmtPp(s.rel2)+'</td><td>'+(mineHtml(a,3)||'<span style="color:#bbb">-</span>')+'</td></tr>'; }).join('')+'</tbody></table></div>';
 }
+/* ── 최근 vs 전체 — '최근' = 위에서 고른 기간(전체를 고른 때는 최근 1개월). AI 없이 계산 ── */
+const CMP={up2:['▲ 최근 힘 붙음','up',0],up:['↗ 나아지는 중','up',1],mix:['⇅ 말·돈 엇갈림','mixed',2],flat:['→ 비슷','na',3],down:['↘ 약해지는 중','down',4],down2:['▼ 최근 식음','down',5],na:['· 비교 어려움','na',6]};
+/* 지난 구간을 직접 골랐을 때는 '최근'이 아니므로 말을 바꿔 씀 */
+const CMP_PAST={up2:'▲ 이때 훨씬 강함',up:'↗ 이때 강한 편',down:'↘ 이때 약한 편',down2:'▼ 이때 훨씬 약함'};
+const cmpLabel=(v,past)=>(past&&CMP_PAST[v])||CMP[v][0];
+function cmpData(){
+  const sel=curWin(), wr=sel.k==='all'?resolveWin({k:'1m'}):sel, wa=resolveWin({k:'all'}), past=sel.k==='c'&&sel.to<wa.to, nm=past?'고른 기간':'최근';
+  const calc=w=>inWin(w,()=>{ const asOf=asOfDate(); return {w,asOf,s:allStats(asOf)}; });
+  const R=calc(wr), A=calc(wa);
+  const rows=AID.map(a=>{
+    const r=R.s[a], t=A.s[a], pr=r.rel==null?null:r.rel/Math.max(1,r.span/30.4), pa=t.rel==null?null:t.rel/Math.max(1,t.span/30.4);
+    const dt=(r.cur.posShare-t.cur.posShare)*100, dm=pr==null||pa==null?0:pr-pa;
+    /* 돈은 기간 길이가 달라 '한 달 평균'으로 맞춰 견줌 */
+    const x=dt>=10?1:dt<=-10?-1:0, y=dm>=1.5?1:dm<=-1.5?-1:0;
+    const v=r.cur.mention<3?'na':x*y<0?'mix':x+y>1?'up2':x+y>0?'up':x+y<-1?'down2':x+y<0?'down':'flat';
+    return {a,r,t,pr,pa,v};
+  }).sort((p,q)=>CMP[p.v][2]-CMP[q.v][2]||(q.pr||0)-(p.pr||0));
+  return {R,A,rows,past,nm};
+}
+function cmpHtml(){
+  const d=cmpData(), c=cfg(), pct=s=>Math.round(s.cur.posShare*100)+'%';
+  return '<h3>'+d.nm+' vs 전체 — '+(d.past?'이때 달랐던 영역':'최근에 달라진 영역')+sendBtn('cmp')+'</h3><div class="atr-sub"><b>'+d.nm+'</b> = '+esc(winText(d.R.w))+' · <b>전체</b> = '+esc(rangeText(d.A.w.from,d.A.w.to))+' · 칸의 숫자는 <b>'+d.nm+'</b> / 전체 · 말 = 좋게 말한 날 비율(10%p 이상 차이), 돈 = '+esc(c.bench)+'보다 더 오른 폭의 한 달 평균(1.5%p 이상 차이)</div>'+
+    '<div class="atr-scroll"><table class="atr-t atr-cmp"><thead><tr><th>영역</th><th>판정</th><th>좋게 말한 날</th><th>'+esc(c.bench)+' 대비(한 달 평균)</th><th>신호</th></tr></thead><tbody>'+
+    d.rows.map(x=>'<tr class="go" data-go="'+x.a+'"><td><b>'+AM[x.a].n+'</b></td><td><span class="atr-badge '+CMP[x.v][1]+'">'+cmpLabel(x.v,d.past)+'</span></td><td class="n"><b>'+pct(x.r)+'</b> / '+pct(x.t)+'</td><td class="n"><b class="'+cls(x.pr)+'">'+fmtPp(x.pr)+'</b> / '+fmtPp(x.pa)+'</td><td style="white-space:nowrap">'+sigBadge(x.r.sig)+' / '+sigBadge(x.t.sig)+'</td></tr>').join('')+'</tbody></table></div>';
+}
+/* ── 전망 쓰기 단추(예상 금액은 실제로 보낼 글의 길이로 어림) ── */
+function writeCost(){
+  const v=selected(); if(!v.startsWith('claude:')) return '';
+  try{ const asOf=asOfDate(), t=synthInput(AID,asOf,allStats(asOf),curNote()).text, c=costKRW(MODEL[v.split(':')[1]],Math.round(t.length*0.8)+1500,5000); return c?' (약 '+c.toLocaleString('ko-KR')+'원)':''; }catch(_){ return ''; }
+}
+const writeBtn=label=>'<span class="atr-inline"><button type="button" class="atr-b mobile-keep pri" data-act="write">'+label+writeCost()+'</button></span>'+(S.pending?' <small>안 읽은 '+S.pending+'일을 먼저 읽음(비용 따로)</small>':'');
 function insightHtml(){
-  const asOf=asOfDate(), stats=allStats(asOf), n=S.notes[0];
+  const asOf=asOfDate(), stats=allStats(asOf), w=curWin(), n=curNote();
   let h='';
   if(n){
-    h+='<div class="atr-head-line">'+sendBtn('head')+esc(n.headline||'핵심 요약')+'<small>'+esc(md(n.asOf))+' 리포트까지 반영 · '+esc(aiName(n.ai))+'</small></div>';
+    h+='<div class="atr-head-line">'+sendBtn('head')+esc(n.headline||'핵심 요약')+'<small>'+esc(md(n.asOf))+' 리포트까지 반영 · '+esc(noteRange(n))+' · '+esc(aiName(n.ai))+'</small></div>';
+    if(n.asOf<asOf) h+='<div class="atr-warn">⚠ 이 글은 '+esc(md(n.asOf))+'까지 보고 쓴 것 — 그 뒤 기록이 있음 '+writeBtn('✨ 새 기록까지 다시 쓰기')+'</div>';
+    else if(!n.win) h+='<div class="atr-warn">이전 방식(최근 4주 중심)으로 쓴 글 '+writeBtn('✨ 전체 기간 흐름으로 다시 쓰기')+'</div>';
     h+='<h3>핵심 인사이트'+sendBtn('ins')+'</h3><div class="atr-cards">'+n.insights.map((z,i)=>'<div class="atr-ic"><div class="k"><span class="atr-badge '+z.k+'">'+KN[z.k]+'</span>'+z.a.map(a=>'<span class="atr-chip">'+AM[a].n+'</span>').join('')+sendBtn('ins:'+i)+'</div><div class="ti">'+esc(z.title)+'</div><div>'+esc(z.why)+'</div>'+(z.check?'<div class="chk">👀 확인할 점 · '+esc(z.check)+'</div>':'')+warnHtml(z.warn)+(mineHtml(z.a,8)?'<div>내 종목 '+mineHtml(z.a,8)+'</div>':'')+evBox(z.ev)+'</div>').join('')+'</div>';
-  } else h+='<div class="atr-empty">아직 AI 전망이 없습니다. <b>[▶ 새 기록 반영]</b> 을 누르면 핵심 인사이트를 씁니다. 아래 신호판은 지금 쌓인 기록으로 계산한 값입니다.</div>';
-  h+='<h3>영역 신호판 — 말(리포트) × 돈(ETF)'+sendBtn('sig')+'</h3><div class="atr-sub">기준 '+esc(md(asOf))+' · 최근 4주(그 전 4주와 비교) · 줄을 누르면 영역별 화면</div>'+signalTable(stats,asOf);
-  h+='<div class="atr-note">보고서 내용(말)과 ETF 시세(돈)를 정리한 참고 자료 · 매수·매도 권유 아님 · 신호 기준: 말 = '+baseName()+'에서 좋게 말한 날 비율과 변화(±10%p), 돈 = ETF 4주 수익률 − '+esc(cfg().bench)+'(±2%p) · 12주 추세: 좋게 말한 날 비율(±10%p)과 '+esc(cfg().bench)+' 대비 12주 누적(±3%p)이 오른 것인지 내린 것인지</div>';
+  } else h+='<div class="atr-empty"><b>'+esc(winText(w))+'</b>의 AI 전망은 아직 없습니다. 아래 신호판과 비교표는 이 기간 기록으로 바로 계산한 값입니다(AI 비용 없음).<br>'+writeBtn('✨ 이 기간으로 전망 쓰기')+'</div>';
+  h+='<h3>영역 신호판 — 말(리포트) × 돈(ETF)'+sendBtn('sig')+'</h3><div class="atr-sub">'+esc(winText(w))+' · 줄을 누르면 영역별 화면</div>'+signalTable(stats,asOf);
+  h+=cmpHtml();
+  const marked=AID.filter(a=>stats[a].since);
+  if(marked.length) h+='<div class="atr-note">* 기간 중간에 시세가 시작된 ETF는 있는 날부터 계산 — '+marked.map(a=>esc(cfg().etf[a])+' '+md(stats[a].since)+'~').join(', ')+'</div>';
+  h+='<div class="atr-note">보고서 내용(말)과 ETF 시세(돈)를 정리한 참고 자료 · 매수·매도 권유 아님 · 신호 기준: 말 = '+baseName()+'이 좋게 말한 날 비율이 앞 절반→뒤 절반에 ±10%p 넘게 변했으면 그 방향, 아니면 기간 전체의 호재·악재와 좋게 말한 날 비율 · 돈 = 기간 ETF 수익률 − '+esc(cfg().bench)+'(±'+moneyTh(winDays(asOf))+'%p, 기간이 길수록 넓힘) · 기간 추세: 좋게 말한 날 비율(±10%p)과 '+esc(cfg().bench)+' 대비 누적(±'+trendTh(winDays(asOf))+'%p)이 기간 처음부터 끝까지 오른 것인지 내린 것인지</div>';
   return h;
 }
 /* ── 말 vs 돈 ── */
 function areaChips(){ return '<div class="atr-chips">'+AREAS.map(a=>'<button type="button" class="atr-pick mobile-keep'+(a.id===pickArea?' on':'')+'" data-area="'+a.id+'">'+a.n+'</button>').join('')+'</div>'; }
 function moneyHtml(){
   const c=cfg(), missing=uniq([c.bench].concat(AID.map(a=>c.etf[a]))).filter(t=>!S.px[t]);
-  return '<h3>한눈에 — 어디에 말과 돈이 몰리나'+sendBtn('quad')+'</h3><div class="atr-sub">가로: 최근 4주 \'좋게 말한 날\' 비율이 그 전 4주보다 늘었나 · 세로: 대표 ETF가 '+esc(c.bench)+'보다 더 올랐나 · 원 크기 = 언급한 날, 색 = 최근 톤(빨강 호재 / 파랑 악재)<br><b>화살표</b> = 4주 전 자리(○)에서 지금 자리(●)로 옮겨 간 길 — 오른쪽 위로 가면 힘이 붙는 중, 왼쪽 아래로 가면 힘이 빠지는 중 · <b>이름 옆 ▲▼</b> = 최근 12주 추세 · 원을 누르면 그 영역의 12주 길(2주 간격)이 보임</div>'+
+  return '<h3>한눈에 — 어디에 말과 돈이 몰리나'+sendBtn('quad')+'</h3><div class="atr-sub">'+esc(winText(curWin()))+' · 가로: 기간의 뒤 절반에서 \'좋게 말한 날\' 비율이 앞 절반보다 늘었나 · 세로: 대표 ETF가 기간 동안 '+esc(c.bench)+'보다 더 올랐나 · 원 크기 = 언급한 날, 색 = 톤(빨강 호재 / 파랑 악재)<br><b>화살표</b> = 기간 중간까지만 본 자리(○)에서 끝까지 본 자리(●)로 옮겨 간 길 — 오른쪽 위로 가면 힘이 붙는 중, 왼쪽 아래로 가면 힘이 빠지는 중 · <b>이름 옆 ▲▼</b> = 기간 추세 · 원을 누르면 그 영역이 옮겨 온 길이 보임</div>'+
     (missing.length?'<div class="atr-sub">⏳ 시세를 받는 중이거나 못 받음: '+esc(missing.join(', '))+'</div>':'')+
     '<div class="atr-box" id="atrQuadBox"><div id="atrQuad"></div><div class="atr-tip"></div></div>'+
     dirTable()+
     '<h3>영역별 겹쳐 보기 — ETF 가격 위에 리포트의 말'+sendBtn('ov:'+pickArea)+'</h3>'+areaChips()+
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><span class="atr-seg">'+[['3m','3개월'],['6m','6개월'],['all','전체']].map(r=>'<button type="button" class="mobile-keep'+(range===r[0]?' on':'')+'" data-range="'+r[0]+'">'+r[1]+'</button>').join('')+'</span>'+
-    '<span class="atr-inline"><button type="button" class="atr-b mobile-keep" data-act="table" style="margin:0">'+(showTable?'그래프 보기':'표로 보기')+'</button><button type="button" class="atr-b mobile-keep" data-act="px" style="margin:0 0 0 6px">시세 새로 받기</button></span></div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><span class="atr-inline"><button type="button" class="atr-b mobile-keep" data-act="table" style="margin:0">'+(showTable?'그래프 보기':'표로 보기')+'</button><button type="button" class="atr-b mobile-keep" data-act="px" style="margin:0 0 0 6px">시세 새로 받기</button></span></div>'+
     '<div class="atr-box" id="atrOvBox"><div id="atrOv"></div><div class="atr-tip"></div></div>'+
-    '<h3>말이 돈을 앞섰나? (지난 기록 검증)'+sendBtn('hit')+'</h3><div class="atr-sub">리포트의 말이 한쪽(호재·악재 3건 이상)으로 기운 달 → 같은 달·다음 달에 ETF가 '+esc(c.bench)+' 대비 그 방향으로 움직인 비율(±1%p 미만은 제외). 표본이 적으니 참고만.</div>'+hitTable()+
+    '<h3>말이 돈을 앞섰나? (고른 기간 검증)'+sendBtn('hit')+'</h3><div class="atr-sub">리포트의 말이 한쪽(호재·악재 3건 이상)으로 기운 달 → 같은 달·다음 달에 ETF가 '+esc(c.bench)+' 대비 그 방향으로 움직인 비율(±1%p 미만은 제외). 표본이 적으니 참고만.</div>'+hitTable()+
     '<details style="margin-top:14px"><summary>대표 ETF 바꾸기</summary><div class="atr-etf">'+AREAS.map(a=>'<label>'+a.n+'<input type="text" maxlength="12" data-etf="'+a.id+'" value="'+esc(c.etf[a.id])+'"></label>').join('')+'<label>비교 기준(시장)<input type="text" maxlength="12" data-etf="bench" value="'+esc(c.bench)+'"></label></div><div class="atr-note">야후 파이낸스 티커(예: SMH, 005930.KS). 네트워크 기본값 LYTE 는 2026년 8월 상장이라 그 전 가격이 없음. AI 모델은 전용 ETF가 없어 AI 종합 ETF(AIQ)로 대신함.</div></details>';
 }
 function hitTable(){
@@ -92957,27 +93114,27 @@ function spark(vals,color,minR,zero){
     '<polyline fill="none" stroke="'+color+'" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" points="'+vals.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')+'"/><circle cx="'+X(vals.length-1).toFixed(1)+'" cy="'+Y(vals[vals.length-1]).toFixed(1)+'" r="2.6" fill="'+color+'"/></svg>';
 }
 function dirRows(asOf){
-  const now=allStats(asOf), past=allStats(addDays(asOf,-28)), rank={up:0,mix:1,flat:2,down:3,na:4};
+  const now=allStats(asOf), past=allStats(addDays(asOf,-halfOf(asOf))), rank={up:0,mix:1,flat:2,down:3,na:4};
   return AID.map(a=>({a,t:trendOf(a,asOf),mv:moveOf(now[a],past[a]),s:now[a]})).sort((x,y)=>rank[x.t.dir]-rank[y.t.dir]||(y.t.dMoney||0)-(x.t.dMoney||0));
 }
 function dirTable(){
-  const asOf=asOfDate(), c=cfg(), rows=dirRows(asOf);
+  const asOf=asOfDate(), c=cfg(), rows=dirRows(asOf), tm=trendTh(winDays(asOf));
   const ink=(d,th)=>d==null?'#8a8a8a':d>=th?'#c62828':d<=-th?'#1565c0':'#8a8a8a';
-  return '<h3>영역별 방향 — 올라가는 중인가, 내려가는 중인가'+sendBtn('dir')+'</h3><div class="atr-sub">12주 추세 = \'좋게 말한 날\' 비율(4주 묶음)과 대표 ETF의 '+esc(c.bench)+' 대비 누적이 12주 동안 오른 것인지 내린 것인지 (말 ±10%p · 돈 ±3%p 안쪽은 정체) · 줄을 누르면 위 그림에 12주 길 표시</div>'+
-    '<div class="atr-scroll"><table class="atr-t"><thead><tr><th>영역</th><th>12주 추세</th><th>말: 좋게 말한 날 (12주 전 → 지금)</th><th>돈: '+esc(c.bench)+' 대비 (12주 누적)</th><th title="사분면 위의 점이 4주 전 자리에서 옮겨 간 방향">최근 4주 이동</th><th>지금 자리</th></tr></thead><tbody>'+
+  return '<h3>영역별 방향 — 올라가는 중인가, 내려가는 중인가'+sendBtn('dir')+'</h3><div class="atr-sub">기간 추세 = \'좋게 말한 날\' 비율과 대표 ETF의 '+esc(c.bench)+' 대비 누적이 기간 처음부터 끝까지 오른 것인지 내린 것인지 (말 ±10%p · 돈 ±'+tm+'%p 안쪽은 정체) · 줄을 누르면 위 그림에 옮겨 온 길 표시</div>'+
+    '<div class="atr-scroll"><table class="atr-t"><thead><tr><th>영역</th><th>기간 추세</th><th>말: 좋게 말한 날 (처음 → 끝)</th><th>돈: '+esc(c.bench)+' 대비 (기간 누적)</th><th title="사분면 위의 점이 기간 중간까지 본 자리에서 옮겨 간 방향">중간→끝 이동</th><th>기간 신호</th></tr></thead><tbody>'+
     rows.map(r=>{ const t=r.t, n=t.talk.length;
       return '<tr class="go'+(qFocus===r.a?' sel':'')+'" data-quad="'+r.a+'"><td><b>'+AM[r.a].n+'</b></td><td>'+trBadge(t.dir)+'</td>'+
         '<td><span class="atr-sp2">'+spark(t.talk,ink(t.dTalk,10),30,false)+(t.dTalk==null?'<small>비교 어려움</small>':'<small>'+Math.round(t.talk[0])+'% → <b>'+Math.round(t.talk[n-1])+'%</b></small>')+'</span></td>'+
-        '<td><span class="atr-sp2">'+spark(t.money,ink(t.dMoney,3),10,true)+(t.dMoney==null?'<small>시세 부족</small>':'<small class="'+cls(t.dMoney)+'"><b>'+fmtPp(t.dMoney)+'</b></small>')+'</span></td>'+
+        '<td><span class="atr-sp2">'+spark(t.money,ink(t.dMoney,tm),10,true)+(t.dMoney==null?'<small>시세 부족</small>':'<small class="'+cls(t.dMoney)+'"><b>'+fmtPp(t.dMoney)+'</b>'+sinceMark(t)+'</small>')+'</span></td>'+
         '<td style="white-space:nowrap">'+MV[r.mv][0]+' '+MV[r.mv][1]+'</td><td>'+sigBadge(r.s.sig)+'</td></tr>'; }).join('')+'</tbody></table></div>';
 }
 function drawQuad(opt){
   const host=(opt&&opt.host)||g('atrQuad'); if(!host) return;
   const asOf=asOfDate(), stats=allStats(asOf), W=(opt&&opt.W)||Math.max(320,host.clientWidth||900), H=W<600?360:420, ml=44, mr=16, mt=14, mb=34;
-  const offs=qFocus?[84,70,56,42,28,14]:[28], snaps={}; offs.forEach(k=>{ snaps[k]=allStats(addDays(asOf,-k)); });
-  const pts=AID.filter(a=>stats[a].rel4!=null&&stats[a].sig!=='na').map(a=>{
-    const list=(qFocus===a?offs:[28]).filter(k=>usable(snaps[k][a])).map(k=>({k,x:snaps[k][a].mom,y:snaps[k][a].rel4,date:addDays(asOf,-k)}));
-    return {a,x:stats[a].mom,y:stats[a].rel4,s:stats[a],past:list,tr:trendOf(a,asOf),mv:moveOf(stats[a],snaps[28][a])};
+  const half=halfOf(asOf), offs=qFocus?uniq([1,0.8,0.6,0.4,0.2].map(f=>Math.round(half*f))):[half], snaps={}; offs.forEach(k=>{ snaps[k]=allStats(addDays(asOf,-k)); });
+  const pts=AID.filter(a=>stats[a].rel!=null&&stats[a].sig!=='na').map(a=>{
+    const list=(qFocus===a?offs:[half]).filter(k=>usable(snaps[k][a])).map(k=>({k,x:snaps[k][a].mom,y:snaps[k][a].rel,date:addDays(asOf,-k)}));
+    return {a,x:stats[a].mom,y:stats[a].rel,s:stats[a],past:list,half,tr:trendOf(a,asOf),mv:moveOf(stats[a],snaps[half][a])};
   });
   if(qFocus&&!pts.some(p=>p.a===qFocus)) qFocus=null;
   const every=pts.reduce((l,p)=>l.concat([p],p.past),[]);
@@ -92991,14 +93148,14 @@ function drawQuad(opt){
   const cbox=corner.map((t,i)=>{ const w=tw(t,11), x1=i===0||i===2?W-mr-8-w:ml+8, y1=i<2?mt+5:H-mb-19; return {x1,y1,x2:x1+w,y2:y1+15}; });
   for(let n=0;n<6&&pts.some(p=>{ const x=px(p.x), y=py(p.y), r=radius(p); return cbox.some(b=>x+r>b.x1&&x-r<b.x2&&y+r>b.y1&&y-r<b.y2); });n++) Y+=3;
   const cx=px(0), cy=py(0);
-  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="말과 돈 사분면 — 점은 지금 위치, 꼬리선은 지난 4주 이동">';
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="말과 돈 사분면 — 점은 기간 끝까지의 자리, 꼬리선은 기간 중간에서 옮겨 온 길">';
   [[cx,mt,W-mr-cx,cy-mt,'#fdf0f0'],[ml,mt,cx-ml,cy-mt,'#fdf8e8'],[cx,cy,W-mr-cx,H-mb-cy,'#fff4ea'],[ml,cy,cx-ml,H-mb-cy,'#eef4fd']].forEach(r=>{ s+='<rect x="'+r[0]+'" y="'+r[1]+'" width="'+Math.max(0,r[2])+'" height="'+Math.max(0,r[3])+'" fill="'+r[4]+'"/>'; });
   const q=(x,y,t,an)=>'<text x="'+x+'" y="'+y+'" font-size="11" font-weight="700" fill="#8a8a8a" text-anchor="'+an+'">'+t+'</text>';
   s+=q(W-mr-8,mt+16,corner[0],'end')+q(ml+8,mt+16,corner[1],'start')+q(W-mr-8,H-mb-8,corner[2],'end')+q(ml+8,H-mb-8,corner[3],'start');
   s+='<line x1="'+ml+'" y1="'+cy+'" x2="'+(W-mr)+'" y2="'+cy+'" stroke="#c2c2c2"/><line x1="'+cx+'" y1="'+mt+'" x2="'+cx+'" y2="'+(H-mb)+'" stroke="#c2c2c2"/>';
   [-X,-X/2,0,X/2,X].forEach(v=>{ s+='<text x="'+px(v)+'" y="'+(H-mb+14)+'" font-size="10.5" fill="#666" text-anchor="middle">'+(v>0?'+':'')+Math.round(v)+'</text>'; });
   [-Y,-Y/2,0,Y/2,Y].forEach(v=>{ s+='<text x="'+(ml-6)+'" y="'+(py(v)+3.5)+'" font-size="10.5" fill="#666" text-anchor="end">'+(v>0?'+':'')+Math.round(v)+'</text>'; });
-  s+='<text x="'+((ml+W-mr)/2)+'" y="'+(H-4)+'" font-size="11" fill="#444" text-anchor="middle">말의 변화 (좋게 말한 날 비율, %p) →</text>';
+  s+='<text x="'+((ml+W-mr)/2)+'" y="'+(H-4)+'" font-size="11" fill="#444" text-anchor="middle">말의 변화 (좋게 말한 날 비율, 앞 절반 → 뒤 절반 %p) →</text>';
   s+='<text x="12" y="'+((mt+H-mb)/2)+'" font-size="11" fill="#444" text-anchor="middle" transform="rotate(-90 12 '+((mt+H-mb)/2)+')">돈 (ETF − '+esc(cfg().bench)+', %p) →</text>';
   const dots=pts.map(p=>({p,x:px(p.x),y:py(p.y),r:radius(p),path:p.past.map(o=>[px(o.x),py(o.y)])}));
   /* 값이 거의 같은 두 원은 하나로 보이므로 좌우로 조금만 벌림(정확한 값은 말풍선) */
@@ -93014,7 +93171,7 @@ function drawQuad(opt){
     const f=qFocus===o.p.a, col=f?'#4c3d8f':'#5b5b6b';
     s+='<g data-g="'+o.p.a+'"'+dim(o.p.a)+'><polyline fill="none" stroke="'+col+'" stroke-width="'+(f?2.4:1.5)+'" stroke-opacity="'+(f?1:0.55)+'" stroke-linejoin="round" stroke-linecap="round" points="'+o.path.concat([[o.x,o.y]]).map(c=>c[0].toFixed(1)+','+c[1].toFixed(1)).join(' ')+'"/>';
     o.p.past.forEach((pt,i)=>{ const [x,y]=o.path[i];
-      if(pt.k===(f?84:28)) s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.4" fill="#fff" stroke="'+col+'" stroke-width="1.6"/>';
+      if(pt.k===half) s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.4" fill="#fff" stroke="'+col+'" stroke-width="1.6"/>';
       else s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(f?2.8:2)+'" fill="'+col+'" fill-opacity="'+(f?1:0.6)+'"/>'; });
     s+='</g>';
   });
@@ -93052,7 +93209,7 @@ function drawQuad(opt){
   });
   s+='</svg>';
   const na=AID.filter(a=>!pts.some(p=>p.a===a));
-  host.innerHTML=s+'<div class="atr-legend"><span>● 지금</span><span>○ '+(qFocus?'12주 전':'4주 전')+'</span><span>─▶ 옮겨 간 방향</span><span><b style="color:#c62828">▲</b> 12주 상승 추세</span><span><b style="color:#1565c0">▼</b> 하락 추세</span><span>– 정체</span><span><b style="color:#8a6d00">⇅</b> 말·돈 엇갈림</span>'+
+  host.innerHTML=s+'<div class="atr-legend"><span>● 기간 끝까지</span><span>○ 중간까지</span><span>─▶ 옮겨 간 방향</span><span><b style="color:#c62828">▲</b> 기간 상승 추세</span><span><b style="color:#1565c0">▼</b> 하락 추세</span><span>– 정체</span><span><b style="color:#8a6d00">⇅</b> 말·돈 엇갈림</span>'+
     (qFocus?'<button type="button" class="atr-b mobile-keep" data-act="qall" style="margin:0;padding:3px 9px;border-color:#c9c4e8;background:#fff;color:#2e2a5c">'+AM[qFocus].n+' 길 끄기</button>':'')+'</div>'+
     (na.length?'<div class="atr-legend">표시 안 함(근거 부족·시세 없음): '+na.map(a=>AM[a].n).join(', ')+'</div>':'');
   host._pts=pts;
@@ -93068,12 +93225,10 @@ let OV=null;
 function drawOverlay(opt){
   const host=(opt&&opt.host)||g('atrOv'); if(!host) return;
   const c=cfg(), a=(opt&&opt.area)||pickArea, p=S.px[c.etf[a]], b=S.px[c.bench];
-  const to=asOfDate(), list=dayList();
-  let from=range==='3m'?addDays(to,-91):range==='6m'?addDays(to,-182):(list[0]?list[0].date:addDays(to,-365));
-  if(p&&p.d.length&&p.d[0]>from) from=p.d[0];
-  const weeks=weeksFor(a,from,to);
+  const to=asOfDate(), from=curWin().from;           /* 가로축은 고른 기간 전체 — 시세가 늦게 시작하면 선만 그때부터 */
+  const weeks=weeksFor(a,from,to), priced=!!(p&&p.d.length&&p.d[0]<=to);
   let lines=[];
-  if(p){
+  if(priced){
     const i0=Math.max(0,idxAt(p,from)), base=p.c[i0];
     const bbase=b?b.c[Math.max(0,idxAt(b,p.d[i0]))]:null;
     const dates=p.d.filter(d=>d>=p.d[i0]&&d<=to);
@@ -93087,18 +93242,20 @@ function drawOverlay(opt){
   const W=(opt&&opt.W)||Math.max(320,host.clientWidth||900), H=250, BH=92, ml=44, mr=70, mt=10, mb=22;
   if(!weeks.length){ host.innerHTML='<div class="atr-sub">표시할 기록이 없습니다.</div>'; return; }
   const t0=Date.parse(from+'T00:00:00Z'), t1=Date.parse(to+'T00:00:00Z');
-  const X=d=>ml+(Date.parse(d+'T00:00:00Z')-t0)/Math.max(1,t1-t0)*(W-ml-mr);
+  const X=d=>ml+Math.max(0,Math.min(1,(Date.parse(d+'T00:00:00Z')-t0)/Math.max(1,t1-t0)))*(W-ml-mr);
   const vals=[0]; lines.forEach(l=>{ vals.push(l.etf); if(l.bench!=null) vals.push(l.bench); });
   let lo=Math.min.apply(null,vals), hi=Math.max.apply(null,vals); const pad=Math.max(2,(hi-lo)*0.08); lo-=pad; hi+=pad;
   const Y=v=>mt+(hi-v)/(hi-lo)*(H-mt-mb);
   const stepV=(()=>{ const r=(hi-lo)/4; const m=Math.pow(10,Math.floor(Math.log10(r))); return [1,2,2.5,5,10].map(k=>k*m).find(v=>v>=r)||r; })();
-  const months=uniq(weeks.map(w=>w.w.slice(0,7))).map(ym=>ym+'-01').filter(d=>d>=from&&d<=to);
+  const short=daysBetween(from,to)<=75;                     /* 짧은 기간은 달 대신 주(월/일)로 눈금 */
+  const months=short?weeks.map(w=>w.w).filter(d=>d>=from&&d<=to):uniq(weeks.map(w=>w.w.slice(0,7))).map(ym=>ym+'-01').filter(d=>d>=from&&d<=to);
   const every=W<560&&months.length>6?2:1;
   let s='<div class="atr-legend"><span><i class="ln" style="background:#6a4ce2"></i>'+esc(c.etf[a])+' (대표 ETF)</span><span><i class="ln" style="background:#9a9a9a"></i>'+esc(c.bench)+' (시장)</span><span><i style="background:#ec4647"></i>호재가 많은 주</span><span><i style="background:#257de0"></i>악재가 많은 주</span></div>';
-  if(!p) s+='<div class="atr-sub">'+esc(c.etf[a])+' 시세를 아직 못 받았습니다 — 말(아래 막대)만 표시.</div>';
+  if(!priced) s+='<div class="atr-sub">'+esc(c.etf[a])+(p?' 는 이 기간에 시세가 없습니다(상장 전)':' 시세를 아직 못 받았습니다')+' — 말(아래 막대)만 표시.</div>';
+  else if(p.d[0]>addDays(from,7)) s+='<div class="atr-sub">'+esc(c.etf[a])+' 시세는 '+esc(md(p.d[0]))+'부터 있음 — 그 앞은 말(아래 막대)만 표시</div>';
   s+='<svg viewBox="0 0 '+W+' '+H+'" id="atrOvSvg" role="img" aria-label="ETF 가격과 리포트의 말">';
   for(let v=Math.ceil(lo/stepV)*stepV; v<=hi; v+=stepV){ s+='<line x1="'+ml+'" y1="'+Y(v)+'" x2="'+(W-mr)+'" y2="'+Y(v)+'" stroke="'+(Math.abs(v)<1e-9?'#c2c2c2':'#e7e7e7')+'"/><text x="'+(ml-6)+'" y="'+(Y(v)+3.5)+'" font-size="10.5" fill="#666" text-anchor="end">'+(v>0?'+':'')+(Math.round(v*10)/10)+'%</text>'; }
-  months.forEach((d,i)=>{ if(i%every) return; s+='<text x="'+X(d)+'" y="'+(H-5)+'" font-size="10.5" fill="#666" text-anchor="middle">'+(+d.slice(5,7))+'월</text>'; });
+  months.forEach((d,i)=>{ if(i%every) return; s+='<text x="'+X(d)+'" y="'+(H-5)+'" font-size="10.5" fill="#666" text-anchor="middle">'+(short?md(d):(+d.slice(5,7))+'월')+'</text>'; });
   if(lines.length){
     const path=(k,col,w)=>{ const pts=lines.filter(l=>l[k]!=null).map(l=>X(l.d).toFixed(1)+','+Y(l[k]).toFixed(1)); return pts.length>1?'<polyline fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linejoin="round" points="'+pts.join(' ')+'"/>':''; };
     s+=path('bench','#9a9a9a',1.5)+path('etf','#6a4ce2',2);
@@ -93124,11 +93281,11 @@ function onHover(e){
   const t=e.target;
   if(t&&t.dataset&&t.dataset.quad&&t.closest('svg')){
     const host=g('atrQuad'), p=(host&&host._pts||[]).find(x=>x.a===t.dataset.quad); if(!p) return;
-    const was=p.past.find(x=>x.k===28), tr=p.tr, n=tr.talk.length;
+    const was=p.past.find(x=>x.k===p.half), tr=p.tr, n=tr.talk.length;
     hlQuad(p.a);
-    showTip(g('atrQuadBox'),e,'<b>'+AM[p.a].n+'</b> · '+SIG[p.s.sig][0]+'<br>좋게 말한 날 '+Math.round(p.s.cur.posShare*100)+'% ('+fmtPp(p.s.mom)+')<br>호재 '+p.s.cur.up+' · 악재 '+p.s.cur.down+'<br>'+esc(cfg().etf[p.a])+' 4주 '+fmtPct(p.s.abs4)+' · 시장 대비 '+fmtPp(p.s.rel4)+
-      '<br><b>12주: '+TR[tr.dir][0]+' '+TR[tr.dir][1]+'</b>'+(tr.dTalk!=null?'<br>말 '+Math.round(tr.talk[0])+'% → '+Math.round(tr.talk[n-1])+'%':'')+(tr.dMoney!=null?' · 돈 '+fmtPp(tr.dMoney):'')+
-      '<br>최근 4주 이동 '+MV[p.mv][0]+' '+MV[p.mv][1]+(was?'<br>4주 전: 말 '+fmtPp(was.x)+' · 돈 '+fmtPp(was.y)+' → 지금: 말 '+fmtPp(p.x)+' · 돈 '+fmtPp(p.y):'')); return;
+    showTip(g('atrQuadBox'),e,'<b>'+AM[p.a].n+'</b> · '+SIG[p.s.sig][0]+'<br>좋게 말한 날 '+Math.round(p.s.cur.posShare*100)+'% (앞→뒤 '+fmtPp(p.s.mom)+')<br>호재 '+p.s.cur.up+' · 악재 '+p.s.cur.down+'<br>'+esc(cfg().etf[p.a])+' 기간 '+fmtPct(p.s.abs)+(p.s.since?' ('+md(p.s.since)+'부터)':'')+' · 시장 대비 '+fmtPp(p.s.rel)+
+      '<br><b>기간 추세: '+TR[tr.dir][0]+' '+TR[tr.dir][1]+'</b>'+(tr.dTalk!=null?'<br>말 '+Math.round(tr.talk[0])+'% → '+Math.round(tr.talk[n-1])+'%':'')+(tr.dMoney!=null?' · 돈 '+fmtPp(tr.dMoney):'')+
+      '<br>중간→끝 이동 '+MV[p.mv][0]+' '+MV[p.mv][1]+(was?'<br>중간까지: 말 '+fmtPp(was.x)+' · 돈 '+fmtPp(was.y)+' → 끝까지: 말 '+fmtPp(p.x)+' · 돈 '+fmtPp(p.y):'')); return;
   }
   hlQuad(null);
   if(t&&t.dataset&&t.dataset.ov&&OV&&OV.lines.length){
@@ -93157,7 +93314,7 @@ function hideTips(){ const m=g('aiTrendModal'); if(!m) return; m.querySelectorAl
 /* ── 흐름 지도 ── */
 function mapHtml(){
   const list=dayList(), ms=monthStat(list), months=uniq(list.map(d=>d.date.slice(0,7))).sort();
-  let h='<h3>흐름 지도 — 영역 × 월'+sendBtn('heat')+'</h3><div class="atr-sub">칸의 숫자 = 그 달에 언급한 날 · 색 = 톤(빨강 호재 / 파랑 악재 / 회색 중립) · 3일 미만은 흐리게 · 칸을 누르면 근거 문장</div>'+
+  let h='<h3>흐름 지도 — 영역 × 월'+sendBtn('heat')+'</h3><div class="atr-sub">칸의 숫자 = 그 달에 언급한 날(고른 기간 안에서) · 색 = 톤(빨강 호재 / 파랑 악재 / 회색 중립) · 3일 미만은 흐리게 · 칸을 누르면 근거 문장</div>'+
     '<div class="atr-scroll"><table class="atr-t atr-heat"><thead><tr><th>영역</th>'+months.map(m=>'<th style="text-align:center">'+(+m.slice(5))+'월</th>').join('')+'</tr></thead><tbody>';
   AID.forEach(a=>{
     h+='<tr><td style="white-space:nowrap"><b>'+AM[a].n+'</b></td>'+months.map(m=>{
@@ -93170,13 +93327,13 @@ function mapHtml(){
   if(heatSel){
     const [a,m]=heatSel.split('|'), ev=[]; list.forEach(d=>{ if(d.date.slice(0,7)===m) (d.items||[]).forEach(i=>{ if(i.a===a) ev.push({d:d.date,q:i.q,t:i.t,k:i.k}); }); });
     const story=S.months[heatSel];
-    h+='<h3>'+AM[a].n+' · '+(+m.slice(5))+'월 근거 '+ev.length+'건'+sendBtn('cell:'+heatSel)+'</h3>'+(story?'<div class="atr-head-line" style="font-size:12.5px">'+esc(story.story)+'</div>':'')+evList(ev.reverse());
+    h+='<h3>'+AM[a].n+' · '+(+m.slice(5))+'월 근거 '+ev.length+'건'+sendBtn('cell:'+heatSel)+'</h3>'+(story?'<div class="atr-head-line" style="font-size:12.5px">'+esc(story.story)+(partialMonths().has(m)?'<small>달 전체를 본 요약</small>':'')+'</div>':'')+evList(ev.reverse());
   }
   return h;
 }
 /* ── 영역별 ── */
 function areaHtml(){
-  const a=pickArea, n=S.notes[0], p=n&&n.areas&&n.areas[a], asOf=asOfDate(), s=allStats(asOf)[a];
+  const a=pickArea, n=curNote(), p=n&&n.areas&&n.areas[a], asOf=asOfDate(), s=allStats(asOf)[a];
   let h=areaChips();
   h+='<h3 style="margin-top:4px">'+AM[a].n+' '+sigBadge(s.sig)+(p?' '+stBadge(p.st)+sendBtn('area:'+a):'')+'</h3>';
   if(p){
@@ -93185,20 +93342,21 @@ function areaHtml(){
     h+='<div class="atr-ic"><div class="ti up">좋은 점'+sendBtn('good:'+a)+'</div>'+(p.drivers.length?p.drivers.map(x=>'<div>▲ '+esc(x.t)+evBox(x.ev)+'</div>').join(''):'<div style="color:#999">뚜렷한 근거 없음</div>')+'</div>';
     h+='<div class="atr-ic"><div class="ti dn">걱정할 점'+sendBtn('bad:'+a)+'</div>'+(p.risks.length?p.risks.map(x=>'<div>▼ '+esc(x.t)+evBox(x.ev)+'</div>').join(''):'<div style="color:#999">뚜렷한 근거 없음</div>')+'</div>';
     h+='<div class="atr-ic"><div class="ti">👀 앞으로 확인할 신호'+sendBtn('watch:'+a)+'</div><div>'+esc(p.watch||'-')+'</div>'+(mineHtml(a)?'<div>내 종목: '+mineHtml(a,20)+'</div>':'')+'</div></div>';
-  } else h+='<div class="atr-sub">아직 AI 전망이 없는 영역입니다.'+(mineHtml(a)?' 내 종목: '+mineHtml(a,20):'')+'</div>';
+  } else h+='<div class="atr-sub">'+(n?'아직 AI 전망이 없는 영역입니다.':esc(winName(curWin()))+'의 AI 판단은 아직 없음 '+writeBtn('✨ 이 기간으로 전망 쓰기'))+(mineHtml(a)?' 내 종목: '+mineHtml(a,20):'')+'</div>';
   const list=dayList(), ms=monthStat(list), months=uniq(list.map(d=>d.date.slice(0,7))).sort().filter(m=>ms[a+'|'+m]);
+  const part=partialMonths();
   h+='<h3>월별 흐름'+(months.length?sendBtn('story:'+a):'')+'</h3><ul class="atr-story">';
   let prevS=0;
   months.forEach(m=>{
     const r=ms[a+'|'+m], sc=toneScore(r), sg=r.days.size>=3?(sc>0.15?1:sc<-0.15?-1:0):0;
     const flip=prevS&&sg&&sg!==prevS?'<span class="atr-flip">⚠ 방향 바뀜 </span>':''; if(sg) prevS=sg;
     const st=S.months[a+'|'+m];
-    h+='<li><span class="ym">'+(+m.slice(5))+'월</span><span>'+flip+(st?esc(st.story):'<span style="color:#999">요약 없음</span>')+' <span style="color:#999;font-size:11px">('+r.days.size+'일 · 호재 '+r.up+' · 악재 '+r.down+')</span></span></li>';
+    h+='<li><span class="ym">'+(+m.slice(5))+'월</span><span>'+flip+(st?(part.has(m)?'<span style="color:#999;font-size:11px">[달 전체 요약] </span>':'')+esc(st.story):'<span style="color:#999">요약 없음</span>')+' <span style="color:#999;font-size:11px">('+r.days.size+'일 · 호재 '+r.up+' · 악재 '+r.down+')</span></span></li>';
   });
   h+='</ul>';
-  const cos=areaCompanies(a,addDays(asOf,-90)).slice(0,10), my=myTickers();
-  h+='<h3>리포트에 자주 나온 회사 (최근 3개월)'+(cos.length?sendBtn('co:'+a):'')+'</h3>';
-  h+=cos.length?'<div class="atr-scroll"><table class="atr-t"><thead><tr><th>회사</th><th>티커</th><th>언급</th><th>호재</th><th>악재</th><th>마지막</th><th>4주 주가</th><th>내 종목</th></tr></thead><tbody>'+cos.map(x=>'<tr><td><b>'+esc(x.n)+'</b></td><td>'+esc(x.t||'-')+'</td><td class="n">'+x.cnt+'</td><td class="n up">'+x.up+'</td><td class="n dn">'+x.down+'</td><td>'+esc(md(x.last))+'</td><td class="n" data-coprice="'+esc(x.t)+'">'+(x.t?'…':'비상장·기타')+'</td><td>'+(my.has(x.t)?'<span class="atr-chip mine">'+my.get(x.t)+'</span>':'')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="atr-sub">회사 언급이 없습니다.</div>';
+  const cos=areaCompanies(a).slice(0,10), my=myTickers();
+  h+='<h3>리포트에 자주 나온 회사 (고른 기간)'+(cos.length?sendBtn('co:'+a):'')+'</h3>';
+  h+=cos.length?'<div class="atr-scroll"><table class="atr-t"><thead><tr><th>회사</th><th>티커</th><th>언급</th><th>호재</th><th>악재</th><th>마지막</th><th>기간 주가</th><th>내 종목</th></tr></thead><tbody>'+cos.map(x=>'<tr><td><b>'+esc(x.n)+'</b></td><td>'+esc(x.t||'-')+'</td><td class="n">'+x.cnt+'</td><td class="n up">'+x.up+'</td><td class="n dn">'+x.down+'</td><td>'+esc(md(x.last))+'</td><td class="n" data-coprice="'+esc(x.t)+'">'+(x.t?'…':'비상장·기타')+'</td><td>'+(my.has(x.t)?'<span class="atr-chip mine">'+my.get(x.t)+'</span>':'')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="atr-sub">회사 언급이 없습니다.</div>';
   const ev=[]; list.slice().reverse().some(d=>{ (d.items||[]).forEach(i=>{ if(i.a===a) ev.push({d:d.date,q:i.q,t:i.t,k:i.k}); }); return ev.length>=12; });
   h+='<h3>최근 근거 문장'+(ev.length?sendBtn('ev:'+a):'')+'</h3>'+evList(ev.slice(0,12));
   h+='<div class="atr-note">회사 이름·언급 수는 근거 문장에서 센 값 · 매수·매도 권유 아님</div>';
@@ -93206,13 +93364,13 @@ function areaHtml(){
 }
 let coToken=0;
 function fillCompanyPrices(){
-  const tok=++coToken, asOf=asOfDate();
+  const tok=++coToken, asOf=asOfDate(), from=curWin().from;
   const cells=Array.from(document.querySelectorAll('#aiTrendModal [data-coprice]')).filter(c=>c.dataset.coprice);
   pool(cells,2,async cell=>{
     const t=cell.dataset.coprice, y=/^\d{6}$/.test(t)?t+'.KS':t;
     let p=null;
     for(let i=0;i<2&&!p;i++){ try{ p=await price(y,false); }catch(_){ await sleep(2500); } if(tok!==coToken) return; }
-    const v=p?ret(p,addDays(asOf,-28),asOf):null; cell.textContent=fmtPct(v); cell.className='n '+cls(v);
+    const v=p?ret(p,from,asOf):null; cell.textContent=fmtPct(v); cell.className='n '+cls(v);
   });
 }
 /* ── 전망 노트 ── */
@@ -93220,10 +93378,10 @@ function noteHtml(){
   if(!S.notes.length) return '<div class="atr-empty">전망 노트가 없습니다. <b>[▶ 새 기록 반영]</b> 을 누를 때마다 노트가 하나씩 쌓입니다(지우지 않음).</div>';
   let h='<h3>전망 노트 — 누를 때마다 쌓임(덮어쓰지 않음)</h3>';
   S.notes.forEach((n,idx)=>{
-    const prev=S.notes[idx+1];
+    const prev=S.notes.slice(idx+1).find(x=>noteKey(x)===noteKey(n));
     const diffs=prev?AID.filter(a=>n.areas[a]&&prev.areas&&prev.areas[a]&&n.areas[a].st!==prev.areas[a].st).map(a=>AM[a].n+': '+STN[prev.areas[a].st]+' → <b>'+STN[n.areas[a].st]+'</b>'):[];
     const later=addDays(n.asOf,28), verify=later<=new Date().toISOString().slice(0,10);
-    h+='<div class="atr-box">'+sendBtn('note:'+n.id)+'<div style="font-weight:800;font-size:13px">'+esc(n.asOf)+' 기준 <span style="font-weight:500;color:#888;font-size:11.5px">· '+esc(aiName(n.ai))+'</span></div>'+
+    h+='<div class="atr-box">'+sendBtn('note:'+n.id)+'<div style="font-weight:800;font-size:13px">'+esc(n.asOf)+' 기준 <span style="font-weight:500;color:#888;font-size:11.5px">· '+esc(noteRange(n))+' · '+esc(aiName(n.ai))+'</span></div>'+
       '<div style="margin:6px 0;font-size:13px">'+esc(n.headline)+'</div>'+
       (diffs.length?'<div class="atr-flip">⚠ 달라진 판단 — '+diffs.join(' · ')+'</div>':(prev?'<div style="font-size:11.5px;color:#999">판단 변화 없음</div>':''))+
       '<details'+(idx===0?' open':'')+'><summary>영역별 판단'+(verify?' · 4주 뒤 검증 포함':'')+'</summary><div class="atr-scroll" style="margin-top:6px"><table class="atr-t"><thead><tr><th>영역</th><th>판단</th><th>요지</th><th>확인할 점</th>'+(verify?'<th>4주 뒤 ETF(시장 대비)</th>':'')+'</tr></thead><tbody>'+
@@ -93267,21 +93425,30 @@ function sIns(z,open){
 }
 function sSig(){
   const asOf=asOfDate(), stats=allStats(asOf), c=cfg();
-  let h=RH('AI 흐름 · 영역 신호판',esc(md(asOf))+' 기준 · 최근 4주');
+  let h=RH('AI 흐름 · 영역 신호판',esc(winText(curWin())));
   sigOrder(stats).forEach(a=>{ const s=stats[a], t=trendOf(a,asOf), mt=mineText(a);
-    h+=RL('▸ <b>'+esc(AM[a].n)+'</b> '+RTAG(SIG[s.sig][0],SIGC[s.sig])+' <span style="color:'+trInk(t.dir)+';font-size:.88em">12주 '+TR[t.dir][0]+' '+TR[t.dir][1]+'</span>');
-    h+=RS('좋게 말한 날 '+Math.round(s.cur.posShare*100)+'% ('+rc(s.mom,fmtPp(s.mom))+') · 호재 '+s.cur.up+' / 악재 '+s.cur.down+' · '+esc(c.etf[a])+' 4주 '+rc(s.abs4,fmtPct(s.abs4))+' · '+esc(c.bench)+' 대비 '+rc(s.rel4,fmtPp(s.rel4))+' (12주 '+rc(s.rel12,fmtPp(s.rel12))+')'+(mt?' · 내 종목: '+mt:''));
+    h+=RL('▸ <b>'+esc(AM[a].n)+'</b> '+RTAG(SIG[s.sig][0],SIGC[s.sig])+' <span style="color:'+trInk(t.dir)+';font-size:.88em">기간 추세 '+TR[t.dir][0]+' '+TR[t.dir][1]+'</span>');
+    h+=RS('좋게 말한 날 '+Math.round(s.cur.posShare*100)+'% (앞→뒤 '+rc(s.mom,fmtPp(s.mom))+') · 호재 '+s.cur.up+' / 악재 '+s.cur.down+' · '+esc(c.etf[a])+' '+rc(s.abs,fmtPct(s.abs))+(s.since?' ('+md(s.since)+'부터)':'')+' · '+esc(c.bench)+' 대비 '+rc(s.rel,fmtPp(s.rel))+' (뒤 절반 '+rc(s.rel2,fmtPp(s.rel2))+')'+(mt?' · 내 종목: '+mt:''));
   });
   return h+RFOOT;
 }
 function sDir(){
   const asOf=asOfDate(), c=cfg();
-  let h=RH('AI 흐름 · 영역별 방향',esc(md(asOf))+' 기준 · 12주 추세');
+  let h=RH('AI 흐름 · 영역별 방향',esc(winText(curWin())));
   dirRows(asOf).forEach(r=>{ const t=r.t, n=t.talk.length;
     h+=RL('▸ <b>'+esc(AM[r.a].n)+'</b> <b style="color:'+trInk(t.dir)+'">'+TR[t.dir][0]+' '+TR[t.dir][1]+'</b>');
-    h+=RS((t.dTalk==null?'말 비교 어려움':'말 '+Math.round(t.talk[0])+'% → '+Math.round(t.talk[n-1])+'%')+' · '+(t.dMoney==null?'시세 부족':esc(c.bench)+' 대비 '+rc(t.dMoney,fmtPp(t.dMoney)))+' · 최근 4주 '+MV[r.mv][0]+' '+MV[r.mv][1]+' · 지금 '+SIG[r.s.sig][0]);
+    h+=RS((t.dTalk==null?'말 비교 어려움':'말 '+Math.round(t.talk[0])+'% → '+Math.round(t.talk[n-1])+'%')+' · '+(t.dMoney==null?'시세 부족':esc(c.bench)+' 대비 '+rc(t.dMoney,fmtPp(t.dMoney))+(t.since?' ('+md(t.since)+'부터)':''))+' · 중간→끝 '+MV[r.mv][0]+' '+MV[r.mv][1]+' · 신호 '+SIG[r.s.sig][0]);
   });
   return h+RFOOT;
+}
+function sCmp(){
+  const d=cmpData(), c=cfg(), pct=s=>Math.round(s.cur.posShare*100)+'%';
+  let h=RH('AI 흐름 · '+d.nm+' vs 전체',esc(d.nm+' '+rangeText(d.R.w.from,d.R.w.to)+' / 전체 '+rangeText(d.A.w.from,d.A.w.to)));
+  d.rows.forEach(x=>{
+    h+=RL('▸ <b>'+esc(AM[x.a].n)+'</b> <b style="color:'+STC[CMP[x.v][1]]+'">'+cmpLabel(x.v,d.past)+'</b>');
+    h+=RS('좋게 말한 날 '+pct(x.r)+' / '+pct(x.t)+' · '+esc(c.bench)+' 대비 한 달 평균 '+rc(x.pr,fmtPp(x.pr))+' / '+rc(x.pa,fmtPp(x.pa))+' · 신호 '+SIG[x.r.sig][0]+' / '+SIG[x.t.sig][0]);
+  });
+  return h+RS('앞 = '+d.nm+', 뒤 = 전체')+RFOOT;
 }
 function sHit(){
   const h=hitRates(), cell=(a,b)=>b?a+'/'+b+' ('+Math.round(a/b*100)+'%)':'<span style="color:#bbb">표본 없음</span>';
@@ -93289,7 +93456,7 @@ function sHit(){
   let st=0,sh=0,lt=0,lh=0, rows='';
   AID.forEach(a=>{ const x=h[a]; st+=x.same; sh+=x.sameHit; lt+=x.lead; lh+=x.leadHit; rows+='<tr>'+td(esc(AM[a].n),'left')+td(cell(x.sameHit,x.same),'right')+td(cell(x.leadHit,x.lead),'right')+'</tr>'; });
   rows+='<tr>'+td('전체','left',true)+td(cell(sh,st),'right',true)+td(cell(lh,lt),'right',true)+'</tr>';
-  return RH('AI 흐름 · 말이 돈을 앞섰나?',esc(md(asOfDate()))+' 기준')+
+  return RH('AI 흐름 · 말이 돈을 앞섰나?',esc(winText(curWin())))+
     '<table style="border-collapse:collapse;width:100%;font-size:.9em"><tbody><tr>'+td('영역','left',true)+td('같은 달에 맞음','right',true)+td('다음 달에 맞음','right',true)+'</tr>'+rows+'</tbody></table>'+
     RS('리포트의 말이 한쪽으로 기운 달 → ETF가 '+esc(cfg().bench)+' 대비 그 방향으로 움직인 비율 · 표본이 적으니 참고만')+RFOOT;
 }
@@ -93303,17 +93470,17 @@ function sHeat(){
       return '<td style="text-align:center;border-radius:4px;background:'+(few?'#f2f2f2':toneColor(s*0.85))+';color:'+(!few&&Math.abs(s)>0.6?'#fff':few?'#999':'#191919')+'">'+n+'</td>';
     }).join('')+'</tr>';
   });
-  return RH('AI 흐름 지도 — 영역 × 월',esc(md(asOfDate()))+'까지')+t+'</tbody></table>'+
-    RS('칸 = 그 달에 언급한 날 · 색 = 톤(빨강 호재 / 파랑 악재 / 회색 중립) · 3일 미만은 흐리게'+(all.length>6?' · 최근 6개월':''));
+  return RH('AI 흐름 지도 — 영역 × 월',esc(winText(curWin())))+t+'</tbody></table>'+
+    RS('칸 = 그 달에 언급한 날 · 색 = 톤(빨강 호재 / 파랑 악재 / 회색 중립) · 3일 미만은 흐리게'+(all.length>6?' · 마지막 6개월만':''));
 }
 function sCell(arg){
   const [a,m]=arg.split('|'), ev=[];
   dayList().forEach(d=>{ if(d.date.slice(0,7)===m) (d.items||[]).forEach(i=>{ if(i.a===a) ev.push({d:d.date,q:i.q,t:i.t,k:i.k}); }); });
   if(!ev.length) return '';
   const story=S.months[arg]; ev.reverse();
-  return RH(esc(AM[a].n)+' · '+(+m.slice(5))+'월 근거 '+ev.length+'건')+(story?RL(rn(story.story)):'')+sEv(ev.slice(0,40))+(ev.length>40?RS('… 외 '+(ev.length-40)+'건'):'');
+  return RH(esc(AM[a].n)+' · '+(+m.slice(5))+'월 근거 '+ev.length+'건')+(story?RL((partialMonths().has(m)?'<span style="color:#999;font-size:.85em">[달 전체 요약] </span>':'')+rn(story.story)):'')+sEv(ev.slice(0,40))+(ev.length>40?RS('… 외 '+(ev.length-40)+'건'):'');
 }
-const areaNote=a=>{ const n=S.notes[0], p=n&&n.areas&&n.areas[a]; return p?{n,p}:null; };
+const areaNote=a=>{ const n=curNote(), p=n&&n.areas&&n.areas[a]; return p?{n,p}:null; };
 function sNow(a){
   const o=areaNote(a); if(!o) return '';
   const p=o.p;
@@ -93344,23 +93511,24 @@ function sArea(a){
 function sStory(a){
   const list=dayList(), ms=monthStat(list), months=uniq(list.map(d=>d.date.slice(0,7))).sort().filter(m=>ms[a+'|'+m]);
   if(!months.length) return '';
-  let h=RH(esc(AM[a].n)+' · 월별 흐름',esc(md(asOfDate()))+'까지'), prevS=0;
+  const part=partialMonths();
+  let h=RH(esc(AM[a].n)+' · 월별 흐름',esc(winText(curWin()))), prevS=0;
   months.forEach(m=>{
     const r=ms[a+'|'+m], sc=toneScore(r), sg=r.days.size>=3?(sc>0.15?1:sc<-0.15?-1:0):0, flip=prevS&&sg&&sg!==prevS; if(sg) prevS=sg;
     const st=S.months[a+'|'+m];
-    h+=RL('<b style="color:#4c3d8f">'+(+m.slice(5))+'월</b> '+(flip?'<span style="color:#a14c00">⚠ 방향 바뀜</span> ':'')+(st?rn(st.story):'<span style="color:#999">요약 없음</span>')+' <span style="color:#999;font-size:.85em">('+r.days.size+'일 · 호재 '+r.up+' · 악재 '+r.down+')</span>');
+    h+=RL('<b style="color:#4c3d8f">'+(+m.slice(5))+'월</b> '+(flip?'<span style="color:#a14c00">⚠ 방향 바뀜</span> ':'')+(st?(part.has(m)?'<span style="color:#999;font-size:.85em">[달 전체 요약] </span>':'')+rn(st.story):'<span style="color:#999">요약 없음</span>')+' <span style="color:#999;font-size:.85em">('+r.days.size+'일 · 호재 '+r.up+' · 악재 '+r.down+')</span>');
   });
   return h;
 }
 function sCo(a){
-  const asOf=asOfDate(), cos=areaCompanies(a,addDays(asOf,-90)).slice(0,10), my=myTickers(), px={};
+  const cos=areaCompanies(a).slice(0,10), my=myTickers(), px={};
   if(!cos.length) return '';
-  document.querySelectorAll('#aiTrendModal [data-coprice]').forEach(c=>{ if(c.dataset.coprice) px[c.dataset.coprice]=c.textContent.trim(); });   /* 화면에 이미 뜬 4주 주가 */
-  let h=RH(esc(AM[a].n)+' · 리포트에 자주 나온 회사','최근 3개월 · '+esc(md(asOf))+' 기준');
+  document.querySelectorAll('#aiTrendModal [data-coprice]').forEach(c=>{ if(c.dataset.coprice) px[c.dataset.coprice]=c.textContent.trim(); });   /* 화면에 이미 뜬 기간 주가 */
+  let h=RH(esc(AM[a].n)+' · 리포트에 자주 나온 회사',esc(winText(curWin())));
   cos.forEach(x=>{
     const v=x.t&&px[x.t];
     h+=RL('▸ <b>'+esc(x.n)+'</b>'+(x.t?' <span style="color:#666;font-size:.85em">'+esc(x.t)+'</span>':'')+' — '+x.cnt+'회 · 호재 <span style="color:#c62828">'+x.up+'</span> / 악재 <span style="color:#1565c0">'+x.down+'</span>'+
-      (v&&/%$/.test(v)?' · 4주 '+rc(parseFloat(v),esc(v)):'')+(my.has(x.t)?' · <b style="color:#4c3d8f">'+esc(my.get(x.t))+'</b>':''));
+      (v&&/%$/.test(v)?' · 기간 주가 '+rc(parseFloat(v),esc(v)):'')+(my.has(x.t)?' · <b style="color:#4c3d8f">'+esc(my.get(x.t))+'</b>':''));
   });
   return h+RFOOT;
 }
@@ -93370,9 +93538,9 @@ function sRecent(a){
 }
 function sNote(id){
   const idx=S.notes.findIndex(n=>String(n.id)===id); if(idx<0) return '';
-  const n=S.notes[idx], prev=S.notes[idx+1], later=addDays(n.asOf,28), verify=later<=new Date().toISOString().slice(0,10);
+  const n=S.notes[idx], prev=S.notes.slice(idx+1).find(x=>noteKey(x)===noteKey(n)), later=addDays(n.asOf,28), verify=later<=new Date().toISOString().slice(0,10);
   const diffs=prev?AID.filter(a=>n.areas[a]&&prev.areas&&prev.areas[a]&&n.areas[a].st!==prev.areas[a].st).map(a=>esc(AM[a].n)+': '+STN[prev.areas[a].st]+' → <b>'+STN[n.areas[a].st]+'</b>'):[];
-  let h=RH('AI 흐름 · 전망 노트',esc(n.asOf)+' 기준')+RL('<b>'+rn(n.headline)+'</b>')+(diffs.length?RL('<span style="color:#a14c00">⚠ 달라진 판단 — '+diffs.join(' · ')+'</span>'):'');
+  let h=RH('AI 흐름 · 전망 노트',esc(n.asOf)+' 기준 · '+esc(noteRange(n)))+RL('<b>'+rn(n.headline)+'</b>')+(diffs.length?RL('<span style="color:#a14c00">⚠ 달라진 판단 — '+diffs.join(' · ')+'</span>'):'');
   AID.filter(a=>n.areas[a]).forEach(a=>{
     const p=n.areas[a]; let v='';
     if(verify){ const r=relRet(a,n.asOf,later); if(r!=null){ const ok=Math.abs(r)<1||(p.st!=='up'&&p.st!=='down')?'':((p.st==='up')===(r>0)?' ✓':' ✗'); v=' <span style="color:#888;font-size:.85em">4주 뒤 '+rc(r,fmtPp(r))+ok+'</span>'; } }
@@ -93433,8 +93601,8 @@ async function sQuad(W){
     drawQuad({host,W});
     const svg=host.querySelector('svg'); if(!svg) return '';
     const na=AID.filter(a=>!(host._pts||[]).some(p=>p.a===a));
-    const parts=[{text:'말 × 돈 — 어디에 말과 돈이 몰리나 ('+md(asOfDate())+' 기준)',size:13,bold:true,color:'#1e1b4b'},{text:'원 크기 = 언급한 날 · 색 = 최근 톤(빨강 호재 / 파랑 악재)',color:'#777'},{svg},
-      {text:'● 지금 · ○ '+(qFocus?'12주 전':'4주 전')+' · ─▶ 옮겨 간 방향 · ▲ 12주 상승 추세 · ▼ 하락 추세 · – 정체 · ⇅ 말·돈 엇갈림',color:'#666'}];
+    const parts=[{text:'말 × 돈 — 어디에 말과 돈이 몰리나 ('+winText(curWin())+')',size:13,bold:true,color:'#1e1b4b'},{text:'원 크기 = 언급한 날 · 색 = 톤(빨강 호재 / 파랑 악재)',color:'#777'},{svg},
+      {text:'● 기간 끝까지 · ○ 중간까지 · ─▶ 옮겨 간 방향 · ▲ 기간 상승 추세 · ▼ 하락 추세 · – 정체 · ⇅ 말·돈 엇갈림',color:'#666'}];
     if(na.length) parts.push({text:'표시 안 함(근거 부족·시세 없음): '+na.map(a=>AM[a].n).join(', '),color:'#999'});
     const img=imgBlock(await svgPng(composeSvg(W,parts)),'AI 흐름 — 말×돈 그래프'); return img?img+RFOOT:'';
   } finally{ host.remove(); }
@@ -93452,17 +93620,17 @@ async function sOverlay(a,W){
       return h+RFOOT;
     }
     const svgs=host.querySelectorAll('svg'); if(!svgs.length) return '';
-    const hasPx=!!S.px[c.etf[a]], span={'3m':'최근 3개월','6m':'최근 6개월',all:'전체 기간'}[range];
-    const parts=[{text:AM[a].n+' — ETF 가격 위에 리포트의 말 ('+span+' · '+md(asOfDate())+' 기준)',size:13,bold:true,color:'#1e1b4b'},
+    const px=S.px[c.etf[a]], hasPx=!!(px&&px.d.length&&px.d[0]<=asOfDate());
+    const parts=[{text:AM[a].n+' — ETF 가격 위에 리포트의 말 ('+winText(curWin())+')',size:13,bold:true,color:'#1e1b4b'},
       {legend:[{c:'#6a4ce2',line:true,t:c.etf[a]+' (대표 ETF)'},{c:'#9a9a9a',line:true,t:c.bench+' (시장)'},{c:'#ec4647',t:'호재가 많은 주'},{c:'#257de0',t:'악재가 많은 주'}]}];
-    if(hasPx) parts.push({svg:svgs[0]}); else parts.push({text:c.etf[a]+' 시세를 아직 못 받음 — 말(아래 막대)만 표시',color:'#a14c00'});
+    if(hasPx) parts.push({svg:svgs[0]}); else parts.push({text:c.etf[a]+(px?' 는 이 기간에 시세 없음(상장 전)':' 시세를 아직 못 받음')+' — 말(아래 막대)만 표시',color:'#a14c00'});
     parts.push({text:'주별 말의 양 — 위: 호재 · 아래: 악재',color:'#666'},{svg:svgs[svgs.length-1]});
     const img=imgBlock(await svgPng(composeSvg(W,parts)),'AI 흐름 — '+AM[a].n+' 겹쳐 보기'); return img?img+RFOOT:'';
   } finally{ host.remove(); }
 }
 async function buildSend(key,W,btn){
-  const i=key.indexOf(':'), type=i<0?key:key.slice(0,i), arg=i<0?'':key.slice(i+1), n=S.notes[0], card=btn&&btn.closest('.atr-ic');
-  const based=()=>esc(md(n.asOf))+' 리포트까지 반영';
+  const i=key.indexOf(':'), type=i<0?key:key.slice(0,i), arg=i<0?'':key.slice(i+1), n=curNote(), card=btn&&btn.closest('.atr-ic');
+  const based=()=>esc(md(n.asOf))+' 리포트까지 반영 · '+esc(noteRange(n));
   if(type==='head') return n?RH('AI 흐름 · 핵심 요약',based())+RL('<b>'+rn(n.headline||'핵심 요약')+'</b>'):'';
   if(type==='ins'){
     if(!n) return '';
@@ -93484,15 +93652,16 @@ async function buildSend(key,W,btn){
   if(type==='co') return sCo(arg);
   if(type==='ev') return sRecent(arg);
   if(type==='note') return sNote(arg);
+  if(type==='cmp') return sCmp();
   return '';
 }
 function sendName(key){
   const i=key.indexOf(':'), type=i<0?key:key.slice(0,i), arg=i<0?'':key.slice(i+1), an=AM[arg.split('|')[0]], a=an?an.n:'';
   if(type==='head') return '핵심 요약 한 줄';
-  if(type==='ins'){ const z=arg!==''&&S.notes[0]&&S.notes[0].insights[+arg]; return arg===''?'핵심 인사이트 전체':'인사이트 — '+(z?z.title:''); }
+  if(type==='ins'){ const nt=arg!==''&&curNote(), z=nt&&nt.insights[+arg]; return arg===''?'핵심 인사이트 전체':'인사이트 — '+(z?z.title:''); }
   if(type==='cell') return a+' · '+(+arg.split('|')[1].slice(5))+'월 근거';
   if(type==='note'){ const n=S.notes.find(x=>String(x.id)===arg); return '전망 노트 '+(n?n.asOf:''); }
-  const names={sig:'영역 신호판',quad:'말×돈 그래프(그림)',dir:'영역별 방향',hit:'말이 돈을 앞섰나 표',heat:'흐름 지도',area:a+' 분석 전체',now:a+' · 지금 판단',good:a+' · 좋은 점',bad:a+' · 걱정할 점',watch:a+' · 확인할 신호',story:a+' · 월별 흐름',co:a+' · 자주 나온 회사',ev:a+' · 최근 근거 문장',ov:a+' 겹쳐 보기'+(showTable?'(표)':' 그래프(그림)')};
+  const names={cmp:'기간 비교(고른 기간 vs 전체)',sig:'영역 신호판',quad:'말×돈 그래프(그림)',dir:'영역별 방향',hit:'말이 돈을 앞섰나 표',heat:'흐름 지도',area:a+' 분석 전체',now:a+' · 지금 판단',good:a+' · 좋은 점',bad:a+' · 걱정할 점',watch:a+' · 확인할 신호',story:a+' · 월별 흐름',co:a+' · 자주 나온 회사',ev:a+' · 최근 근거 문장',ov:a+' 겹쳐 보기'+(showTable?'(표)':' 그래프(그림)')};
   return names[type]||'';
 }
 
@@ -93616,7 +93785,7 @@ async function sendTo(id){
 /* ════════ 이벤트 ════════ */
 function onClick(e){
   if(sendClick(e)) return;
-  const el=e.target.closest('[data-act],[data-tab],[data-area],[data-range],[data-cell],[data-go],[data-quad]');
+  const el=e.target.closest('[data-act],[data-tab],[data-area],[data-period],[data-cell],[data-go],[data-quad]');
   if(!el) return;
   const d=el.dataset;
   if(d.act==='close') return close();
@@ -93636,7 +93805,9 @@ function onClick(e){
   if(d.act==='px'){ status('시세 받는 중…'); loadPrices(true).then(()=>{ status(statusLine()); renderBody(); }).catch(()=>status('시세를 못 받았습니다',true)); return; }
   if(d.tab){ tab=d.tab; renderTabs(); const b=g('atrBody'); if(b) b.scrollTop=0; return renderBody(); }
   if(d.area){ pickArea=d.area; return renderBody(); }
-  if(d.range){ range=d.range; return renderBody(); }
+  if(d.period) return onPeriodBtn(d.period);
+  if(d.act==='period-ok') return applyPick();
+  if(d.act==='write') return void run({force:true});
   if(d.cell){ heatSel=heatSel===d.cell?null:d.cell; return renderBody(); }
   if(d.go){ pickArea=d.go; tab='area'; renderTabs(); const b=g('atrBody'); if(b) b.scrollTop=0; return renderBody(); }
   if(d.act==='qall'){ qFocus=null; return renderBody(); }
@@ -93646,6 +93817,7 @@ function onChange(e){
   const t=e.target;
   if(t.id==='atrAi'){ choose(t.value); status('분석 AI: '+aiName(selected())); const c=g('atrConfirm'); if(c&&c.dataset.kind==='cost'&&costTodo) showConfirm(costTodo,!!c.dataset.force,c.dataset.bak||''); return; }
   if(t.id==='atrFile'){ return void importFile(t.files&&t.files[0]); }
+  if(t.id==='atrFrom'||t.id==='atrTo'){ const f=g('atrFrom'), z=g('atrTo'); pickDraft={from:f?f.value:'',to:z?z.value:''}; return; }
   if(t.dataset&&t.dataset.sec){ secDraft=SECS.map(s=>s[0]).filter(k=>k===t.dataset.sec?t.checked:secDraft.includes(k)); return; }
   if(t.dataset&&t.dataset.etf){
     const v=String(t.value||'').trim().toUpperCase(), c=rawCfg();
@@ -93658,7 +93830,7 @@ function onChange(e){
 }
 
 window.BTMTrend={open,close,run,stop,exportAll,importAll,
-  _dbg:{buildSend,sendTo,openSend,closeSend,putReport,AREAS,CO,S,SECS,selKeys,secCounts,view,scan,load,sentences,htmlToText,fieldTexts,hashOf,stampOf,readExtract,readSynth,synthInput,allStats,signalOf,trendOf,moveOf,dirOf,hitRates,batches,estimate,parseJson,areaCompanies,mineIn,dayList,selected,options,cfg,loadPrices,price,db}};
+  _dbg:{setPeriod:changePeriod,curWin,resolveWin,inWin,noteFor,cmpData,allDays,buildSend,sendTo,openSend,closeSend,putReport,AREAS,CO,S,SECS,selKeys,secCounts,view,scan,load,sentences,htmlToText,fieldTexts,hashOf,stampOf,readExtract,readSynth,synthInput,allStats,signalOf,trendOf,moveOf,dirOf,hitRates,batches,estimate,parseJson,areaCompanies,mineIn,dayList,selected,options,cfg,loadPrices,price,db}};
 })();
 </script>
 <!-- BTMTREND-END -->
