@@ -1092,6 +1092,14 @@ table.pf-table .chart-cell>div{width:100%;height:88px;overflow:hidden;}
 #memoContentInput img{cursor:zoom-in;}
 /* ── 메모 검색 결과 하이라이트 ── */
 #memoList mark{background:#fef08a;color:#1e293b;border-radius:2px;padding:0 1px;font-style:normal;}
+/* ── 메모 작성 화면 — 서식 도구 자리(#memoFtSlot)와, 메모장 창(z-index 9999) 위에 뜨는 서식 툴바. 메모는 '내용'만 저장하므로 상자 안 세로 배치 단추는 숨김 ── */
+#memoFtSlot{height:34px;margin-bottom:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px dashed #99f6e4;border-radius:6px;font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden}
+body.guest-mode #memoFtSlot{display:none}
+@media(max-width:679px){#memoFtSlot{display:none}}
+#memoContentInput.ft-sel-outline{outline:2px solid rgba(59,130,246,0.5)!important}
+#formatToolbar.ft-memo{z-index:10000;border-radius:6px}
+#formatToolbar.ft-memo #ftValignTop,#formatToolbar.ft-memo #ftValignCenter,#formatToolbar.ft-memo #ftValignBottom,#formatToolbar.ft-memo #ftValignBottom+.ft-sep{display:none!important}
+body.ft-memo #ftSizeDropdown,body.ft-memo #colorPickerPopup{z-index:10010!important}
 .memo-search-result:hover{background:#f8fafc !important;}
 #idxMemoEditor::-webkit-scrollbar{display:none}
 /* ── 서식 툴바 — floating (텍스트박스 위에만 표시) ── */
@@ -4615,7 +4623,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.366 Updated</div>
+    <div class="auth-ver">ver.369 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -7105,6 +7113,8 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
     <!-- 헤더 -->
     <div style="background:#0f766e;color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex-shrink:0">
       <span id="memoModalTitle" style="font-weight:700;font-size:15px;flex:1">📝 메모장</span>
+      <button type="button" id="memoNewBtn" class="mobile-keep" onclick="openMemoWrite()" title="새 메모 작성"
+        style="background:#fff;color:#0f766e;border:none;border-radius:5px;padding:4px 12px;cursor:pointer;font-size:12px;font-weight:800;white-space:nowrap">✏️ 메모 작성</button>
       <select id="memoCatFilter" onchange="onMemoCatFilterChange(this.value)"
         title="카테고리 필터"
         style="background:#38bdf8;color:#0c4a6e;border:1px solid #7dd3fc;border-radius:5px;padding:3px 8px;cursor:pointer;font-size:11px;font-weight:700;outline:none;max-width:120px">
@@ -7136,9 +7146,9 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
         style="display:none;border:1px solid #99f6e4;background:rgba(255,255,255,.8);color:#475569;cursor:pointer;font-size:11px;padding:4px 9px;border-radius:6px;font-weight:600;flex-shrink:0;white-space:nowrap">✕ 초기화</button>
     </div>
 
-    <!-- 새 메모 입력 폼 -->
-    <div id="memoInputForm" style="background:#f0fdf9;border-bottom:2px solid #ccfbf1;padding:14px 16px;flex-shrink:0">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+    <!-- 메모 작성·수정 화면 — 평소에는 숨기고 [✏️ 메모 작성]·수정(✏️)을 누르면 메모장 전체를 채움 -->
+    <div id="memoInputForm" style="display:none;background:#f0fdf9;padding:14px 16px;flex:1;min-height:0;flex-direction:column">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;flex-shrink:0">
         <span id="memoDateDisplay" style="font-size:12px;font-weight:600;color:#0f766e;background:#ccfbf1;border-radius:4px;padding:3px 8px;flex-shrink:0;white-space:nowrap"></span>
         <div id="memoCatDropWrap" style="position:relative">
           <div id="memoCatDisplay" class="memo-cat-drop-display" onclick="toggleMemoCatDrop(event)" tabindex="0"
@@ -7153,14 +7163,21 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
           onfocus="this.style.borderColor='#0f766e'" onblur="this.style.borderColor='#99f6e4'"/>
         <button id="memoSaveBtn" class="mobile-keep" onclick="saveMemo()"
           style="background:#0f766e;color:#fff;border:none;border-radius:6px;padding:7px 14px;cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0">💾 저장</button>
-        <button id="memoCancelEditBtn" class="mobile-keep" onclick="cancelMemoEdit()"
-          style="display:none;background:#6b7280;color:#fff;border:none;border-radius:6px;padding:7px 10px;cursor:pointer;font-size:12px;flex-shrink:0">취소</button>
+        <button id="memoCancelEditBtn" class="mobile-keep" onclick="cancelMemoEdit()" title="저장하지 않고 목록으로"
+          style="background:#6b7280;color:#fff;border:none;border-radius:6px;padding:7px 10px;cursor:pointer;font-size:12px;flex-shrink:0">취소</button>
       </div>
+      <div id="memoFtSlot">서식 도구는 내용 칸을 누르면 여기에 표시됩니다</div>
       <div id="memoContentInput" contenteditable="true"
         data-ph="내용을 입력하세요... (이미지 Ctrl+V 붙여넣기 가능)"
-        style="width:100%;min-height:72px;max-height:200px;overflow-y:auto;border:1px solid #99f6e4;border-radius:6px;padding:8px 10px;font-size:12px;font-family:inherit;box-sizing:border-box;outline:none;line-height:1.6;cursor:text;word-break:break-word;color:#1e293b"
-        onfocus="this.style.borderColor='#0f766e'" onblur="this.style.borderColor='#99f6e4'"
+        style="width:100%;flex:1;min-height:0;overflow-y:auto;background:#fff;border:1px solid #99f6e4;border-radius:6px;padding:8px 10px;font-size:12px;font-family:inherit;box-sizing:border-box;outline:none;line-height:1.6;cursor:text;word-break:break-word;color:#1e293b"
+        onfocus="this.style.borderColor='#0f766e';ftFocus(this)" onblur="this.style.borderColor='#99f6e4';ftBlur()"
         onpaste="_memoHandlePaste(event)"></div>
+      <!-- 이미지 [텍스트 가져오기] 진행 표시 -->
+      <div id="memoOcrStat" style="display:none;align-items:center;gap:8px;margin-top:8px;flex-shrink:0;font-size:12px;color:#0f766e">
+        <span id="memoOcrMsg" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+        <button type="button" class="mobile-keep" onclick="_memoOcrStop()"
+          style="border:1px solid #fca5a5;background:#fff;color:#b91c1c;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0">⏹ 중단</button>
+      </div>
     </div>
 
     <!-- 메모 히스토리 -->
@@ -9076,6 +9093,8 @@ function _positionFormatToolbar(){
   const el=_ftEditor;
   if(!tb||!el) return;
   tb.classList.remove('ft-mm'); /* MindMap 글 편집용 표시(문단 서식 숨김)는 다른 에디터로 넘어오면 해제 */
+  const _inMemo=el.id==='memoContentInput';   /* 메모 작성 화면 — 메모장 창 위로 올리고(ft-memo), 내용 칸 위에 비워 둔 자리에 맞춰 둠 */
+  tb.classList.toggle('ft-memo',_inMemo); document.body.classList.toggle('ft-memo',_inMemo);
 
   /* Key-Word: toolbar 너비를 Snowball+KW 전체(routine-right-top)에 맞춤 */
   const anchorEl = (el.id==='keyWord')
@@ -9090,6 +9109,10 @@ function _positionFormatToolbar(){
   tb.style.right='auto';
   tb.style.width=rect.width+'px';
   tb.style.display='flex';
+  if(_inMemo){
+    const _slot=g('memoFtSlot'), _r=_slot&&_slot.getBoundingClientRect();
+    if(_r&&_r.width){ tb.style.left=_r.left+'px'; tb.style.width=_r.width+'px'; tb.style.top=_r.top+'px'; return; }
+  }
   /* v313: Snowball 카드 안(목표 칸·표·위/아래 메모) — 칸 폭(약 90px)·카드 폭(약 280~400px)으로 쪼그라들면 오른쪽 단추(행간·삭제 등)가 배경 없이 삐져나오거나 화면 밖으로 잘렸음.
      툴바 본래 폭(약 514px) 이상으로 펴서 카드 왼쪽에 맞추고, 화면 오른쪽 끝을 넘으면 왼쪽으로 당김. 다른 박스의 배치는 그대로 */
   const _sbCard=el.closest?el.closest('#sbCard'):null;
@@ -9466,6 +9489,7 @@ function _ftLhTarget(){   /* 커서(선택 시작)를 품은 가장 가까운 �
   if(sel && sel.rangeCount && _ftEditor){
     let node = sel.getRangeAt(0).startContainer;
     if(node.nodeType === 3) node = node.parentNode;
+    if(!_ftEditor.contains(node)) return null;   /* 커서가 칸 밖(제목 칸 등)이면 바깥 요소의 값을 읽지 않음 */
     while(node && node !== _ftEditor){
       if(node.nodeType === 1 && _FT_LH_BLOCK.has(node.tagName)) return node;
       node = node.parentNode;
@@ -9486,7 +9510,9 @@ function adjustLineHeight(delta){
   _ensureEditorFocus();
   if(!_ftEditor) return;
   const sel = window.getSelection();
-  const target = _ftLhTarget();
+  let target = _ftLhTarget();
+  /* 메모는 '내용'만 저장됨 — 커서 줄이 아직 블록이 아니면 감싸서, 행간이 글과 함께 저장되게 */
+  if(!target && _ftEditor.id==='memoContentInput'){ document.execCommand('formatBlock',false,'div'); target=_ftLhTarget(); }
   /* 지금 그 요소에 실제로 적용돼 있는 행간에서 출발 — 전역 기억값에서 출발하면 박스의 원래 행간(1.7 등)과 달라 첫 클릭에 값이 튀었음 */
   _ftLineHeight = Math.max(0.8, Math.min(4.0, Math.round((_ftLhRatio(target || _ftEditor) + delta) * 100) / 100));
   const disp = g('ftLineHDisp');
@@ -36559,6 +36585,14 @@ function _memoImgOvInit(){
   eb.onmousedown=e=>e.stopPropagation();
   eb.onclick=e=>{ e.stopPropagation(); const im=_memoSelImg; if(!im||!window.BTMImgEd) return; _memoImgDeselect(); if(typeof window._imgSelHide==='function') window._imgSelHide(); BTMImgEd.open(im); };
   bw.appendChild(eb);
+  const tx=document.createElement('button');   /* [텍스트 가져오기]: 메모 작성·수정 칸의 이미지에서만(_memoImgSelect) */
+  tx.id='_memoImgOvText';
+  tx.textContent='텍스트 가져오기';
+  tx.title='이미지의 글자를 읽어 커서 자리에 넣고 이미지는 지움 (무료 인식 — AI 토큰 안 씀)';
+  tx.style.cssText=btnCss+';display:none';
+  tx.onmousedown=e=>{ e.preventDefault(); e.stopPropagation(); };   /* 내용 칸의 커서를 그대로 둔 채 누름 */
+  tx.onclick=e=>{ e.stopPropagation(); if(_memoSelImg) _memoImgToText(_memoSelImg); };
+  bw.appendChild(tx);
   ov.appendChild(bw);
 
   /* 4 코너 리사이즈 핸들 (편집창 전용, 목록에서는 숨김) */
@@ -36596,6 +36630,8 @@ function _memoImgSelect(img, e){
   });
   const eb=g('_memoImgOvEdit');   /* [이미지 편집]: 기술적 분석 이미지 + 편집 가능한 상태(게스트·잠금 아님)일 때만 */
   if(eb) eb.style.display=(window.BTMImgEd&&img.closest('#technicalAnalysis')&&!document.body.classList.contains('guest-mode')&&!document.querySelector('#report-root.published-mode'))?'inline-block':'none';
+  const tx=g('_memoImgOvText');   /* [텍스트 가져오기]: 커서가 있는 곳(작성·수정 칸)의 이미지만 */
+  if(tx) tx.style.display=img.closest('#memoContentInput')?'inline-block':'none';
   _memoImgOvSync();
   g('_memoImgOv').style.display='block';
 }
@@ -36684,17 +36720,160 @@ function _memoHandlePaste(e){
   reader.readAsDataURL(file);
 }
 
+/* ── 메모 이미지 [텍스트 가져오기](v369) — AI 팝업 TEXT 추출과 같은 무료 인식(BTMFreeOcr, AI 토큰 안 씀)으로 읽어 커서 자리에 글을 넣고
+   이미지는 지움(둘 다 Ctrl+Z 가능). 글자를 못 읽거나 중단하면 이미지는 그대로 ── */
+let _memoOcr=null;   /* 지금 읽는 중 {img,job} — 한 번에 하나 */
+function _memoOcrShow(msg){ const s=g('memoOcrStat'); if(!s) return; s.style.display=msg?'flex':'none'; g('memoOcrMsg').textContent=msg||''; }
+function _memoOcrStop(){ const r=_memoOcr; if(!r) return; _memoOcr=null; if(r.job) r.job.stop(); _memoOcrShow(''); }
+async function _memoImgToText(img){
+  const ed=g('memoContentInput');
+  if(!img||!ed.contains(img)||!window.BTMFreeOcr) return;
+  _memoImgDeselect();
+  if(_memoOcr||BTMFreeOcr.busy()){ _showMainToast('다른 글자 읽기가 진행 중입니다 — 끝난 뒤에 눌러 주세요',true); return; }
+  /* 넣을 자리 = 지금 커서(글을 골라 둔 상태면 그 끝 — 고른 글은 지우지 않음). 커서가 내용 칸에 없으면(null) 이미지 자리 */
+  const sel=window.getSelection(); let pos=null;
+  if(sel&&sel.rangeCount&&ed.contains(sel.getRangeAt(0).endContainer)){ pos=sel.getRangeAt(0).cloneRange(); pos.collapse(false); }
+  const run={img,job:null}; _memoOcr=run;
+  _memoOcrShow('⌛ 이미지의 글자를 읽는 중…');
+  try{
+    let blob;
+    try{ blob=await (await fetch(img.src)).blob(); }
+    catch(e){ throw new Error('외부 주소 이미지는 읽을 수 없습니다 — 화면 캡처 후 Ctrl+V 로 다시 넣어 주세요'); }
+    if(_memoOcr!==run) return;
+    run.job=BTMFreeOcr.read(blob,m=>{ if(_memoOcr===run) _memoOcrShow(m); });
+    const out=await run.job.done;
+    if(_memoOcr!==run||out.cancelled) return;
+    const text=out.text.replace(/\r\n?/g,'\n').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+    if(!text){ _showMainToast('글자를 찾지 못했습니다 — 이미지는 그대로 두었습니다',true); return; }
+    if(!img.isConnected||!ed.contains(img)){ _showMainToast('이미지가 없어져 글을 넣지 않았습니다',true); return; }
+    _memoOcrPut(ed,img,pos,text);
+    _showMainToast('✅ '+text.length.toLocaleString()+'자를 넣고 이미지를 지웠습니다 (되돌리기: Ctrl+Z)'+(out.cut?' · 긴 이미지라 일부만 읽었을 수 있음':''));
+  }catch(e){
+    if(_memoOcr===run) _showMainToast('글자를 읽지 못했습니다 — '+String((e&&e.message)||e).replace('에서 열거나 [AI로 읽기]를 눌러 주세요','에서 열어 주세요'),true);
+  }finally{
+    if(_memoOcr===run){ _memoOcr=null; _memoOcrShow(''); }
+  }
+}
+function _memoLineHas(ed,img,dir){   /* 이미지와 같은 줄의 앞(previousSibling)·뒤(nextSibling)에 글이 있나 */
+  for(let n=img;n&&n!==ed;n=n.parentNode){
+    for(let s=n[dir];s;s=s[dir]){
+      if(s.nodeType===3){ if(s.textContent.trim()) return true; continue; }
+      if(s.nodeType!==1) continue;
+      if(s.tagName==='BR'||getComputedStyle(s).display!=='inline') return false;
+      if(s.textContent.trim()) return true;
+    }
+    if(n.parentNode===ed||getComputedStyle(n.parentNode).display!=='inline') break;
+  }
+  return false;
+}
+function _memoAtImg(pos,img){   /* 커서가 이미지 바로 앞·뒤에 있나(사이에 글·줄바꿈이 없음) */
+  const a=document.createRange(); a.setStartBefore(img); a.collapse(true);
+  const b=document.createRange(); b.setStartAfter(img); b.collapse(true);
+  const r=document.createRange();
+  if(pos.compareBoundaryPoints(Range.START_TO_START,a)<=0){ r.setStart(pos.startContainer,pos.startOffset); r.setEnd(a.startContainer,a.startOffset); }
+  else if(pos.compareBoundaryPoints(Range.START_TO_START,b)>=0){ r.setStart(b.startContainer,b.startOffset); r.setEnd(pos.startContainer,pos.startOffset); }
+  else return false;
+  const f=r.cloneContents();
+  return !f.textContent.trim()&&!f.querySelector('br,img,div,p,li,h1,h2,h3,h4,h5,h6');
+}
+function _memoOwnLine(ed,img){   /* 이미지를 혼자 있는 줄(div)에 담음 — 글로 바꿔 넣을 때 앞뒤 줄이 붙지 않게 */
+  const p=img.parentNode;
+  if(p!==ed&&p.childNodes.length===1&&getComputedStyle(p).display!=='inline') return;
+  const d=document.createElement('div'); img.before(d); d.appendChild(img);
+}
+function _memoOcrPut(ed,img,pos,text){   /* 커서 자리에 글을 넣고 이미지를 지움. 커서가 이미지 바로 앞·뒤이거나 없으면 글이 이미지 자리를 그대로 대신함 */
+  const sel=window.getSelection(), was=document.activeElement;
+  const mine=(sel&&sel.rangeCount&&ed.contains(sel.getRangeAt(0).startContainer))?sel.getRangeAt(0).cloneRange():null;
+  const moved=!!mine&&(!pos||mine.compareBoundaryPoints(Range.START_TO_START,pos)!==0);   /* 읽는 동안 커서를 옮겼으면 그 자리를 지켜 줌 */
+  const block=getComputedStyle(img).display==='block';   /* 한 줄을 차지하던 이미지 */
+  const pre=_memoLineHas(ed,img,'previousSibling'), post=_memoLineHas(ed,img,'nextSibling');
+  const here=!pos||_memoAtImg(pos,img);
+  const pickImg=()=>{ const r=document.createRange(); r.selectNode(img); sel.removeAllRanges(); sel.addRange(r); };
+  let done=false, after=null;
+  ed.focus({preventScroll:true});
+  if(document.activeElement===ed){
+    try{
+      if(here){ if(block) _memoOwnLine(ed,img); pickImg(); } else { sel.removeAllRanges(); sel.addRange(pos); }
+      done=document.execCommand('insertText',false,text);
+      if(done){
+        after=sel.getRangeAt(0).cloneRange();
+        if(img.isConnected){ pickImg(); document.execCommand(block&&pre&&post?'insertLineBreak':'delete'); }   /* 앞뒤 줄이 붙지 않게 */
+      }
+    }catch(e){ done=false; }
+  }
+  if(!done){   /* 창이 내려가 있는 등 편집 명령을 못 쓰면 직접 넣음 */
+    const whole=here&&block?(pre?'\n':'')+text+(post?'\n':''):text;
+    const f=document.createDocumentFragment();
+    whole.split('\n').forEach((line,i)=>{ if(i) f.appendChild(document.createElement('br')); f.appendChild(document.createTextNode(line)); });
+    if(here) img.replaceWith(f);
+    else{ pos.insertNode(f); if(block&&pre&&post) img.replaceWith(document.createElement('br')); }
+  }
+  if(img.isConnected) img.remove();
+  const back=moved?mine:after;
+  if(back&&document.activeElement===ed){ try{ sel.removeAllRanges(); sel.addRange(back); }catch(e){} }
+  if(was&&was!==ed&&was!==document.body&&was.isConnected&&!ed.contains(was)){ try{ was.focus({preventScroll:true}); }catch(e){} }
+}
+
+/* ── 메모 작성·수정 화면(#memoInputForm) — 평소에는 숨기고, 열면 검색 바·목록 대신 메모장 전체를 채움 ── */
+let _memoBase=null;   /* 화면을 열었을 때의 {제목·내용·카테고리} — 저장 안 한 변경이 있는지 비교용 */
+function _memoNorm(h){ return String(h||'').replace(/^(<br\s*\/?>|<div><br\s*\/?><\/div>)$/i,'').trim(); }
+function _memoWriting(){ const fm=g('memoInputForm'); return !!(fm&&fm.style.display!=='none'); }
+function _memoDraftDirty(){
+  if(!_memoWriting()||!_memoBase) return false;
+  return g('memoTitleInput').value!==_memoBase.t || _memoNorm(g('memoContentInput').innerHTML)!==_memoBase.c || (_currentMemoCat||null)!==_memoBase.cat;
+}
+function _memoFtOff(){   /* 내용 칸에 붙어 있던 서식 툴바를 떼어 냄(화면을 닫을 때) */
+  const ed=g('memoContentInput'), tb=g('formatToolbar');
+  if(ed&&_ftEditor===ed){ if(document.activeElement===ed) ed.blur(); _ftEditor=null; if(tb) tb.style.display='none'; }
+  if(ed&&_savedRange&&ed.contains(_savedRange.commonAncestorContainer)) _savedRange=null;
+  document.body.classList.remove('ft-memo');
+}
+function _memoWriteShow(on){
+  if(!on){ _memoOcrStop(); _memoFtOff(); }
+  g('memoInputForm').style.display = on ? 'flex' : 'none';
+  g('memoSearchBar').style.display = on ? 'none' : '';
+  g('memoList').style.display      = on ? 'none' : '';
+  g('memoNewBtn').style.display    = on ? 'none' : '';
+}
+function _memoFormReset(){
+  _editingMemoId  = null;
+  _currentMemoCat = null;
+  g('memoTitleInput').value = '';
+  const ed=g('memoContentInput'); ed.innerHTML=''; ed.style.lineHeight='1.6';
+  g('memoDateDisplay').textContent = todayStr();
+  g('memoSaveBtn').textContent = '💾 저장';
+}
+function _memoWriteOpen(){   /* 폼을 채운 뒤에 부름 */
+  _memoWriteShow(true);
+  _memoBase={t:g('memoTitleInput').value, c:_memoNorm(g('memoContentInput').innerHTML), cat:_currentMemoCat||null};
+  setTimeout(()=>g('memoTitleInput').focus(), 80);
+}
+function openMemoWrite(){
+  closeMemoView();
+  _memoFormReset();
+  _renderMemoCatSelects();
+  _memoWriteOpen();
+}
+function closeMemoWrite(){
+  _memoFormReset();
+  _memoBase=null;
+  _memoWriteShow(false);
+  _renderMemoCatSelects();
+  if(_memoSearchActive) _renderMemoSearchResults((g('memoSearchInput').value||'').trim());   /* 검색 중이었으면 검색 결과로 돌아감 */
+  else renderMemoList();
+}
+window.addEventListener('resize',()=>{ if(_ftEditor&&_ftEditor.id==='memoContentInput') _positionFormatToolbar(); });
+
 function openMemoModal(ticker, stockName){
+  /* 저장 안 한 글이 있는 채 다시 열기(최소화해 둔 메모장의 [메모장] 단추 등) — 쓰던 글을 지우지 않고 그대로 둠 */
+  if(g('memoModal').style.display==='flex' && (_memoDraftDirty()||_memoOcr)) return;
   _memoFilterTicker = ticker || null;
   _memoFilterName   = stockName || ticker || '';
-  _editingMemoId    = null;
-  _currentMemoCat   = null;
   _memoFilterCat    = null;
-  g('memoDateDisplay').textContent = todayStr();
-  g('memoTitleInput').value = '';
-  g('memoContentInput').innerHTML = '';
-  g('memoSaveBtn').textContent = '💾 저장';
-  g('memoCancelEditBtn').style.display = 'none';
+  closeMemoView();
+  _memoFormReset();
+  _memoBase=null;
+  _memoWriteShow(false);
   /* 헤더 타이틀 */
   const titleEl = g('memoModalTitle');
   if(titleEl) titleEl.textContent = _memoFilterTicker ? `📝 ${_memoFilterName} 메모` : '📝 메모장';
@@ -36709,15 +36888,16 @@ function openMemoModal(ticker, stockName){
   const _mscb=g('memoSearchClearBtn'); if(_mscb) _mscb.style.display='none';
   g('memoModal').style.display = 'flex';
   renderMemoList();
-  setTimeout(()=>g('memoTitleInput').focus(), 120);
 }
 function closeMemoModal(){
+  if(_memoDraftDirty() && !confirm('저장하지 않은 메모가 있습니다. 닫으면 지워집니다. 닫겠습니까?')) return;
   _memoFilterTicker = null;
   _memoFilterName   = '';
-  _currentMemoCat   = null;
   _memoFilterCat    = null;
-  _editingMemoId    = null;
   closeMemoView();
+  _memoFormReset();
+  _memoBase=null;
+  _memoWriteShow(false);
   g('memoModal').style.display = 'none';
 }
 
@@ -36748,7 +36928,6 @@ function viewMemo(id){
   if(vl) vl.textContent = m.title ? `📄 ${m.title}` : '메모 전체보기';
 
   g('memoSearchBar').style.display  = 'none';
-  g('memoInputForm').style.display  = 'none';
   g('memoList').style.display       = 'none';
   const vw = g('memoViewer');
   if(vw){ vw.style.display='flex'; vw.scrollTop=0; }
@@ -36759,7 +36938,6 @@ function closeMemoView(){
   _memoImgDeselect();
   const vw = g('memoViewer'); if(vw) vw.style.display='none';
   const sb = g('memoSearchBar'); if(sb) sb.style.display='';
-  const fm = g('memoInputForm'); if(fm) fm.style.display='';
   const ml = g('memoList');      if(ml) ml.style.display='';
 }
 
@@ -36798,17 +36976,13 @@ function saveMemo(){
   const content = (el.innerHTML||'').trim();
   const isEmpty = !content || content==='<br>';
   if(!title && isEmpty){ alert('제목 또는 내용을 입력해 주세요.'); return; }
+  if(_memoOcr) _showMainToast('글자 읽기를 멈췄습니다 — 이미지는 그대로 저장됩니다',true);
 
   const list = _loadMemos();
   if(_editingMemoId){
     const m = list.find(x=>x.id===_editingMemoId);
     if(m){ m.title=title; m.content=content; m.html=true; m.updatedAt=new Date().toISOString();
            m.category=_currentMemoCat||null; }
-    _editingMemoId = null;
-    _currentMemoCat = null;
-    g('memoSaveBtn').textContent = '💾 저장';
-    g('memoCancelEditBtn').style.display = 'none';
-    g('memoDateDisplay').textContent = todayStr();
   } else {
     const newMemo = {
       id: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
@@ -36818,46 +36992,37 @@ function saveMemo(){
     };
     if(_memoFilterTicker){ newMemo.ticker=_memoFilterTicker; newMemo.stockName=_memoFilterName; }
     list.unshift(newMemo);
-    _currentMemoCat = null;
   }
   _saveMemos(list);
-  g('memoTitleInput').value = '';
-  el.innerHTML = '';
-  _renderMemoCatSelects();
-  renderMemoList();
+  if(_memoSearchActive){ _memoSearchActive=false; g('memoSearchInput').value=''; g('memoSearchClearBtn').style.display='none'; }   /* 방금 저장한 메모가 보이게 검색은 풂 */
+  closeMemoWrite();   /* 저장하면 목록으로 돌아감 */
 }
 
 function cancelMemoEdit(){
-  _editingMemoId  = null;
-  _currentMemoCat = null;
-  g('memoTitleInput').value = '';
-  g('memoContentInput').innerHTML = '';
-  g('memoDateDisplay').textContent = todayStr();
-  g('memoSaveBtn').textContent = '💾 저장';
-  g('memoCancelEditBtn').style.display = 'none';
-  _renderMemoCatSelects();
+  if(_memoDraftDirty() && !confirm('저장하지 않은 내용이 있습니다. 버리고 목록으로 가겠습니까?')) return;
+  closeMemoWrite();
 }
 
 function editMemo(id){
   const list = _loadMemos();
   const m = list.find(x=>x.id===id); if(!m) return;
+  closeMemoView();
+  _memoFormReset();
   _editingMemoId  = id;
   _currentMemoCat = m.category || null;
   g('memoDateDisplay').textContent = m.date;
   g('memoTitleInput').value = m.title;
   g('memoContentInput').innerHTML = m.html ? (m.content||'') : _escHtml(m.content||'').replace(/\n/g,'<br>');
   g('memoSaveBtn').textContent = '✅ 수정 완료';
-  g('memoCancelEditBtn').style.display = '';
   _renderMemoCatSelects();
-  g('memoList').scrollTo({top:0, behavior:'smooth'});
-  setTimeout(()=>g('memoTitleInput').focus(), 80);
+  _memoWriteOpen();
 }
 
 function deleteMemo(id){
   if(!confirm('이 메모를 삭제하겠습니까?')) return;
   _saveMemos(_loadMemos().filter(x=>x.id!==id));
-  if(_editingMemoId===id) cancelMemoEdit();
-  renderMemoList();
+  if(_editingMemoId===id) closeMemoWrite();
+  else renderMemoList();
 }
 
 function toggleMemoPin(id){
@@ -36959,7 +37124,7 @@ function renderMemoList(){
   const container = g('memoList');
   if(!list.length){
     const emptyMsg = _memoFilterTicker
-      ? `📭 <strong>${_memoFilterName||_memoFilterTicker}</strong> 종목 메모가 없습니다.<br><span style="font-size:11px;margin-top:6px;display:inline-block">위 입력창에서 첫 메모를 작성하세요.</span>`
+      ? `📭 <strong>${_memoFilterName||_memoFilterTicker}</strong> 종목 메모가 없습니다.<br><span style="font-size:11px;margin-top:6px;display:inline-block">위의 ‘✏️ 메모 작성’을 눌러 첫 메모를 작성하세요.</span>`
       : _memoFilterCat
         ? `📭 <strong>${_memoFilterCat}</strong> 카테고리 메모가 없습니다.`
         : '📭 저장된 메모가 없습니다.';
@@ -42233,7 +42398,8 @@ Rules:
   let _xtRun=null;   /* 지금 돌고 있는 TEXT 추출 {a,eid,append,ctrl,cancelled,msg,t0} — 한 번에 하나만 */
   const _xtHere=c=>{ const m=g('aiChatModal'); return !!c&&!!m&&m.style.display!=='none'&&(_eid??'')===c.eid&&_attachedFile===c.a; };   /* 추출을 시작한 팝업·첨부가 지금 화면에 그대로 있는지 */
   function _xtStatus(c,msg){   /* 진행 문구 — 칩의 상태줄에(진행·결과·오류는 칩 한 곳에만 보여 줌) */
-    c.msg=msg; if(!_xtHere(c)) return;
+    c.msg=msg; if(c.onStatus){ c.onStatus(msg); return; }   /* 메모장에서 읽을 때는 메모장의 진행 줄에 */
+    if(!_xtHere(c)) return;
     const h=g('aiAttachHint'); if(h){ h.textContent=msg; h.classList.remove('warn','err'); }
   }
   let _xtAskEng;   /* 확인 줄을 띄운 버튼('ai' = [AI로 읽기]) — 덮어쓰기/이어쓰기를 고르면 그 방식으로 */
@@ -42390,6 +42556,7 @@ Rules:
       else if(Date.now()-_xtRun.t0>600) _xtAbort();   /* 더블클릭으로 시작하자마자 멈춰 버리지 않게 */
       return;
     }
+    if(_xtExt&&engine!=='ai'){ _showToast('_ahToast','메모장에서 이미지 글자를 읽는 중이에요 — 끝난 뒤에 눌러 주세요','rgba(180,83,9,.93)'); return; }
     const lc=g('aiLeftContent');
     if(!mode&&String(lc.innerText||lc.textContent||'').trim()){ _xtAsk(true,engine); return; }   /* 칼럼에 이미 글이 있으면 덮어쓰기/이어쓰기를 먼저 물음 — 직접 적은 참고 내용이 사라지지 않게 */
     _xtAsk(false);
@@ -42846,6 +43013,16 @@ Rules:
       if(_xtOcrW===o){ clearTimeout(o.idle); o.idle=setTimeout(()=>{ if(_xtOcrW===o&&!o.reading) _xtOcrKill(); },300000); }
     }
   }
+  /* 다른 화면(메모장 이미지 [텍스트 가져오기])에서도 같은 무료 인식을 씀 — 작업자가 하나라 AI 팝업의 추출과 겹치지 않게 한 번에 하나 */
+  let _xtExt=null;
+  window.BTMFreeOcr={
+    busy:()=>!!_xtExt||!!(_xtRun&&!_xtRun.ai),
+    read(src,onStatus){   /* → {done: Promise<{text,cut,cancelled}>, stop()} */
+      const c={ctrl:new AbortController(),cancelled:false,msg:'',onStatus,t0:Date.now()}; _xtExt=c;
+      const done=_xtFreeOcr(c,src,'이미지').then(t=>({text:String(t||''),cut:!!c.longCut,cancelled:c.cancelled})).finally(()=>{ if(_xtExt===c) _xtExt=null; });
+      return {done, stop(){ if(c.cancelled) return; c.cancelled=true; try{ c.ctrl.abort(); }catch(e){} }};
+    }
+  };
 
   /* ── [AI로 읽기] — 이미지(·글자 정보가 없는 PDF)를 AI 가 읽음: _runMediaPrompt(공급자 지정·중단·혼잡 시 재시도). 선택한 AI 의 사용량이 듦 ── */
   const _XT_AI_SYS='당신은 이미지·문서 속 글자를 그대로 옮겨 적는 OCR 도우미입니다. 보이는 글자만 정확히 옮기고, 요약·해석·번역·설명은 하지 않습니다.';
@@ -43306,6 +43483,87 @@ Rules:
     BTMMail.open({key:'ai:'+key+':'+side, logId:'ai:'+key, kind:'ai', label:name+' · '+what,
       subject:('[AI] '+name+' '+what+' — '+date).slice(0,200), title:name+' '+what, head:['날짜: '+date], html, pre:true, fileBase:'AI_'+name+'_'+date});
   };
+
+  /* ver.367: ✉ 왼쪽의 [복사] — ✉ 가 보내는 것과 같은 내용을 클립보드에 담음(저장·반영은 안 하고 채팅 상태도 그대로). side: 'left' 왼쪽 칸의 글 · 'result' 오른쪽에서 ☑ 체크한 결과물.
+     결과물은 서식 있는 것(HTML — 워드·메일에 붙이면 서식·그림째)과 글만 있는 것(메모장·카카오톡)을 함께 담음. 그림 한 장만 골랐으면 그림(PNG)으로만 담아 어디든 그림으로 붙게 함 */
+  window._aiCopy=function(side){
+    if(side==='left'){
+      const lc=g('aiLeftContent'), t=lc?_lcPlain(lc).replace(/\u00a0/g,' ').trim():'';
+      if(!t){ _showToast('_ahToast','왼쪽 칸에 복사할 내용이 없어요'); return; }
+      _ahCopy(t); return;
+    }
+    const all=_pickCollect(), picks=all.filter(it=>it.k==='v'?!!it.src:!!String(it.html||'').trim());
+    if(!picks.length){ _showToast('_ahToast',all.length?'체크한 인포그래픽이 아직 그려지는 중이거나 이미지를 만들지 못했어요':'복사할 AI 결과를 ☑ 로 체크해 주세요'); return; }
+    const oneImg=(picks.length===1&&picks[0].k==='v')?picks[0].src:'';
+    let html='', prev='';
+    picks.forEach(it=>{
+      html+=!prev?'':((prev==='v'||it.k==='v')?'<br>':'<br><br>');
+      html+=it.k==='v'
+        ?'<div><img src="'+it.src+'" alt="'+_ahEsc(it.alt||'인포그래픽')+'" width="'+(Math.round(it.w)||640)+'" style="max-width:100%;height:auto"></div>'
+        :'<div style="white-space:pre-wrap">'+_copyBr(it.html)+'</div>';
+      prev=it.k;
+    });
+    _copyRich(html,_copyPlain(html),oneImg);
+  };
+  function _copyBr(html){   /* 글 속 줄바꿈을 <br> 로 — 저장 칸·메일(pre-wrap)처럼, 워드 등에 붙여도 줄이 붙지 않게(<br>·목록 옆의 줄바꿈은 겹치지 않게 뺌) */
+    const d=new DOMParser().parseFromString('<body>'+String(html||''),'text/html'), blk=/^(BR|DIV|P|UL|OL|LI|TABLE|H[1-6]|BLOCKQUOTE|PRE)$/;
+    const w=d.createTreeWalker(d.body,4), list=[]; while(w.nextNode()) list.push(w.currentNode);   /* 4 = 글 노드만 */
+    list.forEach(t=>{
+      if(t.nodeValue.indexOf('\n')<0) return;
+      if(/^(UL|OL|TABLE|THEAD|TBODY|TR)$/.test(t.parentNode.nodeName)&&!t.nodeValue.trim()){ t.remove(); return; }   /* 태그 사이 들여쓰기 */
+      let s=t.nodeValue.replace(/\r/g,'');
+      if(t.previousSibling&&blk.test(t.previousSibling.nodeName)) s=s.replace(/^[ \t]*\n/,'');
+      if(t.nextSibling&&blk.test(t.nextSibling.nodeName)) s=s.replace(/\n[ \t]*$/,'');
+      const f=d.createDocumentFragment();
+      s.split('\n').forEach((line,i)=>{ if(i) f.appendChild(d.createElement('br')); if(line) f.appendChild(d.createTextNode(line)); });
+      t.replaceWith(f);
+    });
+    return d.body.innerHTML;
+  }
+  function _copyPlain(html){   /* 글만 — 줄·목록(- 1.)·표(탭) 모양은 살림 */
+    const d=new DOMParser().parseFromString('<body>'+String(html||''),'text/html');
+    let out='';
+    const nl=()=>{ if(out&&!out.endsWith('\n')) out+='\n'; };
+    const walk=n=>{
+      if(n.nodeType===3){ out+=n.nodeValue; return; }
+      if(n.nodeType!==1) return;
+      const tg=n.nodeName;
+      if(tg==='BR'){ out+='\n'; return; }
+      if((tg==='TD'||tg==='TH')&&n.previousElementSibling) out+='\t';
+      const blk=/^(DIV|P|LI|UL|OL|H[1-6]|PRE|BLOCKQUOTE|TR|TABLE)$/.test(tg);
+      if(blk) nl();
+      if(tg==='LI') out+=n.parentNode.nodeName==='OL'?(Array.prototype.indexOf.call(n.parentNode.children,n)+1)+'. ':'- ';
+      n.childNodes.forEach(walk);
+      if(blk) nl();
+    };
+    d.body.childNodes.forEach(walk);
+    return out.replace(/\u00a0/g,' ').replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
+  }
+  async function _copyRich(html,text,img){
+    const ok=()=>_showToast('_ahToast',img?'📋 그림을 복사했어요':'📋 복사했어요','rgba(21,128,61,.93)');
+    const byEvent=()=>{   /* 새 클립보드 기능이 없거나 막히면: copy 이벤트에서 직접 담음 */
+      let done=false;
+      const on=e=>{ e.clipboardData.setData('text/html',html); if(text) e.clipboardData.setData('text/plain',text); e.preventDefault(); done=true; };
+      document.addEventListener('copy',on);
+      try{ document.execCommand('copy'); }catch(_){}
+      document.removeEventListener('copy',on);
+      done?ok():_showToast('_ahToast','복사하지 못했어요','rgba(185,28,28,.93)');
+    };
+    try{
+      if(!(navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem)){ byEvent(); return; }
+      const data={};
+      if(img){
+        let png=img;
+        if(!/^data:image\/png/.test(img)){ const im=new Image(); im.src=img; await im.decode(); const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0); png=c.toDataURL('image/png'); }   /* 그림 도식은 JPEG — 클립보드는 PNG 만 받음 */
+        data['image/png']=_dataURLtoBlob(png);
+      } else {
+        data['text/html']=new Blob([html],{type:'text/html'});
+        data['text/plain']=new Blob([text],{type:'text/plain'});
+      }
+      await navigator.clipboard.write([new ClipboardItem(data)]);
+      ok();
+    }catch(e){ console.warn('[AI 복사] 실패:',e); byEvent(); }
+  }
 
   /* v276: 한 섹션(eid)에 '그 섹션으로 정해진' 결과물(picks)을 반영 — 예전 _applyToEditor 의 본문 반영 부분을 섹션별로 나눈 것(기본 한 곳이면 예전과 똑같이 동작).
      반환 {eid, el, shown(반영한 쪽·보기 전환 뒤), td/vd(글·인포그래픽 쪽에 넣었나), dual(본문이 두 쪽인 섹션), kt/kv(글·그림이 들어 있나)} */
@@ -44204,16 +44462,20 @@ Rules:
   /* 성경 탭 초기 책 목록 지연 로딩 */
   setTimeout(()=>{ if(g('bibleBookSel')&&!g('bibleBookSel').options.length) _buildBibleBookOptions('old'); },500);
 
-  /* ── 삭제 버튼: 왼쪽 참고자료 영역 초기화 ── */
+  /* ── 삭제 버튼: 왼쪽 참고자료 영역 초기화 ──
+     ver.367: 비우기만 하고 지금 보던 메뉴(TEXT·URL·이미지/파일·성경)에 그대로 머묾 — 예전엔 _setLeftMode('text') 를 불러 TEXT 로 넘어갔음 */
   window._clearLeftContent=function(){
     _xtAbort(true);   /* 글을 뽑는 중이던 추출도 멈춤 */
     const lc=g('aiLeftContent');
-    lc.textContent='';
-    _setLeftMode('text');
+    lc.textContent=''; lc.contentEditable='true'; lc.style.background='';
+    _leftSrcFile='';
     const ui=g('aiUrlInput'); if(ui) ui.value='';
     const us=g('aiUrlStatus'); if(us) us.textContent='';
+    const ud=g('aiUrlAppendDlg'); if(ud) ud.style.display='none';   /* 비웠으니 '덮어쓸까요' 확인 줄도 닫음 */
     _attachedFile=null; _renderAttachBar();   /* [삭제]는 왼쪽 칼럼의 글과 첨부 파일을 모두 비움 */
     const fs=g('aiFileStatus'); if(fs) fs.textContent='';
+    const fi=g('aiFileInput'); if(fi) fi.value='';   /* 지운 파일을 바로 다시 고를 수 있게 */
+    const bs=g('aiBibleStatus'); if(bs) bs.textContent='';
   };
 
   /* ── 본문 버튼: 현재 에디터 내용 가져오기 (이미지 포함) ── */
@@ -57041,7 +57303,8 @@ badge();
             </div>
             <button id="aiLeftApplyCancelBtn" class="mobile-keep" onclick="_cancelLeftApplyDlg()">취소</button>
           </div>
-          <button type="button" id="aiLeftMailBtn" class="ai-mailbtn mobile-keep" onclick="_aiMail('left')" title="왼쪽 칸의 내용을 이메일로 보내기 — 본문으로 또는 txt 파일 첨부" aria-label="왼쪽 칸의 내용을 이메일로 보내기"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></button>
+          <span class="ai-iconbtns"><button type="button" id="aiLeftCopyBtn" class="ai-mailbtn mobile-keep" onclick="_aiCopy('left')" title="왼쪽 칸의 내용을 복사" aria-label="왼쪽 칸의 내용을 복사"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16c-.6-.4-1-1.1-1-1.8V5a2 2 0 0 1 2-2h9.2c.7 0 1.4.4 1.8 1"/></svg></button>
+          <button type="button" id="aiLeftMailBtn" class="ai-mailbtn mobile-keep" onclick="_aiMail('left')" title="왼쪽 칸의 내용을 이메일로 보내기 — 본문으로 또는 txt 파일 첨부" aria-label="왼쪽 칸의 내용을 이메일로 보내기"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></button></span>
           </div>
         </div>
         <!-- 파일을 이 패널 위로 끌고 오면 뜨는 안내 틀(v125) — 놓으면 파일이 첨부됨. 이벤트는 통과(pointer-events:none)하고 JS(_dzInit)가 .dz-on 으로 켬 -->
@@ -57178,7 +57441,8 @@ badge();
             </div>
             <button id="aiApplyCancelBtn" class="mobile-keep" onclick="_cancelApplyDlg()">취소</button>
           </div>
-          <button type="button" id="aiMailBtn" class="ai-mailbtn mobile-keep" onclick="_aiMail('result')" title="체크(☑ 반영)한 AI 결과를 이메일로 보내기 — 본문으로 또는 txt 파일 첨부" aria-label="체크한 AI 결과를 이메일로 보내기"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></button>
+          <span class="ai-iconbtns"><button type="button" id="aiCopyBtn" class="ai-mailbtn mobile-keep" onclick="_aiCopy('result')" title="체크(☑ 반영)한 AI 결과를 복사" aria-label="체크한 AI 결과를 복사"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16c-.6-.4-1-1.1-1-1.8V5a2 2 0 0 1 2-2h9.2c.7 0 1.4.4 1.8 1"/></svg></button>
+          <button type="button" id="aiMailBtn" class="ai-mailbtn mobile-keep" onclick="_aiMail('result')" title="체크(☑ 반영)한 AI 결과를 이메일로 보내기 — 본문으로 또는 txt 파일 첨부" aria-label="체크한 AI 결과를 이메일로 보내기"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></button></span>
           </div>
         </div>
         <div id="aiInputArea">
@@ -90198,11 +90462,12 @@ setTimeout(updateBadge,0);
 }
 #btmMailToast{white-space:normal!important;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.5}
 @media print{#btmMailModal,#btmMailToast{display:none!important}}
-/* 메모장 ✉ 단추 · AI 팝업의 [저장] 옆 ✉ 단추 */
-.ai-applyrow{display:flex;gap:6px;align-items:stretch;min-width:0}
-.ai-applyrow>#aiApplyBtn,.ai-applyrow>#aiLeftApplyBtn{flex:1 1 0;width:auto;min-width:0;word-break:keep-all}
-@media(max-width:480px){ .ai-applyrow{gap:4px} .ai-applyrow>.ai-mailbtn{width:30px} #aiApplyBtnWrap,#aiLeftApplyBtnWrap{padding-left:6px;padding-right:6px} }
-.ai-applyrow>#aiApplyDlg,.ai-applyrow>#aiLeftApplyDlg{flex:1 1 0;min-width:0;flex-wrap:wrap}
+/* 메모장 ✉ 단추 · AI 팝업의 [저장] 옆 ✉ 단추 · 그 왼쪽 [복사] 단추(ver.367, 같은 모양) */
+.ai-applyrow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;min-width:0}
+.ai-applyrow>.ai-iconbtns{display:flex;gap:6px;align-items:stretch;flex:none;margin-left:auto}   /* 복사·✉ — 칸이 좁으면 함께 아랫줄로 */
+.ai-applyrow>#aiApplyBtn,.ai-applyrow>#aiLeftApplyBtn{flex:1 1 96px;width:auto;min-width:0;word-break:keep-all}
+@media(max-width:480px){ .ai-applyrow,.ai-applyrow>.ai-iconbtns{gap:4px} .ai-applyrow .ai-mailbtn{width:30px} #aiApplyBtnWrap,#aiLeftApplyBtnWrap{padding-left:6px;padding-right:6px} }
+.ai-applyrow>#aiApplyDlg,.ai-applyrow>#aiLeftApplyDlg{flex:1 1 96px;min-width:0;flex-wrap:wrap}
 .ai-applyrow>#aiLeftApplyDlg{margin-top:0}
 .ai-mailbtn{flex:none;width:36px;min-height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid #10b981;border-radius:8px;background:#fff;color:#047857;cursor:pointer;transition:background .12s,color .12s}
 .ai-mailbtn:hover{background:#10b981;color:#fff}
