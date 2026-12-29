@@ -1101,6 +1101,21 @@ body.guest-mode #memoFtSlot{display:none}
 #formatToolbar.ft-memo #ftValignTop,#formatToolbar.ft-memo #ftValignCenter,#formatToolbar.ft-memo #ftValignBottom,#formatToolbar.ft-memo #ftValignBottom+.ft-sep{display:none!important}
 body.ft-memo #ftSizeDropdown,body.ft-memo #colorPickerPopup{z-index:10010!important}
 .memo-search-result:hover{background:#f8fafc !important;}
+/* ── 메모 첨부파일(v370) — 작성 화면의 [📎 파일 첨부] 줄과, 목록·전체보기의 파일 칩 ── */
+#memoAttach{flex-shrink:0;margin-top:8px}
+#memoAttachBtn{border:1px solid #0f766e;background:#fff;color:#0f766e;border-radius:6px;padding:5px 12px;cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap}
+#memoAttachBtn:hover{background:#f0fdf9}
+#memoAttachHint{font-size:11px;color:#64748b;margin-left:8px}
+#memoAttachList{max-height:96px;overflow-y:auto;margin-top:6px}
+.memo-files{display:flex;flex-wrap:wrap;gap:6px}
+.memo-file{display:inline-flex;align-items:stretch;max-width:100%;border:1px solid #99f6e4;background:#fff;border-radius:6px;overflow:hidden}
+.memo-file button{border:none;background:transparent;cursor:pointer;font-family:inherit;font-size:12px;color:#334155;padding:4px 8px;display:inline-flex;align-items:center;gap:5px;min-width:0}
+.memo-file button+button{border-left:1px solid #ccfbf1;color:#0f766e;flex-shrink:0}
+.memo-file button:hover{background:#f0fdf9}
+.memo-file .memo-file-nm{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memo-file .memo-file-sz{font-size:10.5px;color:#94a3b8;flex-shrink:0}
+.memo-file .memo-file-rm:hover{color:#dc2626;background:#fef2f2}
+#memoInputForm.memo-drop-on{outline:3px dashed #0f766e;outline-offset:-6px}
 #idxMemoEditor::-webkit-scrollbar{display:none}
 /* ── 서식 툴바 — floating (텍스트박스 위에만 표시) ── */
 :root{--ft-h:22px;}
@@ -4623,7 +4638,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.369 Updated</div>
+    <div class="auth-ver">ver.370 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -7172,6 +7187,13 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
         style="width:100%;flex:1;min-height:0;overflow-y:auto;background:#fff;border:1px solid #99f6e4;border-radius:6px;padding:8px 10px;font-size:12px;font-family:inherit;box-sizing:border-box;outline:none;line-height:1.6;cursor:text;word-break:break-word;color:#1e293b"
         onfocus="this.style.borderColor='#0f766e';ftFocus(this)" onblur="this.style.borderColor='#99f6e4';ftBlur()"
         onpaste="_memoHandlePaste(event)"></div>
+      <!-- 첨부파일(v370) -->
+      <div id="memoAttach">
+        <button type="button" id="memoAttachBtn" class="mobile-keep" onclick="g('memoAttachInput').click()">📎 파일 첨부</button>
+        <input type="file" id="memoAttachInput" multiple style="display:none" onchange="_memoAddFiles(this.files);this.value=''">
+        <span id="memoAttachHint"></span>
+        <div id="memoAttachList" class="memo-files"></div>
+      </div>
       <!-- 이미지 [텍스트 가져오기] 진행 표시 -->
       <div id="memoOcrStat" style="display:none;align-items:center;gap:8px;margin-top:8px;flex-shrink:0;font-size:12px;color:#0f766e">
         <span id="memoOcrMsg" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
@@ -34177,6 +34199,14 @@ async function exportArchiveJSON(){
   a.href = URL.createObjectURL(blob);
   a.download = `BTM_Archive_${new Date().toISOString().slice(0,10)}.json`;
   a.click();
+  /* v370: 메모 첨부파일 내용은 위 파일에 넣지 않고(수백 MB 라 JSON 한계를 넘음) 따로 내려받음 */
+  const withFiles = memos.filter(m=>m.files&&m.files.length);
+  if(withFiles.length){
+    try{
+      const r = await _mfBackupBlob(withFiles);
+      if(r.n){ _mfSaveAs(r.blob, `BTM_메모첨부_${new Date().toISOString().slice(0,10)}.json`); _showMainToast(`📎 메모 첨부파일 ${r.n}개는 별도 파일(BTM_메모첨부_…)로 함께 내려받았습니다`); }
+    }catch(e){ alert('메모 첨부파일 백업 실패: '+((e&&e.message)||e)); }
+  }
 }
 
 function archiveImportFileClick(){
@@ -34532,7 +34562,7 @@ async function _restoreFullBackup(event){
       records=raw.archives;
       importedMemos=Array.isArray(raw.memos)?raw.memos:null;
     } else {
-      throw new Error('지원하지 않는 JSON 형식입니다.');
+      throw new Error(raw&&raw.memoFiles?'메모 첨부 백업 파일입니다 — 메모장의 [⬆ 복원]에서 불러와 주세요.':'지원하지 않는 JSON 형식입니다.');
     }
     const {total,saved,merged}=_mergeAndPutRecords(records);
     let memoMsg='';
@@ -34546,6 +34576,7 @@ async function _restoreFullBackup(event){
     if(raw && Array.isArray(raw.mmAiLog) && window.BTMMmAi){ const n=await BTMMmAi.harvest(raw.mmAiLog); if(n) memoMsg+=`\nMindMap 시황 기록 복원: ${n}건`; }   /* v335 */
     if(raw && raw.mySchedMine && window.BTMMySched){ const n=BTMMySched.importMine(raw.mySchedMine); if(n) memoMsg+=`\nMy Schedule 직접 넣은 일정 복원: ${n}건`; }   /* v353 */
     if(raw && raw.trend && window.BTMTrend){ try{ const n=await BTMTrend.importAll(raw.trend); if(n) memoMsg+=`\nAI 흐름 기록 복원: ${n}건`; }catch(_){} }   /* v357 */
+    memoMsg+=await _mfMissingNote();   /* v370 */
     if(btn){ btn.textContent='✅ 복구 완료!'; btn.style.background='#065f46'; }
     setTimeout(()=>{ if(btn){ btn.textContent=origText; btn.style.background='#10b981'; btn.disabled=false; } },2500);
     renderArchiveList(); renderSummaryChart();
@@ -34576,7 +34607,7 @@ async function archiveImportFromFile(event){
       records       = raw.archives;              /* 신 형식 — archives 분리 */
       importedMemos = Array.isArray(raw.memos) ? raw.memos : null;
     } else {
-      throw new Error('지원하지 않는 JSON 형식입니다.');
+      throw new Error(raw&&raw.memoFiles?'메모 첨부 백업 파일입니다 — 메모장의 [⬆ 복원]에서 불러와 주세요.':'지원하지 않는 JSON 형식입니다.');
     }
 
     const {total,saved,merged}=_mergeAndPutRecords(records);
@@ -34596,6 +34627,7 @@ async function archiveImportFromFile(event){
     if(raw && Array.isArray(raw.mmAiLog) && window.BTMMmAi){ const n=await BTMMmAi.harvest(raw.mmAiLog); if(n) memoMsg+=`\nMindMap 시황 기록 복원: ${n}건`; }   /* v335 */
     if(raw && raw.mySchedMine && window.BTMMySched){ const n=BTMMySched.importMine(raw.mySchedMine); if(n) memoMsg+=`\nMy Schedule 직접 넣은 일정 복원: ${n}건`; }   /* v353 */
     if(raw && raw.trend && window.BTMTrend){ try{ const n=await BTMTrend.importAll(raw.trend); if(n) memoMsg+=`\nAI 흐름 기록 복원: ${n}건`; }catch(_){} }   /* v357 */
+    memoMsg+=await _mfMissingNote();   /* v370 */
 
     btn.textContent='✅ 완료!'; btn.style.background='#065f46';
     setTimeout(()=>{btn.textContent=origText;btn.style.background='#1e40af';btn.disabled=false;},2000);
@@ -35750,27 +35782,222 @@ async function _initMemoDb(){
 
 function _loadMemos(){ return _memosCache; }
 
-function _saveMemos(list){
+function _saveMemos(list){   /* 돌려주는 약속(v370): 저장이 끝나면 true, 실패하면 false — 첨부파일을 지우기 전에 기다림 */
   _memosCache=[...list];
   if(_memoDb){
-    new Promise((res,rej)=>{
+    return new Promise((res,rej)=>{
       const tx=_memoDb.transaction(_MEMO_IDB_STORE,'readonly');
       const req=tx.objectStore(_MEMO_IDB_STORE).getAllKeys();
       req.onsuccess=e=>res(e.target.result||[]);
       req.onerror=e=>rej(e.target.error);
-    }).then(existingKeys=>{
+    }).then(existingKeys=>new Promise((res,rej)=>{
       const ids=new Set(list.map(m=>m.id));
       const tx=_memoDb.transaction(_MEMO_IDB_STORE,'readwrite');
       const st=tx.objectStore(_MEMO_IDB_STORE);
+      tx.oncomplete=()=>res(true); tx.onabort=tx.onerror=()=>rej(tx.error);
       existingKeys.forEach(k=>{if(!ids.has(k))st.delete(k);});
       list.forEach(m=>st.put(m));
-    }).catch(e=>console.warn('[Memo] IndexedDB 저장 실패:',e));
+    })).catch(e=>{ console.warn('[Memo] IndexedDB 저장 실패:',e); return false; });
   }else{
-    try{localStorage.setItem(MEMO_KEY,JSON.stringify(list));}catch(e){}
+    try{localStorage.setItem(MEMO_KEY,JSON.stringify(list)); return Promise.resolve(true);}catch(e){ return Promise.resolve(false); }
   }
 }
 function _loadMemoCats(){ try{return JSON.parse(localStorage.getItem(MEMO_CATS_KEY)||'[]');}catch(e){return[];} }
 function _saveMemoCats(c){ try{localStorage.setItem(MEMO_CATS_KEY,JSON.stringify(c));}catch(e){} }
+
+/* ══ 메모 첨부파일(v370) ══
+   파일 내용은 따로 IndexedDB BTMMemoFileDb 에 두고, 메모에는 files:[{id,name,size,type}] 만 적음(메모를 고칠 때마다 파일까지 다시 쓰지 않게).
+   메모 DB(BTMMemoDb)는 버전을 올리지 않음 — 옛 탭이 열려 있으면 올리기가 막혀 메모가 안 뜰 수 있어서.
+   전체백업에는 파일 내용을 넣지 않음(이미 수백 MB 라 JSON 한계를 넘음) — '메모첨부 백업' 파일을 따로 만듦 */
+const _MF_DB='BTMMemoFileDb', _MF_STORE='files';
+const _MF_MAX_ONE=50*1024*1024, _MF_MAX_ALL=200*1024*1024;   /* 하나 50MB, 모두 합쳐 200MB — 백업 파일을 다시 불러올 수 있는 크기 안에 두려고 */
+const _MF_BK_KEY='BTMMemoFileBackup';   /* 자동 백업에 마지막으로 쓴 {sig,name} */
+/* 새 탭·확대 보기로 바로 여는 형식 — 확장자로만 정하고 그 형식으로 다시 감싸서 엶. HTML·SVG 처럼 열면 코드가 돌 수 있는 것은 넣지 않음(내려받기만) */
+const _MF_VIEW={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',pdf:'application/pdf',
+  mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',ogg:'audio/ogg',aac:'audio/aac',flac:'audio/flac',mp4:'video/mp4',webm:'video/webm'};
+const _MF_GONE='이 브라우저에는 파일 내용이 없습니다 — 메모장 [⬆ 복원]에서 ‘메모첨부 백업’ 파일을 불러와 주세요';
+let _mfDbP=null;
+function _mfDb(){
+  if(!_mfDbP) _mfDbP=new Promise((res,rej)=>{
+    const r=indexedDB.open(_MF_DB,1);
+    r.onupgradeneeded=()=>{ if(!r.result.objectStoreNames.contains(_MF_STORE)) r.result.createObjectStore(_MF_STORE,{keyPath:'id'}); };
+    r.onsuccess=()=>{ const db=r.result; db.onversionchange=()=>{ db.close(); _mfDbP=null; }; res(db); };
+    r.onerror=()=>rej(r.error);
+  }).catch(e=>{ _mfDbP=null; throw e; });
+  return _mfDbP;
+}
+async function _mfPut(list){
+  const db=await _mfDb();
+  await new Promise((res,rej)=>{
+    const tx=db.transaction(_MF_STORE,'readwrite'), st=tx.objectStore(_MF_STORE);
+    tx.oncomplete=res; tx.onabort=tx.onerror=()=>rej(tx.error||new Error('저장이 취소됨'));
+    list.forEach(f=>st.put(f));
+  });
+}
+async function _mfReq(run){
+  const db=await _mfDb();
+  return new Promise((res,rej)=>{ const q=run(db.transaction(_MF_STORE,'readonly').objectStore(_MF_STORE)); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); });
+}
+const _mfGet=id=>_mfReq(st=>st.get(id));
+const _mfKeys=()=>_mfReq(st=>st.getAllKeys());
+async function _mfDelete(ids){   /* 메모에서 빠진 파일을 지움 — 메모 저장이 끝난 뒤에만 부를 것 */
+  if(!ids.length) return;
+  try{ const db=await _mfDb(); const st=db.transaction(_MF_STORE,'readwrite').objectStore(_MF_STORE); ids.forEach(id=>st.delete(id)); }
+  catch(e){ console.warn('[메모 첨부] 지우지 못함:',e); }
+}
+const _mfEsc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const _mfSum=list=>(list||[]).reduce((s,f)=>s+(+f.size||0),0);
+function _mfSize(n){ n=+n||0; return n<1024?n+'B':n<1048576?Math.round(n/1024)+'KB':(n/1048576).toFixed(n<10485760?1:0).replace(/\.0$/,'')+'MB'; }
+function _mfExt(name){ const m=/\.([^.\/\\]+)$/.exec(String(name||'')); return m?m[1].toLowerCase():''; }
+function _mfIcon(name){
+  const x=_mfExt(name);
+  return /^(png|jpe?g|gif|webp|bmp|svg|heic)$/.test(x)?'🖼':x==='pdf'?'📕':/^(mp3|m4a|wav|ogg|aac|flac)$/.test(x)?'🎵':/^(mp4|webm|mov|avi|mkv)$/.test(x)?'🎬':/^(xlsx?|csv)$/.test(x)?'📊':/^pptx?$/.test(x)?'📽':/^(zip|7z|rar)$/.test(x)?'🗜':'📄';
+}
+/* 파일 칩 — 이름을 누르면 열기(못 여는 형식은 내려받기), ⬇ 내려받기, edit 이면 ✕ 빼기 */
+function _mfChips(files,edit){
+  return (files||[]).map(f=>{
+    const nm=_mfEsc(f.name);
+    return `<span class="memo-file" data-fid="${_mfEsc(f.id)}">`
+      +`<button type="button" class="mobile-keep memo-file-open" title="${nm}"><span>${_mfIcon(f.name)}</span><span class="memo-file-nm">${nm}</span><span class="memo-file-sz">${_mfSize(f.size)}</span></button>`
+      +`<button type="button" class="mobile-keep memo-file-dl" title="내려받기" aria-label="${nm} 내려받기">⬇</button>`
+      +(edit?`<button type="button" class="mobile-keep memo-file-rm" title="첨부에서 빼기 (저장해야 반영)" aria-label="${nm} 첨부에서 빼기">✕</button>`:'')
+      +`</span>`;
+  }).join('');
+}
+
+/* ── 작성·수정 중인 첨부 ── */
+let _memoFiles=[];          /* 지금 화면의 첨부 목록 — 새로 고른 파일만 blob 을 들고 있음(저장할 때 DB 에 씀) */
+let _memoFileSeq=0;         /* 화면을 비울 때마다 올라감 — 읽는 중이던 파일이 다른 메모에 붙지 않게 */
+let _memoFileChain=Promise.resolve();
+let _memoSaving=false;
+const _mfSig=list=>(list||[]).map(f=>f.id).join(',');
+function _mfRenderDraft(){
+  const box=g('memoAttachList'), hint=g('memoAttachHint');
+  if(box){ box.innerHTML=_mfChips(_memoFiles,true); box.style.display=_memoFiles.length?'flex':'none'; }
+  if(hint) hint.textContent=_memoFiles.length?`${_memoFiles.length}개 · ${_mfSize(_mfSum(_memoFiles))}`:`파일을 끌어다 놓아도 됩니다 (하나에 ${_mfSize(_MF_MAX_ONE)}까지)`;
+}
+function _memoAddFiles(list){   /* 📎 고르기 · 끌어다 놓기 · 붙여넣기 */
+  const files=[...(list||[])];
+  if(!files.length||!_memoWriting()||_memoSaving) return;
+  const seq=_memoFileSeq;
+  _memoFileChain=_memoFileChain.then(async()=>{
+    const bad=[];
+    for(const f of files){
+      if(seq!==_memoFileSeq) return;
+      const name=f.name||'파일';
+      if(f.size>_MF_MAX_ONE){ bad.push(`${name} — 파일 하나는 ${_mfSize(_MF_MAX_ONE)}까지`); continue; }
+      const others=_loadMemos().filter(m=>m.id!==_editingMemoId).reduce((s,m)=>s+_mfSum(m.files),0);
+      if(others+_mfSum(_memoFiles)+f.size>_MF_MAX_ALL){ bad.push(`${name} — 모든 메모의 첨부를 합쳐 ${_mfSize(_MF_MAX_ALL)}까지`); continue; }
+      let blob;
+      try{ blob=new Blob([await f.arrayBuffer()],{type:f.type||''}); }   /* 바로 복사해 둠 — 저장 전에 원본을 옮기거나 지워도 괜찮게 */
+      catch(e){ bad.push(`${name} — 파일을 읽지 못함`); continue; }
+      if(seq!==_memoFileSeq) return;
+      _memoFiles.push({id:'mf'+Date.now().toString(36)+Math.random().toString(36).slice(2,8), name, size:blob.size, type:blob.type, blob});
+      _mfRenderDraft();
+    }
+    if(bad.length) alert('첨부하지 못한 파일:\n'+bad.join('\n'));
+  }).catch(e=>console.warn('[메모 첨부]',e));
+}
+
+/* ── 열기 · 내려받기 ── */
+function _mfFind(fid){
+  const d=_memoFiles.find(f=>f.id===fid); if(d) return d;
+  for(const m of _loadMemos()){ const f=(m.files||[]).find(x=>x.id===fid); if(f) return f; }
+  return null;
+}
+function _mfSaveAs(blob,name){
+  const u=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+async function _mfOpen(fid,download){
+  const f=_mfFind(fid); if(!f) return;
+  let blob=f.blob||null;
+  if(!blob){ try{ const r=await _mfGet(fid); blob=(r&&r.blob)||null; }catch(e){ console.warn('[메모 첨부]',e); } }
+  if(!blob){ _showMainToast(_MF_GONE,true); return; }
+  const type=!download&&_MF_VIEW[_mfExt(f.name)];
+  if(type){
+    const u=URL.createObjectURL(new Blob([blob],{type}));
+    setTimeout(()=>URL.revokeObjectURL(u),600000);
+    if(type.startsWith('image/')){ _showImgLightbox(u); return; }
+    const w=window.open(u,'_blank');
+    if(w){ try{ w.opener=null; }catch(_){} return; }
+  }
+  _mfSaveAs(new Blob([blob],{type:'application/octet-stream'}),f.name);
+}
+document.addEventListener('click',e=>{   /* 파일 칩 단추(작성 화면·목록·전체보기 공통) */
+  const b=e.target.closest&&e.target.closest('#memoModal .memo-file button'); if(!b) return;
+  const fid=b.closest('.memo-file').dataset.fid;
+  if(!b.classList.contains('memo-file-rm')){ _mfOpen(fid,b.classList.contains('memo-file-dl')); return; }
+  if(_memoSaving) return;
+  _memoFiles=_memoFiles.filter(f=>f.id!==fid); _mfRenderDraft();
+});
+
+/* ── 파일 끌어다 놓기 — 메모장 창 어디에 놓아도 브라우저가 파일을 열어 화면이 바뀌지 않게 막고, 작성·수정 화면이면 첨부 ── */
+let _memoInnerDrag=false;   /* 메모 안의 그림·글을 끄는 중(크롬은 그림을 끌면 'Files' 도 붙음) — 첨부로 보지 않음 */
+document.addEventListener('dragstart',e=>{ const md=g('memoModal'); if(md&&e.target&&e.target.nodeType&&md.contains(e.target)) _memoInnerDrag=true; },true);
+document.addEventListener('dragend',()=>{ _memoInnerDrag=false; },true);
+function _mfDragHit(e){ const md=g('memoModal'); return !!(md&&md.contains(e.target)&&!_memoInnerDrag&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files')); }
+function _mfDropMark(on){ const fm=g('memoInputForm'); if(fm) fm.classList.toggle('memo-drop-on',!!on); }
+document.addEventListener('dragover',e=>{ if(!_mfDragHit(e)) return; e.preventDefault(); e.dataTransfer.dropEffect='copy'; if(_memoWriting()) _mfDropMark(true); });
+document.addEventListener('dragleave',e=>{ const md=g('memoModal'); if(md&&(!e.relatedTarget||!md.contains(e.relatedTarget))) _mfDropMark(false); });
+document.addEventListener('drop',e=>{
+  if(!_mfDragHit(e)) return;
+  e.preventDefault(); _mfDropMark(false);
+  if(!_memoWriting()){ _showMainToast('파일은 ✏️ 메모 작성·수정 화면에 끌어다 놓으면 첨부됩니다',true); return; }
+  const dirs=new Set([...(e.dataTransfer.items||[])].map(it=>{ const en=it.webkitGetAsEntry&&it.webkitGetAsEntry(); return en&&en.isDirectory?en.name:''; }).filter(Boolean));
+  if(dirs.size) _showMainToast('폴더는 첨부할 수 없습니다 — 안의 파일을 골라 주세요',true);
+  _memoAddFiles([...e.dataTransfer.files].filter(f=>!dirs.has(f.name)));
+});
+
+/* ── 첨부 백업 · 복원 ── */
+function _mfB64(blob){
+  return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>{ const s=String(r.result); res(s.slice(s.indexOf(',')+1)); }; r.onerror=()=>rej(r.error); r.readAsDataURL(blob); });
+}
+/* {"memos":…,"memoFiles":[…]} 모양의 백업 파일 — 큰 글자열 하나를 만들지 않고 조각으로 이어 붙임 */
+async function _mfBackupBlob(memos){
+  const parts=['{"memos":',JSON.stringify(memos),',"memoFiles":['], miss=[]; let n=0;
+  for(const m of memos) for(const f of (m.files||[])){
+    let rec=null; try{ rec=await _mfGet(f.id); }catch(_){}
+    if(!rec||!rec.blob){ miss.push(f.name); continue; }
+    parts.push((n?',':'')+JSON.stringify({id:f.id,name:f.name,size:f.size,type:f.type}).slice(0,-1)+',"data":"', await _mfB64(rec.blob), '"}'); n++;
+  }
+  parts.push('],"version":2,"exportedAt":"'+new Date().toISOString()+'"}');
+  return {blob:new Blob(parts,{type:'application/json'}), n, miss};
+}
+async function _mfRestore(files){   /* 백업의 파일 가운데 지금 메모가 가리키는데 이 브라우저에 없는 것만 넣음 */
+  if(!Array.isArray(files)||!files.length) return 0;
+  const want=new Set(_loadMemos().flatMap(m=>(m.files||[]).map(f=>f.id)));
+  const have=new Set(await _mfKeys());
+  let n=0;
+  for(const f of files){
+    if(!f||!want.has(f.id)||have.has(f.id)||typeof f.data!=='string') continue;
+    const bytes=await (await fetch('data:application/octet-stream;base64,'+f.data)).blob();
+    const type=String(f.type||'');
+    await _mfPut([{id:f.id,name:String(f.name||'파일'),size:bytes.size,type,blob:new Blob([bytes],{type})}]);
+    have.add(f.id); n++;
+  }
+  return n;
+}
+async function _mfMissingNote(){   /* 복원 뒤 알림 — 내용이 아직 없는 첨부가 있으면 알려 줌 */
+  try{
+    const want=_loadMemos().flatMap(m=>(m.files||[]).map(f=>f.id)); if(!want.length) return '';
+    const have=new Set(await _mfKeys()), n=want.filter(id=>!have.has(id)).length;
+    return n?`\n※ 메모 첨부파일 ${n}개는 내용이 없습니다 — '메모첨부 백업' 파일을 메모장 [⬆ 복원]으로 불러오세요`:'';
+  }catch(e){ return ''; }
+}
+/* Create New 자동 백업 — 첨부가 바뀌었을 때만(또는 지난 파일이 폴더에 없을 때) 새 파일을 씀 */
+async function _mfAutoBackup(dir,memos,ymd){
+  const list=memos.filter(m=>m.files&&m.files.length); if(!list.length) return;
+  const sig=list.flatMap(m=>m.files.map(f=>m.id+':'+f.id)).sort().join(',');
+  let last=null; try{ last=JSON.parse(localStorage.getItem(_MF_BK_KEY)||'null'); }catch(_){}
+  if(last&&last.sig===sig){ try{ await dir.getFileHandle(last.name); return; }catch(_){} }
+  const r=await _mfBackupBlob(list); if(!r.n) return;
+  const name=`${ymd}_메모첨부 백업.json`;
+  const fh=await dir.getFileHandle(name,{create:true}), w=await fh.createWritable();
+  await w.write(r.blob); await w.close();
+  try{ localStorage.setItem(_MF_BK_KEY,JSON.stringify({sig,name})); }catch(_){}
+}
 
 /* 두 카테고리 드롭다운(폼 커스텀 + 헤더 필터)을 동시에 갱신 */
 function _renderMemoCatSelects(){
@@ -36698,7 +36925,11 @@ function _memoImgRzEnd(){
 function _memoHandlePaste(e){
   const items=[...(e.clipboardData?.items||[])];
   const imgItem=items.find(it=>it.type.startsWith('image/'));
-  if(!imgItem) return; /* 일반 텍스트 붙여넣기는 그대로 통과 */
+  if(!imgItem){   /* 일반 텍스트 붙여넣기는 그대로 통과. 탐색기에서 복사한 파일은 첨부(v370) */
+    const fs=[...(e.clipboardData?.files||[])];
+    if(fs.length){ e.preventDefault(); _memoAddFiles(fs); }
+    return;
+  }
   e.preventDefault();
   const file=imgItem.getAsFile(); if(!file) return;
   const reader=new FileReader();
@@ -36820,7 +37051,7 @@ function _memoNorm(h){ return String(h||'').replace(/^(<br\s*\/?>|<div><br\s*\/?
 function _memoWriting(){ const fm=g('memoInputForm'); return !!(fm&&fm.style.display!=='none'); }
 function _memoDraftDirty(){
   if(!_memoWriting()||!_memoBase) return false;
-  return g('memoTitleInput').value!==_memoBase.t || _memoNorm(g('memoContentInput').innerHTML)!==_memoBase.c || (_currentMemoCat||null)!==_memoBase.cat;
+  return g('memoTitleInput').value!==_memoBase.t || _memoNorm(g('memoContentInput').innerHTML)!==_memoBase.c || (_currentMemoCat||null)!==_memoBase.cat || _mfSig(_memoFiles)!==_memoBase.f;
 }
 function _memoFtOff(){   /* 내용 칸에 붙어 있던 서식 툴바를 떼어 냄(화면을 닫을 때) */
   const ed=g('memoContentInput'), tb=g('formatToolbar');
@@ -36829,7 +37060,7 @@ function _memoFtOff(){   /* 내용 칸에 붙어 있던 서식 툴바를 떼어 
   document.body.classList.remove('ft-memo');
 }
 function _memoWriteShow(on){
-  if(!on){ _memoOcrStop(); _memoFtOff(); }
+  if(!on){ _memoOcrStop(); _memoFtOff(); _mfDropMark(false); }
   g('memoInputForm').style.display = on ? 'flex' : 'none';
   g('memoSearchBar').style.display = on ? 'none' : '';
   g('memoList').style.display      = on ? 'none' : '';
@@ -36842,10 +37073,11 @@ function _memoFormReset(){
   const ed=g('memoContentInput'); ed.innerHTML=''; ed.style.lineHeight='1.6';
   g('memoDateDisplay').textContent = todayStr();
   g('memoSaveBtn').textContent = '💾 저장';
+  _memoFiles=[]; _memoFileSeq++; _mfRenderDraft();
 }
 function _memoWriteOpen(){   /* 폼을 채운 뒤에 부름 */
   _memoWriteShow(true);
-  _memoBase={t:g('memoTitleInput').value, c:_memoNorm(g('memoContentInput').innerHTML), cat:_currentMemoCat||null};
+  _memoBase={t:g('memoTitleInput').value, c:_memoNorm(g('memoContentInput').innerHTML), cat:_currentMemoCat||null, f:_mfSig(_memoFiles)};
   setTimeout(()=>g('memoTitleInput').focus(), 80);
 }
 function openMemoWrite(){
@@ -36866,7 +37098,7 @@ window.addEventListener('resize',()=>{ if(_ftEditor&&_ftEditor.id==='memoContent
 
 function openMemoModal(ticker, stockName){
   /* 저장 안 한 글이 있는 채 다시 열기(최소화해 둔 메모장의 [메모장] 단추 등) — 쓰던 글을 지우지 않고 그대로 둠 */
-  if(g('memoModal').style.display==='flex' && (_memoDraftDirty()||_memoOcr)) return;
+  if(g('memoModal').style.display==='flex' && (_memoDraftDirty()||_memoOcr||_memoSaving)) return;
   _memoFilterTicker = ticker || null;
   _memoFilterName   = stockName || ticker || '';
   _memoFilterCat    = null;
@@ -36890,6 +37122,7 @@ function openMemoModal(ticker, stockName){
   renderMemoList();
 }
 function closeMemoModal(){
+  if(_memoSaving){ _showMainToast('첨부파일을 저장하는 중입니다 — 잠시 뒤에 닫아 주세요',true); return; }
   if(_memoDraftDirty() && !confirm('저장하지 않은 메모가 있습니다. 닫으면 지워집니다. 닫겠습니까?')) return;
   _memoFilterTicker = null;
   _memoFilterName   = '';
@@ -36921,8 +37154,12 @@ function viewMemo(id){
     ? (m.html ? _sanitizeMemoHtml(m.content) : `<div style="white-space:pre-wrap">${esc(m.content)}</div>`)
     : '<span style="color:#94a3b8">내용 없음</span>';
 
+  const filesHtml = (m.files&&m.files.length)
+    ? `<div style="margin-top:20px;padding-top:12px;border-top:1px solid #e2e8f0"><div style="font-size:12px;font-weight:700;color:#0f766e;margin-bottom:8px">📎 첨부파일 ${m.files.length}개</div><div class="memo-files">${_mfChips(m.files,false)}</div></div>`
+    : '';
+
   const vc = g('memoViewerContent');
-  if(vc) vc.innerHTML = `${catBadge}${dateStr}${titleStr}<div style="font-size:14px;color:#1e293b;line-height:1.9;white-space:pre-wrap;word-break:break-word">${bodyHtml}</div>`;
+  if(vc) vc.innerHTML = `${catBadge}${dateStr}${titleStr}<div style="font-size:14px;color:#1e293b;line-height:1.9;white-space:pre-wrap;word-break:break-word">${bodyHtml}</div>${filesHtml}`;
 
   const vl = g('memoViewerLabel');
   if(vl) vl.textContent = m.title ? `📄 ${m.title}` : '메모 전체보기';
@@ -36970,35 +37207,60 @@ function onMemoStockSelect(ticker, name){
   renderMemoList();
 }
 
-function saveMemo(){
-  const title   = (g('memoTitleInput').value||'').trim();
-  const el      = g('memoContentInput');
-  const content = (el.innerHTML||'').trim();
-  const isEmpty = !content || content==='<br>';
-  if(!title && isEmpty){ alert('제목 또는 내용을 입력해 주세요.'); return; }
-  if(_memoOcr) _showMainToast('글자 읽기를 멈췄습니다 — 이미지는 그대로 저장됩니다',true);
+async function saveMemo(){
+  if(_memoSaving) return;
+  _memoSaving=true;
+  const btn=g('memoSaveBtn'), label=btn.textContent;
+  try{
+    await _memoFileChain;   /* 고른 파일을 다 읽은 뒤에 저장 */
+    if(!_memoWriting()) return;
+    const title   = (g('memoTitleInput').value||'').trim();
+    const el      = g('memoContentInput');
+    const content = (el.innerHTML||'').trim();
+    const isEmpty = !content || content==='<br>';
+    if(!title && isEmpty && !_memoFiles.length){ alert('제목 또는 내용을 입력해 주세요.'); return; }
+    if(_memoOcr) _showMainToast('글자 읽기를 멈췄습니다 — 이미지는 그대로 저장됩니다',true);
 
-  const list = _loadMemos();
-  if(_editingMemoId){
-    const m = list.find(x=>x.id===_editingMemoId);
-    if(m){ m.title=title; m.content=content; m.html=true; m.updatedAt=new Date().toISOString();
-           m.category=_currentMemoCat||null; }
-  } else {
-    const newMemo = {
-      id: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
-      date: todayStr(), title, content, html: true,
-      category: _currentMemoCat||null,
-      pinned: false, createdAt: new Date().toISOString(),
-    };
-    if(_memoFilterTicker){ newMemo.ticker=_memoFilterTicker; newMemo.stockName=_memoFilterName; }
-    list.unshift(newMemo);
+    /* 새로 고른 파일부터 DB 에 씀 — 실패하면 메모는 저장하지 않고 화면을 그대로 둠 */
+    const fresh=_memoFiles.filter(f=>f.blob);
+    if(fresh.length){
+      btn.textContent='⏳ 저장 중…'; btn.disabled=true;
+      try{ await _mfPut(fresh.map(f=>({id:f.id,name:f.name,size:f.size,type:f.type,blob:f.blob}))); }
+      catch(e){ alert('첨부파일을 저장하지 못해 메모를 저장하지 않았습니다 (저장 공간이 부족할 수 있어요).\n'+((e&&e.message)||e)); return; }
+    }
+    const files=_memoFiles.map(({id,name,size,type})=>({id,name,size,type}));
+    let dropped=[];
+
+    const list = _loadMemos();
+    if(_editingMemoId){
+      const m = list.find(x=>x.id===_editingMemoId);
+      if(m){ dropped=(m.files||[]).filter(f=>!files.some(x=>x.id===f.id)).map(f=>f.id);
+             m.title=title; m.content=content; m.html=true; m.updatedAt=new Date().toISOString();
+             m.category=_currentMemoCat||null;
+             if(files.length) m.files=files; else delete m.files; }
+    } else {
+      const newMemo = {
+        id: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+        date: todayStr(), title, content, html: true,
+        category: _currentMemoCat||null,
+        pinned: false, createdAt: new Date().toISOString(),
+      };
+      if(files.length) newMemo.files=files;
+      if(_memoFilterTicker){ newMemo.ticker=_memoFilterTicker; newMemo.stockName=_memoFilterName; }
+      list.unshift(newMemo);
+    }
+    const written=_saveMemos(list);
+    if(dropped.length) written.then(ok=>{ if(ok) _mfDelete(dropped); });
+    if(_memoSearchActive){ _memoSearchActive=false; g('memoSearchInput').value=''; g('memoSearchClearBtn').style.display='none'; }   /* 방금 저장한 메모가 보이게 검색은 풂 */
+    closeMemoWrite();   /* 저장하면 목록으로 돌아감 */
+  }finally{
+    _memoSaving=false; btn.disabled=false;
+    if(btn.textContent==='⏳ 저장 중…') btn.textContent=label;
   }
-  _saveMemos(list);
-  if(_memoSearchActive){ _memoSearchActive=false; g('memoSearchInput').value=''; g('memoSearchClearBtn').style.display='none'; }   /* 방금 저장한 메모가 보이게 검색은 풂 */
-  closeMemoWrite();   /* 저장하면 목록으로 돌아감 */
 }
 
 function cancelMemoEdit(){
+  if(_memoSaving) return;
   if(_memoDraftDirty() && !confirm('저장하지 않은 내용이 있습니다. 버리고 목록으로 가겠습니까?')) return;
   closeMemoWrite();
 }
@@ -37014,13 +37276,16 @@ function editMemo(id){
   g('memoTitleInput').value = m.title;
   g('memoContentInput').innerHTML = m.html ? (m.content||'') : _escHtml(m.content||'').replace(/\n/g,'<br>');
   g('memoSaveBtn').textContent = '✅ 수정 완료';
+  _memoFiles=(m.files||[]).map(f=>({...f})); _mfRenderDraft();
   _renderMemoCatSelects();
   _memoWriteOpen();
 }
 
 function deleteMemo(id){
-  if(!confirm('이 메모를 삭제하겠습니까?')) return;
-  _saveMemos(_loadMemos().filter(x=>x.id!==id));
+  const ids=((_loadMemos().find(x=>x.id===id)||{}).files||[]).map(f=>f.id);
+  if(!confirm(ids.length?`이 메모를 삭제하겠습니까?\n첨부파일 ${ids.length}개도 함께 지워집니다.`:'이 메모를 삭제하겠습니까?')) return;
+  const written=_saveMemos(_loadMemos().filter(x=>x.id!==id));
+  if(ids.length) written.then(ok=>{ if(ok) _mfDelete(ids); });
   if(_editingMemoId===id) closeMemoWrite();
   else renderMemoList();
 }
@@ -37033,22 +37298,28 @@ function toggleMemoPin(id){
   renderMemoList();
 }
 
-/* ── 메모 단독 JSON 백업 ── */
-function exportMemosJSON(){
+/* ── 메모 단독 JSON 백업 (첨부파일이 있으면 파일 내용까지 — {memos, memoFiles}) ── */
+async function exportMemosJSON(){
   const memos=_loadMemos();
   if(!memos.length){ alert('저장된 메모가 없습니다.'); return; }
-  const blob=new Blob([JSON.stringify(memos,null,2)],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download=`BTM_Memos_${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
+  const name=`BTM_Memos_${new Date().toISOString().slice(0,10)}.json`;
+  if(!memos.some(m=>m.files&&m.files.length)){
+    _mfSaveAs(new Blob([JSON.stringify(memos,null,2)],{type:'application/json'}),name);
+    return;
+  }
+  try{
+    const r=await _mfBackupBlob(memos);
+    _mfSaveAs(r.blob,name);
+    if(r.miss.length) alert(`첨부파일 ${r.miss.length}개는 이 브라우저에 내용이 없어 백업에 담지 못했습니다:\n`+r.miss.slice(0,10).join('\n'));
+    else _showMainToast(`✅ 메모 ${memos.length}건과 첨부파일 ${r.n}개를 백업했습니다`);
+  }catch(e){ alert('백업 실패: '+((e&&e.message)||e)); }
 }
 
 /* ── 메모 JSON 복원 (중복 id 제외 병합) ── */
 function importMemosJSON(event){
   const file=event.target.files[0]; if(!file) return;
   const reader=new FileReader();
-  reader.onload=e=>{
+  reader.onload=async e=>{
     try{
       const imported=JSON.parse(e.target.result);
       const list=Array.isArray(imported)?imported:imported.memos;
@@ -37057,10 +37328,12 @@ function importMemosJSON(event){
       const existingIds=new Set(existing.map(m=>m.id));
       const newMemos   =list.filter(m=>m.id&&!existingIds.has(m.id));
       _saveMemos([...existing,...newMemos]);
+      const nf=await _mfRestore(imported.memoFiles);   /* 첨부파일 내용 — 이미 있는 메모의 것도 빠져 있으면 채움 */
       renderMemoList();
-      alert(`메모 복원 완료!\n신규: ${newMemos.length}건 (기존 ${existing.length}건 유지)`);
+      alert(`메모 복원 완료!\n신규: ${newMemos.length}건 (기존 ${existing.length}건 유지)`+(nf?`\n첨부파일 복원: ${nf}개`:'')+await _mfMissingNote());
     }catch(err){ alert('가져오기 실패: '+err.message); }
   };
+  reader.onerror=()=>alert('가져오기 실패: 파일을 읽지 못했습니다');
   reader.readAsText(file);
   event.target.value='';
 }
@@ -37146,10 +37419,11 @@ function renderMemoList(){
       : '';
     const bodyHtml = m.html ? _sanitizeMemoHtml(m.content||'') : `<span style="white-space:pre-wrap">${esc(m.content||'')}</span>`;
     const body     = m.content ? `<div class="memo-body" style="${cStyleBase}">${bodyHtml}</div>` : '';
+    const filesRow = (m.files&&m.files.length) ? `<div class="memo-files" style="margin-top:6px">${_mfChips(m.files,false)}</div>` : '';
     const pinCol   = m.pinned ? '#0f766e' : '#cbd5e1';
     return `<div id="memo-item-${m.id}" style="display:flex;gap:10px;align-items:flex-start;padding:10px 8px;border-bottom:1px solid #f1f5f9;background:${bg};border-radius:6px;margin-bottom:4px;${outline}transition:background .3s,outline .3s">
       <div style="flex-shrink:0;min-width:68px;font-size:11px;color:#0f766e;font-weight:600;padding-top:2px">${esc(m.date)}</div>
-      <div style="flex:1;min-width:0;overflow:hidden">${titleRow}${body}</div>
+      <div style="flex:1;min-width:0;overflow:hidden">${titleRow}${body}${filesRow}</div>
       <div style="display:flex;gap:3px;flex-shrink:0;align-items:center">
         <button onclick="viewMemo('${m.id}')" title="전체보기" style="border:none;background:transparent;cursor:pointer;padding:2px;color:#6b7280;line-height:1" onmouseover="this.style.color='#0f766e'" onmouseout="this.style.color='#6b7280'"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
         <button onclick="toggleMemoPin('${m.id}')" title="${m.pinned?'고정 해제':'상단 고정'}" style="border:none;background:transparent;cursor:pointer;font-size:16px;padding:2px;color:${pinCol};transition:color .15s" onmouseover="this.style.color='#0f766e'" onmouseout="this.style.color='${pinCol}'">📌</button>
@@ -37213,6 +37487,7 @@ function _renderMemoSearchResults(q){
     ||(m.date||'').includes(ql)
     ||(m.ticker||'').toLowerCase().includes(ql)
     ||(m.stockName||'').toLowerCase().includes(ql)
+    ||(m.files||[]).some(f=>String(f.name||'').toLowerCase().includes(ql))
   ).sort((a,b)=>(b.createdAt||b.date).localeCompare(a.createdAt||a.date));
 
   const container=g('memoList');
@@ -37239,7 +37514,7 @@ function _renderMemoSearchResults(q){
         style="display:flex;gap:10px;align-items:flex-start;padding:10px 8px;border-bottom:1px solid #f1f5f9;background:#fff;border-radius:6px;margin-bottom:4px;cursor:pointer;transition:background .12s">
         <div style="flex-shrink:0;min-width:62px;font-size:11px;color:#0f766e;font-weight:600;padding-top:2px">${esc(m.date)}</div>
         <div style="flex:1;min-width:0;overflow:hidden">
-          <div style="font-size:13px;font-weight:700;color:#1e293b;margin-bottom:3px">${badge}${_memoHl(m.title||'(제목 없음)',q)}</div>
+          <div style="font-size:13px;font-weight:700;color:#1e293b;margin-bottom:3px">${badge}${_memoHl(m.title||'(제목 없음)',q)}${(m.files||[]).length?` <span style="font-size:11px;color:#0f766e;font-weight:600;white-space:nowrap" title="${_mfEsc(m.files.map(f=>f.name).join(', '))}">📎 ${m.files.length}</span>`:''}</div>
           ${snippet?`<div style="${cStyle}">${snippet}</div>`:''}
         </div>
         <div style="flex-shrink:0;font-size:11px;color:#94a3b8;padding-top:2px;white-space:nowrap">보기 →</div>
@@ -37630,6 +37905,11 @@ async function _autoBackupArchiveJSON(){
     await w.write(new Blob([JSON.stringify(backup)],{type:'application/json'}));
     await w.close();
   }catch(e){ console.warn('Archive 전체백업 실패:',e.message); }
+  /* v370: 메모 첨부파일은 따로 — 전체백업이 실패해도 시도 */
+  try{
+    const d=new Date();
+    await _mfAutoBackup(_dlArcDirHandle, _loadMemos(), `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`);
+  }catch(e){ console.warn('메모 첨부 백업 실패:',e.message); }
 }
 
 /* ── Create New 시 Archive CSV 자동 백업 ── */
@@ -90908,9 +91188,11 @@ function memo(id){
   const title=String(m.title||'').trim(), date=String(m.date||'');
   const head=[]; if(date) head.push('날짜: '+date); if(m.category) head.push('카테고리: '+m.category);
   if(m.ticker||m.stockName) head.push('종목: '+(m.stockName&&m.ticker&&m.stockName!==m.ticker?m.stockName+' ('+m.ticker+')':(m.stockName||m.ticker)));
-  return open({key:'memo:'+m.id, logId:'memo:'+m.id, kind:'memo', label:title||first.slice(0,30)||date||'메모',
+  const opened=open({key:'memo:'+m.id, logId:'memo:'+m.id, kind:'memo', label:title||first.slice(0,30)||date||'메모',
     subject:('[메모] '+(title||first.slice(0,40)||date)).slice(0,200), title, head, html, pre:true,
     fileBase:'메모_'+(title||first.slice(0,20)||'내용')+(date?'_'+date:'')});
+  if(opened&&(m.files||[]).length) toast('📎 이 메모의 첨부파일 '+m.files.length+'개는 메일에 담기지 않아요','rgba(180,83,9,.93)');   /* v370 */
+  return opened;
 }
 
 /* ───── 보내기 ───── */
