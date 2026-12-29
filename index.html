@@ -1118,6 +1118,10 @@ body.ft-memo #ftSizeDropdown,body.ft-memo #colorPickerPopup{z-index:10010!import
 #memoInputForm.memo-drop-on{outline:3px dashed #0f766e;outline-offset:-6px}
 /* ── 메모 작성 화면의 ✨(v371) — AI 팝업을 메모용으로 열었을 때만(#aiChatModal.ai-memo) '커서가 있는 줄 아래에 삽입'을 보여 줌 ── */
 #memoAiBtn{width:30px;height:30px;margin-left:0;font-size:14px}
+/* 메모 전체보기 머리줄의 아이콘 단추(v372) — 📌 고정 · ✏️ 수정 · 내용 복사 (목록 줄의 아이콘과 같은 일, 좁은 화면·게스트에서 숨는 것도 같음) */
+.memo-vbtn{align-self:stretch;min-width:32px;padding:0 8px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #cbd5e1;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;color:#475569}
+.memo-vbtn:hover{border-color:#0f766e;color:#0f766e}
+.memo-vbtn[aria-pressed="true"]{background:#ccfbf1;border-color:#0f766e}
 #aiChatModal:not(.ai-memo) .ai-ins-caret{display:none!important}
 #aiChatModal.ai-memo .ai-result-content:not(.ai-viz-body){white-space:pre-wrap}   /* 결과물 상자에서도 메모에 들어갈 줄바꿈 그대로 */
 .ai-ins-menu button:disabled{opacity:.45;cursor:default}
@@ -4643,7 +4647,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.371 Updated</div>
+    <div class="auth-ver">ver.372 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -7214,8 +7218,11 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
     <!-- 메모 전체보기 패널 -->
     <div id="memoViewer" style="display:none;flex-direction:column;flex:1;min-height:0;overflow:hidden">
       <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:#f8fafc;border-bottom:1px solid #e2e8f0;flex-shrink:0">
-        <span id="memoViewerLabel" style="font-size:12px;color:#64748b;font-weight:600">메모 전체보기</span>
-        <div style="display:flex;gap:6px;align-items:center;margin-left:auto">
+        <span id="memoViewerLabel" style="font-size:12px;color:#64748b;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:10px">메모 전체보기</span>
+        <div style="display:flex;gap:6px;align-items:center;margin-left:auto;flex-shrink:0">
+          <button type="button" id="memoViewerPinBtn" class="memo-vbtn" onclick="toggleMemoPin(_viewingMemoId)" title="상단 고정" aria-label="상단 고정" aria-pressed="false">📌</button>
+          <button type="button" class="memo-vbtn" onclick="editMemo(_viewingMemoId)" title="수정" aria-label="수정">✏️</button>
+          <button type="button" class="memo-vbtn" onclick="copyMemo(_viewingMemoId)" title="내용 복사" aria-label="내용 복사"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
           <button type="button" class="mobile-keep btm-mail-ic" onclick="window.BTMMail&&BTMMail.memo(_viewingMemoId)" title="이 메모를 이메일로 보내기"
             style="background:#fff;border:1px solid #0f766e;border-radius:6px;padding:4px 13px;cursor:pointer;font-size:12px;font-weight:700;color:#0f766e;display:flex;align-items:center;gap:5px">✉ 메일</button>
           <button onclick="closeMemoView()" title="닫기"
@@ -37246,6 +37253,15 @@ function viewMemo(id){
   g('memoList').style.display       = 'none';
   const vw = g('memoViewer');
   if(vw){ vw.style.display='flex'; vw.scrollTop=0; }
+  _memoViewerPinSync();
+}
+
+function _memoViewerPinSync(){   /* 전체보기 머리줄 📌 — 고정한 메모면 눌린 모양 */
+  const b=g('memoViewerPinBtn'); if(!b) return;
+  const on=!!(_loadMemos().find(x=>x.id===_viewingMemoId)||{}).pinned;
+  b.title=on?'고정 해제':'상단 고정';
+  b.setAttribute('aria-label',b.title);
+  b.setAttribute('aria-pressed',on?'true':'false');
 }
 
 function closeMemoView(){
@@ -37374,6 +37390,10 @@ function toggleMemoPin(id){
   m.pinned = !m.pinned;
   _saveMemos(list);
   renderMemoList();
+  if(_viewingMemoId===id){   /* 전체보기에서 누른 경우 — 목록이 안 보이니 단추 모양과 안내로 알림(v372) */
+    _memoViewerPinSync();
+    _showMainToast(m.pinned?'📌 상단에 고정했습니다':'📌 고정을 해제했습니다');
+  }
 }
 
 /* ── 메모 단독 JSON 백업 (첨부파일이 있으면 파일 내용까지 — {memos, memoFiles}) ── */
