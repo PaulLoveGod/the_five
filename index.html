@@ -1116,6 +1116,11 @@ body.ft-memo #ftSizeDropdown,body.ft-memo #colorPickerPopup{z-index:10010!import
 .memo-file .memo-file-sz{font-size:10.5px;color:#94a3b8;flex-shrink:0}
 .memo-file .memo-file-rm:hover{color:#dc2626;background:#fef2f2}
 #memoInputForm.memo-drop-on{outline:3px dashed #0f766e;outline-offset:-6px}
+/* ── 메모 작성 화면의 ✨(v371) — AI 팝업을 메모용으로 열었을 때만(#aiChatModal.ai-memo) '커서가 있는 줄 아래에 삽입'을 보여 줌 ── */
+#memoAiBtn{width:30px;height:30px;margin-left:0;font-size:14px}
+#aiChatModal:not(.ai-memo) .ai-ins-caret{display:none!important}
+#aiChatModal.ai-memo .ai-result-content:not(.ai-viz-body){white-space:pre-wrap}   /* 결과물 상자에서도 메모에 들어갈 줄바꿈 그대로 */
+.ai-ins-menu button:disabled{opacity:.45;cursor:default}
 #idxMemoEditor::-webkit-scrollbar{display:none}
 /* ── 서식 툴바 — floating (텍스트박스 위에만 표시) ── */
 :root{--ft-h:22px;}
@@ -4638,7 +4643,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.370 Updated</div>
+    <div class="auth-ver">ver.371 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -7176,6 +7181,7 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
         <input id="memoTitleInput" placeholder="제목을 입력하세요" maxlength="100"
           style="flex:1;min-width:120px;border:1px solid #99f6e4;border-radius:6px;padding:6px 10px;font-size:13px;outline:none;font-family:inherit"
           onfocus="this.style.borderColor='#0f766e'" onblur="this.style.borderColor='#99f6e4'"/>
+        <button type="button" id="memoAiBtn" class="ai-btn mobile-keep" onmousedown="event.preventDefault()" onclick="openMemoAI()" title="AI 어시스턴트 — 메모를 정리하고 결과를 이 메모에 넣어요" aria-label="AI 어시스턴트 열기">✨</button>
         <button id="memoSaveBtn" class="mobile-keep" onclick="saveMemo()"
           style="background:#0f766e;color:#fff;border:none;border-radius:6px;padding:7px 14px;cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0">💾 저장</button>
         <button id="memoCancelEditBtn" class="mobile-keep" onclick="cancelMemoEdit()" title="저장하지 않고 목록으로"
@@ -37049,6 +37055,77 @@ function _memoOcrPut(ed,img,pos,text){   /* 커서 자리에 글을 넣고 이�
 let _memoBase=null;   /* 화면을 열었을 때의 {제목·내용·카테고리} — 저장 안 한 변경이 있는지 비교용 */
 function _memoNorm(h){ return String(h||'').replace(/^(<br\s*\/?>|<div><br\s*\/?><\/div>)$/i,'').trim(); }
 function _memoWriting(){ const fm=g('memoInputForm'); return !!(fm&&fm.style.display!=='none'); }
+
+/* ── 작성 화면 ↔ AI 팝업(✨, v371) — 팝업 쪽(openMemoAI·메모에 반영)이 씀. 메모에 넣은 것은 [💾 저장]해야 저장됨 ── */
+let _memoCaret=null;   /* 내용 칸에서 마지막으로 커서가 있던 자리 — 팝업의 입력칸으로 옮겨 가도 남음 */
+function _memoKey(){ return _memoWriting()?(_editingMemoId?'id:'+_editingMemoId:'new:'+_memoFileSeq):''; }   /* 지금 쓰는 메모가 어느 것인지('' = 작성 화면 아님) */
+document.addEventListener('selectionchange',()=>{
+  const ed=g('memoContentInput'); if(!ed||document.activeElement!==ed) return;
+  const s=window.getSelection(); if(s.rangeCount&&ed.contains(s.getRangeAt(0).endContainer)){ const r=s.getRangeAt(0).cloneRange(); r.collapse(false); _memoCaret=r; }
+});
+function _memoCaretRange(){ const ed=g('memoContentInput'); return (_memoCaret&&ed&&ed.contains(_memoCaret.startContainer))?_memoCaret:null; }
+function _memoHasContent(ed){ return !!(ed.textContent||'').trim()||!!ed.querySelector('img,table,ul,ol'); }
+function _memoCaretRef(ed,r){   /* 커서가 있는 줄 다음 노드(그 앞에 끼워 넣음) — null 이면 맨 끝. 커서가 빈 줄에 있으면 그 빈 줄 앞 */
+  const isBlk=x=>!!x&&x.nodeType===1&&/^(DIV|P|UL|OL|H[1-6]|PRE|BLOCKQUOTE|TABLE|HR)$/.test(x.tagName);
+  if(r.startContainer===ed) return ed.childNodes[r.startOffset]||null;
+  let n=r.startContainer; while(n&&n.parentNode!==ed) n=n.parentNode;
+  if(!n) return null;
+  if(isBlk(n)){
+    if(!n.textContent.trim()&&!n.querySelector('img')) return n;
+    if(n.tagName==='DIV'||n.tagName==='P'){   /* 한 블록 안에 <br> 로 나뉜 여러 줄(AI 가 넣은 글 등)이면 커서 줄 뒤에서 블록을 나눔 */
+      const at=document.createRange(), br=[...n.querySelectorAll('br')].find(b=>{ at.setStartBefore(b); at.collapse(true); return at.compareBoundaryPoints(Range.START_TO_START,r)>=0; });
+      if(br){
+        const tail=document.createRange(); tail.setStartAfter(br); tail.setEnd(n,n.childNodes.length);
+        const f=tail.extractContents();
+        if(f.textContent.trim()||f.querySelector('img')){ const d=n.cloneNode(false); d.removeAttribute('id'); d.appendChild(f); br.remove(); ed.insertBefore(d,n.nextSibling); return d; }
+        n.appendChild(f);   /* 뒤에 내용이 없으면 그대로 */
+      }
+    }
+    return n.nextSibling;
+  }
+  if(n.nodeName==='BR') return n;
+  while(n.nextSibling&&n.nextSibling.nodeName!=='BR'&&!isBlk(n.nextSibling)) n=n.nextSibling;   /* 칸에 바로 든 글 — <br>·다음 블록 앞까지가 한 줄 */
+  return (n.nextSibling&&n.nextSibling.nodeName==='BR')?n.nextSibling.nextSibling:n.nextSibling;
+}
+function _memoBr(root){   /* 글 속 줄바꿈(\n)을 <br> 로 — 내용 칸은 white-space:normal 이라 그대로 두면 한 줄로 붙음(목록·섹션 박스는 pre-wrap) */
+  const isBlk=x=>!x||(x.nodeType===1&&/^(DIV|P|UL|OL|LI|H[1-6]|PRE|BLOCKQUOTE|TABLE|HR|BR)$/.test(x.nodeName));
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), list=[];
+  while(w.nextNode()) if(w.currentNode.nodeValue.indexOf('\n')>=0) list.push(w.currentNode);
+  list.forEach(n=>{
+    const p=n.parentNode, v=n.nodeValue.replace(/\r/g,'');
+    if((p.closest&&p.closest('pre'))||/^(UL|OL|TABLE|TBODY|THEAD|TR)$/.test(p.nodeName)) return;
+    if(!v.trim()&&(isBlk(n.previousSibling)||isBlk(n.nextSibling))) return;   /* 태그 사이의 줄바꿈은 그대로 */
+    const f=document.createDocumentFragment();
+    v.split('\n').forEach((t,i)=>{ if(i) f.appendChild(document.createElement('br')); if(t) f.appendChild(document.createTextNode(t)); });
+    p.replaceChild(f,n);
+  });
+}
+/* AI 결과를 내용 칸에 넣음 — mode 'overwrite'|'prepend'|'append'|'caret'(커서가 있는 줄 아래). 화면을 옮겨 보여 줄 첫 노드를 돌려줌 */
+function _memoPut(ed,html,mode){
+  const t=document.createElement('template'); t.innerHTML=html; _memoBr(t.content); html=t.innerHTML;
+  let first=null;
+  if(mode==='overwrite'||!_memoHasContent(ed)){ ed.innerHTML=html; first=ed.firstChild; }
+  else if(mode==='prepend'){ ed.insertAdjacentHTML('afterbegin',html+'<div><br></div>'); first=ed.firstChild; }
+  else if(mode==='caret'&&_memoCaretRange()){
+    first=t.content.firstChild;
+    ed.insertBefore(t.content,_memoCaretRef(ed,_memoCaretRange()));
+  } else { const n=ed.childNodes.length; ed.insertAdjacentHTML('beforeend','<div><br></div>'+html); first=ed.childNodes[n]; }
+  const last=ed.lastElementChild;
+  if(last&&last===ed.lastChild&&last.querySelector('img')&&!last.textContent.trim()) ed.insertAdjacentHTML('beforeend','<div><br></div>');   /* 그림으로 끝나면 아래에 이어 쓸 빈 줄 */
+  _memoCaret=null;
+  return first;
+}
+function _memoOverwriteOk(){   /* 덮어쓰면 내용 칸의 그림도 사라지므로 그림이 있을 때만 한 번 물음 */
+  const n=g('memoContentInput').querySelectorAll('img').length;
+  return !n||confirm('메모에 있는 이미지 '+n+'개도 함께 지워집니다. 덮어쓸까요?\n(남기려면 [취소]를 누르고 [삽입하기]를 쓰세요)');
+}
+function _memoApplied(node,how){   /* 넣은 뒤 — 넣은 곳이 보이게 하고 저장 안내 */
+  const ed=g('memoContentInput');
+  try{ if(window.BTMMin&&BTMMin.isMin&&BTMMin.isMin('memoModal')) BTMMin.restore('memoModal'); }catch(e){}
+  const el=node&&(node.nodeType===1?node:node.parentNode);
+  if(el&&el!==ed&&ed.contains(el)) ed.scrollTop+=el.getBoundingClientRect().top-ed.getBoundingClientRect().top-8;
+  _showMainToast('✅ 메모에 넣었습니다'+(how||'')+' — [💾 저장]을 눌러야 저장됩니다');
+}
 function _memoDraftDirty(){
   if(!_memoWriting()||!_memoBase) return false;
   return g('memoTitleInput').value!==_memoBase.t || _memoNorm(g('memoContentInput').innerHTML)!==_memoBase.c || (_currentMemoCat||null)!==_memoBase.cat || _mfSig(_memoFiles)!==_memoBase.f;
@@ -37074,6 +37151,7 @@ function _memoFormReset(){
   g('memoDateDisplay').textContent = todayStr();
   g('memoSaveBtn').textContent = '💾 저장';
   _memoFiles=[]; _memoFileSeq++; _mfRenderDraft();
+  _memoCaret=null;
 }
 function _memoWriteOpen(){   /* 폼을 채운 뒤에 부름 */
   _memoWriteShow(true);
@@ -41618,6 +41696,8 @@ async function _fetchClaudeBalance(){
   let _lastReply='', _lastResult='';
   let _abortCtrl=null;
   const _chatStore={}; /* editorId별 채팅 기록 저장 */
+  const _MEMO_EID='memoContentInput';   /* v371: 메모 작성 화면의 ✨ — 그 내용 칸을 이 팝업의 '섹션'으로 씀(openMemoAI) */
+  let _memoAiKey='', _memoAiAuto='';   /* 메모용 대화가 어느 메모의 것인지(_memoKey) · 왼쪽 칸에 채워 둔 메모 글 */
   const AK='BTMClaudeApiKey',PK='BTMClaudePresets',PK2='BTMClaudePrinciples';
   const AK_DS='BTMDeepSeekApiKey', AK_GM='BTMGeminiApiKey', AK_OA='BTMOpenAIApiKey';
   const MODEL_DS_FLASH='BTMDeepSeekFlashModel', MODEL_DS_PRO='BTMDeepSeekProModel';
@@ -42143,10 +42223,11 @@ Rules:
     _vizPend=[]; _vscToasted=false; _destToasted=false;   /* 이전 팝업에서 눌러 둔 유형 버튼 기억은 버림(🎨 패널을 열 때 최근 유형 표시가 새로 그려짐) */
     g('aiLeftTitle').textContent=label;
     /* 특정 섹션(eid) 없이 연 채팅(예: 상단바 'Claude AI' 버튼)은 '본문에 반영'이 대신 메모장에 저장됨을 미리 안내 */
-    const _applyLabel=editorId?'📝 본문에 반영':'📝 메모장에 저장';
+    const _isMemo=editorId===_MEMO_EID; g('aiChatModal').classList.toggle('ai-memo',_isMemo);   /* v371: 작성 중인 메모용 */
+    const _applyLabel=_isMemo?'📝 메모에 반영':(editorId?'📝 본문에 반영':'📝 메모장에 저장');
     const _b1=g('aiLeftApplyBtn'); if(_b1) _b1.textContent=_applyLabel;
     const _b2=g('aiApplyBtn'); if(_b2) _b2.textContent=_applyLabel;
-    [_b1,_b2].forEach(b=>{ if(b) b.title=(editorId===_MM_EID)?"MindMap 의 '개요 가져오기' 창을 열어 내용을 채워 넣습니다":''; });
+    [_b1,_b2].forEach(b=>{ if(b) b.title=(editorId===_MM_EID)?"MindMap 의 '개요 가져오기' 창을 열어 내용을 채워 넣습니다":(_isMemo?'작성 중인 메모의 내용 칸에 넣어요 — 저장은 메모의 [💾 저장]':''); });
     /* Preset / Principle 패널 닫힌 상태로 리셋 */
     ['aiPresetPanel','aiPrinciplePanel','aiVizPanel','aiToonPanel','aiRepPanel'].forEach(id=>{ const el=g(id); if(el) el.style.display='none'; });
     ['aiPresetToggle','aiPrincipleToggle','aiVizToggle','aiToonToggle','aiRepToggle'].forEach(id=>{ const el=g(id); if(el) el.classList.remove('active'); });
@@ -42213,6 +42294,31 @@ Rules:
     },80);
   };
 
+  /* ═══ 메모 작성 화면의 ✨ (v371) ═══════════════════════════════════════════════
+     작성·수정 중인 메모의 내용 칸(#memoContentInput)을 '이 팝업의 섹션'처럼 씀 → [📝 메모에 반영]·붙여넣기가 그 칸에 들어감.
+     대화는 그 메모에만 이어짐(다른 메모에서 ✨ 를 누르면 새 대화 — 이전 것은 [🕘 기록]에). 왼쪽 칸은 메모 글로 채우고, 손대지 않았으면 다시 열 때 지금 글로 바꿈.
+     단추의 onclick 을 openAIChat(…) 으로 두면 메모가 리포트 섹션 목록(📍·🎨 연동)에 끼므로 openMemoAI 를 따로 둠. */
+  const _memoAiAlive=()=>!!_memoAiKey&&_memoKey()===_memoAiKey;   /* 이 대화의 메모가 아직 작성 화면에 있나 */
+  const _memoText=()=>_lcPlain(g(_MEMO_EID)).split(String.fromCharCode(160)).join(' ').trim();
+  const _memoHow=(mode,blank)=>blank?'':mode==='prepend'?' · 상단에 삽입':mode==='append'?' · 하단에 삽입':mode==='caret'?' · 커서 줄 아래에 삽입':' · 덮어쓰기';
+  function _memoAiSyncLeft(){
+    const lc=g('aiLeftContent'), t=_memoText();
+    if(lc&&_lcPlain(lc)===_memoAiAuto){ lc.textContent=t; _memoAiAuto=t; }
+  }
+  window.openMemoAI=function(){
+    const key=_memoKey(); if(!key) return;
+    const loaded=_eid===_MEMO_EID&&g('aiChatModal').style.display==='flex';   /* 메모용 AI 창이 내려가(최소화) 있음 */
+    if(loaded&&(_busy||_memoAiKey===key)){   /* 다시 올리기만 — 받는 중인 답이 끊기지 않게 */
+      if(window.BTMMin&&BTMMin.isMin&&BTMMin.isMin('aiChatModal')) BTMMin.restore('aiChatModal');
+      if(_memoAiKey!==key) _showToast('_ahToast','이전 메모의 답을 받는 중이에요 — 끝난 뒤 이 창을 닫고 메모의 ✨ 를 다시 누르면 새 대화가 열려요','rgba(180,83,9,.93)');
+      else if(!_busy) _memoAiSyncLeft();
+      return;
+    }
+    window.openAIChat(_MEMO_EID,'메모');
+    if(_memoAiKey!==key){ _memoAiKey=key; window._createNewChat(); }
+    else _memoAiSyncLeft();
+  };
+
   window.closeAIChat=function(){
     if(_busy){ if(_abortCtrl) _abortCtrl.abort(); }
     _saveChatSession();
@@ -42248,7 +42354,8 @@ Rules:
     const el=g(_eid);
     const lc=g('aiLeftContent');
     _ahLeftPh();   /* 왼쪽 칼럼 안내문(저장된 왼쪽 이력이 있으면 개수도) */
-    lc.textContent=el?(el.innerText||el.textContent||'').trim():'';
+    if(_eid===_MEMO_EID){ _memoAiAuto=_memoAiAlive()?_memoText():''; lc.textContent=_memoAiAuto; }
+    else lc.textContent=el?(el.innerText||el.textContent||'').trim():'';
     _setLeftMode('text');
     const ui=g('aiUrlInput'); if(ui) ui.value='';
     const us=g('aiUrlStatus'); if(us) us.textContent='';
@@ -43649,6 +43756,7 @@ Rules:
   window._applyInsMenu=function(id,ev){
     if(ev&&ev.stopPropagation) ev.stopPropagation();
     const m=g(id); if(!m) return; const open=!m.classList.contains('open'); _insMenusClose();
+    const c=m.querySelector('.ai-ins-caret'); if(c){ c.disabled=!_memoCaretRange(); c.title=c.disabled?'메모 내용 칸에 커서를 둔 적이 없어요':''; }
     if(open){ m.classList.add('open'); const b=m.parentElement&&m.parentElement.querySelector('[aria-haspopup]'); if(b) b.setAttribute('aria-expanded','true'); }
   };
   document.addEventListener('click',e=>{ if(!(e.target.closest&&e.target.closest('.ai-ins-wrap'))) _insMenusClose(); });
@@ -43668,6 +43776,10 @@ Rules:
   /* eid 없이(예: 상단바 'Claude AI' 버튼) 연 채팅에는 '본문에 반영'이 꽂을 특정 섹션이 없음
      — 이 경우 오늘 날짜 메모장에 새 메모로 저장하고 바로 메모장을 열어 보여줌 */
   function _saveResultToMemo(content,isHtml){
+    if(_eid===_MEMO_EID){   /* v371 */
+      _showMainToast('작성하던 메모 화면이 닫혀 있어 새 메모로 저장했습니다',true);
+      if(isHtml){ const t=document.createElement('template'); t.innerHTML=content; _memoBr(t.content); content=t.innerHTML; }
+    }
     const list=_loadMemos();
     list.unshift({
       id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
@@ -43700,18 +43812,21 @@ Rules:
   }
 
   window._applyLeftToEditor=function(mode){
-    const lc=g('aiLeftContent');
-    const rawText=(lc?.textContent||'').trim();
+    const lc=g('aiLeftContent'), memo=_eid===_MEMO_EID;
+    const rawText=memo?_lcPlain(lc).trim():(lc?.textContent||'').trim();   /* 메모용은 직접 친 줄바꿈도 살림 */
     if(!rawText) return;
     if(_eid===_MM_EID){ _ahSaveLeft(); _sendToMindmap((lc.innerText||'').trim()||rawText); return; }
-    const el=_eid?g(_eid):null;
+    const el=(_eid&&(!memo||_memoAiAlive()))?g(_eid):null;
     if(!el){ _ahSaveLeft(); _saveResultToMemo(rawText,false); return; }
 
+    const blank=memo&&!_memoHasContent(el);   /* 빈 메모면 방식을 묻지 않고 바로 넣음 */
+    if(!mode&&blank) mode='overwrite';
     if(!mode){
       g('aiLeftApplyBtn').style.display='none';
       g('aiLeftApplyDlg').style.display='flex';
       return;
     }
+    if(memo&&mode==='overwrite'&&!_memoOverwriteOk()) return;
 
     _insMenusClose();
     g('aiLeftApplyDlg').style.display='none';
@@ -43723,8 +43838,10 @@ Rules:
       .replace(/\n/g,'<br>');
     const editorHtml=_toEditorBlocks(safeHtml);
 
+    let memoAt=null;
     const _leftPut=t=>{
-      if(mode==='append'||mode==='prepend'){   /* 삽입하기 — 하단(append)·상단(prepend)에 끼워 넣음. 글이 없어도 이미지가 있으면 기존 내용으로 보고 지키지 않고 덮어쓰지 않음 */
+      if(t.id===_MEMO_EID) memoAt=_memoPut(t,editorHtml,mode);
+      else if(mode==='append'||mode==='prepend'){   /* 삽입하기 — 하단(append)·상단(prepend)에 끼워 넣음. 글이 없어도 이미지가 있으면 기존 내용으로 보고 지키지 않고 덮어쓰지 않음 */
         const has=!!(t.innerText||t.textContent||'').trim()||!!t.querySelector('img'), cur=(t.innerHTML||'').trim();
         t.innerHTML=has?(mode==='prepend'?editorHtml+'<div><br></div>'+cur:cur+'<div><br></div>'+editorHtml):editorHtml;
       } else {
@@ -43739,6 +43856,7 @@ Rules:
       if(typeof _ftEditor!=='undefined'&&_ftEditor===t) _savedRange=null;
     };
     _leftPut(el);
+    if(memo) _memoApplied(memoAt,_memoHow(mode,blank));
 
     if(typeof saveData==='function') saveData();
     el.style.outline='2px solid #10b981';
@@ -43852,12 +43970,15 @@ Rules:
     const texts=picks.filter(it=>it.k!=='v');   /* 글 — 정리한 텍스트(<RESULT>)·일반 답변 */
     const imgHtml=picks.filter(it=>it.k==='v').map(i=>_vizImgBlockHtml(i.src,i.alt,i.w)).join('');
     const vzEl=(imgHtml&&eid)?g(eid+'__vz'):null;   /* 인포그래픽 본문 — 있는 섹션만 */
+    const md=(mode==='caret'&&eid!==_MEMO_EID)?'append':mode;   /* '커서 줄 아래'는 메모 칸만 — 다른 섹션은 하단에 삽입 */
+    let memoAt=null;
     const _put=(target,editorHtml)=>{
-      if(mode==='append'||mode==='prepend'){
+      if(target.id===_MEMO_EID) memoAt=_memoPut(target,editorHtml,md);   /* v371: 작성 중인 메모 */
+      else if(md==='append'||md==='prepend'){
         const existingHtml=(target.innerHTML||'').trim();
         /* 삽입하기: 텍스트 또는 이미지가 있으면 기존 콘텐츠(이미지 포함)를 보존하고 하단(append)·상단(prepend)에 끼워 넣음 */
         const hasContent=!!(target.innerText||target.textContent||'').trim()||!!target.querySelector('img');
-        target.innerHTML=hasContent?(mode==='prepend'?editorHtml+'<div><br></div>'+existingHtml:existingHtml+'<div><br></div>'+editorHtml):editorHtml;
+        target.innerHTML=hasContent?(md==='prepend'?editorHtml+'<div><br></div>'+existingHtml:existingHtml+'<div><br></div>'+editorHtml):editorHtml;
       } else {
         target.innerHTML=editorHtml;
       }
@@ -43876,9 +43997,9 @@ Rules:
       let td=false, vd=false;
       if(vzT){
         if(texts.length){ _put(elT,texts.map(t=>_toEditorBlocks(t.html)).join('<div><br></div>')); td=true; }   /* 인포그래픽용으로 정리한 텍스트 → 본문의 '텍스트' */
-        _put(vzT,imgHtml+(mode==='append'?'<div><br></div>':'')); vd=true;   /* 인포그래픽 이미지 → 본문의 '인포그래픽' */
+        _put(vzT,imgHtml+(md==='append'?'<div><br></div>':'')); vd=true;   /* 인포그래픽 이미지 → 본문의 '인포그래픽' */
       } else {
-        _put(elT,_pickMixedHtml(picks)+((imgHtml&&mode==='append')?'<div><br></div>':'')); td=true;   /* 글 없이 그림만이면 빈 줄 블록을 안 붙임 */
+        _put(elT,_pickMixedHtml(picks)+((imgHtml&&md==='append'&&eid!==_MEMO_EID)?'<div><br></div>':'')); td=true;   /* 글 없이 그림만이면 빈 줄 블록을 안 붙임 (메모는 _memoPut 이 붙임) */
       }
       return {td,vd};
     };
@@ -43892,7 +44013,7 @@ Rules:
       shown=(m==='viz')?g(eid+'__vz'):el;
     }
     if(eid==='qtBibleDisplay'&&typeof _qtCommitFromDisplay==='function') _qtCommitFromDisplay();   /* 오늘의 말씀 박스는 hidden 에도 적어야 저장됨(v223) */
-    return {eid,el,shown,td:r1.td,vd:r1.vd,dual,kt:texts.length>0,kv:!!imgHtml};
+    return {eid,el,shown,td:r1.td,vd:r1.vd,dual,kt:texts.length>0,kv:!!imgHtml,memoAt};
   }
   /* '본문에 반영' — 섹션 본문은 '텍스트'(#id)와 '인포그래픽'(#id__vz) 두 쪽이라 내용에 따라 나눠 넣음(2026-10-18):
      · 인포그래픽 이미지 → 본문의 '인포그래픽' / 인포그래픽용으로 정리한 텍스트(<RESULT>)·그 밖의 모든 AI 결과 → 본문의 '텍스트'. 반영한 쪽 보기로 전환(인포그래픽이 있으면 인포그래픽 보기).
@@ -43932,6 +44053,10 @@ Rules:
     const bad=bodyG.find(x=>!_destOk(x.to));
     if(bad){ _showToast('_ahToast','선택한 섹션을 찾을 수 없어요 — 결과물 위쪽의 📍 에서 반영할 섹션을 다시 골라 주세요','rgba(180,83,9,.93)'); return; }
 
+    const toMemo=bodyG.some(x=>x.to===_MEMO_EID);   /* v371: 작성 중인 메모에 넣음 */
+    const memoBlank=toMemo&&!_memoHasContent(g(_MEMO_EID));
+    if(!mode&&memoBlank&&bodyG.length===1) mode='overwrite';   /* 빈 메모면 방식을 묻지 않고 바로 넣음 */
+
     /* mode 미지정: 항상 덮어쓰기/이어쓰기 선택 다이얼로그 표시 */
     if(!mode){
       _pickSync();
@@ -43939,6 +44064,7 @@ Rules:
       g('aiApplyDlg').style.display='flex';
       return;
     }
+    if(mode==='overwrite'&&toMemo&&!_memoOverwriteOk()) return;
     if(mode==='overwrite'){   /* 다른 섹션을 덮어쓸 때, 사라질 기존 본문이 있으면 먼저 확인(이 팝업의 섹션은 [덮어쓰기]를 누른 것이 확인) */
       const has=t=>!!t&&(!!(t.innerText||t.textContent||'').trim()||!!t.querySelector('img'));
       const lose=bodyG.filter(x=>{
@@ -43957,7 +44083,7 @@ Rules:
 
     const _am=g('aiChatModal');
     if(!_am||_am.style.visibility!=='hidden'){   /* AI Stock Radar 자동 반영처럼 팝업이 숨겨진 채 돌 때는 안내 생략 */
-      const hw=mode==='prepend'?' · 상단에 삽입':mode==='append'?' · 하단에 삽입':' · 덮어쓰기',
+      const hw=mode==='prepend'?' · 상단에 삽입':mode==='append'?' · 하단에 삽입':mode==='caret'?' · 삽입':' · 덮어쓰기',
             sk=skipped?' · 체크한 것 중 '+skipped+'개는 아직 그려지는 중이거나 비어 있어 뺐어요':'',
             nm=r=>(r.eid===here)?_ahSecName():_destLabelOf(r.eid),
             special=mmG?'MindMap 개요 가져오기':(memoG?'메모장':'');
@@ -43981,6 +44107,7 @@ Rules:
     if(typeof saveData==='function') saveData();
     res.forEach(r=>{
       if(mode==='overwrite'&&r.kv&&r.eid) _vizFitBox(r.eid);   /* 덮어쓰기 — 본문에 이미지만 남았으니 텍스트 박스 높이를 이미지에 딱 맞춤(이미지를 읽은 뒤 비동기로, 끝나면 저장) */
+      if(r.eid===_MEMO_EID) _memoApplied(r.memoAt,_memoHow(mode,memoBlank));
     });
     const marks=[]; res.forEach(r=>{ r.shown.style.outline='2px solid #10b981'; marks.push(r.shown); });
     if(mmG||memoG){   /* 기본 대상이 MindMap·메모장인 결과물이 섞여 있음 — 그 흐름이 팝업을 닫음 */
@@ -44827,11 +44954,12 @@ Rules:
         const t=document.createElement('span'); t.className='ai-body-dd-tree'; t.textContent=tree;
         row.appendChild(t);
       }
-      const lbl=document.createElement('span'); lbl.className='ai-body-dd-lbl'; lbl.textContent=s.label;
+      const name=(s.current&&eid===_MEMO_EID)?'작성 중인 메모':s.label;
+      const lbl=document.createElement('span'); lbl.className='ai-body-dd-lbl'; lbl.textContent=name;
       const txtBtn=document.createElement('button'); txtBtn.className='ai-body-dd-btn'; txtBtn.textContent='텍스트';
-      txtBtn.onclick=()=>{ _fetchSectionText(eid,s.label); dd.style.display='none'; btn&&btn.classList.remove('active'); };
+      txtBtn.onclick=()=>{ _fetchSectionText(eid,name); dd.style.display='none'; btn&&btn.classList.remove('active'); };
       const imgBtn=document.createElement('button'); imgBtn.className='ai-body-dd-btn ai-body-dd-img'; imgBtn.textContent='📷 캡쳐';
-      imgBtn.onclick=()=>{ _fetchSectionImage(eid,s.label); dd.style.display='none'; btn&&btn.classList.remove('active'); };
+      imgBtn.onclick=()=>{ _fetchSectionImage(eid,name); dd.style.display='none'; btn&&btn.classList.remove('active'); };
       if(s.tt) txtBtn.title=s.tt; if(s.ti) imgBtn.title=s.ti;
       if(s.noImg) row.append(lbl,txtBtn); else row.append(lbl,txtBtn,imgBtn);   /* noImg: 글뿐인 항목(Chart Note)은 캡쳐 버튼 없음 */
       list.appendChild(row);
@@ -45360,7 +45488,7 @@ Rules:
     cbs.forEach(cb=>{ const h=cb.closest('.ai-result-box,.ai-ans-row'), v=h?_destVal(h.querySelector('.ai-dest')):''; if(v){ other++; to.set(v,(to.get(v)||0)+1); } });
     const all=n>0&&other===n;   /* 체크한 것이 모두 다른 섹션으로 정해짐 */
     const tail=!other?'':(all?(to.size===1?' · ‘'+_destLabelOf([...to.keys()][0])+'’ 로':' · 다른 섹션 '+to.size+'곳으로'):' · 다른 섹션 '+other+'개 포함');
-    if(b) b.textContent=((_eid||all)?'📝 본문에 반영':'📝 메모장에 저장')+(n?' · 선택 '+n+'개':'')+tail;
+    if(b) b.textContent=((_eid===_MEMO_EID&&_memoAiAlive()&&!all)?'📝 메모에 반영':(((_eid&&_eid!==_MEMO_EID)||all)?'📝 본문에 반영':'📝 메모장에 저장'))+(n?' · 선택 '+n+'개':'')+tail;
     if(sp){
       let mid='';
       if(other){ const parts=[]; if(n-other>0) parts.push(_destDefShort()+' '+(n-other)); to.forEach((c,id)=>parts.push(_destLabelOf(id)+' '+c)); mid=' ('+parts.join(' · ')+')'; }
@@ -45432,8 +45560,8 @@ Rules:
      · 목록 = 지금 리포트의 AI 섹션(_vizSections — 화면의 ✨ 버튼) 중 본문 칸이 있고 삭제(숨김)하지 않은 곳. MindMap·메모장은 고르는 곳이 아니라 그 팝업의 기본 대상('#mm'·'#memo')일 뿐 — 단추 값에는 섹션 id 만 들어감. */
   const _DEST_MM='#mm', _DEST_MEMO='#memo';
   let _destToasted=false, _destBtn=null;   /* 이 팝업을 연 뒤 '반영돼요' 안내를 이미 보였나(openAIChat 이 되돌림) · 목록을 연 단추 */
-  function _destDefault(){ return _eid===_MM_EID?_DEST_MM:((_eid&&g(_eid))?_eid:_DEST_MEMO); }   /* 고르지 않은 결과물의 반영 대상 — 이 섹션 · MindMap 개요 가져오기 · 메모장(예전과 같음) */
-  function _destDefName(){ return _eid===_MM_EID?'MindMap':(_eid?'이 섹션':'메모장'); }
+  function _destDefault(){ return _eid===_MM_EID?_DEST_MM:((_eid&&g(_eid)&&(_eid!==_MEMO_EID||_memoAiAlive()))?_eid:_DEST_MEMO); }   /* 고르지 않은 결과물의 반영 대상 — 이 섹션(작성 중인 메모) · MindMap 개요 가져오기 · 메모장(새 메모 — 작성 화면이 닫힌 메모용 팝업도) */
+  function _destDefName(){ return _eid===_MM_EID?'MindMap':(_eid===_MEMO_EID?'이 메모':(_eid?'이 섹션':'메모장')); }
   function _destDefShort(){ return _eid===_MM_EID?'MindMap':(_eid?_ahSecName():'메모장'); }
   function _destLabelOf(id){ const m=_vizSecMap(); return m[id]||id; }
   function _destOk(id){ const e=id&&g(id); if(!e) return false; if(id===_eid) return true; return (id in _vizSecMap())&&!e.closest('.bd-gone'); }   /* 지금 리포트에 있고 삭제(숨김)하지 않은 섹션인가 */
@@ -45476,11 +45604,11 @@ Rules:
     _destClose(); _insMenusClose(); _vizCloseMenus();
     const cur=_destVal(btn), secs=_destSecs().filter(s=>s.id!==_eid);
     const it=(v,nm,sub,on)=>'<button type="button" class="adm-i mobile-keep'+(on?' on':'')+'" role="menuitemradio" aria-checked="'+(on?'true':'false')+'" data-v="'+_ahEsc(v)+'" onclick="_destPick(this)"><b class="ck">'+(on?'✓':'')+'</b>'+_ahEsc(nm)+(sub?'<small>'+_ahEsc(sub)+'</small>':'')+'</button>';
-    const defTxt=_eid===_MM_EID?'📍 MindMap — 개요 가져오기':(_eid?'📍 이 섹션 — '+_ahSecName():'📍 메모장 — 오늘 새 메모');
+    const defTxt=_eid===_MM_EID?'📍 MindMap — 개요 가져오기':(_eid===_MEMO_EID?'📍 작성 중인 메모':(_eid?'📍 이 섹션 — '+_ahSecName():'📍 메모장 — 오늘 새 메모'));
     m.innerHTML='<div class="adm-h">이 결과물을 반영할 섹션</div>'
       +it('',defTxt,'기본',!cur)
       +(secs.length?'<div class="adm-s">다른 섹션에 반영</div>'+secs.map(s=>it(s.id,s.label,'',cur===s.id)).join(''):'<div class="adm-s">리포트의 다른 섹션 목록을 읽지 못했어요</div>')
-      +'<div class="adm-f">고른 섹션에는 아래 [📝 본문에 반영]에서 고르는 방식(덮어쓰기·삽입하기)으로 들어가요 — 글은 본문의 ‘텍스트’에, 그림은 ‘인포그래픽’(있는 섹션)에 넣어요.</div>';
+      +'<div class="adm-f">고른 섹션에는 아래 [📝 '+(_eid===_MEMO_EID?'메모에':'본문에')+' 반영]에서 고르는 방식(덮어쓰기·삽입하기)으로 들어가요 — 글은 본문의 ‘텍스트’에, 그림은 ‘인포그래픽’(있는 섹션)에 넣어요.</div>';
     _destBtn=btn; btn.setAttribute('aria-expanded','true');
     m.classList.add('open'); m.scrollTop=0; _destPlace(m,btn);
     const on=m.querySelector('.adm-i.on'); if(on){ try{ on.scrollIntoView({block:'nearest'}); on.focus({preventScroll:true}); }catch(_){} }
@@ -45500,7 +45628,7 @@ Rules:
     if(v&&!_destToasted){ _destToasted=true; _showToast('_ahToast','📍 이 결과물은 ‘'+_destLabelOf(v)+'’ 에 반영돼요 — 아래 [📝 본문에 반영]을 누르면 들어가요','rgba(180,83,9,.93)'); }
   }
   /* 인포그래픽·그림·카툰 상자의 [📝 본문에 붙여넣기] 묶음을 지금 고른 곳에 맞게 */
-  function _vizPasteLabel(box){ const dv=_destVal(box&&box.querySelector('.ai-result-label .ai-dest')); return (dv||_eid)?(dv?'📝 ‘'+_destLabelOf(dv)+'’ 에 붙여넣기':'📝 본문에 붙여넣기'):'📝 메모장에 저장'; }
+  function _vizPasteLabel(box){ const dv=_destVal(box&&box.querySelector('.ai-result-label .ai-dest')); return (dv||_eid)?(dv?'📝 ‘'+_destLabelOf(dv)+'’ 에 붙여넣기':(_eid===_MEMO_EID?'📝 메모에 붙여넣기':'📝 본문에 붙여넣기')):'📝 메모장에 저장'; }
   function _vizPasteSync(box){
     const sp=box&&box.querySelector('.ai-viz-split'); if(!sp) return;
     const dv=_destVal(box.querySelector('.ai-result-label .ai-dest')), eid=dv||_eid;
@@ -45527,7 +45655,7 @@ Rules:
   /* 결과물 상자 머리줄 안쪽 — 제목(+CSS 카운터 번호) / 오른쪽 '↪ 참조'(withRef). 번호는 #aiMessages 안에서만 보임(기록 조회 패널 등은 번호 없음) */
   function _resLabelHtml(eid,withRef,viz){   /* viz: 이 답변에 인포그래픽이 같이 있음 — 결과물은 '인포그래픽용으로 정리한 텍스트'. 본문이 '텍스트'/'인포그래픽' 두 쪽인 섹션은 글 쪽(텍스트)에 반영된다고 밝힘 */
     const dual=!!(eid&&g(eid+'__vz'));
-    const what=(eid===_MM_EID)?'MindMap 개요 가져오기에 반영되는 내용'
+    const what=(eid===_MM_EID)?'MindMap 개요 가져오기에 반영되는 내용':(eid===_MEMO_EID)?'메모에 반영되는 내용'
       :(dual?(viz?'인포그래픽용으로 정리한 텍스트 · 본문의 ‘텍스트’에 반영되는 내용':'본문의 ‘텍스트’에 반영되는 내용'):'본문에 반영되는 내용');
     return '<span class="ai-res-t">📋 결과물<span class="ai-res-no"></span> — '+what+'</span>'+(withRef?_PICK_LBL+_destLbl()+_REF_BTN:'');   /* 제목 · [☑ 반영] · [📍 이 섹션 ▾](v276) · [↪ 참조] */
   }
@@ -45865,8 +45993,8 @@ ${viz?'':`<RESULT>
     } else if(n) n.remove();
   }
   function _vizPasteSplitHtml(sec,eid,sn){   /* [📝 본문에 붙여넣기 ▾] 묶음 — 표·텍스트 상자와 그림 상자가 같이 씀(v272 에서 _vizMakeBox 에서 떼어 냄). v276: eid = 붙일 섹션(기본은 이 팝업의 섹션), sn = 다른 섹션을 골랐을 때 그 이름 */
-    const bn=_vzBn(eid), wh=sn?'‘'+_ahEsc(sn)+'’ 섹션':'이 섹션';
-    return '<span class="ai-viz-split"><button type="button" class="ai-viz-b pri mobile-keep" data-r="paste" onclick="_vizAct(this,\'paste\',\'end\')" title="'+(sec?wh+' 본문 하단에 이미지를 삽입합니다 (오른쪽 ▾ 로 상단·커서 아래·덮어쓰기 선택) — 이미지는 비율은 그대로 두고 텍스트 박스 가로폭에 맞춰 들어가요':'오늘 메모장에 새 메모로 저장합니다')+'">'+(sec?(sn?'📝 ‘'+_ahEsc(sn)+'’ 에 붙여넣기':'📝 본문에 붙여넣기'):'📝 메모장에 저장')+'</button>'
+    const bn=_vzBn(eid), mm=((eid===undefined)?_eid:eid)===_MEMO_EID, wh=sn?'‘'+_ahEsc(sn)+'’ 섹션':(mm?'메모':'이 섹션');   /* v371: mm = 작성 중인 메모에 붙임 */
+    return '<span class="ai-viz-split"><button type="button" class="ai-viz-b pri mobile-keep" data-r="paste" onclick="_vizAct(this,\'paste\',\'end\')" title="'+(sec?wh+(mm?'':' 본문')+' 하단에 이미지를 삽입합니다 (오른쪽 ▾ 로 상단·커서 아래·덮어쓰기 선택) — 이미지는 비율은 그대로 두고 텍스트 박스 가로폭에 맞춰 들어가요':'오늘 메모장에 새 메모로 저장합니다')+'">'+(sec?(sn?'📝 ‘'+_ahEsc(sn)+'’ 에 붙여넣기':(mm?'📝 메모에 붙여넣기':'📝 본문에 붙여넣기')):'📝 메모장에 저장')+'</button>'
           +(sec?'<button type="button" class="ai-viz-b pri caret mobile-keep" onclick="_vizAct(this,\'menu\')" title="붙여넣을 위치 고르기" aria-label="붙여넣을 위치 고르기">▾</button>'
           +'<div class="ai-viz-menu"><div class="ai-viz-lgh">삽입하기 — 기존 내용은 그대로 두고 끼워 넣어요</div><button type="button" class="mobile-keep" onclick="_vizAct(this,\'paste\',\'start\')">⬆ '+bn+' 상단에 삽입</button><button type="button" class="mobile-keep" onclick="_vizAct(this,\'paste\',\'end\')">⬇ '+bn+' 하단에 삽입</button><button type="button" class="mobile-keep" data-r="caret" onclick="_vizAct(this,\'paste\',\'caret\')">↳ 커서가 있던 줄 아래에 삽입</button><div class="ai-viz-lgh" style="border-top:1px solid #e2e8f0;margin-top:3px">덮어쓰기</div><button type="button" class="mobile-keep" onclick="_vizAct(this,\'paste\',\'replace\')">♻ '+bn+' 전체를 이것으로 덮어쓰기</button></div>':'')+'</span>';
   }
@@ -47625,7 +47753,7 @@ ${viz?'':`<RESULT>
     if(act==='paste') _vizPaste(box,arg||'end');
     else if(act==='lg'){ const m=box.querySelector('.ai-viz-lgm'); const was=m&&m.classList.contains('open'); _vizCloseMenus(); if(m&&!was){ _vzMenuMark(box); m.style.left=''; m.style.right=''; m.classList.add('open'); _vzMenuFit(m); try{ m.scrollIntoView({block:'nearest'}); }catch(e){} } }
     else if(act==='lgo') _vizTranslate(box,arg);
-    else if(act==='menu'){ const m=box.querySelector('.ai-viz-menu'); const was=m&&m.classList.contains('open'); _vizCloseMenus(); if(m&&!was){ const r=(typeof _savedRange!=='undefined')?_savedRange:null; const dv0=_destVal(box.querySelector('.ai-result-label .ai-dest')), ee=dv0||_eid; const eEl=ee?(g(ee+'__vz')||g(ee)):null; const cb=m.querySelector('[data-r="caret"]'); if(cb) cb.disabled=!(r&&eEl&&eEl.contains(r.commonAncestorContainer)); m.style.left=''; m.style.right=''; m.classList.add('open'); if(m.getBoundingClientRect().right>window.innerWidth-6){ m.style.left='auto'; m.style.right='0'; } try{ m.scrollIntoView({block:'nearest'}); }catch(e){} } }
+    else if(act==='menu'){ const m=box.querySelector('.ai-viz-menu'); const was=m&&m.classList.contains('open'); _vizCloseMenus(); if(m&&!was){ const dv0=_destVal(box.querySelector('.ai-result-label .ai-dest')), ee=dv0||_eid; const r=ee===_MEMO_EID?_memoCaretRange():((typeof _savedRange!=='undefined')?_savedRange:null); const eEl=ee?(g(ee+'__vz')||g(ee)):null; const cb=m.querySelector('[data-r="caret"]'); if(cb) cb.disabled=!(r&&eEl&&eEl.contains(r.commonAncestorContainer)); m.style.left=''; m.style.right=''; m.classList.add('open'); if(m.getBoundingClientRect().right>window.innerWidth-6){ m.style.left='auto'; m.style.right='0'; } try{ m.scrollIntoView({block:'nearest'}); }catch(e){} } }
     else if(act==='copy') _vizCopy(box);
     else if(act==='save') _vizSave(box);
     else if(act==='zoom') _vizZoom(box);
@@ -48071,7 +48199,7 @@ ${viz?'':`<RESULT>
      예전엔 렌더 폭(w px)으로 고정돼, 박스보다 좁으면 오른쪽이 비고 넓으면 max-width 로만 줄었음. 넣는 순간 px 로 재서 고정하지 않고 %(비율)로 둔 이유: ① 안 보이는 섹션·다른 섹션(📍)·닫힌 팝업에 넣어도 정확 ② 창·열 폭이 바뀌어도 계속 맞음
      ③ 저장·불러오기·PDF/이미지 내보내기에서도 그대로 ④ Chart Note → 매매 전략으로 옮겨도 그 박스 폭에 맞음. 인자 w(렌더 폭)는 호환용 — 더 이상 쓰지 않음. 이미 들어 있는 옛 이미지(px 폭)는 건드리지 않음. */
   function _vizImgStyle(w){ return 'width:100%;max-width:100%;height:auto;display:inline-block;vertical-align:bottom;'; }
-  function _vzBn(e){ e=(e===undefined)?_eid:e; return (e&&g(e+'__vz'))?'인포그래픽 본문':'본문'; }   /* v276: e = 붙일 섹션(기본은 이 팝업의 섹션) */   /* 붙여넣는 곳의 이름 — 섹션 본문이 '텍스트'/'인포그래픽' 두 쪽이면 인포그래픽 쪽 */
+  function _vzBn(e){ e=(e===undefined)?_eid:e; return e===_MEMO_EID?'메모':((e&&g(e+'__vz'))?'인포그래픽 본문':'본문'); }   /* v276: e = 붙일 섹션(기본은 이 팝업의 섹션) */   /* 붙여넣는 곳의 이름 — 섹션 본문이 '텍스트'/'인포그래픽' 두 쪽이면 인포그래픽 쪽 */
   function _vizImgBlockHtml(src,alt,w){ return _vizPngOk(src)?'<div><img src="'+src+'" alt="'+_ahEsc(alt||'인포그래픽')+'" style="'+_vizImgStyle(w)+'"></div>':''; }
   window._vizImgBlockHtml=_vizImgBlockHtml;   /* v351: 리서치팀 '오늘 분석 불러오기'가 씀 */
   /* ═══ 덮어쓰기 뒤 텍스트 박스 높이를 이미지에 딱 맞춤 (2026-10-21) ═══════════════════════════════════════
@@ -48110,7 +48238,8 @@ ${viz?'':`<RESULT>
     const dv=_destVal(box.querySelector('.ai-result-label .ai-dest'));   /* v276: 결과물 위쪽 📍 에서 고른 섹션(없으면 이 팝업의 섹션) */
     if(dv&&!_destOk(dv)){ _showToast('_ahToast','선택한 섹션을 찾을 수 없어요 — 결과물 위쪽의 📍 에서 반영할 섹션을 다시 골라 주세요','rgba(180,83,9,.93)'); return; }
     const eid=dv||_eid, sn=dv?_destLabelOf(dv):_ahSecName(), wh=dv?'‘'+sn+'’ 섹션':'이 섹션';
-    const el=eid?(g(eid+'__vz')||g(eid)):null;   /* 섹션 본문의 '인포그래픽' 쪽에 붙임(그 쪽이 없는 곳은 본문) */
+    const memo=eid===_MEMO_EID;   /* v371: 작성 중인 메모(작성 화면이 닫혔으면 아래에서 새 메모로) */
+    const el=(eid&&(!memo||_memoAiAlive()))?(g(eid+'__vz')||g(eid)):null;   /* 섹션 본문의 '인포그래픽' 쪽에 붙임(그 쪽이 없는 곳은 본문) */
     const isViz=!!(el&&eid&&el.id===eid+'__vz');
     if(!el){ _ahSaveLeft(); _saveResultToMemo(_vizImgBlockHtml(src,alt,w),true); return; }   /* 섹션 없이 연 채팅 — '본문에 반영'처럼 오늘 메모장에 새 메모로 저장하고 메모장을 엶 */
     const mk=()=>{ const d=document.createElement('div'), im=document.createElement('img'); im.src=src; im.alt=alt; im.style.cssText=_vizImgStyle(w); d.appendChild(im); return d; };
@@ -48119,7 +48248,7 @@ ${viz?'':`<RESULT>
     const ins=[];   /* 이번에 넣은 노드들 — [↶ 붙인 것 취소]가 걷어냄 */
     const mkI=()=>{ const n=mk(); ins.push(n); return n; }, blI=()=>{ const n=blank(); ins.push(n); return n; };
     if(where==='replace'){
-      if(!confirm(isViz?wh+'의 인포그래픽 본문 전체를 이 인포그래픽으로 바꿀까요?\n(기존 인포그래픽 본문은 사라집니다 — 글 본문은 그대로이고, 붙인 뒤 [↶ 붙인 것 취소]로 되돌릴 수 있어요)':wh+' 본문 전체를 이 인포그래픽으로 바꿀까요?\n(기존 글과 이미지는 사라집니다 — 붙인 뒤 [↶ 붙인 것 취소]로 되돌릴 수 있어요)')) return;
+      if(!confirm(memo?'메모 내용 전체를 이 인포그래픽으로 바꿀까요?\n(지금 메모의 글과 이미지는 사라집니다 — 붙인 뒤 [↶ 붙인 것 취소]로 되돌릴 수 있어요)':isViz?wh+'의 인포그래픽 본문 전체를 이 인포그래픽으로 바꿀까요?\n(기존 인포그래픽 본문은 사라집니다 — 글 본문은 그대로이고, 붙인 뒤 [↶ 붙인 것 취소]로 되돌릴 수 있어요)':wh+' 본문 전체를 이 인포그래픽으로 바꿀까요?\n(기존 글과 이미지는 사라집니다 — 붙인 뒤 [↶ 붙인 것 취소]로 되돌릴 수 있어요)')) return;
       prevHtml=el.innerHTML;
       el.innerHTML=''; el.appendChild(mkI()); spot='전체를 덮어썼어요'; fitNow=true;   /* 전체 바꾸기 = 덮어쓰기 — 이미지만 남기고 뒤에 빈 줄을 붙이지 않음 */
     } else if(where==='start'){
@@ -48127,9 +48256,10 @@ ${viz?'':`<RESULT>
     } else {
       let ref=null, done=false;
       if(where==='caret'){
-        const r=(typeof _savedRange!=='undefined')?_savedRange:null;
+        const r=memo?_memoCaretRange():((typeof _savedRange!=='undefined')?_savedRange:null);
         if(r&&el.contains(r.commonAncestorContainer)){   /* 커서가 있던 줄(맨 위 블록) 바로 아래 */
-          if(r.startContainer===el) ref=el.childNodes[r.startOffset]||null;
+          if(memo) ref=_memoCaretRef(el,r);
+          else if(r.startContainer===el) ref=el.childNodes[r.startOffset]||null;
           else{ let n=r.startContainer; while(n&&n.parentNode!==el) n=n.parentNode; ref=n?n.nextSibling:null; }
           after=mkI(); el.insertBefore(after,ref); if(!ref) el.appendChild(blI());
           spot='커서 아래에 삽입했어요'; done=true;
@@ -48143,22 +48273,23 @@ ${viz?'':`<RESULT>
     }
     el.dispatchEvent(new Event('input',{bubbles:true}));   /* innerHTML·DOM 직접 조작은 input 이벤트가 없어 그림자 상태(tsChartNoteBody 등)가 안 따라옴 — _applyToEditor 와 같은 이유 */
     if(typeof _ftEditor!=='undefined'&&_ftEditor===el) _savedRange=null;
-    if(after){ try{ const nr=document.createRange(); nr.setStartAfter(after); nr.collapse(true); _savedRange=nr; }catch(e){} }   /* 이어서 또 붙이면 방금 붙인 것 아래로 */
+    if(after){ try{ const nr=document.createRange(); nr.setStartAfter(after); nr.collapse(true); if(memo) _memoCaret=nr; else _savedRange=nr; }catch(e){} }   /* 이어서 또 붙이면 방금 붙인 것 아래로 */
+    if(memo){ const at=ins.find(n=>n.querySelector('img')); if(at) el.scrollTop+=at.getBoundingClientRect().top-el.getBoundingClientRect().top-8; }
     if(isViz&&window.BTMVz) BTMVz.show(eid,'viz',{silent:true});   /* 붙인 인포그래픽이 보이게 인포그래픽 보기로 */
     _ahSaveLeft();   /* 인포그래픽을 만든 왼쪽 칼럼 내용도 [🕘 기록]에 함께 저장 */
     if(eid==='qtBibleDisplay'&&typeof _qtCommitFromDisplay==='function') _qtCommitFromDisplay();   /* 오늘의 말씀 박스는 hidden 에도 적어야 저장됨(v223) */
     if(typeof saveData==='function') saveData();
     el.style.outline='2px solid #10b981'; setTimeout(()=>{ el.style.outline=''; },1400);
     box.setAttribute('data-pasted','1');
-    box._paste={el,nodes:ins,prevHtml};
+    box._paste={el,nodes:ins,prevHtml,memo:memo?_memoKey():''};
     if(fitNow){ const rec=box._paste; _vizFitBox(eid).then(r=>{ if(!r) return; if(box._paste===rec&&box.getAttribute('data-pasted')==='1') rec.fit=r; else r.ed.style.height=r.prev; }); }   /* 덮어쓰기와 같게 — 박스 높이를 이미지에 맞춤(그 사이 취소했으면 바로 원래 높이로) */
     const pb=box.querySelector('.ai-viz-split [data-r="paste"]'); if(pb) pb.textContent='✓ 붙여넣음 · 한 번 더';
     if(!box.querySelector('.ai-viz-undo')){ const u=document.createElement('button'); u.type='button'; u.className='ai-viz-b ai-viz-undo mobile-keep'; u.textContent='↶ 붙인 것 취소'; u.title='방금 본문에 붙인 이미지를 걷어냅니다'; u.setAttribute('onclick',"_vizAct(this,'undo')"); const sp=box.querySelector('.ai-viz-split'); if(sp) sp.insertAdjacentElement('afterend',u); }
-    _showToast('_ahToast','📝 ‘'+sn+'’ 본문'+(isViz?'(인포그래픽) ':' ')+spot+' — '+(dv?'팝업을 닫으면 그 섹션에서':'팝업을 닫으면')+' 확인할 수 있어요','rgba(21,128,61,.93)');
+    _showToast('_ahToast',memo?'📝 메모에 '+spot+' — 팝업을 닫고 메모의 [💾 저장]을 눌러야 저장돼요':'📝 ‘'+sn+'’ 본문'+(isViz?'(인포그래픽) ':' ')+spot+' — '+(dv?'팝업을 닫으면 그 섹션에서':'팝업을 닫으면')+' 확인할 수 있어요','rgba(21,128,61,.93)');
   }
   function _vizUndoPaste(box){
     const p=box._paste;
-    if(!p||!p.el||!p.el.isConnected){ _showToast('_ahToast','되돌릴 붙여넣기 기록이 없어요','rgba(180,83,9,.93)'); const u0=box.querySelector('.ai-viz-undo'); if(u0) u0.remove(); return; }
+    if(!p||!p.el||!p.el.isConnected||(p.memo&&p.memo!==_memoKey())){ _showToast('_ahToast','되돌릴 붙여넣기 기록이 없어요','rgba(180,83,9,.93)'); const u0=box.querySelector('.ai-viz-undo'); if(u0) u0.remove(); return; }
     if(p.prevHtml!=null) p.el.innerHTML=p.prevHtml;
     else p.nodes.forEach(n=>{ if(n.parentNode===p.el) p.el.removeChild(n); });
     if(p.fit&&p.fit.ed&&p.fit.ed.isConnected) p.fit.ed.style.height=p.fit.prev;   /* 덮어쓰기로 맞춘 박스 높이도 원래대로 */
@@ -57579,6 +57710,7 @@ badge();
               <div class="ai-ins-menu" id="aiLeftApplyInsMenu" role="menu">
                 <button type="button" class="mobile-keep" role="menuitem" onclick="_applyLeftToEditor('prepend')">⬆ 상단에 삽입<small>기존 내용 위에 끼워 넣어요</small></button>
                 <button type="button" class="mobile-keep" role="menuitem" onclick="_applyLeftToEditor('append')">⬇ 하단에 삽입<small>기존 내용 아래에 이어 붙여요</small></button>
+                <button type="button" class="mobile-keep ai-ins-caret" role="menuitem" onclick="_applyLeftToEditor('caret')">↳ 커서가 있는 줄 아래에 삽입<small>메모에서 커서를 두었던 곳에 넣어요</small></button>
               </div>
             </div>
             <button id="aiLeftApplyCancelBtn" class="mobile-keep" onclick="_cancelLeftApplyDlg()">취소</button>
@@ -57717,6 +57849,7 @@ badge();
               <div class="ai-ins-menu" id="aiApplyInsMenu" role="menu">
                 <button type="button" class="mobile-keep" role="menuitem" onclick="_applyToEditor('prepend')">⬆ 상단에 삽입<small>기존 내용 위에 끼워 넣어요</small></button>
                 <button type="button" class="mobile-keep" role="menuitem" onclick="_applyToEditor('append')">⬇ 하단에 삽입<small>기존 내용 아래에 이어 붙여요</small></button>
+                <button type="button" class="mobile-keep ai-ins-caret" role="menuitem" onclick="_applyToEditor('caret')">↳ 커서가 있는 줄 아래에 삽입<small>메모에서 커서를 두었던 곳에 넣어요</small></button>
               </div>
             </div>
             <button id="aiApplyCancelBtn" class="mobile-keep" onclick="_cancelApplyDlg()">취소</button>
