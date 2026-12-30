@@ -4655,7 +4655,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.374 Updated</div>
+    <div class="auth-ver">ver.376 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -4741,6 +4741,26 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
                 style="padding:5px 8px;font-size:11px;background:#f1f5f9;color:#64748b;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;flex-shrink:0">✕</button>
             </div>
             <div style="font-size:10px;color:#94a3b8;margin-top:4px">경로 지정 시 Create New 클릭할 때 CSV·JSON 전체백업 자동 저장</div>
+          </div>
+          <!-- 클라우드 백업(v375) — 지난 달 리포트를 이 폴더에 옮겨 두고 앱(클라우드)은 비움. 동작은 BTMKEEP 블록 -->
+          <div id="adminKeepBox" style="border-top:1px dashed #e2e8f0;padding-top:12px">
+            <div style="font-size:11px;color:#475569;font-weight:600;margin-bottom:5px">☁ 클라우드 백업 <span style="font-weight:400;color:#64748b">— 지난 달 기록을 이 PC로</span></div>
+            <div style="display:flex;align-items:center;gap:5px">
+              <input id="adminCloudPath" readonly placeholder="미지정 (백업할 때 물어봄)"
+                style="flex:1;font-size:11px;padding:5px 8px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;color:#374151;min-width:0"/>
+              <button onclick="pickDlFolder('cloud')" class="mobile-keep"
+                style="padding:5px 10px;font-size:11px;background:#0369a1;color:#fff;border:none;border-radius:6px;cursor:pointer;white-space:nowrap;font-weight:600;flex-shrink:0">📂 선택</button>
+              <button onclick="clearDlFolder('cloud')" class="mobile-keep"
+                style="padding:5px 8px;font-size:11px;background:#f1f5f9;color:#64748b;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;flex-shrink:0">✕</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:#475569;flex-wrap:wrap">
+              <label style="display:flex;align-items:center;gap:6px">현재 달 포함
+                <input id="adminKeepMonths" type="number" min="1" max="60" step="1" value="3" onchange="BTMKeep.setMonths(this.value)"
+                  style="width:52px;font-size:12px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;text-align:right"/>개월 유지</label>
+              <button id="adminKeepNow" onclick="BTMKeep.ask()" class="mobile-keep"
+                style="margin-left:auto;padding:5px 10px;font-size:11px;background:#0f172a;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600">지금 백업하고 정리</button>
+            </div>
+            <div id="adminKeepInfo" style="font-size:10.5px;color:#64748b;margin-top:6px;line-height:1.6;white-space:pre-line"></div>
           </div>
           <!-- 동영상·음성 받기 폴더(v245) — 위 세 개와 달리 이 PC 의 자막 서버(파이썬)가 저장하므로 폴더 핸들이 아니라 '전체 경로 글자' -->
           <div style="border-top:1px dashed #e2e8f0;padding-top:12px">
@@ -13485,8 +13505,9 @@ const newId=()=>'btm'+Date.now().toString(32)+Math.floor(Math.random()*1e9).toSt
 
 /* ── 상태 ── */
 let items=[], tomb=[], ttomb=[], loaded=false;      /* tomb = 앱에서 지운 캘린더 일정 [{g,at}] · ttomb = 앱에서 지운 Tasks 작업 [{k,at}] */
+let link=null;   /* v376: 일정 저장본에 함께 두는 '어느 캘린더·Tasks 목록과 이어져 있나' — 다른 기기(클라우드)에서 열어도 새 캘린더를 만들지 않고 같은 곳에 이어 붙임 */
 let gcfg={cid:'',cal:'',last:0,on:false,tk:1,tl:'',cc:'',dc:'',dt:'',ccs:'',wf:'',wd:0,wm:0,wv:0};   /* tk = Tasks 동기화 켬(1)/끔(0) · tl = Tasks 목록 id */
-const parseG=c=>({cid:String(c.cid||''),cal:String(c.cal||''),last:+c.last||0,on:!!c.on,tk:(c.tk===0||c.tk===false)?0:1,tl:String(c.tl||''),cc:validC(c.cc),dc:validC(c.dc),dt:validC(c.dt===undefined?c.dc:c.dt),ccs:validC(c.ccs),wf:validWife(c.wf),wd:c.wd?1:0,wm:c.wm?1:0,wv:c.wv?1:0});   /* cc = 캘린더 색 · dc = 일정 기본 색(예전 '새 일정 기본 색') · dt = 할일 기본 색(v290 — 저장본에 없으면 예전 dc 와 같게 시작해 기존 사용자의 색 설정이 그대로 이어짐) · ccs = 마지막으로 구글에 반영한 캘린더 색 */
+const parseG=c=>({cid:String(c.cid||''),cal:String(c.cal||''),last:+c.last||0,on:!!c.on,tk:(c.tk===0||c.tk===false)?0:1,tl:String(c.tl||''),ad:c.ad?1:0,cc:validC(c.cc),dc:validC(c.dc),dt:validC(c.dt===undefined?c.dc:c.dt),ccs:validC(c.ccs),wf:validWife(c.wf),wd:c.wd?1:0,wm:c.wm?1:0,wv:c.wv?1:0});   /* cc = 캘린더 색 · dc = 일정 기본 색(예전 '새 일정 기본 색') · dt = 할일 기본 색(v290 — 저장본에 없으면 예전 dc 와 같게 시작해 기존 사용자의 색 설정이 그대로 이어짐) · ccs = 마지막으로 구글에 반영한 캘린더 색 */
 let tok=null, tc=null, tcCid='', tcSc='', tokP=null, gsiP=null;
 let st={k:'off',msg:''};                    /* 캘린더 동기화 상태 */
 let tst={k:'off',msg:'',n:0,at:0};          /* Tasks 동기화 상태: off|ok|scope(권한 없음)|api(API 미사용)|err */
@@ -13764,12 +13785,14 @@ function load(){
       if(o&&Array.isArray(o.tomb)) tomb=o.tomb.filter(x=>x&&x.g).map(x=>({g:String(x.g),at:+x.at||0}));
       if(o&&Array.isArray(o.ttomb)) ttomb=o.ttomb.filter(x=>x&&x.k).map(x=>({k:String(x.k),at:+x.at||0}));
       if(o) led=ledList(o.led);                                   /* v373 */
+      link=(o&&o.link&&typeof o.link==='object')?o.link:null;     /* v376 */
     }catch(e){ console.warn('[일정] 저장본을 읽지 못해 사본을 따로 두고 새로 시작합니다:',e); try{ localStorage.setItem(KEY+'_bad',raw); }catch(_){} items=[]; tomb=[]; ttomb=[]; led=[]; }
   }
   if(autoDateAll()) save();                                      /* 이미 적어 둔 일정 미정 항목 중 제목 맨 앞에 'MM/DD ' 가 있는 것은 한 번 확정 일정으로(v208) */
   if(dkRoll()) save();                                           /* v262: 날짜가 지난 미완료 Daily Check 일정은 오늘로(구글엔 다음 동기화에) */
   const gr=lsGet(GKEY);
   if(gr){ try{ const c=JSON.parse(gr); if(c&&typeof c==='object') gcfg=parseG(c); }catch(_){} }
+  if(link&&link.cal&&adopting()&&(!gcfg.cid||gcfg.cid===link.cid)){ gcfg=parseG(Object.assign({},gcfg,link,{ad:1})); saveG(); }   /* v376: 새 기기 — 같은 캘린더를 미리 채움(로그인만 하면 됨) */
   try{ const u=JSON.parse(lsGet(UIKEY)||'null'); if(u&&(u.view==='list'||u.view==='cal')) ui.view=u.view; if(u&&(u.sort==='asc'||u.sort==='desc')) ui.sort=u.sort; if(u) ui.lun=!!u.lun; if(u&&typeof u.sf==='number'){ ui.sf=clampSf(u.sf); if(typeof u.sp==='number') ui.sp=clampSp(u.sp); } else if(u&&typeof u.sp==='number'&&Math.abs(u.sp-0.535)>0.001) ui.sp=clampSp(u.sp*(1-DEF_SF));   /* v222 이전 저장본(구역 둘): 기본 비율이면 새 기본값, 직접 조절한 비율이면 줄어든 공간 안에서 그 비율대로 */
     if(u){   /* 최대화(mx 한 구역)·최소화(mn 여러 구역) — v224. 예전 저장본은 pm 한 칸('maxBot'·'minFin'…)이라 그것을 옮김 */
       const OK=['top','bot','fin'];
@@ -13787,7 +13810,10 @@ function load(){
   try{ const t=JSON.parse(sessionStorage.getItem(TKEY)||'null'); if(t&&t.t&&t.exp>Date.now()+30000) tok={t:t.t,exp:t.exp,tks:!!t.tks,rds:!!t.rds}; }catch(_){}   /* tks = 이 토큰에 Tasks 권한이 있는지(예전 토큰은 없음) */
   st=(!gcfg.cid||!gcfg.on)?{k:'off',msg:''}:{k:tokOK()?'ok':'auth',msg:''};
 }
-const save=()=>{ const r=lsSet(KEY,JSON.stringify({v:1,items,tomb,ttomb,led})); try{ if(window._btmPlnChanged) window._btmPlnChanged(); }catch(_){} return r; };   /* v343: 일정이 저장될 때마다 My Schedule 카드가 다시 그리도록 알림 */
+const LINK_K=['cid','cal','tl','cc','dc','dt','wf','wd','wm'];
+const adopting=()=>!gcfg.cal&&items.some(x=>x.g);               /* 구글 일정과 짝지어진 일정이 있는데 이 브라우저는 어느 캘린더인지 모름(다른 곳에서 옮겨 온 일정) */
+const save=()=>{ if(gcfg.cal&&!gcfg.ad){ link={}; LINK_K.forEach(k=>{ link[k]=gcfg[k]; }); }
+  const r=lsSet(KEY,JSON.stringify(Object.assign({v:1,items,tomb,ttomb,led},link?{link}:{}))); try{ if(window._btmPlnChanged) window._btmPlnChanged(); }catch(_){} return r; };   /* v343: 일정이 저장될 때마다 My Schedule 카드가 다시 그리도록 알림 */
 const saveG=()=>lsSet(GKEY,JSON.stringify(gcfg));
 const saveUi=()=>lsSet(UIKEY,JSON.stringify(ui));
 
@@ -13930,8 +13956,10 @@ async function attendeesFor(g0,on){   /* v291: 그 이벤트의 지금 참석자
   return out.some(a=>!a.organizer)?out:[];
 }
 
+const stopErr=m=>Object.assign(new Error(m),{stop:true});
 async function ensureCalendar(){
   if(gcfg.cal) return;
+  if(adopting()) throw stopErr('옮겨 온 일정이 이어질 캘린더를 아직 몰라요 — [⚙ 연결 설정]의 캘린더 ID 칸에 기존 ‘'+CAL_NAME+'’ 의 ID 를 넣고 [적용]을 눌러 주세요(일정이 두 벌이 되지 않게 새 캘린더는 만들지 않았어요)');   /* v376 */
   const j=await api('POST','/calendars',{summary:CAL_NAME,description:"【The FIVE】 리포트 '일정' 메뉴와 양방향 동기화되는 캘린더 — 앱이 자동으로 관리합니다",timeZone:tzName()});
   gcfg.cal=j.id; saveG();
   try{ await api('PATCH','/users/me/calendarList/'+encodeURIComponent(j.id),{selected:true}); }catch(_){}   /* 폰 캘린더 앱에 바로 보이게(실패해도 무시) */
@@ -13951,6 +13979,13 @@ async function syncCalColor(){
     ccMsg='⚠️ 구글 캘린더에 캘린더 색을 반영하지 못했습니다('+((e&&e.message)||'오류')+') — 구글 캘린더 앱에서 ‘'+CAL_NAME+'’ 의 색을 직접 바꿔 주세요.';
   }
   paintClr();
+}
+/* v376: 이어 붙이려는 캘린더가 정말 그 캘린더인지 — 구글과 짝지어진 일정의 절반 이상이 거기 있어야 함. 아니면 아무것도 바꾸지 않고 멈춤
+   (엉뚱한 캘린더에 이으면 앱의 일정이 '폰에서 지워진 것'으로 오해돼 지워지므로) */
+function checkAdopt(lr){
+  const ids=new Set(lr.list.map(R=>R&&R.id)), L=items.filter(x=>x.g&&!x.rec&&x.d&&inWin(x,lr)), hit=L.filter(x=>ids.has(x.g)).length;
+  if(hit*2<L.length){ gcfg.cal=''; gcfg.ad=0; saveG(); throw stopErr('이 캘린더에는 앱의 일정이 거의 없어요('+L.length+'건 중 '+hit+'건) — 다른 캘린더의 ID 인지 확인해 주세요. 일정은 바꾸지 않았어요'); }
+  gcfg.ad=0; saveG();
 }
 async function pushTombs(){
   for(const x of tomb.slice()){
@@ -14231,6 +14266,11 @@ async function ensureTaskList(){
     pt=(j&&j.nextPageToken)||'';
   }while(pt&&++guard<10);
   if(!id){ const j=await tapi('POST','/users/@me/lists',{title:TL_NAME},{},true); if(!j||!j.id) throw new Error('Tasks 가 목록 id 를 돌려주지 않았습니다'); id=j.id; }
+  if(items.some(x=>x.k)){                                              /* v376: 옮겨 온 일정이 이 목록의 작업과 이미 이어져 있으면 그대로 이어 씀(완료·삭제 기록 유지) */
+    gcfg.tl=id; let ks; try{ ks=new Set((await listTasks()).list.map(R=>R&&R.id)); }catch(e){ gcfg.tl=''; throw e; }   /* 확인하지 못했으면 이은 것으로 치지 않음 */
+    const L=items.filter(x=>x.k), hit=L.filter(x=>ks.has(x.k)).length;
+    if(hit*2>=L.length){ saveG(); return; }
+  }
   gcfg.tl=id; saveG(); resetTaskLinks(); save();                        /* 새 목록으로는 처음 맞추는 것 — 기존 작업 id·삭제 장부를 비움 */
 }
 async function listTasks(){
@@ -14416,6 +14456,7 @@ async function run(opts){
     if(full){
       try{
         await ensureCalendar();
+        const lr0=gcfg.ad?await listRemote():null; if(lr0) checkAdopt(lr0);   /* v376: 고치기 전에 먼저 확인 */
         await syncCalColor();
         await pushTombs();
         const lr=await listRemote();
@@ -14427,7 +14468,7 @@ async function run(opts){
         await syncWork(lr.list);
         await syncCheck(lr.list);                                       /* CHECK LIST(v263): 구글 캘린더의 'CHECK LIST' 일정을 오늘 날짜로 맞춤 */                                        /* 오늘 업무(v218): 구글 캘린더의 '오늘 업무' 일정을 오늘 날짜로 맞춤 */
         await syncDerived(lr.list,{a:lr.a,b:lr.b});                        /* v373: 반복 회차·할일 기한 */
-      }catch(e){ if(e&&e.needAuth) throw e; calErr=e; }               /* 캘린더 쪽 오류(구글 5xx·네트워크 등)가 나도 Tasks 는 계속 맞춘 뒤에 오류를 보고(v214) */
+      }catch(e){ if(e&&(e.needAuth||e.stop)) throw e; calErr=e; }               /* 캘린더 쪽 오류(구글 5xx·네트워크 등)가 나도 Tasks 는 계속 맞춘 뒤에 오류를 보고(v214) */
     }
     if(!calErr){ gcfg.last=Date.now(); saveG(); save(); setStatus('ok'); render(); updateBtn(); }
     await tasksStage(res);                                              /* To Do ↔ 구글 Tasks */
@@ -16268,8 +16309,14 @@ function applyCal(){
   if(!v||v===gcfg.cal) return;
   if(busyWarn()) return;
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)||v==='primary'){ setInfo('❌ 캘린더 ID 형식이 아닙니다 (예: xxxx@group.calendar.google.com — 구글 캘린더 설정의 ‘캘린더 통합’에 있는 값).','err'); return; }
+  if(adopting()){                                                       /* v376: 옮겨 온 일정 — 짝을 유지한 채 이어 붙임 */
+    if(!confirm('이 캘린더에 이어서 연결할까요?\n\n· 이미 구글에 있는 일정과 짝을 맞추고, 새로 만들거나 두 벌로 올리지 않아요.\n· 다른 The FIVE(이 PC용)의 구글 연결은 먼저 해제해 주세요.')) return;
+    gcfg.cal=v; gcfg.ad=1; saveG(); render(); authDismissed=false;
+    if(gcfg.on) sync({interactive:true,regrant:scopeLack()}).then(r=>{ paintSet(); setInfo(r&&r.ok?'✅ 기존 캘린더에 이어 붙였습니다.':'❌ '+((r&&r.err&&r.err.message)||'연결하지 못했습니다'),r&&r.ok?'ok':'err'); }); else setInfo('캘린더 ID 를 저장했습니다 — [🔗 구글 연결]을 누르세요.','ok');
+    return;
+  }
   if(!confirm('사용할 캘린더를 바꿉니다.\n\n· 이 앱의 일정은 모두 그 캘린더에 ‘새 일정’으로 올라가고,\n· 그 캘린더에 이미 있는 일정은 앱으로 가져옵니다.\n(같은 일정이 양쪽에 이미 있으면 중복될 수 있어요.)\n\n계속할까요?')) return;
-  gcfg.cal=v; resetLinks(); saveG(); save(); render(); authDismissed=false;
+  gcfg.cal=v; gcfg.ad=0; resetLinks(); saveG(); save(); render(); authDismissed=false;
   if(gcfg.on) sync({interactive:true}); else setInfo('캘린더 ID 를 저장했습니다 — [🔗 구글 캘린더 연결]을 누르세요.','ok');
 }
 function newCal(){
@@ -16277,7 +16324,7 @@ function newCal(){
   if(!gcfg.on||!gcfg.cid){ setInfo('먼저 구글 캘린더에 연결해 주세요.','warn'); return; }
   if(busyWarn()) return;
   if(!confirm('새 ‘'+CAL_NAME+'’ 캘린더를 만들고 앱의 일정을 모두 다시 올립니다.\n\n(예전 캘린더가 아직 있다면 구글 캘린더에서 직접 지워 주세요 — 폰에 같은 일정이 두 번 보일 수 있습니다.)\n\n계속할까요?')) return;
-  gcfg.cal=''; resetLinks(); saveG(); save(); render(); authDismissed=false;
+  gcfg.cal=''; gcfg.ad=0; resetLinks(); saveG(); save(); render(); authDismissed=false;
   sync({interactive:true});
 }
 function copyCal(){
@@ -17852,7 +17899,7 @@ window.addEventListener('storage',e=>{
   if(e.key===WKEY){ try{ wkLoad(true); if(loaded) render(); }catch(_){} return; }   /* 다른 탭에서 오늘 업무를 바꾸면(동기화 중이어도 목록만 다시 읽음 — 오래된 목록으로 덮어쓰지 않게, v218) */
   if(!loaded||busyP) return;
   try{
-    if(e.key===KEY){ const o=JSON.parse(e.newValue||'null'); if(o&&Array.isArray(o.items)){ items=o.items.map(norm).filter(Boolean); tomb=Array.isArray(o.tomb)?o.tomb.filter(x=>x&&x.g).map(x=>({g:String(x.g),at:+x.at||0})):[]; ttomb=Array.isArray(o.ttomb)?o.ttomb.filter(x=>x&&x.k).map(x=>({k:String(x.k),at:+x.at||0})):[]; led=ledList(o.led); render(); updateBtn(); try{ window._btmPlnChanged&&window._btmPlnChanged(); }catch(_){} } }
+    if(e.key===KEY){ const o=JSON.parse(e.newValue||'null'); if(o&&Array.isArray(o.items)){ items=o.items.map(norm).filter(Boolean); tomb=Array.isArray(o.tomb)?o.tomb.filter(x=>x&&x.g).map(x=>({g:String(x.g),at:+x.at||0})):[]; ttomb=Array.isArray(o.ttomb)?o.ttomb.filter(x=>x&&x.k).map(x=>({k:String(x.k),at:+x.at||0})):[]; led=ledList(o.led); if(o.link) link=o.link; render(); updateBtn(); try{ window._btmPlnChanged&&window._btmPlnChanged(); }catch(_){} } }
     else if(e.key===GKEY){ const c=JSON.parse(e.newValue||'null'); if(c&&typeof c==='object'){ gcfg=parseG(c); paintChip(); paintSet(); render(); } }
   }catch(_){}
 });
@@ -17862,8 +17909,8 @@ window.BTMPlanner={mail:mailCore,open,close,toggleLunar,rpPick,lunPick,rpDate,dk
   month,today,setView,monthPick,onMonthPick,openNew,openDlg,closeDlg,edit:id=>openDlg({id}),cancelEdit:closeDlg,submit,dlgDelete,dlgDone,dlgCancel,del,addTodo,enter,assign,pickDate,onPick,calClick,todoClick,listClick,toggleMemo,timeInput,showDay,goDay,sortToggle,toggleDone,toggleCancel,tkToggle,unassign,onLogout,toggleQ,qInput,qKey,qListKey,qClick,qClear,reveal,search:qSearchApi,dayList,
   _t:{ rp:{ get led(){ return led; }, set led(v){ led=v; }, syncDerived, derivedWant, derivedPending, occList, findOcc, nextOcc, expand, solarOfLunar, lunarOf, reanchor, rpText, dueItems, dueAlerts, dueCheck, occMark, isDerivedEv }, hid:{ has:hidHas, paint:hidPaint, list:hidList, get map(){ return hidMap(); } }, q:{ rows:qRows, flashAfter:qFlashAfter, parts:qParts, when:qWhen, get on(){ return qOn; }, get hit(){ return qHit; }, get sig(){ return qSig; }, get hitK(){ return qHitK; }, xall:qXAll, findX:qFindX, rowOf:qRowOf, extOn:qExtOn }, x:xT, ml:mlT, wv:{ get cur(){ return wvCur; }, wvFit, wvOpen, wvClose, wvEdit, wvIsOpen, FS:[WV_FS_MIN,WV_FS_MAX] }, pin:{ pnTop, ckCmp, pinBtn, ckPin, togglePin, get dlgPn(){ return dlgPn; } }, ck:{ get cks(){ return cks; }, set cks(v){ cks=v; }, get ckName(){ return ckName; }, get ckSent(){ return ckSent; }, ckDesc, syncCheck, isCkEv, ckLinked, ckLoad, ckPersist, renderCheck, ckIcon, CKKEY }, reconcile, dkRoll, dkRollOne, dkApply, dkPin, dkAuto, verifyMissing, tGone, get editDk(){ return editDk; }, get busy(){ return !!busyP; }, get items(){ return items; }, set items(v){ items=v; }, get tomb(){ return tomb; }, get ttomb(){ return ttomb; }, get gcfg(){ return gcfg; }, get st(){ return st; }, get tst(){ return tst; }, get tok(){ return tok; }, set tok(v){ tok=v; },
        get ui(){ return ui; }, get vm(){ return vm; }, set vm(v){ vm=v; }, get dragId(){ return dragId; }, get editId(){ return editId; }, get tkAsked(){ return tkAsked; }, set tkAsked(v){ tkAsked=!!v; },
-       reset(){ clearTimeout(retryT); clearTimeout(timer); stopPoll(); retryN=0; lastFull=0; calReady=false; works=[]; wkName=''; wkLoaded=true; wkEditId=''; wkNew=false; wkSent={id:'',desc:'',upd:''}; wkOpenIds.clear(); cks=[]; ckName=''; ckLoaded=true; ckEditId=''; ckNew=false; ckSent={id:'',desc:'',upd:''}; ckOpenIds.clear(); try{ localStorage.removeItem(CKKEY); }catch(_){} items=[]; tomb=[]; ttomb=[]; led=[]; gcfg={cid:'',cal:'',last:0,on:false,tk:1,tl:'',cc:'',dc:'',dt:'',ccs:'',wf:'',wd:0,wm:0,wv:0}; tok=null; tc=null; tcCid=''; tcSc=''; tokP=null; tokWait=null; st={k:'off',msg:''}; tst={k:'off',msg:'',n:0,at:0}; loaded=true; authDismissed=false; tkAsked=false; pendFull=false; wifeReset(); wifeOpen=false; hidMemo=null; try{ localStorage.removeItem(XHKEY); }catch(_){} editId=''; editBase=null; dlgTodo=false; dragId=''; pendingRender=false; vm=null; ui={view:'cal',sort:'desc',sp:DEF_SP,sf:DEF_SF,mx:'',mn:[],pc:{},th:{},lun:false}; try{ localStorage.removeItem(KEY); localStorage.removeItem(GKEY); localStorage.removeItem(UIKEY); localStorage.removeItem(WKEY); localStorage.removeItem(DNKEY); sessionStorage.removeItem(TKEY); }catch(_){} },
-       reload(){ loaded=false; wkLoaded=false; works=[]; wkName=''; ckLoaded=false; cks=[]; ckName=''; items=[]; tomb=[]; ttomb=[]; led=[]; gcfg={cid:'',cal:'',last:0,on:false,tk:1,tl:'',cc:'',dc:'',dt:'',ccs:'',wf:'',wd:0,wm:0,wv:0}; tok=null; wifeLoaded=false; wifeC={}; wifeVer++; wifeMemo={k:'',v:[]}; hidMemo=null; load(); },
+       reset(){ clearTimeout(retryT); clearTimeout(timer); stopPoll(); retryN=0; lastFull=0; calReady=false; works=[]; wkName=''; wkLoaded=true; wkEditId=''; wkNew=false; wkSent={id:'',desc:'',upd:''}; wkOpenIds.clear(); cks=[]; ckName=''; ckLoaded=true; ckEditId=''; ckNew=false; ckSent={id:'',desc:'',upd:''}; ckOpenIds.clear(); try{ localStorage.removeItem(CKKEY); }catch(_){} items=[]; tomb=[]; ttomb=[]; led=[]; link=null; gcfg={cid:'',cal:'',last:0,on:false,tk:1,tl:'',cc:'',dc:'',dt:'',ccs:'',wf:'',wd:0,wm:0,wv:0}; tok=null; tc=null; tcCid=''; tcSc=''; tokP=null; tokWait=null; st={k:'off',msg:''}; tst={k:'off',msg:'',n:0,at:0}; loaded=true; authDismissed=false; tkAsked=false; pendFull=false; wifeReset(); wifeOpen=false; hidMemo=null; try{ localStorage.removeItem(XHKEY); }catch(_){} editId=''; editBase=null; dlgTodo=false; dragId=''; pendingRender=false; vm=null; ui={view:'cal',sort:'desc',sp:DEF_SP,sf:DEF_SF,mx:'',mn:[],pc:{},th:{},lun:false}; try{ localStorage.removeItem(KEY); localStorage.removeItem(GKEY); localStorage.removeItem(UIKEY); localStorage.removeItem(WKEY); localStorage.removeItem(DNKEY); sessionStorage.removeItem(TKEY); }catch(_){} },
+       reload(){ loaded=false; wkLoaded=false; works=[]; wkName=''; ckLoaded=false; cks=[]; ckName=''; items=[]; tomb=[]; ttomb=[]; led=[]; link=null; gcfg={cid:'',cal:'',last:0,on:false,tk:1,tl:'',cc:'',dc:'',dt:'',ccs:'',wf:'',wd:0,wm:0,wv:0}; tok=null; wifeLoaded=false; wifeC={}; wifeVer++; wifeMemo={k:'',v:[]}; hidMemo=null; load(); },
        tMerge, cxTag, cxBtn, doneColor, cxTitle, doneSync, dispTitle, DONE_C, snap, dirtyGroups, needsPush, needsTaskPush, tDirty, tkSnap, tkTitle, parseLead, mdToYmd, autoDate, palOf, colorOf, validC, syncCalColor, PAL, applyPanel, pollTick, scheduleRetry, wdOf, tSent, weekBars, isMulti, get works(){ return works; }, set works(v){ works=v; }, wkDesc, syncWork, isWorkEv, wkToday, wkPrev, wkPersist, wkLoad, wkMark, wkTitle, wkNameClean, wkNameFill, get wkName(){ return wkName; }, get lastFull(){ return lastFull; }, set lastFull(v){ lastFull=+v||0; }, get retryN(){ return retryN; }, tkLine, remoteSnap, evBody, norm, h2t, save, saveG, render, KEY, GKEY, TKEY, UIKEY, TL_NAME, TSCOPE, SCOPE, remLabel, fitCal, renderMain, calTop, prColor, prRank, validP, prName, PRC_DEF, doneCmp, evCmp, priHtml, paintPri, kindOf, kdRank, kindColor, validK, KINDS, kindHtml, paintKind, fromRemoteTask,
        wifeCan, wifeDefault, canonEmail, validWife, isWifeEmail, sendQs, attendeesFor, shCount, shBadge, shTip, wifeOn, wifeItems, wifeLoadMonth, wifeFetchMonth, wifeEvFrom, wifeStage, wifeReset, wifeViewLine, wifeWants, wifeLack, scopeLack, paintShare, paintWf, GRP, FIELDS, gSame, EV_FIELDS, XSCOPE, WIFE_KEY,
        get dlgSh(){ return dlgSh; }, get editSh(){ return editSh; }, get wifeSt(){ return wifeSt; }, get wifeC(){ return wifeC; }, get wifeOpen(){ return wifeOpen; } } };
@@ -24088,6 +24135,7 @@ function _arcSave(map){
 
 /* 단일 레코드 upsert */
 function _arcPutOne(record){
+  try{ if(window.BTMKeep) record=BTMKeep.onPut(record); }catch(e){ console.warn('[지난 기록 백업]',e); }   /* v375: 백업하고 비운 날짜는 비운 상태를 유지 */
   _arcCache[record.date]=record;
   try{ _airBadgeSoon(); }catch(_){}   /* 📜 AI Stock Radar History 버튼의 기록 건수 */
   if(!_arcDB) return;
@@ -24386,12 +24434,13 @@ async function loadReportByDate(){
     g('reportQueryStatus').textContent=`❌ ${date} Archive가 없습니다.`;
     return;
   }
+  const _recData=window.BTMKeep?await BTMKeep.open(record):record.data; if(!_recData) return;   /* v375: 비운 기록이면 백업 폴더에서 원본을 되가져옴 */
   closeReportQuery();
   /* 불러오기 전 현재 리포트를 archive에 자동 보존 (데이터 유실 방지) — 마인드맵은 💾 Save 한 상태 그대로(저장 전 수정은 버림) */
   try{ await archiveReport(_isPublished,true); }catch(_){}
   /* 잠금 해제 후 데이터 로드 */
   _isPublished=false; localStorage.removeItem('BTMPublished'); _clearPublishedUI();
-  applyData(record.data);
+  applyData(_recData);
   initAutoFiveCount();
   alert(`✅ [${date}] Archive를 불러왔습니다.`);
 }
@@ -25854,6 +25903,7 @@ async function renderArchiveList(all){
               ?'<span style="font-size:8px;font-weight:700;background:#1e40af;color:#fff;border-radius:3px;padding:1px 5px;letter-spacing:.3px">PUB</span>'
               :'<span style="font-size:8px;font-weight:700;background:#9ca3af;color:#fff;border-radius:3px;padding:1px 5px;letter-spacing:.3px">SAVE</span>'}
           </div>
+          ${r.offl?'<span title="그림은 백업 폴더에 있어요" style="font-size:10px">📦</span>':''}
           ${r.summary.fearGreed>0?`<span style="font-size:9px;font-weight:700;color:${r.summary.fearGreed>=60?'#16a34a':r.summary.fearGreed>=40?'#d97706':'#dc2626'}">F&G ${r.summary.fearGreed}</span>`:''}
         </div>
         <div style="font-size:10px;color:#64748b;margin-top:2px">
@@ -35217,7 +35267,7 @@ function _mergeAndPutRecords(records){
   const map=_arcLoad();
   let saved=0, merged=0;
   for(const rec of records){
-    const existing=map[rec.date];
+    const existing=window.BTMKeep?BTMKeep.mergeBase(map[rec.date],rec):map[rec.date];   /* v375: 비운 기록은 백업 원본으로 되살려 합침 */
     let toSave;
     if(existing && existing.source!=='excel_import'){
       toSave={...existing, source:'merged',
@@ -38498,6 +38548,7 @@ function enterMemberMode(){
   _autoConnectClaude();     // Claude API 자동 연결 확인
   _fetchClaudeBalance();    // Claude API 잔액 표시
   _autoStartTranscriptServer();
+  try{ BTMKeep.onLogin(); }catch(_){}   /* v375: 지난 달 기록 백업·정리 안내 */
 }
 
 /* ── Guest 민감 수치 마스킹 적용 ──
@@ -38525,6 +38576,7 @@ function toggleDlPicker(){
 let _dlPdfDirHandle = null;
 let _dlImgDirHandle = null;
 let _dlArcDirHandle = null;
+let _dlCloudDirHandle = null;   /* v375: 클라우드 백업 */
 
 function _openDlIdb(){
   return new Promise((res,rej)=>{
@@ -38563,6 +38615,7 @@ async function _initDlHandles(){
     _dlPdfDirHandle=await _loadDlHandle('pdf');
     _dlImgDirHandle=await _loadDlHandle('img');
     _dlArcDirHandle=await _loadDlHandle('arc');
+    _dlCloudDirHandle=await _loadDlHandle('cloud');
   }catch(e){}
 }
 async function pickDlFolder(type){
@@ -38580,6 +38633,10 @@ async function pickDlFolder(type){
       _dlArcDirHandle=handle;
       await _saveDlHandle('arc',handle);
       const el=g('adminArcPath'); if(el) el.value=handle.name;
+    } else if(type==='cloud'){
+      _dlCloudDirHandle=handle;
+      await _saveDlHandle('cloud',handle);
+      BTMKeep.onFolder();
     } else {
       _dlImgDirHandle=handle;
       await _saveDlHandle('img',handle);
@@ -38598,6 +38655,10 @@ async function clearDlFolder(type){
     _dlArcDirHandle=null;
     await _deleteDlHandle('arc').catch(()=>{});
     const el=g('adminArcPath'); if(el) el.value='';
+  } else if(type==='cloud'){
+    _dlCloudDirHandle=null;
+    await _deleteDlHandle('cloud').catch(()=>{});
+    BTMKeep.render();
   } else {
     _dlImgDirHandle=null;
     await _deleteDlHandle('img').catch(()=>{});
@@ -38742,6 +38803,7 @@ function openAdminPanel(){
   const pdfEl=g('adminPdfPath'); if(pdfEl) pdfEl.value=_dlPdfDirHandle?_dlPdfDirHandle.name:'';
   const imgEl=g('adminImgPath'); if(imgEl) imgEl.value=_dlImgDirHandle?_dlImgDirHandle.name:'';
   const arcEl=g('adminArcPath'); if(arcEl) arcEl.value=_dlArcDirHandle?_dlArcDirHandle.name:'';
+  try{ BTMKeep.render(); }catch(_){}   /* v375: 클라우드 백업 */
   const vdEl=g('adminVidPath'); if(vdEl) vdEl.value=_vidDirGet(); _vidDirMsg(_VIDDIR_HINT);   /* v245: 동영상·음성 받기 폴더 */
   /* Claude API 키 표시 */
   const k=localStorage.getItem('BTMClaudeApiKey')||'';
@@ -38784,7 +38846,7 @@ function openAdminPanel(){
   try{ if(window.BTMHalfBreak) BTMHalfBreak.render(); }catch(_){}   /* v228: Shift+Enter 줄바꿈 탭 */
   _adminTab('pw'); /* 첫 탭으로 초기화 */
 }
-function closeAdminPanel(){ g('adminModal').style.display='none'; }
+function closeAdminPanel(){ g('adminModal').style.display='none'; try{ BTMKeep.cancelPending(); }catch(_){} }
 
 /* ─────────── 섹션 제목 관리 ─────────── */
 const _SST_KEY = 'BTMSectionTitleMgmt';
@@ -41800,10 +41862,11 @@ async function _loadFromSearch(i){
   if(_btmBlockIfIncomplete('기록을 불러오면')) return;   /* v164 */
   let _mmUn=false; try{ _mmUn=!!(window.MM&&MM.hasUnsaved&&MM.hasUnsaved()); }catch(_){}
   if(!confirm(`[${r.date}] Archive를 불러올까요?\n현재 리포트는 자동으로 Archive에 보존됩니다.`+(_mmUn?'\n(마인드맵은 💾 Save 한 상태까지만 보존돼요 — 저장 전 수정은 사라집니다)':''))) return;
+  const _recData=window.BTMKeep?await BTMKeep.open(r.rec):r.rec.data; if(!_recData) return;   /* v375 */
   _closeSearchModal();
   try{ await archiveReport(_isPublished,true); }catch(_){}   /* 마인드맵은 💾 Save 한 상태 그대로(저장 전 수정은 버림) */
   _isPublished=false; localStorage.removeItem('BTMPublished'); _clearPublishedUI();
-  applyData(r.rec.data);
+  applyData(_recData);
   initAutoFiveCount();
   alert(`✅ [${r.date}] Archive를 불러왔습니다.`);
 }
@@ -96301,6 +96364,199 @@ init();
 })();
 </script>
 <!-- BTMMIN-END -->
+<!-- BTMKEEP-BEGIN -->
+<style>
+#keepModal{position:fixed;inset:0;z-index:10060;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:14px}
+#keepModal .kp-card{background:#fff;color:#1e293b;border-radius:12px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#keepModal .kp-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:700}
+#keepModal .kp-bd{padding:18px;font-size:13px;line-height:1.7}
+#keepModal .kp-q{font-size:16px;font-weight:700;line-height:1.6;margin:0 0 12px;word-break:keep-all}
+#keepModal .kp-info{background:#f1f5f9;border-radius:8px;padding:10px 12px;font-size:12px;color:#334155;white-space:pre-line;word-break:keep-all}
+#keepModal .kp-ft{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 18px}
+#keepModal button{border:0;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;background:#e2e8f0;color:#334155}
+#keepModal button.kp-yes{background:#1e40af;color:#fff;flex:1 1 90px}
+#keepModal button.kp-no{flex:1 1 90px}
+#keepModal button.kp-week{flex:1 1 100%;background:#fff;color:#475569;border:1px solid #cbd5e1;font-weight:600}
+#keepModal button.kp-x{background:none;padding:4px 8px;font-size:16px;color:#64748b}
+#keepModal progress{width:100%;height:10px;margin-top:12px}
+#adminKeepBox.kp-on{outline:3px solid #f59e0b;outline-offset:6px;border-radius:6px}
+img[src*="#off-"]{cursor:pointer;max-width:100%}
+</style>
+<script>
+/* ═══ BTMKEEP — 지난 달 리포트를 이 PC 에 백업하고 앱(클라우드)에서는 비우기 (v375) ═══
+   · 유지 개월 수(BTMCloudKeep, 현재 달 포함, 기본 3)는 '달' 단위. 1월에 3이면 11·12·1월이 남고 10월 이전이 대상
+   · 백업: 관리 › 경로 › [☁ 클라우드 백업] 폴더에 달마다 'TheFIVE_리포트백업_YYYY-MM.json'(전체백업과 같은 모양 → 기록조회의 [전체 백업 복구]로도 되돌림)
+     → 다시 읽어 한 건씩 똑같은지 맞춰 본 뒤에만 비움. 같은 이름의 파일은 덮어쓰지 않음
+   · 비우는 것: 그림(base64)·번역본·차트 원본·긴 시세 배열. 글과 숫자는 남김 — 검색·Books·Q.T·섹션 기록·AI 흐름·Radar History·수익률 그래프·수면 통계가 모두 지난 글·숫자를 읽기 때문
+     그림 자리에는 '#off-지문' 이 붙은 작은 안내 그림을 두고, 누르거나 그 날짜 리포트를 열면 백업 파일에서 원본을 되가져옴
+   · 비운 기록에는 rec.offl={at,files,drop}. 그 날짜를 다시 저장해도 onPut 이 이미 백업된 그림은 다시 넣지 않음(새 그림은 남기고 offl.more=1 → 다음 정리 대상)
+   · 끝나면 'btm-keep-done' 이벤트 — 클라우드용(hook.js)이 듣고 안 쓰는 그림을 클라우드에서도 지움 */
+(function(){
+'use strict';
+const K='BTMCloudKeep', SNZ='BTMCloudKeepSnooze', MIN=3000, $=id=>document.getElementById(id);
+const keepN=()=>{ const n=parseInt(localStorage.getItem(K)); return n>=1&&n<=60?n:3; };
+const pad=n=>String(n).padStart(2,'0');
+const ymAdd=(y,m,k)=>{ const t=y*12+(m-1)+k; return Math.floor(t/12)+'-'+pad(t%12+1); };
+const nowYm=()=>{ const d=T.now(); return [d.getFullYear(),d.getMonth()+1]; };
+const cutoff=()=>{ const [y,m]=nowYm(); return ymAdd(y,m,1-keepN()); };          /* 남기는 가장 오래된 달 */
+const mName=ym=>(+ym.slice(5))+'월', full=ym=>ym.slice(0,4)+'년 '+mName(ym);
+const T={now:()=>new Date()};
+
+/* ── 비우기·되살리기 ── */
+function hash(s){ let a=0xdeadbeef,b=0x41c6ce57; for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677); }
+  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909); b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
+  return (4294967296*(2097151&b)+(a>>>0)).toString(36)+'_'+s.length.toString(36); }
+const SVG='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 64" width="360" height="64"><rect width="360" height="64" rx="8" fill="#eef2f7"/><text x="180" y="28" font-size="13" font-family="sans-serif" fill="#475569" text-anchor="middle">📦 백업 폴더에 있는 그림</text><text x="180" y="47" font-size="11" font-family="sans-serif" fill="#64748b" text-anchor="middle">누르면 불러와요</text></svg>').replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29');
+const OFF=/data:image\/svg\+xml,[A-Za-z0-9%_.!~*-]+#off-([a-z0-9]+_[a-z0-9]+)/g;
+const isB=c=>(c>=65&&c<=90)||(c>=97&&c<=122)||(c>=47&&c<=57)||c===43||c===61;
+function eachUri(s,f){   /* 글 속 큰 그림(data:…;base64,…)마다 f(그림) → 바꿀 글(undefined 면 그대로) */
+  if(s.length<MIN) return s; let out='',pos=0,from=0;
+  for(;;){ const i=s.indexOf(';base64,',from); if(i<0) break; const st=i+8; let e=st; while(e<s.length&&isB(s.charCodeAt(e))) e++; from=e;
+    if(e-st<MIN) continue; const m=/data:[a-zA-Z0-9.+\/;=-]*$/.exec(s.slice(Math.max(pos,i-120),i)); if(!m) continue;
+    const a=i-m[0].length, r=f(s.slice(a,e)); if(r===undefined) continue; out+=s.slice(pos,a)+r; pos=e; }
+  return pos?out+s.slice(pos):s; }
+function walk(v,str,arr,key){
+  if(typeof v==='string') return str(v);
+  if(!v||typeof v!=='object') return v;
+  if(Array.isArray(v)) return key==='closes'?arr(v):v.map(x=>walk(x,str,arr));
+  const o={}; for(const k of Object.keys(v)) o[k]=walk(v[k],str,arr,k); return o; }
+const numLong=a=>a.length>40&&a.every(x=>typeof x==='number');
+const thin=a=>{ const o=[]; for(let i=0;i<24;i++) o.push(a[Math.round(i*(a.length-1)/23)]); return o; };   /* 처음·끝 값은 그대로 → 추세 % 같음 */
+const DROP=['translations','technicalChart'];
+function slim(rec,file){
+  const drop=DROP.filter(k=>rec.data&&rec.data[k]!==undefined), src={...rec}; delete src.offl;
+  if(rec.data){ src.data={...rec.data}; drop.forEach(k=>delete src.data[k]); }
+  const o=walk(src,s=>eachUri(s,u=>SVG+'#off-'+hash(u)),a=>numLong(a)?thin(a):a), was=rec.offl||{};
+  o.offl={at:new Date().toISOString(),files:[...new Set((was.files||[]).concat(file))],drop:[...new Set((was.drop||[]).concat(drop))]};
+  return o; }
+function restore(rec,sources){   /* rec(비운 기록) + 백업 원본들 → 원본 그림이 든 기록. 비운 뒤 고친 글은 그대로 살림 */
+  const img=new Map(), cl=new Map();
+  sources.forEach(f=>walk(f,s=>eachUri(s,u=>{ img.set(hash(u),u); }),a=>{ if(numLong(a)) cl.set(JSON.stringify(thin(a)),a); return a; }));
+  const o=walk(rec,s=>s.includes('#off-')?s.replace(OFF,(m,h)=>img.get(h)||m):s,a=>cl.get(JSON.stringify(a))||a);
+  if(o.data) ((rec.offl&&rec.offl.drop)||[]).forEach(k=>{ if(o.data[k]===undefined) for(const f of sources) if(f.data&&f.data[k]!==undefined){ o.data[k]=f.data[k]; break; } });
+  delete o.offl; return {rec:o,img,cl}; }
+
+/* ── 백업 폴더 ── */
+const dir=()=>_dlCloudDirHandle;
+async function perm(ask){ const h=dir(); if(!h) return false; const m={mode:'readwrite'};
+  let p=await h.queryPermission(m); if(p!=='granted'&&ask) p=await h.requestPermission(m); return p==='granted'; }
+let doc=null;   /* 마지막에 읽은 파일 하나만 기억 */
+async function readDoc(name){
+  if(doc&&doc.name===name&&doc.dir===dir()) return doc.map;
+  const j=JSON.parse(await (await (await dir().getFileHandle(name)).getFile()).text());
+  doc={name,dir:dir(),map:new Map(j.archives.map(r=>[r.date,r]))}; return doc.map; }
+async function sourcesOf(rec){
+  if(!dir()) throw new Error('관리 › 경로에서 ‘☁ 클라우드 백업’ 폴더를 먼저 골라 주세요.');
+  if(!await perm(true)) throw new Error('백업 폴더를 읽도록 허용해 주세요.');
+  const out=[]; for(const n of rec.offl.files){ let m; try{ m=await readDoc(n); }catch(e){ throw new Error(e.name==='NotFoundError'?'백업 폴더에서 ‘'+n+'’ 파일을 찾지 못했어요. 관리 › 경로에서 그 파일이 있는 폴더를 골라 주세요.':'백업 파일을 읽지 못했어요: '+(e.message||e)); }
+    if(m.get(rec.date)) out.push(m.get(rec.date)); }
+  if(!out.length) throw new Error('백업 파일에 '+rec.date+' 기록이 없어요.'); return out; }
+
+/* ── 앱이 부르는 곳 ── */
+let opened=null;   /* {date, img, cl} — 원본으로 연 리포트 */
+async function open(rec){   /* 리포트를 열기 직전: 비운 기록이면 원본을 되가져옴. 그만두면 null */
+  if(!rec.offl) return rec.data;
+  try{ const r=restore(rec,await sourcesOf(rec)); opened={date:rec.date,img:r.img,cl:r.cl}; return r.rec.data; }
+  catch(e){ opened=null; return confirm('이 날짜의 그림은 백업 폴더에 있는데 불러오지 못했어요.\n'+(e.message||e)+'\n\n글과 숫자만 먼저 열까요?')?rec.data:null; } }
+function onPut(rec){   /* 비운 날짜를 다시 저장: 이미 백업된 그림은 다시 넣지 않음 */
+  const ex=_arcCache[rec.date], of=ex&&ex.offl; if(!of) return rec;
+  const known=opened&&opened.date===rec.date?opened:null; let more=!!of.more;
+  const d=rec.data?{...rec.data}:rec.data, cap={};
+  if(d) ['pfDonutImg','summaryChartImg'].forEach(k=>{ const u=ex.data&&ex.data[k]; if(typeof u==='string'&&u.includes('#off-')){ cap[k]=u; delete d[k]; } });   /* 저장할 때마다 화면에서 새로 찍는 그림 — 백업본을 가리키게 둠 */
+  const o=walk({...rec,data:d},s=>eachUri(s,u=>{ const h=hash(u); if(known&&known.img.has(h)) return SVG+'#off-'+h; more=true; }),a=>{ if(!known||!numLong(a)) return a; const t=thin(a); return JSON.stringify(known.cl.get(JSON.stringify(t)))===JSON.stringify(a)?t:a; });
+  if(o.data) Object.assign(o.data,cap);
+  o.offl={...of}; if(more) o.offl.more=1; else delete o.offl.more; return o; }
+function mergeBase(ex,inc){ return ex&&ex.offl&&inc&&!inc.offl?restore(ex,[inc]).rec:ex; }   /* 백업 파일을 다시 넣으면 원본으로 되살림 */
+
+/* ── 대상 ── */
+function targets(){
+  const c=cutoff(), all=Object.values(_arcCache).filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.date||'')), newest=all.reduce((a,r)=>r.date>a?r.date:a,''), cur=(typeof gv==='function'&&gv('reportDate'))||'', by=new Map();
+  all.filter(r=>r.date.slice(0,7)<c&&(!r.offl||r.offl.more)&&r.date!==newest&&r.date!==cur).forEach(r=>{ const m=r.date.slice(0,7); if(!by.has(m)) by.set(m,[]); by.get(m).push(r.date); });
+  return [...by].sort((a,b)=>a[0]<b[0]?-1:1).map(([ym,ds])=>({ym,dates:ds.sort()})); }
+function keptText(){ const [y,m]=nowYm(), n=keepN(), a=[]; for(let i=n-1;i>=0;i--) a.push(ymAdd(y,m,-i)); return n<=6?a.map((x,i)=>(i===0||x.slice(5)==='01')?full(x):mName(x)).join(' · '):full(a[0])+' ~ '+full(a[n-1]); }
+const cnt=t=>t.reduce((a,x)=>a+x.dates.length,0);
+const spanText=t=>t.length>1?full(t[0].ym)+' ~ '+full(t[t.length-1].ym):full(t[0].ym);
+
+/* ── 창 ── */
+let busy=false, pending=false;
+function show(h,b){ let m=$('keepModal'); if(!m){ m=document.createElement('div'); m.id='keepModal'; m.className='no-print pdf-export-hide'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label','지난 기록 백업'); document.body.appendChild(m); }
+  m.innerHTML='<div class="kp-card"><div class="kp-hd"><span>📦 지난 기록 백업</span>'+(b.length?'<button class="kp-x mobile-keep" title="닫기" aria-label="닫기">✕</button>':'')+'</div><div class="kp-bd">'+h+'</div><div class="kp-ft"></div></div>';
+  const x=m.querySelector('.kp-x'); if(x) x.onclick=hide;
+  b.forEach(([t,c,f])=>{ const e=document.createElement('button'); e.type='button'; e.className=c+' mobile-keep'; e.textContent=t; e.onclick=f; m.querySelector('.kp-ft').appendChild(e); });
+  m.style.display='flex'; }
+function hide(){ const m=$('keepModal'); if(m&&!busy) m.style.display='none'; }
+function ask(){
+  const t=targets(); if(!t.length) return false; const [y,m]=nowYm(), last=ymAdd(y,m,-keepN());
+  show('<p class="kp-q">'+m+'월이 되었습니다.<br>'+mName(last)+' 이전의 rawdata를 백업하고 삭제하시겠습니까?</p><div class="kp-info">'
+    +'백업할 기록: '+spanText(t)+' 리포트 '+cnt(t)+'개\n그대로 두는 달: '+keptText()+' ('+keepN()+'개월)\n\n이 PC의 폴더에 원본을 저장하고, 똑같이 저장됐는지 확인한 뒤에 지워요. 글과 숫자는 남아서 지난 기록 화면은 계속 볼 수 있고, 그림은 백업 폴더에서 불러와요.</div>',
+    [['네','kp-yes',yes],['아니오','kp-no',hide],['일주일간 안내 띄우지 않기','kp-week',()=>{ localStorage.setItem(SNZ,String(Date.now()+7*864e5)); hide(); }]]);
+  return true; }
+async function yes(){
+  if(busy) return;
+  if(!dir()){ pending=true; hide(); openAdminPanel(); _adminTab('path'); const b=$('adminKeepBox'); if(b){ b.classList.add('kp-on'); b.scrollIntoView({block:'center'}); } render('👉 [📂 선택]을 눌러 백업할 폴더를 골라 주세요. 고르면 바로 백업을 시작해요.'); return; }
+  let ok=false; try{ ok=await perm(true); }catch(_){}
+  if(!ok){ show('<p class="kp-q">백업 폴더에 저장하도록 허용해 주세요.</p><div class="kp-info">브라우저가 물으면 [허용]을 눌러 주세요. 아직 아무것도 지우지 않았어요.</div>',[['다시 하기','kp-yes',yes],['닫기','kp-no',hide]]); return; }
+  run(); }
+async function writeMonth(ym,recs){   /* → 저장된 파일 이름. 다시 읽어 똑같지 않으면 오류 */
+  const js=recs.map(r=>JSON.stringify(r)), same=async h=>{ const m=new Map(JSON.parse(await (await h.getFile()).text()).archives.map(r=>[r.date,JSON.stringify(r)])); return recs.every((r,i)=>m.get(r.date)===js[i]); };
+  for(let i=1;i<100;i++){
+    const name='TheFIVE_리포트백업_'+ym+(i>1?' ('+i+')':'')+'.json'; let h=null;
+    try{ h=await dir().getFileHandle(name); }catch(e){ if(e.name!=='NotFoundError') throw e; }
+    if(h){ let s=false; try{ s=await same(h); }catch(_){} if(s) return name; continue; }      /* 있는 파일은 덮어쓰지 않음(똑같으면 그대로 씀) */
+    h=await dir().getFileHandle(name,{create:true}); const drop=()=>dir().removeEntry(name).catch(()=>{});   /* 방금 만든 반쪽 파일만 치움 */
+    const parts=['{"archives":[\n'];
+    js.forEach((s,k)=>parts.push(k?',\n':'',s)); parts.push('\n],"exportedAt":'+JSON.stringify(new Date().toISOString())+',"version":2}');
+    try{ const w=await h.createWritable(); await w.write(new Blob(parts,{type:'application/json'})); await w.close(); }catch(e){ await drop(); throw e; }
+    let ok=false; try{ ok=await same(h); }catch(_){}
+    if(!ok) await drop(); if(!ok) throw new Error('‘'+name+'’ 파일이 원본과 다르게 저장됐어요. 디스크 공간을 확인해 주세요.');
+    return name; }
+  throw new Error('같은 이름의 백업 파일이 너무 많아요.'); }
+function putAll(recs){ return new Promise((a,b)=>{ const tx=_arcDB.transaction(_ARC_STORE,'readwrite'), s=tx.objectStore(_ARC_STORE); recs.forEach(r=>s.put(r)); tx.oncomplete=a; tx.onabort=tx.onerror=()=>b(tx.error||new Error('앱에 저장하지 못했어요')); }); }
+async function run(){
+  if(busy) return; const t=targets(); if(!t.length){ render(); return; }
+  busy=true; pending=false; const all=cnt(t); let n=0, files=[];
+  const step=s=>{ show('<p class="kp-q">'+s+'</p><progress max="'+all+'" value="'+n+'"></progress><div class="kp-info" style="margin-top:12px">창을 닫지 말고 기다려 주세요.</div>',[]); return new Promise(r=>setTimeout(r,30)); };
+  try{
+    if(!_arcDB) throw new Error('기록 저장소를 열지 못했어요. 새로 고친 뒤 다시 해 주세요.');
+    for(const x of t){
+      await step(full(x.ym)+' 기록을 백업하는 중…'); const recs=x.dates.map(d=>_arcCache[d]).filter(Boolean), js=recs.map(r=>JSON.stringify(r));
+      const name=await writeMonth(x.ym,recs);
+      const go=recs.filter((r,i)=>_arcCache[r.date]===r&&JSON.stringify(r)===js[i]);                /* 그 사이 바뀐 기록은 지우지 않음 */
+      const s=go.map(r=>slim(r,name)); await putAll(s); s.forEach(r=>{ _arcCache[r.date]=r; }); files.push(name); n+=x.dates.length; doc=null; }
+    busy=false; show('<p class="kp-q">✅ 백업하고 정리했어요.</p><div class="kp-info">리포트 '+n+'개 → 파일 '+files.length+'개\n저장한 폴더: '+esc(dir().name)+'\n남은 달: '+keptText()+'\n\n백업 폴더의 파일은 지우지 마세요. 지난 리포트의 그림은 이 파일에서 불러와요.</div>',[['확인','kp-yes',hide]]);
+  }catch(e){ busy=false; console.error('[지난 기록 백업]',e); show('<p class="kp-q">⚠ 백업을 끝내지 못했어요.</p><div class="kp-info">'+esc(e&&e.message||e)+'\n\n'+(n?'앞의 '+n+'개는 백업하고 정리했고, 나머지는':'기록은')+' 지우지 않고 그대로 두었어요.</div>',[['다시 하기','kp-yes',yes],['닫기','kp-no',hide]]); }
+  if(n) window.dispatchEvent(new Event('btm-keep-done')); render(); }
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ── 관리 › 경로 ── */
+function render(msg){
+  const p=$('adminCloudPath'); if(!p) return; p.value=dir()?dir().name:''; $('adminKeepMonths').value=keepN();
+  const t=targets(); $('adminKeepInfo').textContent=msg||('남는 달: '+keptText()+'\n'+(t.length?'백업할 기록: '+spanText(t)+' 리포트 '+cnt(t)+'개':'백업할 지난 기록이 없어요.')); $('adminKeepNow').disabled=!t.length; $('adminKeepNow').style.opacity=t.length?'1':'.45'; }
+function setMonths(v){ const n=Math.max(1,Math.min(60,parseInt(v)||3)); localStorage.setItem(K,String(n)); render(); }
+function onFolder(){ const b=$('adminKeepBox'); if(b) b.classList.remove('kp-on'); doc=null; render(); if(pending&&dir()){ closeAdminPanel(); run(); } }
+
+/* ── 로그인할 때 묻기 ── */
+const can=()=>typeof window.showDirectoryPicker==='function'&&!localStorage.getItem('FIVE_RANGE')&&!document.body.classList.contains('guest-mode');   /* 폰·일부만 받은 기기에서는 묻지 않음 */
+async function onLogin(){
+  pending=false; try{ await _arcReadyPromise; }catch(_){} await new Promise(r=>setTimeout(r,T.wait));
+  if(busy||!can()||typeof _authMode==='undefined'||_authMode!=='member'||(+localStorage.getItem(SNZ)||0)>Date.now()) return;
+  ask(); }
+T.wait=2500;
+
+/* ── 안내 그림을 누르면 원본으로 ── */
+document.addEventListener('click',async e=>{
+  const im=e.target; if(!im||im.tagName!=='IMG') return; const m=/#off-([a-z0-9]+_[a-z0-9]+)$/.exec(im.getAttribute('src')||''); if(!m) return;
+  e.preventDefault(); e.stopPropagation();
+  try{ const rec=Object.values(_arcCache).find(r=>r.offl&&JSON.stringify(r).includes('#off-'+m[1])); if(!rec) throw new Error('이 그림이 든 기록을 찾지 못했어요.');
+    await sourcesOf(rec); const map=new Map(); for(const n of rec.offl.files) for(const r of (await readDoc(n)).values()) walk(r,s=>eachUri(s,u=>{ map.set(hash(u),u); }),a=>a);
+    document.querySelectorAll('img[src*="#off-"]').forEach(x=>{ const u=map.get(x.getAttribute('src').split('#off-')[1]); if(u) x.src=u; });
+  }catch(err){ alert('그림을 불러오지 못했어요.\n'+(err.message||err)); }
+},true);
+window.addEventListener('beforeunload',e=>{ if(busy) e.preventDefault(); });
+window.BTMKeep={ask:()=>{ if(!can()){ alert('이 기기에서는 백업할 수 없어요. PC의 크롬이나 엣지에서 해 주세요.'); return; } if(!ask()) alert('백업할 지난 기록이 없어요.'); },onLogin,onFolder,open,onPut,mergeBase,render,setMonths,cancelPending(){ pending=false; const b=$('adminKeepBox'); if(b) b.classList.remove('kp-on'); },_t:{T,targets,slim,restore,run,cutoff,keptText}};
+})();
+</script>
+<!-- BTMKEEP-END -->
 <!-- 문서 맨 끝 '완료 표식'(v164) — 페이지가 끝까지 로드됐을 때만 실행됨. 일부만 받아진 화면에서는 이게 없어서 _btmIncomplete() 가 저장·불러오기·새 리포트·자동저장을 막음. 이 줄은 반드시 맨 마지막 스크립트로 둘 것 -->
 <script>window.__BTM_FULL=true;</script>
 </body>
