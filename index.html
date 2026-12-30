@@ -1000,6 +1000,14 @@ table.pf-table .chart-cell>div{width:100%;height:88px;overflow:hidden;}
   font-size:12px;cursor:pointer;text-align:left;white-space:nowrap;
 }
 .mbtn-menu button:hover{background:rgba(255,255,255,.1);}
+/* v374: '도구' 메뉴의 하위 메뉴(영상제작 · 언어) — 누르면 그 자리에서 아래로 펼침 */
+#mbtnTools{min-width:188px;max-height:calc(100vh - 70px);overflow-y:auto;}
+.mbtn-menu .mbtn-sec{border-top:1px solid rgba(255,255,255,.12);margin-top:4px;padding-top:4px;}
+.mbtn-menu .mbtn-sub::after{content:'▸';float:right;margin-left:16px;opacity:.6;}
+.mbtn-menu .mbtn-sub[aria-expanded="true"]::after{content:'▾';opacity:1;}
+.mbtn-menu .mbtn-subbody{display:none;background:rgba(255,255,255,.06);}
+.mbtn-menu .mbtn-subbody.open{display:block;}
+.mbtn-menu .mbtn-subbody button{padding-left:30px;}
 /* ── 메인바 검색창 — 단일 pill 형태 ── */
 .main-search-wrap{
   flex:1;display:flex;align-items:center;gap:0;
@@ -4647,7 +4655,7 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
 
     <!-- ★ 버전 표시(v294) — index.html 을 고칠 때마다 이 번호를 그 작업의 버전 번호로 올릴 것 -->
-    <div class="auth-ver">ver.372 Updated</div>
+    <div class="auth-ver">ver.374 Updated</div>
 
   </div><!-- /.auth-content-wrap -->
 </div>
@@ -5415,15 +5423,30 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
       <button onclick="togglePublish();_closeMBtnMenus()">🚀 Publish</button>
     </div>
   </div>
-  <!-- PDF / 이미지 순차 내보내기 -->
-  <button id="pdfImgBtn" class="btn" style="background:#2a5f65" onclick="_exportPdfAndImage()">PDF / 이미지</button>
-  <!-- 영상제작(구 '스크립트') 드롭다운 — 🎬 스크립트 만들기(시황 분석 유튜브 영상용 종합 분석 보고서·스크립트) · 🕘 스크립트 이력 · 🎥 영상 스튜디오 -->
-  <div class="mbtn-wrap" id="mbtnScriptWrap">
-    <button class="btn" style="background:#9a5b0f" onclick="_toggleMBtnMenu('mbtnScript',event)" title="유튜브 영상 제작 — 시황 분석 종합 보고서·스크립트 만들기, 만든 이력 조회, 영상 스튜디오">영상제작</button>
-    <div id="mbtnScript" class="mbtn-menu">
-      <button onclick="openScriptMaker();_closeMBtnMenus()">🎬 스크립트 만들기</button>
-      <button onclick="openScriptHistory();_closeMBtnMenus()">🕘 스크립트 이력</button>
-      <button onclick="openVideoStudio();_closeMBtnMenus()">🎥 영상 스튜디오</button>
+  <!-- 도구 드롭다운(v374) — PDF/이미지 · 영상제작 · 언어 를 한 메뉴의 하위 메뉴로 -->
+  <div class="mbtn-wrap" id="mbtnToolsWrap">
+    <button class="btn mobile-keep" id="toolsMenuBtn" style="background:#2a5f65" onclick="_btmOpenToolsMenu(event)" title="PDF/이미지 저장 · 영상제작 · 화면 언어">도구</button>
+    <div id="mbtnTools" class="mbtn-menu">
+      <button id="pdfImgBtn" onclick="_exportPdfAndImage();_closeMBtnMenus()">📄 PDF / 이미지</button>
+      <!-- 영상제작(구 '스크립트') — 🎬 스크립트 만들기(시황 분석 유튜브 영상용 종합 분석 보고서·스크립트) · 🕘 스크립트 이력 · 🎥 영상 스튜디오 -->
+      <div id="mbtnScriptWrap" class="mbtn-sec">
+        <button class="mbtn-sub" aria-expanded="false" onclick="_btmToggleSubMenu('mbtnScript',event)" title="유튜브 영상 제작 — 시황 분석 종합 보고서·스크립트 만들기, 만든 이력 조회, 영상 스튜디오">📽 영상제작</button>
+        <div id="mbtnScript" class="mbtn-subbody">
+          <button onclick="openScriptMaker();_closeMBtnMenus()">🎬 스크립트 만들기</button>
+          <button onclick="openScriptHistory();_closeMBtnMenus()">🕘 스크립트 이력</button>
+          <button onclick="openVideoStudio();_closeMBtnMenus()">🎥 영상 스튜디오</button>
+        </div>
+      </div>
+      <!-- 다국어(한/영/중) -->
+      <div class="mbtn-sec">
+        <button class="mbtn-sub mobile-keep" id="btmLangMenuBtn" aria-expanded="false" onclick="_btmOpenLangMenu(event)">🌐 언어</button>
+        <div id="mbtnLang" class="mbtn-subbody">
+          <button id="btmLangGenBtn" onclick="openBtmLangGenModal();_closeMBtnMenus()">🌐 다국어 생성...</button>
+          <button class="mobile-keep" id="btmLangKoBtn" onclick="_btmSetDisplayLang('ko');_closeMBtnMenus()">한국어</button>
+          <button class="mobile-keep" id="btmLangEnBtn" onclick="_btmSetDisplayLang('en');_closeMBtnMenus()">English</button>
+          <button class="mobile-keep" id="btmLangZhBtn" onclick="_btmSetDisplayLang('zh');_closeMBtnMenus()">中文</button>
+        </div>
+      </div>
     </div>
   </div>
   <!-- 기록조회 드롭다운 -->
@@ -5435,17 +5458,6 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
     </div>
   </div>
   <button class="btn mobile-keep" id="aiTrendBtn" style="background:#4c3d8f" onclick="window.BTMTrend&&BTMTrend.open()" title="저장한 리포트 글을 영역별로 누적해 보는 투자 인사이트 (반영할 섹션은 안에서 고름)">📈 AI 흐름</button>
-  <!-- 다국어(한/영/중) 드롭다운 -->
-  <div class="mbtn-wrap">
-    <button class="btn mobile-keep" id="btmLangMenuBtn" style="background:#0f766e" onclick="_btmOpenLangMenu(event)">🌐 언어</button>
-    <div id="mbtnLang" class="mbtn-menu">
-      <button id="btmLangGenBtn" onclick="openBtmLangGenModal();_closeMBtnMenus()">🌐 다국어 생성...</button>
-      <hr style="margin:4px 0;border:none;border-top:1px solid #e2e8f0"/>
-      <button id="btmLangKoBtn" onclick="_btmSetDisplayLang('ko');_closeMBtnMenus()">한국어</button>
-      <button id="btmLangEnBtn" onclick="_btmSetDisplayLang('en');_closeMBtnMenus()">English</button>
-      <button id="btmLangZhBtn" onclick="_btmSetDisplayLang('zh');_closeMBtnMenus()">中文</button>
-    </div>
-  </div>
   <!-- Books / Q.T 드롭다운 -->
   <div class="mbtn-wrap">
     <button class="btn mobile-keep" style="background:#4e3d7a" onclick="_toggleMBtnMenu('mbtnBQ',event)">Books / Q.T</button>
@@ -5459,6 +5471,8 @@ html:has(body:not(.guest-mode):not(.member-mode)){overflow:hidden;scrollbar-gutt
   </div>
   <button id="plnMenuBtn" class="btn mobile-keep" style="background:#1f6f8b" onclick="BTMPlanner.open()" title="일정 / To Do List — 날짜 미정 To Do 를 달력에 끌어다 놓고, 구글 캘린더(폰)와 양방향 동기화">일정</button>
   <button class="btn mobile-keep" style="background:#2a5f65" onclick="openMemoModal()">메모장</button>
+  <!-- 이메일(v374) — Gmail 받은편지함·보내기, QQ 메일 받아 보기 (mobile-keep 없음: 게스트에게는 숨김) -->
+  <button id="mailMenuBtn" class="btn" style="background:#1e3a5f" onclick="if(window.BTMMailbox)BTMMailbox.open()" title="이메일 — Gmail 받은 메일 보기·보내기, QQ 메일 보기">이메일</button>
   <!-- 리서치팀(v351) — 총괄에게 지시·오늘 분석 불러오기·블로그용 내보내기 (mobile-keep 없음: 게스트·좁은 화면에서는 숨김) -->
   <button id="teamBtn" class="btn" style="background:#7c2d12" onclick="if(window.BTMTeam)BTMTeam.open()" title="리서치팀 — 총괄에게 지시하고, 만든 시황·테마 분석을 불러와요 (이 노트북의 도우미 프로그램 필요)">리서치팀</button>
   <button id="adminMenuBtn" class="btn" style="background:#3d5068;display:none" onclick="openAdminPanel()">관리</button>
@@ -6748,6 +6762,97 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
   #plnModal .pln-dxb>.pln-dxc>.pln-fcc{order:5}
   #plnModal .pln-dxb>.pln-dxc>.pln-fm{order:6}
 }
+/* ══ v373: 반복 일정 · 음력 표시 · 할일 기한 ══ */
+#plnModal .pln-sb.on{background:#0f766e;color:#fff}
+#plnModal .pln-lun{margin-left:4px;font-size:10.5px;font-weight:600;color:#94a3b8;white-space:nowrap;overflow:hidden;min-width:0}
+#plnModal .pln-lun i{font-style:normal}
+#plnModal .pln-cell.today .pln-lun i{display:none}
+#plnModal .pln-cell.today .pln-dn span.pln-lunt{background:none;color:inherit;padding:0;border-radius:0;line-height:inherit}
+#plnModal .pln-lun2{display:none;flex:none;height:12px;line-height:12px}
+#plnModal .pln-lun2 .pln-lun{margin:0}
+@media(max-width:679px){ #plnModal .pln-dn .pln-lunt{display:none} #plnModal .pln-lun2{display:block} }
+@media(max-width:900px){ #plnModal .pln-cell .pln-lun i{display:none} #plnModal .pln-cell .pln-lun{margin-left:2px;font-size:9px} }
+#plnModal .pln-cell.out .pln-lun{opacity:.6}
+#plnModal .pln-tm .pln-lun{margin-left:0}
+#plnModal .pln-ch.pln-due{box-sizing:border-box;line-height:16px;background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5}
+#plnModal .pln-ch.pln-due.over{background:#fee2e2;color:#991b1b}
+#plnModal .pln-dueb{display:inline-block;margin:0 4px 0 2px;padding:0 5px;border-radius:8px;font-size:10.5px;font-weight:800;font-style:normal;line-height:16px;background:#f1f5f9;color:#475569;vertical-align:1px;white-space:nowrap}
+#plnModal .pln-dueb.org{background:#ffedd5;color:#c2410c}
+#plnModal .pln-dueb.red{background:#fee2e2;color:#b91c1c}
+#plnModal .pln-rpi{margin-right:3px;font-style:normal;font-size:11px}
+#plnModal .pln-duerw .pln-ti{color:#b91c1c}
+#plnModal .pln-fr.pln-rpr{margin-top:9px;align-items:start}
+#plnModal .pln-rpr>.pln-lb{line-height:32px}
+#plnModal .pln-rpc{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+#plnModal .pln-mini{display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#fff}
+#plnModal #plnDlg .pln-mini button{display:inline-block!important;height:30px;margin:0;padding:0 8px;border:none;border-right:1px solid #e2e8f0;border-radius:0;background:#fff;color:#475569;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+#plnModal #plnDlg .pln-mini button:last-child{border-right:none}
+#plnModal #plnDlg .pln-mini button.on{background:#0f766e;color:#fff}
+#plnModal #plnDlg .pln-mini button:disabled{opacity:.45;cursor:default}
+#plnModal .pln-lunw{display:inline-flex;align-items:center;gap:4px}
+#plnModal #plnDlg .pln-fc .pln-lunw select{width:auto;height:30px;padding:0 1px 0 3px;font-size:12.5px}
+#plnModal #plnDlg .pln-fc .pln-rpc input[type=date]{width:136px;height:32px;padding:0 6px;font-size:13px}
+#plnModal .pln-dl{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:#475569;white-space:nowrap}
+#plnModal #plnDlg input#plnFDl{box-sizing:border-box;width:46px;height:32px;margin:0;padding:0 4px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;text-align:center;font-size:13px}
+#plnModal .pln-dlh{font-size:11px;color:#94a3b8;white-space:nowrap}
+#plnModal #plnDlg .pln-dck.off{opacity:.45}
+#plnModal #plnAsk{z-index:20}
+#plnModal .pln-ask{width:min(440px,100%);max-height:100%;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 10px 44px rgba(0,0,0,.45)}
+#plnModal .pln-askh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 16px;background:#0f766e;color:#fff;font-size:15px}
+#plnModal .pln-askh button{display:inline-block!important;width:28px;height:28px;padding:0;border:none;border-radius:6px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+#plnModal .pln-askm{padding:14px 18px 4px;font-size:13.5px;line-height:1.7;color:#1e293b;white-space:pre-wrap;word-break:break-word}
+#plnModal .pln-askc{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:12px 16px 16px}
+#plnModal .pln-askc button{display:inline-block!important;height:36px;padding:0 14px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#1e293b;font-size:13px;font-weight:800;cursor:pointer}
+#plnModal .pln-askc button.pri{background:#0f766e;border-color:#0f766e;color:#fff}
+#plnModal .pln-askc button.red{border-color:#fecaca;color:#b91c1c}
+#plnModal .pln-askc button.no{background:#f1f5f9;color:#64748b}
+/* 기한 알림 창(앱) — 일정 창(10004)보다 아래: 일정 창의 [저장] 등을 가리지 않음 */
+#plnDueCard{position:fixed;right:16px;bottom:16px;z-index:10003;width:min(340px,calc(100vw - 24px));overflow:hidden;border:1px solid #fecaca;border-radius:14px;background:#fff;box-shadow:0 10px 34px rgba(15,23,42,.35);color:#0f172a;text-align:left}
+#plnDueCard .h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;background:#b91c1c;color:#fff;font-size:13.5px}
+#plnDueCard button.x{display:inline-block!important;width:26px;height:26px;margin:0;padding:0;border:none;border-radius:6px;background:rgba(255,255,255,.2);color:#fff;cursor:pointer}
+#plnDueCard .b{max-height:46vh;overflow:auto;padding:6px}
+#plnDueCard button.it{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;box-sizing:border-box;width:100%;margin:0 0 4px;padding:7px 8px;border:1px solid #f1f5f9;border-radius:9px;background:#f8fafc;color:#0f172a;font-size:13px;text-align:left;cursor:pointer}
+#plnDueCard .it .w{min-width:52px;font-weight:800;color:#c2410c;white-space:nowrap}
+#plnDueCard .it.red .w{color:#b91c1c}
+#plnDueCard .it .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+#plnDueCard .it .d{font-size:11.5px;color:#64748b;white-space:nowrap}
+#plnDueCard .more{padding:2px 8px;font-size:11.5px;color:#64748b}
+#plnDueCard .f{display:flex;justify-content:flex-end;padding:0 10px 10px}
+#plnDueCard button.ok{display:inline-block!important;height:32px;margin:0;padding:0 18px;border:none;border-radius:8px;background:#0f766e;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+@media print{ #plnDueCard{display:none!important} }
+@media(min-width:901px) and (max-height:800px){
+  #plnModal .pln-fcd .pln-fh{display:none}
+  #plnModal #plnDlg .pln-fcd input[type=date],#plnModal #plnDlg .pln-fcd input[type=time]{height:34px}
+  #plnModal .pln-fcd .pln-fr+.pln-fr{margin-top:6px}
+  #plnModal .pln-fcd .pln-fr.pln-rpr{margin-top:6px}
+  #plnModal .pln-rpr>.pln-lb{line-height:28px}
+  #plnModal #plnDlg .pln-mini button{height:26px}
+  #plnModal #plnDlg .pln-fc .pln-lunw select{height:28px}
+  #plnModal #plnDlg .pln-fc .pln-rpc input[type=date]{height:28px}
+  #plnModal #plnDlg input#plnFDl{height:28px}
+}
+@media(min-width:901px) and (max-height:684px){
+  #plnModal .pln-dxc{gap:10px}
+  #plnModal .pln-fc{padding:9px 14px 10px}
+  #plnModal .pln-fct{margin-bottom:6px}
+  #plnModal #plnDlg .pln-fcd input[type=date],#plnModal #plnDlg .pln-fcd input[type=time]{height:32px}
+}
+@media(min-width:901px) and (max-height:640px){
+  #plnModal .pln-dxb{padding-top:10px;padding-bottom:8px}
+  #plnModal .pln-dxc{gap:8px}
+  #plnModal .pln-fc{padding:8px 14px 9px}
+  #plnModal .pln-fct{margin-bottom:6px}
+  #plnModal #plnDlg .pln-fcd input[type=date],#plnModal #plnDlg .pln-fcd input[type=time]{height:31px}
+  #plnModal .pln-fcd .pln-fr+.pln-fr{margin-top:5px}
+  #plnModal .pln-fcd .pln-fr.pln-rpr{margin-top:5px}
+  #plnModal .pln-fmq{display:none}
+}
+@media(min-width:901px) and (max-height:600px){
+  #plnModal .pln-dxc{gap:5px}
+  #plnModal .pln-fc{padding:7px 14px 8px}
+  #plnModal #plnDlg .pln-fcd input[type=date],#plnModal #plnDlg .pln-fcd input[type=time]{height:29px}
+  #plnModal #plnDlg .pln-fc .pln-sw button{width:23px;height:23px}
+}
 /* ══ v269: 👁 전체 보기 — 오늘 업무·CHECK LIST 줄의 👁 → 전체 크기 창(#plnWv)에 제목·상세 내용을 큰 글씨로 한눈에 ══
    · 머리 = '👁 [팝업 이름] — 전체 보기'(CHECK LIST 에서 열면 붉은색) · 위 = 어디의 항목인지·날짜·상태·📌 알약 → 큰 제목 → 상세 내용 상자(남는 높이 전부)
    · 상세 글씨는 18px 에서 시작해 상자에 다 들어갈 때까지 13px 까지 줄임(wvFit · 창 크기가 바뀌면 다시) — 그래도 넘치면 상자 안 스크롤. http(s) 주소는 새 탭 링크
@@ -6947,6 +7052,7 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
           <b id="plnMonth" onclick="BTMPlanner.monthPick()" title="눌러서 월 선택">2026년 11월</b>
           <button class="pln-nb" onclick="BTMPlanner.month(1)" title="다음 달">▶</button>
           <button class="pln-sb" onclick="BTMPlanner.today()">오늘</button>
+          <button type="button" id="plnLunBtn" class="pln-sb mobile-keep" onclick="BTMPlanner.toggleLunar()" aria-pressed="false" title="날짜 옆에 음력 날짜를 표시합니다">음력</button>
           <span id="plnCount" class="pln-hint"></span>
           <span style="flex:1"></span>
           <!-- v261: 구글 캘린더 계정별 보기 — 연결한 구글 계정마다 캘린더를 골라 이 달력에 함께 표시(읽기 전용). 패널은 메뉴라 최소화 대상 아님(data-btm-nomin) -->
@@ -6981,14 +7087,28 @@ body.pln-resizing,body.pln-resizing *{user-select:none!important}
           </div>
           <div class="pln-dxc">
             <div class="pln-fc pln-fcd">
-              <div class="pln-fct">🕒 날짜·시간</div>
+              <div class="pln-fct">🕒 날짜·시간 <small id="plnFRpInfo"></small></div>
               <div class="pln-fr"><span class="pln-lb">시작</span>
-                <input id="plnFD" type="date" title="날짜" onkeydown="if(event.key==='Enter'){event.preventDefault();BTMPlanner.submit();}">
+                <input id="plnFD" type="date" title="날짜" onchange="BTMPlanner.rpDate()" onkeydown="if(event.key==='Enter'){event.preventDefault();BTMPlanner.submit();}">
                 <input id="plnFT" type="time" title="시작 시간 — 비우면 종일 일정" oninput="BTMPlanner.timeInput()" onchange="BTMPlanner.timeInput()"></div>
               <div class="pln-fr"><span class="pln-lb">종료</span>
                 <input id="plnFD2" type="date" title="종료 날짜 — 비우면 시작과 같은 날(여러 날 일정일 때만) · 달력 버튼을 누르면 시작 날짜 다음 날이 기본으로 나옵니다">
                 <input id="plnFT2" type="time" title="종료 시간 — 비우면 시작 1시간 뒤"></div>
               <div class="pln-fh">종료 날짜를 비우면 시작과 같은 날 · 종료 시간을 비우면 시작 1시간 뒤</div>
+              <div class="pln-fr pln-rpr" id="plnFRpRow"><span class="pln-lb">반복</span>
+                <div class="pln-rpc">
+                  <div id="plnFRp" class="pln-mini" role="group" aria-label="반복" onclick="BTMPlanner.rpPick(event)"></div>
+                  <div id="plnFCal" class="pln-mini" role="group" aria-label="양력·음력" onclick="BTMPlanner.rpPick(event)" style="display:none"></div>
+                  <span id="plnFLunW" class="pln-lunw" style="display:none"><select id="plnFLm" aria-label="음력 월" onchange="BTMPlanner.lunPick()"></select><select id="plnFLd" aria-label="음력 일" onchange="BTMPlanner.lunPick()"></select></span>
+                </div>
+              </div>
+              <div class="pln-fr pln-rpr" id="plnFDueRow" style="display:none"><span class="pln-lb">기한</span>
+                <div class="pln-rpc">
+                  <input id="plnFDue" type="date" title="할일의 기한(마감일)" onkeydown="if(event.key==='Enter'){event.preventDefault();BTMPlanner.submit();}">
+                  <label class="pln-dl">임박 <input id="plnFDl" type="number" min="1" max="28" step="1" inputmode="numeric" title="기한 며칠 전부터 알릴지(1~28일) — 비워도 하루 전과 당일 아침에는 항상 알립니다"> 일 전</label>
+                  <small class="pln-dlh" title="임박 기한을 정하지 않아도 하루 전과 당일 아침에는 항상 알립니다">+ 하루 전·당일 자동</small>
+                </div>
+              </div>
             </div>
             <div class="pln-f2">
               <div class="pln-fc"><div class="pln-fct">🔔 알림 <small>폰에 울림</small></div><select id="plnFR" title="알림(폰에 울립니다)"></select></div>
@@ -8662,8 +8782,8 @@ const _LS_LABELS={
   'BTMPfBackup':'포트폴리오 백업','BTMMemos':'메모(구버전 사본)','BTMBookRatings':'책 평점',
   'BTM_CUSTOM_TICKERS':'사용자 티커','btm_church_calendar':'교회력 말씀','BTMSectionTitleMgmt':'섹션 제목 관리','BTMSecMemoSel_v1':'메모장 취합 섹션 선택',
   'BTMExRate_v1':'환율 기록','BTMPublished':'Publish 상태','BTMAutoCheck_v1':'Auto Check 업체 목록','BTMSleepFold':'수면 그래프 접기','BTMPrayerNote_v1':'기도 노트',
-  'BTMPlanner_v1':'일정 목록','BTMPlannerG_v1':'일정 구글 연결 설정',
-  'BTM_printAllow_v1':'PDF/이미지 출력 허용 설정','BTMPlannerUI_v1':'일정 화면 설정','BTMPlannerWork_v1':'오늘 업무','BTMPlannerCheck_v1':'CHECK LIST(내 체크 항목)','BTMPlannerX_v1':'일정 · 계정별 캘린더 설정','BTMPlannerXC_v1':'일정 · 다른 캘린더 일정 사본(다시 받을 수 있음)','BTMPlannerXH_v1':'일정 · 숨긴 다른 캘린더 일정','BTMSchedMine_v1':'My Schedule 직접 넣은 일정·고친 글·순서','BTMPlannerMail_v1':'이메일 주소록·발송 기록(일정·메모·AI)','BTMMailMode_v1':'이메일 보내는 방식(본문·txt)',
+  'BTMPlanner_v1':'일정 목록','BTMPlannerDue_v1':'할일 기한 알림 확인 기록','BTMPlannerG_v1':'일정 구글 연결 설정',
+  'BTM_printAllow_v1':'PDF/이미지 출력 허용 설정','BTMBox_v1':'이메일 창 설정','BTMPlannerUI_v1':'일정 화면 설정','BTMPlannerWork_v1':'오늘 업무','BTMPlannerCheck_v1':'CHECK LIST(내 체크 항목)','BTMPlannerX_v1':'일정 · 계정별 캘린더 설정','BTMPlannerXC_v1':'일정 · 다른 캘린더 일정 사본(다시 받을 수 있음)','BTMPlannerXH_v1':'일정 · 숨긴 다른 캘린더 일정','BTMSchedMine_v1':'My Schedule 직접 넣은 일정·고친 글·순서','BTMPlannerMail_v1':'이메일 주소록·발송 기록(일정·메모·AI)','BTMMailMode_v1':'이메일 보내는 방식(본문·txt)',
   'BTM_halfBreak_v1':'Shift+Enter 줄바꿈 간격 설정',
   'BTMBibleMem_v1':'성경암송 기록(암송 완료·복습 일정)',
   'BTMVideoDir':'동영상·음성 받기 폴더 설정','BTMVideoQuality':'영상받기 화질 기억',
@@ -13377,7 +13497,7 @@ let dlgSh=0, editSh=0, wifeOpen=false;   /* v291 와이프 공유: 일정 창에
 let dlgPr='', editPr='', todoPr='';   /* v242 중요도: 일정 입력/수정 창에서 고른 값 · 수정을 시작할 때의 값 · 왼쪽 입력 칸에서 고른 값 ('' | 'h' 상 | 'm' 중 | 'l' 하) */
 let retryN=0, retryT=null, lastFull=0, calReady=false;   /* 일시적 오류 자동 재시도 횟수·타이머 · 마지막 전체 동기화 시각 · 이 캘린더의 일정을 한 번이라도 가져왔는지(v214) */
 let authDismissed=false;                    /* 로그인 창을 닫거나 거부한 뒤에는 [🔄]·[연결]을 직접 누르기 전까지 자동으로 다시 띄우지 않음 */
-let ui={view:'cal',sort:'desc',sp:DEF_SP,sf:DEF_SF,mx:'',mn:[],pc:{},th:{}}, vm=null, wvCur=null;   /* 화면 설정(보기·확정 일정 정렬) · 지금 보는 달(그 달 1일) */
+let ui={view:'cal',sort:'desc',sp:DEF_SP,sf:DEF_SF,mx:'',mn:[],pc:{},th:{},lun:false}, vm=null, wvCur=null;   /* 화면 설정(보기·확정 일정 정렬) · 지금 보는 달(그 달 1일) */
 let dragId='', pendingRender=false, pickId='', toastT=null, resizeT=null, sbDown=false;
 const WKEY='BTMPlannerWork_v1', WK_NAME0='오늘 업무', WK_NAME_MAX=40;                    /* 오늘 업무(v218) — 아래 '══ 오늘 업무(v218) ══' 블록에서 사용 · 구글 캘린더(폰)에 올리는 일정 제목 = wkTitle() = 이름(wkName — v255: 팝업 머리의 이름 칸에서 직접 고침, 비우면 기본 WK_NAME0 '오늘 업무'; v243 의 앞 ★ 는 v256 에서 제거). 일정 구분은 제목이 아니라 표식(btmWork)이라 이름을 바꾸면(옛 '★오늘 업무' 일정 포함) 다음 동기화에 그 일정 제목이 PATCH 로 바뀜 */
 let works=[], wkLoaded=false, wkEditId='', wkNew=false, wkSent={id:'',desc:'',upd:''}, wkName='';   /* wkName = 구글 일정 제목의 이름 부분('' = 기본 '오늘 업무', v255) */
@@ -13423,8 +13543,133 @@ function norm(x){
     xt:(x.x&&+x.xt>0)?+x.xt:0,          /* 완료한 시각 — '완료 일정' 목록의 최근 완료순(v222). 앱에만 저장(구글에 올리지 않음) */
     k:td?String(x.k||'').slice(0,300):'', ku:td?String(x.ku||''):'', tb:(td&&x.k)?normTb(x.tb):null };   /* Tasks 작업 id · 그 작업의 updated · 마지막으로 맞춘 작업 값 */
   if(it.x&&typeof x.cpre==='string') it.cpre=validC(x.cpre);   /* v252: 완료·취소하기 전의 색(앱 전용) — 풀면 되돌림. 완료가 아니면 버림 */
+  const rp=(!todo&&!x.rec)?validRp(x.rp):'';          /* v373: 반복 — 날짜 있는 앱 일정만 */
+  it.rp=rp; it.rl=rp==='l'?validRl(x.rl):''; it.ru=(rp&&validYmd(x.ru))?x.ru:''; it.rx=rp?validRx(x.rx):[];
+  it.due=(it.kd==='t'&&validYmd(x.due))?x.due:''; it.dlead=(it.due&&+x.dlead>=1&&+x.dlead<=DLEAD_MAX)?Math.round(+x.dlead):0;   /* v373: 할일 기한 · 임박 며칠 전(0 = 정하지 않음) */
+  if(rp){ Object.assign(it,{td:0,x:0,cx:0,xt:0,dk:0,dkr:0,g:'',gu:'',b:null,mr:null,k:'',ku:'',tb:null}); delete it.cpre; }
   return fix0(it);
 }
+/* ══ v373 (2026-12-30): 반복 일정(매주·매월·매년 — 매년은 양력·음력) · 음력 표시 · 할일 기한 ══
+   · 반복 일정 = 항목 하나: rp 'w'(매주)·'m'(매월)·'y'(매년 양력)·'l'(매년 음력) · rl 음력 'MM-DD'(rp 'l') · d·d2 = 첫 날짜 · ru = 마지막 시작일 · rx = 뺀 회차.
+     화면에는 회차를 그때그때 펼쳐 보임(id = '원본 id@회차'). 한 회차만 고치거나 완료하면 그 회차를 빼고(rx) 낱개 일정으로 떼어 냄(materialize).
+   · 음력 = 브라우저의 한국 음력(Intl 'dangi') — 윤달에는 반복하지 않고, 그해 그 달에 30일이 없으면 29일.
+   · 구글: 반복 원본은 올리지 않고 회차마다 낱개 일정을 장부(led)로 관리(음력은 구글 반복 규칙으로 만들 수 없음) — 아래 '구글에 반복 회차·기한' 블록.
+   · 할일 기한 due('YYYY-MM-DD') · 임박 dlead(며칠 전, 0 = 정하지 않음). 정하든 안 정하든 하루 전과 당일 아침에는 알림. */
+const RP_KEYS=['w','m','y','l'], RP_NAME={w:'매주',m:'매월',y:'매년',l:'매년(음력)'};
+const RP_AHEAD={w:210,m:430,y:1130,l:1130}, RP_BACK=7, RP_FORGET=97, DUE_AHEAD=120, DLEAD_MAX=28, RX_MAX=400;
+const validRp=v=>RP_KEYS.indexOf(v)>=0?v:'';
+const validRl=v=>{ const m=/^(\d{2})-(\d{2})$/.exec(v||''); return (m&&+m[1]>=1&&+m[1]<=12&&+m[2]>=1&&+m[2]<=30)?v:''; };
+const validRx=a=>Array.isArray(a)?a.filter((p,i)=>typeof p==='string'&&/^(W\d+|\d{4}-\d{2}|L?\d{4})$/.test(p)&&a.indexOf(p)===i).slice(-RX_MAX):[];
+const dayNum=s=>Math.round(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/86400000);
+const numYmd=n=>new Date(n*86400000).toISOString().slice(0,10);
+const weekKey=s=>'W'+Math.floor((dayNum(s)+4)/7);                  /* 일요일~토요일이 한 주 */
+const mkYmd=(y,m,d)=>y+'-'+pad(m)+'-'+pad(Math.min(d,new Date(y,m,0).getDate()));   /* 그 달에 없는 날이면 그 달 마지막 날 */
+/* ── 음력(한국) ── */
+let lunF; const lunC=new Map(), solC=new Map();
+function lunFmt(){
+  if(lunF===undefined){ lunF=null; try{ const f=new Intl.DateTimeFormat('en-u-ca-dangi',{timeZone:'UTC',year:'numeric',month:'numeric',day:'numeric'}); if(f.resolvedOptions().calendar==='dangi') lunF=f; }catch(_){} }
+  return lunF;
+}
+function lunarOf(s){   /* 양력 'YYYY-MM-DD' → {y 음력 해, m 월, d 일, leap 윤달} — 계산할 수 없으면 null */
+  let r=lunC.get(s); if(r!==undefined) return r;
+  const f=lunFmt(); r=null;
+  if(f&&validYmd(s)){ try{
+    const p={}; f.formatToParts(new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10),12))).forEach(x=>{ p[x.type]=x.value; });
+    const y=parseInt(p.relatedYear||p.year,10), m=parseInt(p.month,10), d=parseInt(p.day,10); if(y&&m&&d) r={y,m,d,leap:/\D/.test(p.month)};
+  }catch(_){} }
+  if(lunC.size>6000) lunC.clear();
+  lunC.set(s,r); return r;
+}
+function solarOfLunar(Y,m,d){   /* 음력 Y년 m월 d일(평달) → 양력. 그 달에 30일이 없으면 29일. 계산할 수 없으면 '' */
+  const key=Y+'|'+m+'|'+d; let r=solC.get(key); if(r!==undefined) return r;
+  r='';
+  if(lunFmt()){
+    const want=Y*100+m*2; let cur=addDays(Y+'-01-01',Math.floor((m-1)*29.5)+45);
+    for(let i=0;i<40;i++){
+      const v=lunarOf(cur); if(!v) break;
+      const at=v.y*100+v.m*2+(v.leap?1:0);
+      if(at<want) cur=addDays(cur,31-v.d);                     /* 다음 달 초로 */
+      else if(at>want) cur=addDays(cur,-v.d);                  /* 앞 달 끝으로 */
+      else{ r=addDays(cur,d-v.d); const z=lunarOf(r); if(!z||z.y!==Y||z.m!==m||z.leap) r=addDays(r,-1); break; }
+    }
+  }
+  if(solC.size>2000) solC.clear();
+  solC.set(key,r); return r;
+}
+/* ── 반복 회차 ── */
+function perOf(rp,d){   /* 회차 키 — 매주 'W번호' · 매월 'YYYY-MM' · 매년 'YYYY' · 음력 'L음력해' */
+  if(rp==='w') return weekKey(d);
+  if(rp==='m') return d.slice(0,7);
+  if(rp==='y') return d.slice(0,4);
+  const l=lunarOf(d); return 'L'+(l?l.y:d.slice(0,4));
+}
+function rpText(rp,d,rl){   /* '매주 화요일' · '매월 15일' · '매년 3월 5일' · '매년 음력 8월 15일' */
+  if(rp==='l') return rl?'매년 음력 '+(+rl.slice(0,2))+'월 '+(+rl.slice(3))+'일':RP_NAME.l;
+  if(!rp||!validYmd(d)) return RP_NAME[rp]||'';
+  if(rp==='w') return '매주 '+wdOf(d)+'요일';
+  if(rp==='m') return '매월 '+(+d.slice(8,10))+'일';
+  return '매년 '+(+d.slice(5,7))+'월 '+(+d.slice(8,10))+'일';
+}
+function reanchor(rp,date,rl,from){   /* 반복 규칙(date 의 요일·일·월일, 음력 rl)에 맞는 from 이상의 첫 날짜 */
+  if(!validYmd(from)) from=date;
+  if(rp==='w') return addDays(from,(parseYmd(date).getDay()-parseYmd(from).getDay()+7)%7);
+  if(rp==='m'){ const d=+date.slice(8,10); let y=+from.slice(0,4), m=+from.slice(5,7), s=mkYmd(y,m,d); if(s<from){ if(++m>12){ m=1; y++; } s=mkYmd(y,m,d); } return s; }
+  if(rp==='y'){ const m=+date.slice(5,7), d=+date.slice(8,10), y=+from.slice(0,4), s=mkYmd(y,m,d); return s<from?mkYmd(y+1,m,d):s; }
+  if(rp==='l'&&rl){ const v=lunarOf(from); if(v){ for(let y=v.y-1;y<=v.y+2;y++){ const s=solarOfLunar(y,+rl.slice(0,2),+rl.slice(3)); if(s&&s>=from) return s; } } }
+  return date;
+}
+function occList(S,a,b){   /* 반복 S 의 회차 중 a~b 에 걸칠 수 있는 것 [{d,per}](날짜 순) — 뺀 회차(rx)·끝(ru) 반영 */
+  const out=[]; if(!S.rp||!S.d) return out;
+  const span=Math.max(0,dayDiff(S.d2||S.d,S.d)), lo=addDays(a,-span), end=(S.ru&&S.ru<b)?S.ru:b;
+  if(end<S.d||end<lo) return out;
+  const rx=new Set(S.rx||[]), st=lo>S.d?lo:S.d;
+  const add=d=>{ if(d>=S.d&&d>=lo&&d<=end){ const per=perOf(S.rp,d); if(!rx.has(per)) out.push({d,per}); } };
+  if(S.rp==='w'){ let d=addDays(S.d,Math.floor(dayDiff(st,S.d)/7)*7); for(let g=0;d<=end&&g<600;g++){ add(d); d=addDays(d,7); } }
+  else if(S.rp==='m'){ let y=+st.slice(0,4), m=+st.slice(5,7); for(let g=0;g<600;g++){ const d=mkYmd(y,m,+S.d.slice(8,10)); if(d>end) break; add(d); if(++m>12){ m=1; y++; } } }
+  else if(S.rp==='y'){ for(let y=+st.slice(0,4),g=0;g<300;g++,y++){ const d=mkYmd(y,+S.d.slice(5,7),+S.d.slice(8,10)); if(d>end) break; add(d); } }
+  else{
+    const v=S.rl?lunarOf(st):null;
+    if(!v){ add(S.d); return out; }                             /* 음력을 계산할 수 없으면 첫 날짜만 */
+    for(let y=v.y-1,g=0;g<300;g++,y++){ const d=solarOfLunar(y,+S.rl.slice(0,2),+S.rl.slice(3)); if(!d||d>end) break; add(d); }
+  }
+  return out;
+}
+function occItem(S,o){   /* 회차 하나를 '일정 한 건' 모양으로(화면용 — 저장하지 않음) */
+  const span=Math.max(0,dayDiff(S.d2||S.d,S.d));
+  return Object.assign({},S,{id:S.id+'@'+o.per,sid:S.id,occ:o.per,d:o.d,d2:addDays(o.d,span),due:S.due?addDays(S.due,dayDiff(o.d,S.d)):'',g:'',gu:'',b:null,mr:null,x:0,cx:0,xt:0,rec:0});
+}
+function findOcc(vid){   /* '원본 id@회차' → 회차(없으면 null) */
+  const s=String(vid||''), i=s.lastIndexOf('@'); if(i<=0) return null;
+  const S=items.find(x=>x.id===s.slice(0,i)); if(!S||!S.rp) return null;
+  const per=s.slice(i+1); let a='', b='', m;
+  if((m=/^W(\d+)$/.exec(per))){ a=numYmd(+m[1]*7-4); b=numYmd(+m[1]*7+2); }
+  else if((m=/^(\d{4})-(\d{2})$/.exec(per))){ a=mkYmd(+m[1],+m[2],1); b=mkYmd(+m[1],+m[2],31); }
+  else if(/^\d{4}$/.test(per)){ a=per+'-01-01'; b=per+'-12-31'; }
+  else if((m=/^L(\d{4})$/.exec(per))){ a=m[1]+'-01-01'; b=(+m[1]+1)+'-12-31'; }
+  else return null;
+  const o=occList(S,a,b).find(x=>x.per===per);
+  return o?occItem(S,o):null;
+}
+function expand(list,a,b){   /* 목록의 반복 원본을 a~b 에 걸치는 회차들로(반복이 없으면 받은 배열 그대로) */
+  if(!list.some(x=>x.rp)) return list;
+  const out=[]; list.forEach(x=>{ if(!x.rp){ out.push(x); return; } occList(x,a,b).forEach(o=>{ const v=occItem(x,o); if(v.d<=b&&v.d2>=a) out.push(v); }); });
+  return out;
+}
+const calRange=(a,b)=>expand(calList(),a,b);
+const realId=id=>{ const s=String(id==null?'':id), i=s.lastIndexOf('@'); if(i>0){ const r=s.slice(0,i); if(items.some(x=>x.id===r&&x.rp)) return r; } return s; };
+function nextOcc(S){   /* 오늘 이후(진행 중 포함) 첫 회차 — 끝난 반복이면 마지막 회차, 하나도 없으면 null */
+  const t=todayY(), ahead=(S.rp==='w'||S.rp==='m')?800:2000, span=Math.max(0,dayDiff(S.d2||S.d,S.d)), from=S.d>t?S.d:t;
+  const f=occList(S,t,addDays(from,ahead)).find(o=>addDays(o.d,span)>=t);
+  if(f) return occItem(S,f);
+  const L=occList(S,addDays(t,-ahead),t), z=L[L.length-1];
+  return z?occItem(S,z):null;
+}
+const seriesOf=it=>(it&&it.sid)?items.find(x=>x.id===it.sid):it;
+const rpTip=it=>{ if(!it||!it.rp) return ''; const S=seriesOf(it)||it; return '반복: '+rpText(it.rp,S.d,it.rl)+(S.ru?' ('+mdOf(S.ru)+'까지)':''); };
+/* ── 장부(led): 구글에 넣은 반복 회차·기한 일정 [{k:'rp'|'due', s 원본 id, p 회차, g 구글 이벤트 id, rs 구글 값 표식, sig 앱 값 표식, sh, d 날짜, gone}] ── */
+let led=[];
+const ledList=a=>Array.isArray(a)?a.filter(e=>e&&(e.k==='rp'||e.k==='due')&&typeof e.s==='string'&&e.s&&typeof e.g==='string'&&e.g).map(e=>({k:e.k,s:e.s,p:String(e.p||''),g:e.g,rs:String(e.rs||''),u:String(e.u||''),sig:String(e.sig||''),sh:e.sh?1:0,d:validYmd(e.d)?e.d:'',gone:e.gone?1:0})):[];
+const ledKey=e=>e.k+'|'+e.s+'|'+(e.p||'');
 /* 일정 미정 항목의 제목 맨 앞에 'MM/DD 내용' 이 있으면 → 그 날짜의 종일 일정으로(제목에서 날짜는 뗌 — 날짜는 항목의 날짜로 보관되고 Tasks 제목 앞에는 앱이 붙임) */
 function autoDate(it){
   if(!it||it.d) return false;
@@ -13479,14 +13724,14 @@ const pinIcon=it=>pnTop(it)?'<i class="pln-pini" aria-hidden="true">📌</i>':''
 let dlgPn=false;                                                                         /* 일정 창 머리 [📌 상단 고정]의 지금 값 */
 function pinFlash(id){   /* 고정하거나 푼 줄이 보이게 하고 잠깐 노랗게(왼쪽 목록·월간 목록·CHECK LIST — 같은 일정이 여러 곳에 있으면 모두) */
   document.querySelectorAll('#plnModal .pln-td[data-id],#plnModal .pln-cf[data-id],#plnModal .pln-rw[data-id],#plnModal .pln-wi[data-id]').forEach(r=>{
-    if(r.getAttribute('data-id')!==id) return;
+    const v=r.getAttribute('data-id'); if(v!==id&&realId(v)!==id) return;
     try{ r.scrollIntoView({block:'nearest'}); }catch(_){}
     r.classList.remove('pln-pfl'); void r.offsetWidth; r.classList.add('pln-pfl'); setTimeout(()=>r.classList.remove('pln-pfl'),1700);
   });
 }
 const pinMsg=(lb,on,w)=>on?'📌 ‘'+lb+'’ — 상단 고정했습니다 ('+w+')':'📌 ‘'+lb+'’ — 상단 고정을 풀었습니다';
 function togglePin(id,val){   /* 일정(items)의 📌 — 미정·확정 일정 줄, 월간 목록 줄, CHECK LIST 오른쪽 미정 일정 줄. 구글과 무관(동기화·로그인 창 없음) */
-  load(); const it=items.find(x=>x.id===id); if(!it) return;
+  load(); id=realId(id); const it=items.find(x=>x.id===id); if(!it) return;
   const on=(val===undefined)?!it.pn:!!val; it.pn=on?1:0;
   save(); render(); updateBtn();
   if(editId===id){ dlgPn=on; paintPin(); }                                               /* 같은 일정의 일정 창이 열려 있으면 머리 단추도 */
@@ -13518,13 +13763,14 @@ function load(){
       if(o&&Array.isArray(o.items)) items=o.items.map(norm).filter(Boolean);
       if(o&&Array.isArray(o.tomb)) tomb=o.tomb.filter(x=>x&&x.g).map(x=>({g:String(x.g),at:+x.at||0}));
       if(o&&Array.isArray(o.ttomb)) ttomb=o.ttomb.filter(x=>x&&x.k).map(x=>({k:String(x.k),at:+x.at||0}));
-    }catch(e){ console.warn('[일정] 저장본을 읽지 못해 사본을 따로 두고 새로 시작합니다:',e); try{ localStorage.setItem(KEY+'_bad',raw); }catch(_){} items=[]; tomb=[]; ttomb=[]; }
+      if(o) led=ledList(o.led);                                   /* v373 */
+    }catch(e){ console.warn('[일정] 저장본을 읽지 못해 사본을 따로 두고 새로 시작합니다:',e); try{ localStorage.setItem(KEY+'_bad',raw); }catch(_){} items=[]; tomb=[]; ttomb=[]; led=[]; }
   }
   if(autoDateAll()) save();                                      /* 이미 적어 둔 일정 미정 항목 중 제목 맨 앞에 'MM/DD ' 가 있는 것은 한 번 확정 일정으로(v208) */
   if(dkRoll()) save();                                           /* v262: 날짜가 지난 미완료 Daily Check 일정은 오늘로(구글엔 다음 동기화에) */
   const gr=lsGet(GKEY);
   if(gr){ try{ const c=JSON.parse(gr); if(c&&typeof c==='object') gcfg=parseG(c); }catch(_){} }
-  try{ const u=JSON.parse(lsGet(UIKEY)||'null'); if(u&&(u.view==='list'||u.view==='cal')) ui.view=u.view; if(u&&(u.sort==='asc'||u.sort==='desc')) ui.sort=u.sort; if(u&&typeof u.sf==='number'){ ui.sf=clampSf(u.sf); if(typeof u.sp==='number') ui.sp=clampSp(u.sp); } else if(u&&typeof u.sp==='number'&&Math.abs(u.sp-0.535)>0.001) ui.sp=clampSp(u.sp*(1-DEF_SF));   /* v222 이전 저장본(구역 둘): 기본 비율이면 새 기본값, 직접 조절한 비율이면 줄어든 공간 안에서 그 비율대로 */
+  try{ const u=JSON.parse(lsGet(UIKEY)||'null'); if(u&&(u.view==='list'||u.view==='cal')) ui.view=u.view; if(u&&(u.sort==='asc'||u.sort==='desc')) ui.sort=u.sort; if(u) ui.lun=!!u.lun; if(u&&typeof u.sf==='number'){ ui.sf=clampSf(u.sf); if(typeof u.sp==='number') ui.sp=clampSp(u.sp); } else if(u&&typeof u.sp==='number'&&Math.abs(u.sp-0.535)>0.001) ui.sp=clampSp(u.sp*(1-DEF_SF));   /* v222 이전 저장본(구역 둘): 기본 비율이면 새 기본값, 직접 조절한 비율이면 줄어든 공간 안에서 그 비율대로 */
     if(u){   /* 최대화(mx 한 구역)·최소화(mn 여러 구역) — v224. 예전 저장본은 pm 한 칸('maxBot'·'minFin'…)이라 그것을 옮김 */
       const OK=['top','bot','fin'];
       if(u.mx!==undefined||u.mn!==undefined){ ui.mx=OK.indexOf(u.mx)>=0?u.mx:''; ui.mn=Array.isArray(u.mn)?OK.filter(k=>u.mn.indexOf(k)>=0):[]; }
@@ -13541,7 +13787,7 @@ function load(){
   try{ const t=JSON.parse(sessionStorage.getItem(TKEY)||'null'); if(t&&t.t&&t.exp>Date.now()+30000) tok={t:t.t,exp:t.exp,tks:!!t.tks,rds:!!t.rds}; }catch(_){}   /* tks = 이 토큰에 Tasks 권한이 있는지(예전 토큰은 없음) */
   st=(!gcfg.cid||!gcfg.on)?{k:'off',msg:''}:{k:tokOK()?'ok':'auth',msg:''};
 }
-const save=()=>{ const r=lsSet(KEY,JSON.stringify({v:1,items,tomb,ttomb})); try{ if(window._btmPlnChanged) window._btmPlnChanged(); }catch(_){} return r; };   /* v343: 일정이 저장될 때마다 My Schedule 카드가 다시 그리도록 알림 */
+const save=()=>{ const r=lsSet(KEY,JSON.stringify({v:1,items,tomb,ttomb,led})); try{ if(window._btmPlnChanged) window._btmPlnChanged(); }catch(_){} return r; };   /* v343: 일정이 저장될 때마다 My Schedule 카드가 다시 그리도록 알림 */
 const saveG=()=>lsSet(GKEY,JSON.stringify(gcfg));
 const saveUi=()=>lsSet(UIKEY,JSON.stringify(ui));
 
@@ -13549,10 +13795,10 @@ const saveUi=()=>lsSet(UIKEY,JSON.stringify(ui));
 const snap=it=>{ const o={}; FIELDS.forEach(f=>{ o[f]=it[f]; }); o.sh=it.sh?1:0; return o; };
 const gSame=(a,b,k)=>GRP[k].every(f=>f==='sh'?!!a.sh===!!b.sh:a[f]===b[f]);                 /* sh 는 없음(undefined)과 0 을 같게 */
 const dirtyGroups=it=>(it.b?Object.keys(GRP).filter(k=>!gSame(it,it.b,k)):Object.keys(GRP)).filter(k=>k!=='H'||wifeCan());   /* 와이프 이메일이 없으면 H 는 올릴 수 없으니 대기로 세지 않음 */
-const needsPush=it=>!!it.d&&(!it.g||dirtyGroups(it).length>0);          /* To Do(날짜 없음)는 구글에 올리지 않음 */
+const needsPush=it=>!!it.d&&!it.rp&&(!it.g||dirtyGroups(it).length>0);          /* To Do(날짜 없음)는 구글에 올리지 않음 */
 const cmp=(a,b)=>a.d<b.d?-1:a.d>b.d?1:((a.t||'')<(b.t||'')?-1:(a.t||'')>(b.t||'')?1:(a.s<b.s?-1:a.s>b.s?1:0));
 const removeLocal=L=>{ if(L.k&&!ttomb.some(x=>x.k===L.k)) ttomb.push({k:L.k,at:Date.now()}); items=items.filter(x=>x!==L); };   /* 지운 항목에 Tasks 작업이 있으면 그 작업도 지우도록 장부에 */
-const resetLinks=()=>{ items.forEach(it=>{ it.g=''; it.gu=''; it.b=null; if(!/^[0-9a-v]{5,}$/.test(it.id)) it.id=newId(); }); tomb=[]; gcfg.ccs=''; calReady=false; };   /* 새 캘린더로는 캘린더 색도 다시 반영 */
+const resetLinks=()=>{ items.forEach(it=>{ it.g=''; it.gu=''; it.b=null; if(!/^[0-9a-v]{5,}$/.test(it.id)) it.id=newId(); }); tomb=[]; led=[]; gcfg.ccs=''; calReady=false; };   /* 새 캘린더로는 캘린더 색도 다시 반영 */
 
 /* ── 구글 이벤트 ↔ 항목 변환 ── */
 function h2t(s){   /* 폰·웹에서 쓴 메모는 HTML 일 수 있음 → 글자만 */
@@ -13576,7 +13822,7 @@ function remoteSnap(R,L){   /* L(앱의 짝 항목)이 있고 구글의 메모 �
   else sh=(L&&L.b&&L.b.sh)?1:0;                                         /* 와이프 이메일이 없으면 구글 쪽 값을 알 수 없음 → 마지막으로 맞춘 값 그대로(바뀐 것으로 오해하지 않게) */
   return {d,t,d2,t2,s:String(R.summary||'').slice(0,300),m,r,c:validC(R.colorId),sh};
 }
-const fromRemote=(R,sn)=>fix0({id:R.id,d:sn.d,t:sn.t,d2:sn.d2,t2:sn.t2,s:sn.s,m:sn.m,r:sn.r,c:sn.c,sh:sn.sh?1:0,g:R.id,gu:R.updated||'',mod:0,rec:R.recurringEventId?1:0,src:'g',b:Object.assign({},sn),mr:R.description==null?'':String(R.description),td:0,x:0,k:'',ku:'',tb:null});
+const fromRemote=(R,sn)=>fix0({id:R.id,d:sn.d,t:sn.t,d2:sn.d2,t2:sn.t2,s:sn.s,m:sn.m,r:sn.r,c:sn.c,sh:sn.sh?1:0,g:R.id,gu:R.updated||'',mod:0,rec:R.recurringEventId?1:0,src:'g',b:Object.assign({},sn),mr:R.description==null?'':String(R.description),td:0,x:0,k:'',ku:'',tb:null,rp:'',rl:'',ru:'',rx:[],due:'',dlead:0});
 function evBody(it,gs,patch){   /* gs = 보낼 병합 단위(없으면 전부). patch 면 날짜↔시간 형식 전환을 위해 반대쪽 필드를 null 로 지움 */
   const has=k=>!gs||gs.includes(k), o={};
   if(has('S')) o.summary=it.s;
@@ -13745,7 +13991,7 @@ function reconcile(list,win){
   const res={pull:0,add:0,del:0,ins:0,upd:0,back:0,verify:[]};
   const rmap=new Map(); list.forEach(R=>{ if(R&&R.id&&R.status!=='cancelled') rmap.set(R.id,R); });
   const tg=new Set(tomb.map(x=>x.g)), have=new Set(), orphan=new Map();
-  items.forEach(x=>{ if(!x.g&&x.d) orphan.set(x.id,x); });               /* To Do(날짜 없음)는 구글과 짝지을 대상이 아님 */
+  items.forEach(x=>{ if(!x.g&&x.d&&!x.rp) orphan.set(x.id,x); });               /* To Do(날짜 없음)는 구글과 짝지을 대상이 아님 */
   items.slice().forEach(L=>{
     if(!L.g) return;
     have.add(L.g);
@@ -13756,7 +14002,7 @@ function reconcile(list,win){
     if(inWin(L,win)) res.verify.push(L);                                   /* 창 안인데 구글 목록에 없음 → 정말 지워졌는지 확인 */
   });
   list.forEach(R=>{
-    if(!R||!R.id||R.status==='cancelled'||have.has(R.id)||tg.has(R.id)||isWorkEv(R)||isCkEv(R)) return;   /* '오늘 업무' 일정은 앱 일정으로 가져오지 않음(v218) */
+    if(!R||!R.id||R.status==='cancelled'||have.has(R.id)||tg.has(R.id)||isWorkEv(R)||isCkEv(R)||isDerivedEv(R)) return;   /* '오늘 업무' 일정은 앱 일정으로 가져오지 않음(v218) */
     const L2=orphan.get(R.id);
     if(L2){ const sn2=remoteSnap(R,null); if(!sn2) return; L2.g=R.id; L2.b=null; L2.mr=null; mergeInto(L2,R,sn2,res); return; }   /* 올렸는데 응답을 못 받았던 일정 — 중복 없이 이어 붙임 */
     const sn=remoteSnap(R,null); if(!sn) return;
@@ -13778,7 +14024,7 @@ async function verifyMissing(res){
   }
 }
 async function insertItem(L,res){
-  const stale=()=>!L.d||!items.includes(L);                              /* 올리는 사이에 일정 미정으로 되돌렸거나(v207) 항목이 삭제됨 */
+  const stale=()=>!L.d||!!L.rp||!items.includes(L);                              /* 올리는 사이에 일정 미정으로 되돌렸거나(v207) 항목이 삭제됨 */
   if(stale()) return;
   if(!/^[0-9a-v]{5,1000}$/.test(L.id)) L.id=newId();   /* 구글 이벤트 id 는 base32hex(0-9·a-v)만 허용 */
   const sent=snap(L), body=Object.assign(evBody(L,null,false),{id:L.id});
@@ -13813,13 +14059,139 @@ async function patchItem(L,gs,res){
 async function pushAll(res){
   for(const L of items.slice()){
     if(!items.includes(L)) continue;
-    if(!L.d) continue;                                                   /* To Do 는 올리지 않음 */
+    if(!L.d||L.rp) continue;                                                   /* To Do 는 올리지 않음 */
     if(!L.g) await insertItem(L,res);
     else{ const gs=dirtyGroups(L); if(gs.length) await patchItem(L,gs,res); }
     save();
   }
 }
 
+/* ══ v373: 구글에 반복 회차·할일 기한 — '있어야 할 목록'(derivedWant)과 장부(led)를 맞춤 ══
+   · 반복 회차 = 낱개 일정(속성 btmRp·btmPer) · 오늘−7일부터 매주 7개월·매월 14개월·매년 3년 앞까지. 앱을 열 때마다 이어 채움.
+   · 기한 = '⏰ 기한: 제목' 일정(속성 btmDue, 당일 09:00 — 당일 아침·하루 전·임박일 알림, 바쁨으로 치지 않음). 완료·삭제·기한을 지우면 함께 지움.
+   · 폰에서 회차를 고치면 그 회차만 낱개 일정으로 떼고, 지우면 반복에서 뺌. 폰에서 지운 기한 일정은 값이 바뀌기 전에는 다시 만들지 않음. */
+function hashStr(s){ let h1=0xdeadbeef, h2=0x41c6ce57; for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677); } h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return (4294967296*(2097151&h2)+(h1>>>0)).toString(36); }
+const rpSig=v=>hashStr(JSON.stringify([v.d,v.t,v.d2,v.t2,v.s,v.m,v.r,v.c,v.sh?1:0]));
+const dueSig=v=>hashStr(JSON.stringify([v.due,v.s,v.m,v.dlead||0]));
+function rsigOf(R){   /* 구글 일정의 값 표식 — 폰에서 고쳤는지 알아보기 */
+  const s=R.start||{}, e=R.end||{}, rm=R.reminders||{};
+  const mins=(!rm.useDefault&&Array.isArray(rm.overrides))?rm.overrides.map(o=>o&&o.minutes).filter(Number.isInteger).sort((a,b)=>a-b):[];
+  return hashStr(JSON.stringify([s.date||'',s.dateTime?Date.parse(s.dateTime):0,e.date||'',e.dateTime?Date.parse(e.dateTime):0,R.summary||'',R.description||'',mins,R.colorId||'']));
+}
+function derivedWant(){
+  const t=todayY(), from=addDays(t,-RP_BACK), W=new Map();
+  items.forEach(it=>{
+    if(it.rp&&it.d) occList(it,from,addDays(t,RP_AHEAD[it.rp])).forEach(o=>{ if(o.d<from) return; const v=occItem(it,o); W.set('rp|'+it.id+'|'+o.per,{k:'rp',s:it.id,p:o.per,d:v.d,v,sig:rpSig(v),sh:v.sh?1:0}); });
+    if(it.kd!=='t'||!it.due) return;
+    const put=(v,p)=>{ W.set('due|'+it.id+'|'+p,{k:'due',s:it.id,p,d:v.due,v,sig:dueSig(v),sh:0}); };
+    if(it.rp){ const off=dayDiff(it.due,it.d), to=addDays(t,DUE_AHEAD); occList(it,addDays(t,-off),addDays(to,-off)).forEach(o=>{ const v=occItem(it,o); if(v.due>=t&&v.due<=to) put(v,o.per); }); }
+    else if(!it.x&&it.due>=t) put(it,'');
+  });
+  return W;
+}
+function ledKeep(e){   /* 목록에 없어도 그대로 두는 장부 — 지난 회차·지난 기한(기록) */
+  const t=todayY(), v=items.find(x=>x.id===e.s);
+  if(!v||!e.d||e.d>=t) return false;
+  const rx=v.rx||[];
+  if(e.k==='rp') return !!v.rp&&e.d<addDays(t,-RP_BACK)&&rx.indexOf(e.p)<0&&(!v.ru||e.d<=v.ru);
+  if(v.kd!=='t'||!v.due) return false;
+  return v.rp?(rx.indexOf(e.p)<0&&(!v.ru||addDays(e.d,-dayDiff(v.due,v.d))<=v.ru)):(!v.x&&v.due===e.d);
+}
+function derivedPending(){   /* 구글에 아직 반영하지 못한 반복 회차·기한 건수 */
+  if(!(gcfg.on&&gcfg.cid)) return 0;
+  if(!led.length&&!items.some(x=>x.rp||x.due)) return 0;
+  const W=derivedWant(), M=new Map(led.map(e=>[ledKey(e),e])); let n=0;
+  W.forEach((w,k)=>{ const e=M.get(k); if(!e||e.sig!==w.sig) n++; });
+  led.forEach(e=>{ if(!W.has(ledKey(e))&&!ledKeep(e)) n++; });
+  return n;
+}
+function occMark(v){   /* 회차 한 건의 구글 반영 상태: '' 보내는 범위 밖·연동 안 함 · 'w' 대기 · 's' 반영됨 */
+  if(!gcfg.on||!gcfg.cid) return '';
+  const t=todayY(); if(v.d<addDays(t,-RP_BACK)||v.d>addDays(t,RP_AHEAD[v.rp]||0)) return '';
+  const e=led.find(x=>x.k==='rp'&&x.s===v.sid&&x.p===v.occ);
+  return (!e||e.sig!==rpSig(v))?'w':'s';
+}
+const evWait=it=>it.sid?occMark(it)==='w':(gcfg.on&&needsPush(it));
+function rpBody(w,patch){ const o=evBody(w.v,null,patch); o.extendedProperties={private:{btmRp:w.s,btmPer:w.p}}; return o; }
+function dueBody(v,patch){   /* 기한 알림 일정 — 당일 09:00~09:30(당일 아침 알림) · 하루 전 · 임박일 · 토마토색 · '한가함' */
+  const tz=tzName(), mins=[0,1440]; if(v.dlead>1) mins.push(v.dlead*1440);
+  const o={summary:'⏰ 기한: '+(v.s||'(제목 없음)'),description:'할일 기한 '+mdOf(v.due)+' ('+wdOf(v.due)+')'+(v.m?'\n\n'+v.m:''),
+    start:{dateTime:v.due+'T09:00:00',timeZone:tz},end:{dateTime:v.due+'T09:30:00',timeZone:tz},
+    reminders:{useDefault:false,overrides:mins.map(m=>({method:'popup',minutes:m}))},colorId:'11',transparency:'transparent',extendedProperties:{private:{btmDue:'1'}}};
+  if(patch){ o.start.date=null; o.end.date=null; }
+  return o;
+}
+const derBody=(w,patch)=>w.k==='rp'?rpBody(w,patch):dueBody(w.v,patch);
+function isDerivedEv(R){   /* 앱이 넣은 반복 회차·기한 일정 — 낱개 일정으로 가져오지 않음 */
+  if(led.some(e=>e.g===R.id)) return true;
+  const p=(R.extendedProperties&&R.extendedProperties.private)||{};
+  return !!p.btmDue||(!!p.btmRp&&items.some(x=>x.id===p.btmRp&&x.rp));
+}
+async function derivedInsert(w){   /* 정해진 id 로 만듦 — 응답을 못 받고 다시 해도 중복이 생기지 않음 */
+  const base=/^[0-9a-v]{5,200}$/.test(w.s)?w.s:newId();
+  const id=base+(w.k==='rp'?'k':'d')+String(w.p||'').toLowerCase().replace(/w/g,'o').replace(/[^0-9a-v]/g,'');
+  try{ return await api('POST',calPath()+'/events',Object.assign(derBody(w,false),{id}),sendQs()); }
+  catch(e){ if(e.status!==409) throw e; }
+  let ex=null; try{ ex=await api('GET',evPath(id),null,{fields:EV_FIELDS}); }catch(e){ if(e&&e.needAuth) throw e; }
+  if(ex&&ex.status!=='cancelled') return api('PATCH',evPath(id),derBody(w,true),sendQs());
+  return api('POST',calPath()+'/events',Object.assign(derBody(w,false),{id:newId()}),sendQs());
+}
+function derivedDetach(e,S,R){   /* 폰에서 고친 회차 → 그 회차만 낱개 일정으로(구글 일정을 이어받음) */
+  const sn=remoteSnap(R,null); if(!sn) return;
+  const off=S.due?dayDiff(S.due,S.d):null;
+  const it=norm({id:items.some(x=>x.id===R.id)?newId():R.id,d:sn.d,t:sn.t,d2:sn.d2,t2:sn.t2,s:sn.s,m:sn.m,r:sn.r,c:sn.c,sh:sn.sh,pr:S.pr,kd:S.kd,pn:S.pn,due:off===null?'':addDays(sn.d,off),dlead:S.dlead,g:R.id,gu:R.updated||'',b:sn,mr:R.description==null?'':String(R.description),mod:0,src:'app',td:1});
+  if(it){ items.push(it); if(S.rx.indexOf(e.p)<0) S.rx=validRx(S.rx.concat(e.p)); }
+  led=led.filter(x=>x!==e);
+}
+async function syncDerived(list,win){   /* list·win = 이번 전체 동기화에서 받은 구글 일정과 그 기간(없으면 폰 쪽 변화는 확인하지 않음) */
+  if(!gcfg.cal||(!led.length&&!items.some(x=>x.rp||x.due))) return;
+  const t=todayY(), W=derivedWant(), rmap=new Map(); (list||[]).forEach(R=>{ if(R&&R.id) rmap.set(R.id,R); });
+  const drop=e=>{ led=led.filter(x=>x!==e); save(); };
+  for(const e of led.slice()){
+    if(!led.includes(e)) continue;
+    const w=W.get(ledKey(e));
+    if(!w){
+      if(ledKeep(e)){ if(e.d<addDays(t,-RP_FORGET)) drop(e); continue; }
+      try{ await api('DELETE',evPath(e.g),null,sendQs()); }catch(err){ if(!(err.status===404||err.status===410)) throw err; }
+      drop(e); continue;
+    }
+    if(e.gone){ if(e.sig!==w.sig) drop(e); continue; }          /* 폰에서 지운 기한 일정 — 값이 바뀌면 아래에서 다시 만듦 */
+    if(win&&e.d>=win.a&&e.d<=win.b){                            /* 동기화 창 안: 폰에서 고쳤거나 지웠는지 */
+      let R=rmap.get(e.g)||null;
+      if(!R){ try{ R=await api('GET',evPath(e.g),null,{fields:EV_FIELDS}); }catch(err){ if(!(err.status===404||err.status===410)) throw err; } }
+      if(!led.includes(e)) continue;
+      if(!R||R.status==='cancelled'){
+        if(e.k==='rp'){ const S=items.find(x=>x.id===e.s); if(S&&S.rp&&S.rx.indexOf(e.p)<0){ S.rx=validRx(S.rx.concat(e.p)); S.mod=Date.now(); } drop(e); }
+        else{ e.gone=1; e.sig=w.sig; save(); }
+        continue;
+      }
+      const rs=rsigOf(R);
+      if(e.rs&&rs!==e.rs&&e.k==='rp'&&!(e.u&&R.updated===e.u)){
+        const S=items.find(x=>x.id===e.s);
+        if(S&&S.rp&&(e.sig===w.sig||(Date.parse(R.updated||'')||0)>(S.mod||0))){ derivedDetach(e,S,R); save(); continue; }
+      }
+      e.rs=rs; e.u=R.updated||'';
+    }
+    if(e.sig!==w.sig){
+      const body=derBody(w,true);
+      if(w.k==='rp'&&wifeCan()&&w.sh!==e.sh) body.attendees=await attendeesFor(e.g,!!w.sh);
+      let R=null;
+      try{ R=await api('PATCH',evPath(e.g),body,sendQs()); }catch(err){ if(!(err.status===404||err.status===410)) throw err; }
+      if(!led.includes(e)) continue;
+      if(!R||R.status==='cancelled'){ drop(e); continue; }          /* 사라졌으면 아래에서 다시 만듦 */
+      e.sig=w.sig; e.sh=w.sh; e.d=w.d; e.rs=rsigOf(R); e.u=R.updated||''; save();
+    }
+  }
+  const have=new Set(led.map(ledKey));
+  for(const [key,w] of W){
+    if(have.has(key)) continue;
+    const S=items.find(x=>x.id===w.s); if(!S) continue;                 /* 그 사이에 지우거나 뺀 것은 넣지 않음 */
+    if(w.k==='rp'?(!S.rp||S.rx.indexOf(w.p)>=0):(!S.due||(S.rp?S.rx.indexOf(w.p)>=0:!!S.x))) continue;
+    const R=await derivedInsert(w);
+    if(R&&R.id){ led.push({k:w.k,s:w.s,p:w.p,g:R.id,rs:rsigOf(R),u:R.updated||'',sig:w.sig,sh:w.sh,d:w.d,gone:0}); have.add(key); save(); }
+  }
+  save();
+}
 /* ── 구글 Tasks: To Do 체크리스트 미러(v206) ──
    To Do 출신 항목(td=1)마다 'BTM To Do' 목록에 작업 1개. 병합 단위 S=제목(날짜 접두 포함)·M=메모·X=완료, 기준 사본 L.tb(마지막으로 맞춘 작업 값).
    캘린더와 달리 작업 id 를 앱이 정할 수 없으므로 삽입은 재시도하지 않고, 짝 없는 항목↔작업은 내용으로 이어 붙임. */
@@ -13931,7 +14303,7 @@ function tReconcile(list,complete,res){
     if(sn.p){
       if(!calReady) return;                                             /* 캘린더 일정을 아직 가져오기 전(새 기기·캘린더 교체 직후)이면 날짜 작업은 다음 동기화로 미룸 — 안 그러면 이미 있는 일정과 겹쳐 두 개로 불어남(v214) */
       /* 날짜가 적힌 작업이 이미 있는 캘린더 일정(같은 월/일·같은 제목, 아직 작업과 안 이어진 것)과 같으면 새 항목을 만들지 않고 이어 붙임 — 다른 기기·새 브라우저에서 연결할 때 한 일정이 두 개로 불어나지 않게(v214) */
-      const E=items.find(x=>!x.k&&!x.td&&x.d&&x.s===sn.s&&mdOf(x.d)===sn.p);
+      const E=items.find(x=>!x.k&&!x.td&&x.d&&!x.rp&&x.s===sn.s&&mdOf(x.d)===sn.p);
       if(E){ E.td=1; E.k=R.id; E.tb=null; E.x=sn.x?1:0; tMerge(E,R,res); return; }
     }
     const nt=fromRemoteTask(R); items.push(nt); res.add++; if(nt.d) res.dated=(res.dated||0)+1;
@@ -14054,6 +14426,7 @@ async function run(opts){
         lastFull=Date.now(); calReady=true;
         await syncWork(lr.list);
         await syncCheck(lr.list);                                       /* CHECK LIST(v263): 구글 캘린더의 'CHECK LIST' 일정을 오늘 날짜로 맞춤 */                                        /* 오늘 업무(v218): 구글 캘린더의 '오늘 업무' 일정을 오늘 날짜로 맞춤 */
+        await syncDerived(lr.list,{a:lr.a,b:lr.b});                        /* v373: 반복 회차·할일 기한 */
       }catch(e){ if(e&&e.needAuth) throw e; calErr=e; }               /* 캘린더 쪽 오류(구글 5xx·네트워크 등)가 나도 Tasks 는 계속 맞춘 뒤에 오류를 보고(v214) */
     }
     if(!calErr){ gcfg.last=Date.now(); saveG(); save(); setStatus('ok'); render(); updateBtn(); }
@@ -14061,6 +14434,7 @@ async function run(opts){
     await wifeStage();                                                  /* v291: 와이프 캘린더(읽기 전용) — 로그인 만료(needAuth)만 위로, 나머지 오류는 상태로만 */
     if(calErr) throw calErr;
     if(tomb.length) await pushTombs();                                  /* 폰에서 작업을 지워서 생긴 캘린더 일정 삭제 */
+    if(gcfg.cal&&derivedPending()) await syncDerived(null,null);       /* v373 */
     if(items.some(needsPush)) await pushAll(res);                       /* 폰의 작업에서 가져온 제목·메모를 캘린더 일정에도 */
     save(); paintChip(); render(); updateBtn();
     res.ok=true; return res;
@@ -14139,7 +14513,7 @@ function toast(msg){ const t=$('plnToast'); if(!t) return; t.textContent=msg; t.
 function dateLabel(d){ const p=parseYmd(d); return p.getFullYear()+'년 '+(p.getMonth()+1)+'월 '+p.getDate()+'일 ('+WD[p.getDay()]+')'; }
 function remLabel(r){ if(r<0) return '알림 없음'; if(r===0) return '정시'; if(r%1440===0) return (r/1440)+'일 전'; if(r%60===0) return (r/60)+'시간 전'; return r+'분 전'; }
 function dateCell(it){   /* 목록 보기 줄 맨 앞: 날짜(월/일)+요일 — 시간·'종일'은 표시하지 않음. 여러 날 일정은 그 아래 줄에 ~끝 날짜(v215) */
-  return '<div class="d1"><b>'+mdOf(it.d)+'</b><small class="wd">('+WD[parseYmd(it.d).getDay()]+')</small></div>'+(it.d2>it.d?'<small>~'+mdOf(it.d2)+'</small>':'');
+  return '<div class="d1"><b>'+mdOf(it.d)+'</b><small class="wd">('+WD[parseYmd(it.d).getDay()]+')</small></div>'+(it.d2>it.d?'<small>~'+mdOf(it.d2)+'</small>':'')+(ui.lun?lunTag(it.d):'');
 }
 const mStart=d=>new Date(d.getFullYear(),d.getMonth(),1);
 function ensureVm(){ if(!vm) vm=mStart(new Date()); }
@@ -14150,21 +14524,25 @@ function cxBtn(it,a){ return it.cx?'<button data-a="'+a+'" title="취소 해제 
 /* ── 화면: 목록 보기의 한 줄 ── */
 function rowHtml(it,today,day){
   const past=it.d2<today;
-  const bd=(it.rec?'<span class="pln-bd" title="반복 일정의 한 날짜 — 수정·삭제는 이 날짜에만 적용됩니다">🔁</span>':'')+(it.src==='g'?'<span class="pln-bd" title="폰·구글 캘린더에서 만든 일정">📱</span>':'')+(it.sh?'<span class="pln-bd" title="와이프와 공유 중 — 와이프의 구글 캘린더에도 보입니다">👩</span>':'');   /* v230: 완료 표시는 줄 맨 앞 체크박스(+취소선)로 — 제목 옆 ✔ 배지는 겹쳐서 뺌 */
+  const bd=dueBadge(it)+(it.rp?'<span class="pln-bd" title="'+esc(rpTip(it))+'">🔁</span>':'')+(it.rec?'<span class="pln-bd" title="반복 일정의 한 날짜 — 수정·삭제는 이 날짜에만 적용됩니다">🔁</span>':'')+(it.src==='g'?'<span class="pln-bd" title="폰·구글 캘린더에서 만든 일정">📱</span>':'')+(it.sh?'<span class="pln-bd" title="와이프와 공유 중 — 와이프의 구글 캘린더에도 보입니다">👩</span>':'');   /* v230: 완료 표시는 줄 맨 앞 체크박스(+취소선)로 — 제목 옆 ✔ 배지는 겹쳐서 뺌 */
   const al=it.r>=0?'<span class="pln-al" title="알림: '+esc(remLabel(it.r))+'">🔔</span>':'';   /* 알림 표시는 오른쪽 수정 버튼 바로 왼쪽(v217) */
-  const sy=gcfg.on?(needsPush(it)?'<span class="pln-sy w" title="구글 캘린더에 아직 반영되지 않음">⏳</span>':'<span class="pln-sy" title="구글 캘린더와 동기화됨">☁</span>'):'';
+  const sm=it.sid?occMark(it):(gcfg.on?(needsPush(it)?'w':'s'):'');
+  const sy=sm==='w'?'<span class="pln-sy w" title="구글 캘린더에 아직 반영되지 않음">⏳</span>':sm==='s'?'<span class="pln-sy" title="구글 캘린더와 동기화됨">☁</span>':'';
   return '<div class="pln-rw'+(past?' p':'')+(it.x?' dn':'')+(it.cx?' cx':'')+moCls(it)+((it.d<=today&&it.d2>=today)?' nw':'')+'" data-id="'+esc(it.id)+'" data-day="'+(day||it.d)+'">'+ckHtml(it)+'<div class="pln-tm">'+dateCell(it)+'</div><div class="pln-mn"><div class="pln-ti">'+dkTag(it)+cxTag(it)+cdot(it)+(dispTitle(it)?esc(dispTitle(it)):'<span style="color:#94a3b8">(제목 없음)</span>')+memoBtn(it)+bd+'</div>'+(it.m?'<div class="pln-me">'+esc(it.m)+'</div>':'')+'</div><div class="pln-ac">'+sy+al+pinBtn(it,'pin',true)+'<button data-a="edit" title="수정">✏️</button>'+cxBtn(it,'cancel')+'<button data-a="del" title="삭제">🗑</button></div></div>';
 }
 function renderList(){
   const box=$('plnList'); if(!box) return; ensureVm();
   const a=ymd(vm), b=ymd(new Date(vm.getFullYear(),vm.getMonth()+1,0)), today=todayY();
-  const list=calList().filter(it=>it.d&&it.d2>=a&&it.d<=b).sort(cmp); dkPin(list);   /* v261: 다른 캘린더 일정도 함께 */
-  if(!list.length){ box.innerHTML='<div class="pln-em">이 달에는 일정이 없습니다.<br>달력으로 돌아가 날짜를 누르거나, 왼쪽 To Do 를 날짜에 끌어다 놓으세요.</div>'; return; }
+  const list=calRange(a,b).filter(it=>it.d&&it.d2>=a&&it.d<=b).sort(cmp); dkPin(list);   /* v261: 다른 캘린더 일정도 함께 · v373: 반복은 회차마다 */
+  const dues=dueItems(a,b).filter(v=>v.due!==v.d).sort((p,q)=>p.due<q.due?-1:p.due>q.due?1:0); let di=0;   /* v373: 할일 기한 줄 */
+  if(!list.length&&!dues.length){ box.innerHTML='<div class="pln-em">이 달에는 일정이 없습니다.<br>달력으로 돌아가 날짜를 누르거나, 왼쪽 To Do 를 날짜에 끌어다 놓으세요.</div>'; return; }
   let html='';
   list.forEach(it=>{
     const day=it.d<a?a:it.d;                                                /* 전달에서 이어지는 여러 날 일정은 이 달 1일 줄로(v216: 날짜 머리 줄 없이 각 줄 맨 앞에 날짜) */
+    if(!pnTop(it)&&!dkTop(it)) while(di<dues.length&&dues[di].due<=day) html+=dueRowHtml(dues[di++],today);
     html+=it.xe?xRowHtml(it,today,day):rowHtml(it,today,day);
   });
+  while(di<dues.length) html+=dueRowHtml(dues[di++],today);
   box.innerHTML=html;
 }
 
@@ -14172,9 +14550,9 @@ function renderList(){
 const evCmp=(a,b)=>{ const x=a.t?1:0, y=b.t?1:0; if(x!==y) return x-y; if(a.t!==b.t) return a.t<b.t?-1:1; if(a.d!==b.d) return a.d<b.d?-1:1; return a.s<b.s?-1:a.s>b.s?1:0; };   /* 종일 먼저 → 시간순 */
 const doneCmp=(a,b)=>((a.x?1:0)-(b.x?1:0))||((pnTop(b)?1:0)-(pnTop(a)?1:0))||((b.dk?1:0)-(a.dk?1:0))||(prRank(a)-prRank(b))||(kdRank(a)-kdRank(b))||evCmp(a,b);                  /* v231: 달력 칸 안 순서 = 미완료 먼저 → 완료한 일정은 맨 아래(각각 종일 먼저 → 시간순) */
 const isMulti=it=>!!it.d&&it.d2>it.d;                                 /* 날짜가 둘 이상에 걸친 일정(시간 일정 포함) — 달력에서 칸마다 나누지 않고 이어진 막대로(v221) */
-function dayMap(a,b){   /* a~b(달력에 보이는 첫날~끝날)에 걸치는 하루짜리 일정을 날짜별로 — 여러 날 일정은 뺌(weekBars 의 막대로 따로 그림) */
+function dayMap(a,b,src){   /* a~b(달력에 보이는 첫날~끝날)에 걸치는 하루짜리 일정을 날짜별로 — 여러 날 일정은 뺌(weekBars 의 막대로 따로 그림) */
   const map=new Map();
-  calList().forEach(it=>{                                                 /* v261: 앱 항목 + 다른 캘린더 일정 */
+  (src||calRange(a,b)).forEach(it=>{                                      /* v261: 앱 항목 + 다른 캘린더 일정 */
     if(!it.d||it.d2<a||it.d>b||isMulti(it)) return;
     let d=it.d<a?a:it.d; const end=it.d2>b?b:it.d2; let g=0;
     while(d<=end&&g++<400){ let arr=map.get(d); if(!arr){ arr=[]; map.set(d,arr); } arr.push(it); d=addDays(d,1); }
@@ -14185,20 +14563,20 @@ function dayMap(a,b){   /* a~b(달력에 보이는 첫날~끝날)에 걸치는 �
 function chipHtml(it,day){
   if(it.xe) return xChipHtml(it,day);                                     /* v261: 다른 캘린더 일정(읽기 전용) */
   const ad=!it.t, cont=it.d<day;
-  const mk=(it.rec?'🔁':'')+(it.src==='g'?'📱':'')+(it.sh?'👩':'');
-  const dot=(gcfg.on&&needsPush(it))?'<i class="pln-dot" title="구글 캘린더에 아직 반영되지 않음"></i>':'';
-  const tip=(pnTop(it)?'[📌 상단 고정] ':'')+(it.dk?'[Daily Check] ':'')+cxMark(it)+(it.t?it.t+(it.t2&&it.t2!==it.t?'~'+it.t2:'')+' ':'')+(it.s||'(제목 없음)')+(it.d2>it.d?'  ['+it.d.slice(5)+' ~ '+it.d2.slice(5)+']':'')+(it.pr?'  · 중요도 '+prName(it.pr):'')+kdTip(it)+shTip(it)+(it.m?'\n'+it.m:'');
+  const mk=((it.rec||it.rp)?'🔁':'')+(it.src==='g'?'📱':'')+(it.sh?'👩':'')+((it.due&&it.due===it.d&&!it.x)?'⏰':'');
+  const dot=evWait(it)?'<i class="pln-dot" title="구글 캘린더에 아직 반영되지 않음"></i>':'';
+  const tip=(pnTop(it)?'[📌 상단 고정] ':'')+(it.dk?'[Daily Check] ':'')+cxMark(it)+(it.t?it.t+(it.t2&&it.t2!==it.t?'~'+it.t2:'')+' ':'')+(it.s||'(제목 없음)')+(it.d2>it.d?'  ['+it.d.slice(5)+' ~ '+it.d2.slice(5)+']':'')+(it.pr?'  · 중요도 '+prName(it.pr):'')+kdTip(it)+shTip(it)+(it.rp?'  · '+rpTip(it):'')+((it.due&&!it.x)?'  · ⏰ 기한 '+mdOf(it.due):'')+(it.m?'\n'+it.m:'');
   const col=colorOf(it), cst=col?(ad?'background:'+col+';color:'+fgOf(col):'background:'+tintOf(col,0.2)+';border-left-color:'+col+';color:#1f2937'):'';
   return '<div class="pln-ch '+(ad?'ad':'tm')+(cont?' ct':'')+(it.x?' dn':'')+(it.cx?' cx':'')+(it.dk?' dk':'')+(pnTop(it)?' pnd':'')+'"'+(cst?' style="'+cst+'"':'')+' draggable="true" data-id="'+esc(it.id)+'" title="'+esc(tip)+'">'+dot+pinIcon(it)+dkIcon(it)+(cont?'↳ ':'')+((ad||cont)?'':'<b>'+esc(it.t)+'</b>')+esc(it.s||'(제목 없음)')+(mk?' <span class="mk">'+mk+'</span>':'')+'</div>';
 }
 /* ── 여러 날 일정 = 주마다 이어진 막대 하나, 언제나 칸의 맨 위(v221) ──
    weekBars: 주마다 그 주에 걸친 구간을 막대 조각 {it,w,c0,c1,l,r,lane} 으로(c0·c1 = 그 주의 열 0~6, l/r = 앞·뒤 주에서 이어짐) — 미완료 먼저, 그 안에서 시작이 이르고 긴 것부터 lane 0,1,… 순서로 쌓음(v231: 완료한 일정은 미완료 막대 아래 줄부터).
    k[주][열] = 그 칸에서 막대가 차지하는 줄 수(칸 안 일반 칩은 그 아래에서 시작) */
-function weekBars(a,weeks){
-  const segs=[], k=[];
+function weekBars(a,weeks,src){
+  const segs=[], k=[], all=src||calRange(a,addDays(a,7*weeks-1));
   for(let w=0;w<weeks;w++){
     const ws=addDays(a,7*w), we=addDays(ws,6), L=[], kk=[0,0,0,0,0,0,0];
-    calList().forEach(it=>{                                               /* v261: 앱 항목 + 다른 캘린더 일정 */
+    all.forEach(it=>{                                                     /* v261: 앱 항목 + 다른 캘린더 일정 */
       if(!isMulti(it)||it.d2<ws||it.d>we) return;
       const s=it.d<ws?ws:it.d, e=it.d2>we?we:it.d2;
       L.push({it,w,c0:dayDiff(s,ws),c1:dayDiff(e,ws),l:it.d<ws,r:it.d2>we,lane:0});
@@ -14213,9 +14591,9 @@ function weekBars(a,weeks){
 function barHtml(sg){
   if(sg.it.xe) return xBarHtml(sg);                                       /* v261: 다른 캘린더 일정(읽기 전용) */
   const it=sg.it, ad=!it.t;
-  const mk=(it.rec?'🔁':'')+(it.src==='g'?'📱':'')+(it.sh?'👩':'');
-  const dot=(gcfg.on&&needsPush(it))?'<i class="pln-dot" title="구글 캘린더에 아직 반영되지 않음"></i>':'';
-  const tip=(pnTop(it)?'[📌 상단 고정] ':'')+(it.dk?'[Daily Check] ':'')+cxMark(it)+(it.t?it.t+(it.t2&&it.t2!==it.t?'~'+it.t2:'')+' ':'')+(it.s||'(제목 없음)')+'  ['+it.d.slice(5)+' ~ '+it.d2.slice(5)+']'+(it.pr?'  · 중요도 '+prName(it.pr):'')+kdTip(it)+shTip(it)+(it.m?'\n'+it.m:'');
+  const mk=((it.rec||it.rp)?'🔁':'')+(it.src==='g'?'📱':'')+(it.sh?'👩':'')+((it.due&&it.due===it.d&&!it.x)?'⏰':'');
+  const dot=evWait(it)?'<i class="pln-dot" title="구글 캘린더에 아직 반영되지 않음"></i>':'';
+  const tip=(pnTop(it)?'[📌 상단 고정] ':'')+(it.dk?'[Daily Check] ':'')+cxMark(it)+(it.t?it.t+(it.t2&&it.t2!==it.t?'~'+it.t2:'')+' ':'')+(it.s||'(제목 없음)')+'  ['+it.d.slice(5)+' ~ '+it.d2.slice(5)+']'+(it.pr?'  · 중요도 '+prName(it.pr):'')+kdTip(it)+shTip(it)+(it.rp?'  · '+rpTip(it):'')+((it.due&&!it.x)?'  · ⏰ 기한 '+mdOf(it.due):'')+(it.m?'\n'+it.m:'');
   const col=colorOf(it), cst=col?(ad?'background:'+col+';color:'+fgOf(col):'background:'+tintOf(col,0.2)+';border-left-color:'+col+';color:#1f2937'):'';
   return '<div class="pln-ch pln-mb '+(ad?'ad':'tm')+(it.x?' dn':'')+(it.cx?' cx':'')+(it.dk?' dk':'')+(pnTop(it)?' pnd':'')+(sg.l?' cl':'')+(sg.r?' cr':'')+'" style="grid-column:'+(sg.c0+1)+'/span '+(sg.c1-sg.c0+1)+';grid-row:'+(sg.w+1)+';margin-top:calc(var(--bt) + '+(sg.lane*CHIP_H)+'px);'+cst+'" draggable="true" data-id="'+esc(it.id)+'" data-w="'+sg.w+'" data-c0="'+sg.c0+'" data-c1="'+sg.c1+'" data-lane="'+sg.lane+'" title="'+esc(tip)+'">'+dot+pinIcon(it)+dkIcon(it)+((!ad&&!sg.l)?'<b>'+esc(it.t)+'</b>':'')+esc(it.s||'(제목 없음)')+(mk?' <span class="mk">'+mk+'</span>':'')+'</div>';
 }
@@ -14223,11 +14601,12 @@ function renderCal(quiet){
   const grid=$('plnGrid'); if(!grid) return; ensureVm();
   const y=vm.getFullYear(), m=vm.getMonth(), lead=new Date(y,m,1).getDay(), dim=new Date(y,m+1,0).getDate(), weeks=Math.ceil((lead+dim)/7);
   const start=new Date(y,m,1-lead), a=ymd(start), b=ymd(new Date(y,m,1-lead+weeks*7-1)), today=todayY();
-  const map=dayMap(a,b), wb=weekBars(a,weeks), hm=hidByDay(a,b); let html='', bars='';   /* v355: hm = 날짜 → 그날 숨긴 일정(날짜 옆 👁) */
+  const src=calRange(a,b), map=dayMap(a,b,src), wb=weekBars(a,weeks,src), dm=dueMap(a,b), hm=hidByDay(a,b); let html='', bars='';   /* v355: hm = 날짜 → 그날 숨긴 일정(날짜 옆 👁) */
   for(let i=0;i<weeks*7;i++){
     const dt=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i), day=ymd(dt), dow=dt.getDay(), out=dt.getMonth()!==m;
     const num=dt.getDate()===1?((dt.getMonth()+1)+'월 1일'):String(dt.getDate()), kk=wb.k[Math.floor(i/7)][dow];
-    html+='<div class="pln-cell'+(out?' out':'')+(day===today?' today':'')+(dow===0?' sun':dow===6?' sat':'')+'" data-day="'+day+'"><div class="pln-dn"><span>'+num+'</span>'+(day===today?wkIcon()+ckIcon():'')+(hm.has(day)?hidIcon(hm.get(day).size,day===today||day.slice(8)==='01'):'')+'</div>'+(kk?'<div class="pln-sp" style="height:'+(kk*CHIP_H-2)+'px"></div>':'')+'<div class="pln-cl">'+(map.get(day)||[]).map(it=>chipHtml(it,day)).join('')+'</div></div>';
+    const lt=ui.lun?lunTag(day):'', tight=!!lt&&(day===today||dt.getDate()===1);   /* v373: 폰 폭의 오늘·1일 칸은 날짜 줄에 자리가 없음 → CSS 가 목록 맨 위의 것을 보임 */
+    html+='<div class="pln-cell'+(out?' out':'')+(day===today?' today':'')+(dow===0?' sun':dow===6?' sat':'')+'" data-day="'+day+'"><div class="pln-dn"><span>'+num+'</span>'+(tight?'<span class="pln-lunt">'+lt+'</span>':lt)+(day===today?wkIcon()+ckIcon():'')+(hm.has(day)?hidIcon(hm.get(day).size,day===today||day.slice(8)==='01'):'')+'</div>'+(kk?'<div class="pln-sp" style="height:'+(kk*CHIP_H-2)+'px"></div>':'')+'<div class="pln-cl">'+(tight?'<div class="pln-lun2">'+lt+'</div>':'')+(dm.get(day)||[]).map(dueChipHtml).join('')+(map.get(day)||[]).map(it=>chipHtml(it,day)).join('')+'</div></div>';
   }
   wb.segs.forEach(L=>L.forEach(sg=>{ bars+=barHtml(sg); }));
   const rows='repeat('+weeks+',minmax(0,1fr))', full=html+(bars?'<div class="pln-bars" style="grid-template-rows:'+rows+'">'+bars+'</div>':'');
@@ -14274,7 +14653,7 @@ function fitCal(){   /* 칸 높이에 맞게 '한 번에 보이는 줄 수'를 �
 
 /* ── 화면: To Do 목록 ── */
 const ckHtml=it=>'<input type="checkbox" class="ck" data-a="done"'+(it.x?' checked':'')+' title="'+(it.cx?'취소한 일정 — 체크를 풀면 취소가 풀리고 원래 목록·제목·색으로 돌아갑니다':(it.td?'완료 표시 — 구글 Tasks 의 체크와 연동됩니다':'완료 표시 — 폰·구글 캘린더에서 만든 일정이라 이 앱에만 저장됩니다')+(it.x?'':' · 색이 회색(흑연)으로 바뀝니다'))+'">';   /* v230: 앱에서 만든 일정은 모두 td(Tasks 연동) — 이 앱에만 저장되는 건 폰·구글 캘린더 일정뿐 */
-const pendDot=it=>((gcfg.on&&needsPush(it))||(tkOn()&&needsTaskPush(it)))?'<i class="pln-dot" title="구글(캘린더·Tasks)에 아직 반영되지 않음"></i>':'';
+const pendDot=it=>(evWait(it)||(tkOn()&&needsTaskPush(it)))?'<i class="pln-dot" title="구글(캘린더·Tasks)에 아직 반영되지 않음"></i>':'';
 /* ── 일정 메모 숨기기(v232): 목록에는 제목만 보이고, 메모가 있는 일정은 메모 아이콘(눌러서 펼침·다시 눌러 접힘) — 아이콘 자리: 왼쪽 목록(미정·확정·완료)은 오른쪽 단추 줄 맨 앞(v234), 월간 목록 줄은 제목 바로 뒤 ── */
 const SVG_MEMO='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2h6.5l2.5 2.5V14h-9z"/><path d="M10 2v2.5h2.5"/><path d="M5.5 7.5h5M5.5 10h5"/></svg>';
 const memoTip=on=>on?'메모 접기':'메모가 숨겨져 있어요 — 눌러서 보기';
@@ -14291,22 +14670,22 @@ function toggleMemo(id){   /* 메모 아이콘: 펼침 ↔ 접힘 — 같은 일
 }
 function todoHtml(it){   /* v234: 제목은 한 줄(길면 …, 전체 제목은 줄 툴팁) · 📅(날짜 고르기) 단추는 없애고 그 자리(오른쪽 단추 줄 맨 앞)에 메모 아이콘 — 메모가 있는 일정에만. 날짜는 ✏️ 수정 창 또는 달력으로 끌어다 놓아 정함 */
   const p=palOf(it.c);
-  return '<div class="pln-td'+(it.x?' dn':'')+(it.cx?' cx':'')+moCls(it)+'"'+barStyle(p&&p[2],prHex(it))+' draggable="true" data-id="'+esc(it.id)+'" title="'+(it.s?esc(it.s)+'\n':'')+'달력의 날짜로 끌어다 놓으세요"><span class="gr">⋮⋮</span>'+ckHtml(it)+'<div class="mn"><div class="ti">'+dkTag(it)+cxTag(it)+pendDot(it)+shBadge(it)+(dispTitle(it)?esc(dispTitle(it)):'<span style="color:#94a3b8">(제목 없음)</span>')+'</div>'+(it.m?'<div class="me">'+esc(it.m)+'</div>':'')+'</div><div class="ac">'+memoBtn(it)+pinBtn(it,'tpin')+'<button data-a="tedit" title="수정">✏️</button>'+cxBtn(it,'tcancel')+'<button data-a="tdel" title="삭제">🗑</button></div></div>';
+  return '<div class="pln-td'+(it.x?' dn':'')+(it.cx?' cx':'')+moCls(it)+'"'+barStyle(p&&p[2],prHex(it))+' draggable="true" data-id="'+esc(it.id)+'" title="'+(it.s?esc(it.s)+'\n':'')+'달력의 날짜로 끌어다 놓으세요"><span class="gr">⋮⋮</span>'+ckHtml(it)+'<div class="mn"><div class="ti">'+dkTag(it)+cxTag(it)+pendDot(it)+shBadge(it)+dueBadge(it)+(it.rp?'<i class="pln-rpi" title="'+esc(rpTip(it))+'">🔁</i>':'')+(dispTitle(it)?esc(dispTitle(it)):'<span style="color:#94a3b8">(제목 없음)</span>')+'</div>'+(it.m?'<div class="me">'+esc(it.m)+'</div>':'')+'</div><div class="ac">'+memoBtn(it)+pinBtn(it,'tpin')+'<button data-a="tedit" title="수정">✏️</button>'+cxBtn(it,'tcancel')+'<button data-a="tdel" title="삭제">🗑</button></div></div>';
 }
 function doneHtml(it,today){                                          /* 왼쪽 아래 '확정 일정'의 한 줄 — v234: 미정 줄(todoHtml)과 똑같이 제목은 한 줄(길면 …, 전체 제목은 줄 툴팁)·메모 아이콘은 오른쪽 단추 줄 맨 앞(메모가 있는 일정에만) */
   const past=it.d2<today, wd=WD[parseYmd(it.d).getDay()];
   const sub=(it.d2>it.d?'<small>~'+mdOf(it.d2)+'</small>':'')+(it.t?'<small>'+esc(it.t)+'</small>':'');   /* 요일은 날짜와 같은 줄(.d1) — 여러 날 일정의 끝 날짜·시간은 그 아래 줄 */
-  return '<div class="pln-cf'+(past?' p':'')+(it.x?' dn':'')+(it.cx?' cx':'')+moCls(it)+'"'+barStyle(colorOf(it),prHex(it))+' draggable="true" data-id="'+esc(it.id)+'" data-day="'+it.d+'" title="'+(it.s?esc(it.s)+'\n':'')+'누르면 달력의 그날로 이동 · 끌어서 다른 날짜로 옮기거나, 위쪽 ‘미정 일정’에 놓으면 날짜가 지워집니다">'+ckHtml(it)+'<div class="dt"><div class="d1"><b>'+mdOf(it.d)+'</b><small class="wd">('+wd+')</small></div>'+sub+'</div><div class="mn"><div class="ti">'+dkTag(it)+cxTag(it)+pendDot(it)+shBadge(it)+(dispTitle(it)?esc(dispTitle(it)):'<span style="color:#94a3b8">(제목 없음)</span>')+'</div>'+(it.m?'<div class="me">'+esc(it.m)+'</div>':'')+'</div><div class="ac">'+memoBtn(it)+pinBtn(it,'tpin',true)+'<button data-a="tedit" title="수정">✏️</button>'+cxBtn(it,'tcancel')+'<button data-a="tdel" title="삭제">🗑</button></div></div>';
+  return '<div class="pln-cf'+(past?' p':'')+(it.x?' dn':'')+(it.cx?' cx':'')+moCls(it)+'"'+barStyle(colorOf(it),prHex(it))+' draggable="true" data-id="'+esc(it.id)+'" data-day="'+it.d+'" title="'+(it.s?esc(it.s)+'\n':'')+'누르면 달력의 그날로 이동 · 끌어서 다른 날짜로 옮기거나, 위쪽 ‘미정 일정’에 놓으면 날짜가 지워집니다">'+ckHtml(it)+'<div class="dt"><div class="d1"><b>'+mdOf(it.d)+'</b><small class="wd">('+wd+')</small></div>'+sub+'</div><div class="mn"><div class="ti">'+dkTag(it)+cxTag(it)+pendDot(it)+shBadge(it)+dueBadge(it)+(it.rp?'<i class="pln-rpi" title="'+esc(rpTip(it))+'">🔁</i>':'')+(dispTitle(it)?esc(dispTitle(it)):'<span style="color:#94a3b8">(제목 없음)</span>')+'</div>'+(it.m?'<div class="me">'+esc(it.m)+'</div>':'')+'</div><div class="ac">'+memoBtn(it)+pinBtn(it,'tpin',true)+'<button data-a="tedit" title="수정">✏️</button>'+cxBtn(it,'tcancel')+'<button data-a="tdel" title="삭제">🗑</button></div></div>';
 }
 const inDone=x=>!!x.d&&(!!x.td||x.src==='app');   /* 아래 '확정 일정' 목록 = To Do 에서 시작한 항목 + 이 앱에서 만든 일정(달력에서 직접 입력 포함) — 폰·구글 캘린더에서 만든 일정은 제외 */
 function renderTodo(){
   const box=$('plnTodoList'), dbox=$('plnDoneList'), fbox=$('plnFinList'); if(!box) return;
-  memoOpen.forEach(id=>{ if(!items.some(x=>x.id===id)) memoOpen.delete(id); });   /* 지워진 일정의 펼침 기록 정리(v232) */
+  memoOpen.forEach(id=>{ const r=realId(id); if(!items.some(x=>x.id===r)) memoOpen.delete(id); });   /* 지워진 일정의 펼침 기록 정리(v232) */
   const todos=dkPin(items.filter(x=>!x.d&&!x.x));   /* 위: 일정 미정 — 완료한 것은 맨 아래 '완료 일정'으로(v222, 입력 순서는 유지) */
   const c=$('plnTodoCnt'); if(c) c.textContent=todos.length;
   box.innerHTML=todos.length?todos.map(todoHtml).join(''):'<div class="pln-em">날짜가 정해지지 않은 일정을 위에 적어 두세요.<br>적은 항목을 오른쪽 달력의 날짜로 끌어다 놓으면(또는 ✏️ 수정 창에서 날짜를 고르면) 그날의 일정이 되어 아래 ‘확정 일정’으로 내려갑니다.<br>반대로 달력의 일정이나 ‘확정 일정’ 줄을 여기로 끌어다 놓으면 날짜가 지워지고 다시 미정 일정이 됩니다.<br>또는 제목 맨 앞에 ‘11/25 ’처럼 월/일(두 자리)을 쓰고 한 칸 띄우면(‘11/25 (화) ’처럼 요일을 붙여도 됩니다) 그 날짜의 확정 일정이 됩니다.</div>';
   if(!dbox) return;
-  const done=items.filter(x=>inDone(x)&&!x.x).sort(cmp); if(ui.sort!=='asc') done.reverse(); dkPin(done);   /* 아래: 날짜가 확정된 항목(To Do 출신 + 이 앱에서 만든 일정) — 기본은 날짜 최신순 */
+  const done=items.filter(x=>inDone(x)&&!x.x).map(x=>x.rp?nextOcc(x):x).filter(Boolean).sort(cmp); if(ui.sort!=='asc') done.reverse(); dkPin(done);   /* 아래: 날짜가 확정된 항목(To Do 출신 + 이 앱에서 만든 일정) — 기본은 날짜 최신순 */
   const dc=$('plnDoneCnt'); if(dc) dc.textContent=done.length;
   const sl=$('plnSortLab'); if(sl) sl.textContent=ui.sort==='asc'?'빠른 날짜순':'날짜 최신순';
   const today=todayY();
@@ -14325,10 +14704,11 @@ function renderMain(quiet){   /* quiet=true(자동 동기화 등 render() 가 �
   if(w) w.style.display=cal?'flex':'none';
   if(l) l.style.display=cal?'none':'block';
   [['plnVCal',cal],['plnVList',!cal]].forEach(([id,on])=>{ const b=$(id); if(b) b.className=on?'on':''; });
+  paintLunBtn();
   if(cal) renderCal(quiet); else renderList();
   hidPaint();                                                              /* v352 */
   const a=ymd(vm), b=ymd(new Date(vm.getFullYear(),vm.getMonth()+1,0));
-  const n=items.filter(it=>it.d&&it.d2>=a&&it.d<=b).length, pend=gcfg.on?items.filter(it=>needsPush(it)||(tkOn()&&needsTaskPush(it))).length:0;
+  const n=expand(items,a,b).filter(it=>it.d&&it.d2>=a&&it.d<=b).length, pend=gcfg.on?items.filter(it=>needsPush(it)||(tkOn()&&needsTaskPush(it))).length+derivedPending():0;
   const xn=xItems().concat(wifeItems()).filter(it=>!hidHas(it)&&it.d2>=a&&it.d<=b).length;               /* v261: 다른 캘린더 일정 수 */
   const cn=$('plnCount'); if(cn) cn.textContent='이 달 일정 '+n+'건'+(xn?' · 다른 캘린더 '+xn+'건':'')+(pend?' · 구글 반영 대기 '+pend+'건':'');
   wifeWant();                                                              /* v291: 보는 달의 와이프 캘린더 일정을 (필요하면) 받아 옴 — 로그인이 살아 있고 읽기 권한이 있을 때만, 로그인 창 없음 */
@@ -14341,9 +14721,10 @@ function render(){
 }
 function updateBtn(){
   const b=$('plnMenuBtn'); if(!b) return; load();
-  const t=todayY(), n=items.filter(x=>x.d&&x.d<=t&&x.d2>=t).length;
+  const t=todayY(), n=expand(items,t,t).filter(x=>x.d&&x.d<=t&&x.d2>=t).length;
+  const u=dueItems(t,addDays(t,DLEAD_MAX)).filter(v=>dayDiff(v.due,t)<=Math.max(v.dlead||0,1)).length; dueSoon();   /* v373: 기한 임박 */
   b.innerHTML='일정'+(n?'<span class="pln-badge">'+n+'</span>':'');
-  b.title='일정 / To Do List — 날짜 미정 To Do 를 달력에 끌어다 놓고, 구글 캘린더(폰)와 양방향 동기화'+(n?' · 오늘 '+n+'건':'');
+  b.title='일정 / To Do List — 날짜 미정 To Do 를 달력에 끌어다 놓고, 구글 캘린더(폰)와 양방향 동기화'+(n?' · 오늘 '+n+'건':'')+(u?' · ⏰ 기한 임박 '+u+'건':'');
 }
 
 /* ── 입력 대화상자 ── */
@@ -14392,7 +14773,7 @@ function setDlgKind(k){   /* 일정 창의 분류 바꾸기 — 색은 '직접 �
   k=validK(k)||'e'; if(k===dlgKd) return;
   const old=dlgKd; dlgKd=k; let moved=false;
   if(!dlgClrTouched&&(!editId||dlgColor===kindColor(old))&&dlgColor!==kindColor(k)){ dlgColor=kindColor(k); moved=true; }
-  paintKind(); paintDlgColor();
+  paintKind(); paintDlgColor(); paintDueRow();
   const p=palOf(dlgColor);
   setFormMsg((k==='e'?'📅 일정 — 달력 같은 칸에서 할일보다 위에 보입니다(📌 상단 고정·Daily Check·중요도·여러 날 이어진 일정이 먼저)':'☑ 할일 — 달력 같은 칸에서 일정 아래에 보입니다')+(moved?' · 색을 ‘'+(p?p[1]:'기본')+'’('+kdName(k)+' 기본 색)로 맞췄어요':'')+(editId?' · [저장]하면 적용돼요':''),'ok');
 }
@@ -14540,7 +14921,7 @@ function fillForm(it,day){
   $('plnFD').value=it?it.d:(day||''); $('plnFT').value=it?it.t:''; $('plnFD2').value=(it&&it.d2&&it.d2!==it.d)?it.d2:''; $('plnFT2').value=it?it.t2:'';
   $('plnFS').value=it?it.s:''; $('plnFM').value=it?it.m:'';
   $('plnFR').value=''; fillRem(it?it.r:null);
-  const t=$('plnFTitle'); if(t) t.textContent=it?(it.d?(it.rec?'일정 수정(이 날짜만)':'일정 수정'):'To Do 수정'):(day?'새 일정 — '+dateLabel(day):(dlgTodo?'새 To Do':'새 일정'));
+  const t=$('plnFTitle'); if(t) t.textContent=it?(it.d?(it.rec?'일정 수정(이 날짜만)':it.rp?'일정 수정(반복)':'일정 수정'):'To Do 수정'):(day?'새 일정 — '+dateLabel(day):(dlgTodo?'새 To Do':'새 일정'));
   dlgPr=it?validP(it.pr):''; editPr=dlgPr; paintPri();                  /* v242: 새 일정은 중요도 없음 */
   dlgKd=it?kindOf(it):(dlgTodo?'t':'e'); editKd=dlgKd; dlgClrTouched=false;   /* v290: 분류 — 새 일정은 일정(새 To Do 창은 할일), 이미 있는 일정은 지금 분류(정한 적 없으면 일정) */
   dlgSh=it?(it.sh?1:0):wifeDefault(); editSh=dlgSh; paintShare();   /* v291: 와이프 공유 — 새 일정은 설정의 기본값(처음엔 비공유), 이미 있는 일정은 지금 값 */
@@ -14553,6 +14934,7 @@ function fillForm(it,day){
   dlgPn=!!(it&&it.pn); paintPin(); { const pw=$('plnFPinWrap'); if(pw) pw.style.display=(it&&it.x)?'none':''; }   /* v266: 📌 상단 고정 — 새 일정은 꺼짐 · 완료·취소한 일정은 단추를 숨김(고정은 미완료에만 효과) */
   setFormMsg(dlgTodo?'날짜를 정하면 달력으로 옮겨져 구글 캘린더(폰)에도 표시됩니다. 비워 두면 To Do 로 남습니다.':(it?'고친 뒤 [저장]을 누르세요.':'시간을 비우면 종일 일정으로 들어갑니다.'));
   if(it&&it.dk&&!it.x) setFormMsg('🔁 Daily Check 일정 — 완료하기 전까지는 날짜가 지나면 매일 오늘 날짜로 옮겨집니다. '+(dlgTodo?'날짜를 정하면 그날부터 적용됩니다.':'고친 뒤 [저장]을 누르세요.'),'ok');
+  fillRepeat(it,day);                                                      /* v373: 반복·기한 칸 */
 }
 function paintDone(it){   /* 일정 창 머리의 [✅ 완료] / 이미 완료한 일정이면 [↩ 완료 해제](v230 — 이름은 v251 에서 '완료 취소' → '완료 해제', 새로 생긴 '일정 취소'와 헷갈리지 않게). 취소한 일정이면 [✅ 완료] = 완료로 바꿈 */
   const b=$('plnFDone'); if(!b) return; const on=!!(it&&it.x&&!it.cx);
@@ -14566,11 +14948,12 @@ function paintCancel(it){   /* 일정 창 머리의 [🚫 취소] / 이미 취�
   b.title=on?'취소를 해제하고 원래 목록·제목·색으로 되돌립니다':'이 일정을 취소 처리합니다 — 완료 일정으로 옮겨지고 제목 앞에 ‘[취소]’ 가 붙으며 색이 회색(흑연)으로 바뀌어요(구글 캘린더에도 반영). 고친 내용이 있으면 함께 저장돼요';
 }
 function readForm(fb){   /* fb = 수정을 시작할 때의 항목 값 — 시간 칸을 안 건드렸으면 끝>시작 검사를 건너뜀(폰에서 만든 0분짜리 일정도 제목은 고칠 수 있게) */
-  const d=$('plnFD').value, t=$('plnFT').value, s=$('plnFS').value.trim().slice(0,300), m=$('plnFM').value.replace(/\r\n/g,'\n').trim().slice(0,4000);
+  let d=$('plnFD').value; const t=$('plnFT').value, s=$('plnFS').value.trim().slice(0,300), m=$('plnFM').value.replace(/\r\n/g,'\n').trim().slice(0,4000);
   let d2=$('plnFD2').value||d, t2=$('plnFT2').value; const r=+$('plnFR').value, rr=Number.isInteger(r)?r:-1;
   if(!t) t2='';
   const timeSame=!!fb&&d===fb.d&&t===fb.t&&d2===fb.d2&&t2===fb.t2;
-  if(!d&&dlgTodo){ if(!s) return {err:'내용을 입력해 주세요.'}; return {d:'',t:'',d2:'',t2:'',s,m,r:rr,c:dlgColor,pr:dlgPr,kd:dlgKd,sh:(wifeCan()&&dlgSh)?1:0,dk:dkChecked()}; }   /* To Do — 날짜 없이 저장 */
+  const ex=readExtra(d,fb); if(ex.err) return ex;                               /* v373: 반복·할일 기한 */
+  if(!d&&dlgTodo){ if(!s) return {err:'내용을 입력해 주세요.'}; return Object.assign({d:'',t:'',d2:'',t2:'',s,m,r:rr,c:dlgColor,pr:dlgPr,kd:dlgKd,sh:(wifeCan()&&dlgSh)?1:0,dk:dkChecked()},ex); }   /* To Do — 날짜 없이 저장 */
   if(!validYmd(d)) return {err:dlgTodo?'날짜 형식을 확인해 주세요.':'날짜를 선택해 주세요. (날짜를 없애려면 이 일정을 왼쪽 위 ‘미정 일정’ 영역으로 끌어다 놓으세요)'};
   if(!s) return {err:'일정 내용을 입력해 주세요.'};
   if(!validYmd(d2)) d2=d;
@@ -14582,29 +14965,264 @@ function readForm(fb){   /* fb = 수정을 시작할 때의 항목 값 — 시�
       if(!timeSame&&toDate(d2,t2)<=toDate(d,t)) return {err:'종료 시간이 시작 시간보다 빠르거나 같습니다.'};
     }else{ const en=new Date(toDate(d,t).getTime()+3600000); d2=ymd(en); t2=hm(en); }   /* 종료를 비우면 1시간 */
   }
-  return {d,t,d2,t2,s,m,r:rr,c:dlgColor,pr:dlgPr,kd:dlgKd,sh:(wifeCan()&&dlgSh)?1:0,dk:dkChecked()};
+  if(ex.rp==='l'){ const z=reanchor('l',d,ex.rl,d); if(z!==d){ d2=addDays(d2,dayDiff(z,d)); d=z; } }   /* 윤달 날짜 등 — 그 음력 날짜의 평달로 */
+  return Object.assign({d,t,d2,t2,s,m,r:rr,c:dlgColor,pr:dlgPr,kd:dlgKd,sh:(wifeCan()&&dlgSh)?1:0,dk:dkChecked()},ex);
 }
 function openDlg(o){
   load(); o=o||{};
-  const it=o.id?items.find(x=>x.id===o.id):null;
-  if(o.id&&!it) return;
+  let oid=o.id?String(o.id).replace(/^due:/,''):'', occ=null, it=null;          /* v373: '원본@회차'·기한 줄(due:)도 열 수 있음 */
+  if(oid){
+    it=items.find(x=>x.id===oid)||null;
+    if(!it){ occ=findOcc(oid); if(occ) it=items.find(x=>x.id===occ.sid)||null; }
+    else if(it.rp) occ=nextOcc(it);
+    if(!it) return;
+  }
+  const view=occ||it;
+  askDone('');
   mvClose(); mlView(false); mlBind(); mlNewDlg();                     /* v265: 이메일 화면이었으면 일정 화면으로(쓰던 메일은 그 일정 몫으로 기억 — 저장 안 한 새 일정 몫은 버림) */
-  editId=it?it.id:''; editBase=it?snap(it):null; dlgTodo=it?!it.d:!!o.todo;
-  fillForm(it,o.day||''); mlPaintCard();                   /* v265: 오른쪽 아래 ✉ 이메일 카드(빠른 주소·이 일정으로 보낸 기록) */
+  editId=it?it.id:''; editOcc=occ?occ.occ:''; editBase=view?snap(view):null; dlgTodo=it?!it.d:!!o.todo;
+  fillForm(view,o.day||''); mlPaintCard();                   /* v265: 오른쪽 아래 ✉ 이메일 카드(빠른 주소·이 일정으로 보낸 기록) */
   const w=$('plnDlg'); if(w) w.classList.add('on');
   const f=$('plnFS'); if(f) setTimeout(()=>{ try{ f.focus(); }catch(_){} },30);
 }
-function closeDlg(){ const qh=(qHit&&!qHitK&&editId===qHit)?qHit:''; if(!qHitK) qHit=''; mvClose(); mlView(false); const w=$('plnDlg'); if(w) w.classList.remove('on'); editId=''; editBase=null; dlgTodo=false; if(qh) setTimeout(()=>qFlashAfter(qh),60); }   /* v320: 조회로 연 상세 창이면 닫은 뒤 달력에서 그 일정을 잠깐 표시(60ms 뒤 — 저장 직후의 다시 그리기가 끝난 다음) */   /* v265: 이메일 화면이었으면 쓰던 메일을 그 일정 몫으로 기억하고 일정 화면으로 */
+function closeDlg(){ askDone(''); const qh=(qHit&&!qHitK&&(editId===qHit||(editOcc&&editId+'@'+editOcc===qHit)))?qHit:''; if(!qHitK) qHit=''; mvClose(); mlView(false); const w=$('plnDlg'); if(w) w.classList.remove('on'); editId=''; editOcc=''; editBase=null; dlgTodo=false; if(qh) setTimeout(()=>qFlashAfter(qh),60); }   /* v320: 조회로 연 상세 창이면 닫은 뒤 달력에서 그 일정을 잠깐 표시(60ms 뒤 — 저장 직후의 다시 그리기가 끝난 다음) */   /* v265: 이메일 화면이었으면 쓰던 메일을 그 일정 몫으로 기억하고 일정 화면으로 */
 function openNew(day){
   ensureVm(); let d=(typeof day==='string')?day:'';
   if(!validYmd(d)){ const t=todayY(); d=(t.slice(0,7)===vm.getFullYear()+'-'+pad(vm.getMonth()+1))?t:ymd(vm); }   /* 보는 달에 오늘이 있으면 오늘, 아니면 그 달 1일 */
   openDlg({day:d});
 }
 
+/* ══ v373: 음력 표시 · 할일 기한 표시 ══ */
+function lunTag(d){ const l=lunarOf(d); return l?'<small class="pln-lun" title="음력 '+l.m+'월 '+l.d+'일'+(l.leap?' (윤달)':'')+'">'+(l.leap?'윤 ':'<i>음 </i>')+l.m+'.'+l.d+'</small>':''; }
+function paintLunBtn(){ const b=$('plnLunBtn'); if(!b) return; const on=!!ui.lun; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); b.title=on?'날짜 옆에 음력 날짜를 표시하는 중 — 누르면 숨깁니다':'날짜 옆에 음력 날짜를 표시합니다'; }
+function toggleLunar(){ load(); if(!ui.lun&&!lunFmt()){ toast('이 브라우저에서는 음력을 계산할 수 없어요.'); return; } ui.lun=!ui.lun; saveUi(); renderMain(); }
+function dueItems(a,b){   /* 기한이 a~b 에 있는 미완료 할일(반복은 회차마다) */
+  const out=[];
+  items.forEach(it=>{
+    if(it.kd!=='t'||!it.due) return;
+    if(it.rp){ const off=dayDiff(it.due,it.d); occList(it,addDays(a,-off),addDays(b,-off)).forEach(o=>{ const v=occItem(it,o); if(v.due>=a&&v.due<=b) out.push(v); }); }
+    else if(!it.x&&it.due>=a&&it.due<=b) out.push(it);
+  });
+  return out;
+}
+function dueBadge(it){   /* 목록 줄의 ⏰ D-n */
+  if(!it.due||it.kd!=='t'||it.x) return '';
+  const left=dayDiff(it.due,todayY()), cls=left<=1?' red':(it.dlead&&left<=it.dlead)?' org':'', far=left>Math.max(it.dlead||0,30);
+  return '<span class="pln-dueb'+cls+'" title="기한 '+mdOf(it.due)+' ('+wdOf(it.due)+') — '+(it.dlead?it.dlead+'일 전부터, ':'')+'하루 전·당일 아침에 알림">'+(left<0?'⏰ 지남':left===0?'⏰ D-day':far?'⏰':'⏰ D-'+left)+'</span>';
+}
+function dueMap(a,b){ const M=new Map(); dueItems(a,b).forEach(v=>{ if(v.due===v.d) return; let L=M.get(v.due); if(!L){ L=[]; M.set(v.due,L); } L.push(v); }); return M; }
+function dueChipHtml(v){   /* 달력의 기한 칩(일정 날짜와 다른 날 · 날짜 미정) */
+  const tip='⏰ 할일 기한 '+mdOf(v.due)+' ('+wdOf(v.due)+') — '+(v.s||'(제목 없음)')+(v.d?' · 일정 '+mdOf(v.d):'')+(v.rp?' · '+rpTip(v):'');
+  return '<div class="pln-ch pln-due'+(v.due<todayY()?' over':'')+'" data-id="due:'+esc(v.id)+'" title="'+esc(tip)+'">⏰ '+esc(v.s||'(제목 없음)')+'</div>';
+}
+function dueRowHtml(v,today){   /* 목록 보기의 기한 줄 */
+  return '<div class="pln-rw pln-duerw'+(v.due<today?' p':'')+(v.due===today?' nw':'')+'" data-id="due:'+esc(v.id)+'" data-day="'+v.due+'"><input type="checkbox" class="ck" data-a="done" title="할일 완료"><div class="pln-tm">'+dateCell({d:v.due,d2:v.due})+'</div><div class="pln-mn"><div class="pln-ti">⏰ 기한: '+esc(v.s||'(제목 없음)')+'<span class="pln-bd">'+(v.d?'(일정 '+mdOf(v.d)+')':'(날짜 미정)')+'</span></div></div><div class="pln-ac"><button data-a="edit" title="수정">✏️</button></div></div>';
+}
+/* ── 고르기 창(반복 일정: 이 날짜만/전체 …) — 바깥을 눌러도 닫히지 않고 ✕·[취소]·Esc 로 ── */
+let askCb=null;
+const askIsOpen=()=>{ const w=$('plnAsk'); return !!(w&&w.classList.contains('on')); };
+function askDone(v){ const w=$('plnAsk'); if(w) w.classList.remove('on'); const cb=askCb; askCb=null; if(cb) cb(v||''); }
+function plnAsk(title,msg,opts){   /* opts=[[값,글,모양]] → Promise(값 | '' = 취소) */
+  const m=$('plnModal'); if(!m) return Promise.resolve('');
+  askDone('');
+  let w=$('plnAsk');
+  if(!w){
+    w=document.createElement('div'); w.id='plnAsk'; w.className='pln-dw'; w.setAttribute('data-btm-nomin','');
+    w.innerHTML='<div class="pln-ask" role="dialog" aria-modal="true" aria-labelledby="plnAskT" data-btm-nomin><div class="pln-askh"><b id="plnAskT"></b><button type="button" class="mobile-keep" data-v="" title="닫기">✕</button></div><div id="plnAskM" class="pln-askm"></div><div id="plnAskC" class="pln-askc"></div></div>';
+    w.addEventListener('click',e=>{ const b=e.target&&e.target.closest&&e.target.closest('button[data-v]'); if(b) askDone(b.getAttribute('data-v')); });
+    m.appendChild(w);
+  }
+  $('plnAskT').textContent=title; $('plnAskM').textContent=msg;
+  $('plnAskC').innerHTML=opts.map(o=>'<button type="button" class="mobile-keep'+(o[2]?' '+o[2]:'')+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>').join('')+'<button type="button" class="mobile-keep no" data-v="">취소</button>';
+  w.classList.add('on');
+  return new Promise(res=>{ askCb=res; setTimeout(()=>{ const f=$('plnAskC'), b=f&&f.querySelector('button'); if(b){ try{ b.focus(); }catch(_){} } },30); });
+}
+/* ── 일정 창의 반복·할일 기한 칸 ── */
+let dlgRp='', dlgCal='s', dlgLm=1, dlgLd=1, dlgRpOff=false, editRp='', editRl='', editDue='', editDlead=0, editOcc='';
+const rpOf=()=>(dlgRp==='y'&&dlgCal==='l')?'l':dlgRp;
+const rlOf=()=>rpOf()==='l'?pad(dlgLm)+'-'+pad(dlgLd):'';
+const fval=id=>(($(id)||{}).value)||'';
+function editView(){ const c=items.find(x=>x.id===editId); return (c&&c.rp)?findOcc(editId+'@'+editOcc):(c||null); }   /* 일정 창에 열어 둔 것(반복이면 그 날짜) */
+function paintDueRow(){ const r=$('plnFDueRow'); if(r) r.style.display=dlgKd==='t'?'':'none'; }
+function paintRp(){
+  const box=$('plnFRp'); if(!box) return;
+  const btn=(at,v,lb,on)=>'<button type="button" class="mobile-keep'+(on?' on':'')+'" data-'+at+'="'+v+'" aria-pressed="'+(on?'true':'false')+'"'+(dlgRpOff?' disabled':'')+'>'+lb+'</button>';
+  box.innerHTML=[['','안 함'],['w','매주'],['m','매월'],['y','매년']].map(q=>btn('rp',q[0],q[1],dlgRp===q[0])).join('');
+  const cal=$('plnFCal'); if(cal){ cal.style.display=dlgRp==='y'?'':'none'; cal.innerHTML=[['s','양력'],['l','음력']].map(q=>btn('cal',q[0],q[1],dlgCal===q[0])).join(''); }
+  const lw=$('plnFLunW'), lm=$('plnFLm'), ld=$('plnFLd'), lun=rpOf()==='l';
+  if(lw) lw.style.display=lun?'':'none';
+  if(lun&&lm&&ld){
+    if(!lm.options.length){ const opt=(n,u)=>{ let h=''; for(let i=1;i<=n;i++) h+='<option value="'+i+'">'+i+u+'</option>'; return h; }; lm.innerHTML=opt(12,'월'); ld.innerHTML=opt(30,'일'); }
+    lm.value=String(dlgLm); ld.value=String(dlgLd);
+  }
+  const dk=$('plnFDk'); if(dk){ dk.disabled=!!dlgRp; if(dlgRp) dk.checked=false; if(dk.parentNode) dk.parentNode.classList.toggle('off',!!dlgRp); }
+  paintRpInfo();
+}
+function paintRpInfo(){   /* '매년 음력 8월 15일 · 다음 9월 15일(수)' */
+  const el=$('plnFRpInfo'); if(!el) return;
+  const d=fval('plnFD'), rp=rpOf(); let s='';
+  if(dlgRpOff) s='폰의 반복 일정 — 여기서는 반복을 바꿀 수 없어요';
+  else if(rp&&!validYmd(d)) s='시작 날짜를 정해 주세요';
+  else if(rp){
+    const t=todayY(), n=reanchor(rp,d,rlOf(),d<t?t:addDays(d,1)), word=d<t?'다음':'그다음', S=editId?items.find(x=>x.id===editId):null, l=rp==='l'?lunarOf(d):null;
+    s=rpText(rp,d,rlOf())+' · '+word+' '+(n.slice(0,4)!==t.slice(0,4)?n.slice(0,4)+'년 ':'')+(+n.slice(5,7))+'월 '+(+n.slice(8,10))+'일('+wdOf(n)+')'+((S&&S.ru)?' · '+mdOf(S.ru)+'까지':'')+((l&&l.leap)?' · 윤달은 평달에':'');
+  }
+  el.textContent=s; el.title=s;
+}
+function rpPick(ev){   /* [안 함|매주|매월|매년] · [양력|음력] */
+  const b=ev&&ev.target&&ev.target.closest&&ev.target.closest('button'); if(!b||b.disabled||dlgRpOff) return;
+  const r=b.getAttribute('data-rp'), c=b.getAttribute('data-cal'), was=rpOf();
+  if(r!==null) dlgRp=(r==='w'||r==='m'||r==='y')?r:'';
+  else if(c!==null){ if(c==='l'&&!lunFmt()){ setFormMsg('이 브라우저에서는 음력을 계산할 수 없어요.','warn'); return; } dlgCal=c==='l'?'l':'s'; }
+  const f=$('plnFD'); if(dlgRp&&f&&!validYmd(f.value)) f.value=todayY();   /* 반복은 시작 날짜가 있어야 함 */
+  if(rpOf()==='l'&&was!=='l'&&f){ const l=lunarOf(f.value); if(l){ dlgLm=l.m; dlgLd=l.d; } }
+  paintRp();
+}
+function lunPick(){   /* 음력 월·일을 고르면 시작 날짜를 그 음력 날짜(양력)로 — 끝 날짜도 같은 만큼 */
+  dlgLm=+fval('plnFLm')||1; dlgLd=+fval('plnFLd')||1;
+  const f=$('plnFD'), e=$('plnFD2'); if(!f) return;
+  const cur=validYmd(f.value)?f.value:todayY(), d=reanchor('l',cur,rlOf(),cur.slice(0,8)+'01');
+  if(d!==f.value){ const delta=validYmd(f.value)?dayDiff(d,f.value):0; f.value=d; if(e&&validYmd(e.value)) e.value=addDays(e.value,delta); }
+  paintRpInfo();
+}
+function rpDate(){   /* 시작 날짜를 바꾸면 음력 월·일과 안내도 같이 */
+  if(rpOf()==='l'){ const l=lunarOf(fval('plnFD')); if(l){ dlgLm=l.m; dlgLd=l.d; } }
+  paintRp();
+}
+function fillRepeat(it,day){   /* 일정 창을 채울 때 — 반복·기한 */
+  const rp=(it&&it.rp)||'';
+  dlgRp=rp==='l'?'y':rp; dlgCal=rp==='l'?'l':'s';
+  const lv=lunarOf((it&&it.d)||day||todayY()); dlgLm=lv?lv.m:1; dlgLd=lv?lv.d:1;
+  if(rp==='l'&&it.rl){ dlgLm=+it.rl.slice(0,2); dlgLd=+it.rl.slice(3); }
+  editRp=rp; editRl=rp==='l'?(it.rl||''):''; dlgRpOff=!!(it&&it.rec);
+  const de=$('plnFDue'), le=$('plnFDl');
+  if(de) de.value=(it&&it.due)||''; if(le) le.value=(it&&it.dlead)?String(it.dlead):'';
+  editDue=(it&&it.due)||''; editDlead=(it&&it.due&&it.dlead)||0;
+  paintDueRow(); paintRp();
+  if(rp&&it.sid){ const S=seriesOf(it)||it; setFormMsg('🔁 '+rpText(rp,S.d,it.rl)+' 반복 일정 — 고친 뒤 [저장]하면 ‘이 날짜만’ 또는 ‘반복 전체’를 고릅니다.','ok'); }
+}
+function readExtra(d,fb){   /* 반복·기한 칸 읽기 */
+  const rp=dlgRpOff?'':rpOf(), rl=rp==='l'?pad(dlgLm)+'-'+pad(dlgLd):'';
+  if(rp&&!validYmd(d)) return {err:'반복하려면 시작 날짜를 정해 주세요.'};
+  let due='', dlead=0;
+  if(dlgKd==='t'){
+    const dv=fval('plnFDue'), lv=String(fval('plnFDl')).trim();
+    if(dv&&!validYmd(dv)) return {err:'기한 날짜를 확인해 주세요.'};
+    due=dv;
+    if(due&&lv){ if(!/^\d{1,2}$/.test(lv)||+lv<1||+lv>DLEAD_MAX) return {err:'임박 기한은 1~'+DLEAD_MAX+'일 전으로 적어 주세요.'}; dlead=+lv; }
+    if(due&&validYmd(d)&&due<d&&(due!==editDue||!fb||d!==fb.d)) return {err:'기한이 시작 날짜보다 빠릅니다.'};
+  }
+  return {rp,rl,due,dlead};
+}
+function formChanged(f,base){ return Object.keys(GRP).some(k=>GRP[k].some(ff=>f[ff]!==base[ff]))||validP(f.pr)!==validP(editPr)||f.kd!==editKd||!!f.dk!==!!editDk||f.rp!==editRp||f.rl!==editRl||f.due!==editDue||f.dlead!==editDlead; }
+/* ── 반복 일정의 동작 ── */
+function materialize(S,o){   /* 회차 o 를 낱개 일정으로 떼어 냄(반복에서는 뺌) — 구글에 이미 넣은 회차 일정은 이어받음 */
+  const it=norm({id:newId(),d:o.d,t:o.t,d2:o.d2,t2:o.t2,s:o.s,m:o.m,r:o.r,c:o.c,pr:o.pr,kd:o.kd,sh:o.sh,pn:o.pn,due:o.due,dlead:o.dlead,mod:Date.now(),src:'app',td:1});
+  items.push(it);
+  if(S.rx.indexOf(o.occ)<0) S.rx=validRx(S.rx.concat(o.occ));
+  S.mod=Date.now();
+  const e=led.find(x=>x.k==='rp'&&x.s===S.id&&x.p===o.occ);
+  if(e){ if(!e.gone){ it.g=e.g; it.gu=''; it.b=null; } led=led.filter(x=>x!==e); }
+  return it;
+}
+function takeOut(S,o){   /* 열어 둔 일정 창의 대상을 '떼어 낸 낱개 일정'으로 — 그 뒤 저장·완료·이동은 낱개 일정과 똑같이 */
+  const c=materialize(S,o);
+  editBase=snap(o); editId=c.id; editOcc=''; editRp=''; editRl=''; dlgRp='';
+  return c;
+}
+function makeSeries(it,f){   /* 낱개 일정 → 반복 일정 */
+  const now=Date.now(), span=Math.max(0,dayDiff(it.d2||it.d,it.d));
+  if(it.x){ it.x=0; it.cx=0; doneSync(it); }
+  const oldG=it.g, oldB=it.b;
+  it.rp=f.rp; it.rl=f.rp==='l'?f.rl:''; it.ru=''; it.rx=[];
+  if(f.rp==='l'){ it.d=reanchor('l',it.d,it.rl,it.d); it.d2=addDays(it.d,span); }
+  if(oldG){ led.push({k:'rp',s:it.id,p:perOf(f.rp,it.d),g:oldG,rs:'',sig:'',sh:(oldB?oldB.sh:it.sh)?1:0,d:it.d,gone:0}); }   /* 이미 올린 일정은 첫 회차로 이어받음 */
+  else if(gcfg.on&&gcfg.cal&&/^[0-9a-v]{5,}$/.test(it.id)&&!tomb.some(x=>x.g===it.id)) tomb.push({g:it.id,at:now});   /* 올리는 중이었을 수 있는 같은 id 의 일정 */
+  if(it.k) ttomb.push({k:it.k,at:now});                                     /* 반복은 구글 Tasks 에는 두지 않음 */
+  Object.assign(it,{g:'',gu:'',b:null,mr:null,k:'',ku:'',tb:null,td:0,x:0,cx:0,xt:0,dk:0,dkr:0,src:'app',mod:now}); delete it.cpre;
+}
+function shiftSeries(S,delta,od,nd){   /* '반복 전체'에서 날짜를 옮김 — 뺀 회차 표시도 같이 */
+  const rx=S.rx.slice(), old=S.d;
+  if(S.rp==='w'){
+    const dow=parseYmd(old).getDay(); S.d=addDays(old,delta);
+    S.rx=validRx(rx.map(p=>{ const m=/^W(\d+)$/.exec(p); return m?weekKey(numYmd(+m[1]*7-4+dow+delta)):p; }));
+  }else if(S.rp==='m'){
+    const mo=(+nd.slice(0,4)*12+ +nd.slice(5,7))-(+od.slice(0,4)*12+ +od.slice(5,7));
+    const sh=p=>{ const i=+p.slice(0,4)*12+ +p.slice(5,7)-1+mo; return Math.floor(i/12)+'-'+pad(i%12+1); };
+    const b=sh(old.slice(0,7)); S.d=mkYmd(+b.slice(0,4),+b.slice(5,7),+nd.slice(8,10)); if(S.d.slice(8)!==nd.slice(8)) S.d=nd;
+    S.rx=validRx(rx.map(p=>/^\d{4}-\d{2}$/.test(p)?sh(p):p));
+  }else if(S.rp==='y'){
+    const yo=+nd.slice(0,4)-(+od.slice(0,4)); S.d=mkYmd(+old.slice(0,4)+yo,+nd.slice(5,7),+nd.slice(8,10)); if(S.d.slice(8)!==nd.slice(8)) S.d=nd;
+    S.rx=validRx(rx.map(p=>/^\d{4}$/.test(p)?String(+p+yo):p));
+  }else return;                                                   /* 음력은 날짜를 바꾸면 규칙이 바뀜(seriesAll 의 ruleCh) */
+  if(S.ru) S.ru=addDays(S.ru,delta);
+}
+function submitSeries(S,f,opt,dn,cq){   /* 반복 일정을 [저장] — 이 날짜만 / 반복 전체, 반복 설정을 바꾸면 이 날짜부터 / 처음부터 */
+  const sid=S.id, per=editOcc, o=findOcc(sid+'@'+per);
+  if(!o){ closeDlg(); toast('그 날짜의 반복 일정이 그 사이 바뀌었습니다 — 다시 열어 주세요.'); render(); return; }
+  if(dn!==undefined||cq!==undefined){ takeOut(S,o); submit(opt); return; }          /* 완료·취소는 이 날짜만 */
+  const ruleCh=f.rp!==editRp||f.rl!==editRl;
+  if(!ruleCh&&!formChanged(f,editBase||snap(o))){ closeDlg(); toast('✅ 저장했습니다 (바뀐 내용 없음)'); return; }
+  const label=(o.s||'(제목 없음)')+' · '+mdOf(o.d)+' ('+wdOf(o.d)+')';
+  const run=fn=>{ const S2=items.find(x=>x.id===sid), o2=findOcc(sid+'@'+per); if(!S2||!o2){ closeDlg(); toast('그 사이 바뀌었습니다 — 다시 열어 주세요.'); render(); return; } fn(S2,o2); };
+  if(ruleCh){
+    if(o.d<=S.d){ run((S2,o2)=>seriesAll(S2,o2,f)); return; }
+    plnAsk('반복 설정 바꾸기',label+'\n\n바꾼 반복 설정을 어디에 적용할까요?',[['from','이 날짜부터 이후','pri'],['all','처음부터 전체']]).then(v=>{ if(v==='from') run((S2,o2)=>seriesFrom(S2,o2,f)); else if(v==='all') run((S2,o2)=>seriesAll(S2,o2,f)); });
+    return;
+  }
+  plnAsk('반복 일정 저장',label+'\n\n고친 내용을 어디에 적용할까요?',[['one','이 날짜만','pri'],['all','반복 전체']]).then(v=>{
+    if(v==='one') run((S2,o2)=>{ takeOut(S2,o2); submit(opt); });
+    else if(v==='all') run((S2,o2)=>seriesAll(S2,o2,f));
+  });
+}
+function seriesAll(S,o,f){
+  const ruleCh=f.rp!==editRp||f.rl!==editRl, delta=dayDiff(f.d,o.d), span=Math.max(0,dayDiff(f.d2,f.d)), off=f.due?dayDiff(f.due,f.d):null;
+  ['s','m','r','c','t','t2'].forEach(k=>{ S[k]=f[k]; });
+  S.sh=f.sh?1:0; S.pr=validP(f.pr); S.kd=f.kd; S.dlead=f.dlead||0;
+  if(ruleCh&&!f.rp){   /* 반복을 끔 — 창의 날짜에 일정 하나만 남김 */
+    const e=led.find(x=>x.k==='rp'&&x.s===S.id&&x.p===o.occ);
+    S.rp=''; S.rl=''; S.rx=[]; S.ru=''; S.d=f.d; S.d2=f.d2; S.td=1;
+    if(e){ if(!e.gone){ S.g=e.g; S.gu=''; S.b=null; } led=led.filter(x=>x!==e); }
+  }else if(ruleCh){
+    const from=S.d<f.d?S.d:f.d; S.rp=f.rp; S.rl=f.rp==='l'?f.rl:''; let z=reanchor(f.rp,f.d,S.rl,from);
+    if((f.rp==='m'||f.rp==='y')&&z.slice(8)!==f.d.slice(8)) z=f.d;          /* 짧은 달에 걸리면 고른 날짜부터(29~31일 규칙을 지킴) */
+    S.d=z; S.d2=addDays(S.d,span); S.rx=[]; S.ru='';
+  }else{
+    if(delta) shiftSeries(S,delta,o.d,f.d);
+    S.d2=addDays(S.d,span);
+  }
+  S.due=(S.kd==='t'&&off!==null)?addDays(S.d,off):''; if(!S.due) S.dlead=0;
+  S.mod=Date.now(); fix0(S);
+  const one=!S.rp;
+  closeDlg(); afterChange(true); toast(one?'✅ 반복을 끄고 일정 하나만 남겼습니다':'✅ 반복 전체에 저장했습니다');
+}
+function seriesFrom(S,o,f){
+  const now=Date.now(), span=Math.max(0,dayDiff(f.d2,f.d));
+  S.ru=addDays(o.d,-1); S.mod=now;
+  if(S.ru<S.d) items=items.filter(x=>x!==S);
+  const n=norm({id:newId(),d:f.d,t:f.t,d2:addDays(f.d,span),t2:f.t2,s:f.s,m:f.m,r:f.r,c:f.c,pr:f.pr,kd:f.kd,sh:f.sh,rp:f.rp,rl:f.rl,due:f.due,dlead:f.dlead,pn:S.pn,mod:now,src:'app',td:f.rp?0:1});
+  if(n) items.push(n);
+  closeDlg(); afterChange(true); toast('✅ '+mdOf(o.d)+'부터 바꿔 저장했습니다');
+}
+function delSeries(S,o){
+  const sid=S.id, per=o?o.occ:'';
+  const label=(S.s||'(제목 없음)')+'\n'+rpText(S.rp,S.d,S.rl)+(o?' · 고른 날짜 '+mdOf(o.d)+' ('+wdOf(o.d)+')':'');
+  plnAsk('반복 일정 삭제',label+'\n\n어디까지 삭제할까요?'+(gcfg.on?'\n구글 캘린더(폰)에서도 삭제됩니다.':''),
+    o?[['one','이 날짜만','pri'],['from','이 날짜부터 이후'],['all','반복 전체','red']]:[['all','반복 전체','red']]).then(v=>{
+    if(!v) return;
+    const S2=items.find(x=>x.id===sid); if(!S2) return;
+    if(v==='one'&&per){ S2.rx=validRx(S2.rx.concat(per)); S2.mod=Date.now(); }
+    else if(v==='from'&&o){ S2.ru=addDays(o.d,-1); S2.mod=Date.now(); if(S2.ru<S2.d) items=items.filter(x=>x!==S2); }
+    else items=items.filter(x=>x!==S2);
+    if(editId===sid) closeDlg();
+    afterChange(true); toast(v==='one'?'🗑 이 날짜만 삭제했습니다':v==='from'?'🗑 이 날짜부터 삭제했습니다':'🗑 반복 전체를 삭제했습니다');
+  });
+}
 /* ── 사용자 동작 ── */
 function afterChange(needSync){   /* needSync===false = To Do 만 바뀜(캘린더와 무관) — Tasks 연동이 켜져 있으면 Tasks 만 동기화(tasksOnly) */
   if(dkRoll()&&needSync===false) needSync=true;        /* v262: 날짜가 지난 Daily Check 일정은 오늘로 — 날짜가 바뀌었으니 캘린더까지 동기화 */
   save(); render(); updateBtn();
+  if(needSync===false&&derivedPending()) needSync=true;   /* v373: 할일 기한은 캘린더에도 */
   const full=needSync!==false;
   if(!full&&!tkOn()) return;                           /* To Do 만 바뀌었고 Tasks 연동도 꺼져 있으면 구글과는 상관없음 */
   if(!gcfg.on||!gcfg.cid) return;
@@ -14621,21 +15239,26 @@ function applyForm(it,f){   /* 양식에서 내가 실제로 고친 것만 항�
   if(validP(f.pr)!==validP(editPr)){ it.pr=validP(f.pr); pch=true; }
   if(validK(f.kd)&&f.kd!==editKd){ it.kd=f.kd; pch=true; }                 /* v290: 분류도 이 앱에만 — 중요도처럼 mod·구글과 무관(색이 따라 바뀌었으면 색 병합 단위로 올라감) */
   if(!!f.dk!==!!editDk){ it.dk=f.dk?1:0; if(!it.dk) it.dkr=0; pch=true; }   /* v262: Daily Check 도 이 앱에만 — 중요도처럼 mod·구글과 무관(날짜가 지났으면 submit 에서 오늘로 옮기며 구글에 올라감) */   /* v242: 중요도는 이 앱에만 — mod 는 건드리지 않음(구글로 다시 올리지 않게) */
+  if((f.due||'')!==editDue||(f.dlead||0)!==editDlead){ it.due=it.kd==='t'?(f.due||''):''; it.dlead=it.due?(f.dlead||0):0; pch=true; }   /* v373: 할일 기한 */
   return {ch,pch};
 }
 function submit(opt){   /* 대화상자 [저장] — opt={done:true|false} 가 있으면 저장하면서 완료 처리·해제까지(머리의 [✅ 완료]·[↩ 완료 해제] 가 고친 내용이 있을 때 부름, v230), opt={cancel:true|false} 가 있으면 저장하면서 일정 취소·취소 해제까지(머리의 [🚫 취소]·[↩ 취소 해제], v251) */
+  if(askIsOpen()) return;                                                  /* v373: 고르는 중 */
   load();
   const f=readForm(editId?editBase:null); if(f.err){ setFormMsg(f.err,'err'); return; }
   const dn=(opt&&typeof opt==='object'&&opt.done!==undefined)?!!opt.done:undefined;     /* undefined = 완료 상태는 그대로 */
   const cq=(opt&&typeof opt==='object'&&opt.cancel!==undefined)?!!opt.cancel:undefined;   /* v251: 저장하면서 취소 처리·해제(머리의 [🚫 취소]·[↩ 취소 해제] 가 고친 내용이 있을 때 부름) */
   let it=editId?items.find(x=>x.id===editId):null, lost=false, needSync, edited=false, onlyPr=false;
+  if(it&&it.rp){ submitSeries(it,f,opt,dn,cq); return; }                        /* v373: 반복 일정 */
+  const plain=dn===undefined&&cq===undefined;                                   /* 완료·취소와 함께 저장할 때는 반복을 만들지 않음 */
   if(it){
     const r=applyForm(it,f);
     edited=r.ch||r.pch; onlyPr=r.pch&&!r.ch;
+    if(plain&&f.rp&&!it.rec&&it.d){ makeSeries(it,f); edited=true; onlyPr=false; }   /* v373: 낱개 일정 → 반복 */
     needSync=!!it.d;
   }else{
     lost=!!editId;                                         /* 수정하던 일정이 그 사이 구글(폰)에서 지워졌으면 새 일정으로 저장 */
-    it=norm({id:newId(),d:f.d,t:f.t,d2:f.d2,t2:f.t2,s:f.s,m:f.m,r:f.r,c:f.c,pr:f.pr,kd:f.kd,sh:f.sh?1:0,dk:f.dk?1:0,pn:dlgPn?1:0,mod:Date.now(),src:'app',td:dlgTodo?1:0});   /* To Do 대화상자에서 만들면 날짜를 바로 정해도 '확정 일정' 목록에 들어감 */
+    it=norm({id:newId(),d:f.d,t:f.t,d2:f.d2,t2:f.t2,s:f.s,m:f.m,r:f.r,c:f.c,pr:f.pr,kd:f.kd,sh:f.sh?1:0,dk:f.dk?1:0,pn:dlgPn?1:0,rp:plain?f.rp:'',rl:f.rl,due:f.due,dlead:f.dlead,mod:Date.now(),src:'app',td:dlgTodo?1:0});   /* To Do 대화상자에서 만들면 날짜를 바로 정해도 '확정 일정' 목록에 들어감 */
     if(it){ items.push(it); mlAdopt(it.id); }           /* v265: 저장 전에 쓰던 메일·보낸 기록을 이 일정 몫으로 */
     needSync=!!(it&&it.d);
   }
@@ -14652,15 +15275,17 @@ function submit(opt){   /* 대화상자 [저장] — opt={done:true|false} 가 �
   const wasSh=(editId&&!lost)?(editSh?1:0):0, shChg=!!(it&&wifeCan()&&(f.sh?1:0)!==wasSh);   /* v291: 와이프 공유 값이 바뀌었나(closeDlg 가 editId 를 지우기 전에 계산) */
   const shSuf=shChg?(f.sh?' · 👩 와이프 공유'+(it.d?(gcfg.on?' — 와이프 캘린더에 곧 나타납니다':'(구글에 연결하면 와이프 캘린더에 나타납니다)'):'(날짜를 정하면 와이프 캘린더에 나타납니다)'):' · 와이프 공유를 껐습니다'):'';
   closeDlg();
-  if(onlyPr&&!doneMsg&&!cqMsg&&!auto){ save(); render(); updateBtn(); }   /* v242: 중요도만 바꿨으면 구글과 무관(이 앱에만 저장) — 동기화도 로그인 창도 부르지 않음 */
+  if(onlyPr&&!doneMsg&&!cqMsg&&!auto&&!derivedPending()&&!needsPush(it)){ save(); render(); updateBtn(); }   /* v242: 중요도만 바꿨으면 구글과 무관(이 앱에만 저장) — 동기화도 로그인 창도 부르지 않음 */
   else afterChange(needSync);
   if(auto){ toast(autoMsg(it)+dkSuf); flash(it.d); return; }
   if(doneMsg){ const lb=dispTitle(it)||'(제목 없음)'; toast((dn?'✅ ‘'+lb+'’ — 완료 일정으로 처리했습니다':'↩ ‘'+lb+'’ — 완료를 해제했습니다')+(edited?' (고친 내용도 저장)':'')+dkSuf); return; }
   if(cqMsg){ const lb=dispTitle(it)||'(제목 없음)'; toast((cq?'🚫 ‘'+lb+'’ — 취소 일정으로 처리했습니다 (완료 일정에 모여요)':'↩ ‘'+lb+'’ — 취소를 해제했습니다')+(edited?' (고친 내용도 저장)':'')+dkSuf); return; }
-  toast((lost?'수정하던 일정이 그 사이 지워져 새 일정으로 저장했습니다. ':'✅ 저장했습니다')+(it&&it.d?(onlyPr?' — 이 앱에만 저장돼요(구글에는 올리지 않음)':gcfg.on?' — 구글 캘린더에 반영 중…':' (구글 캘린더에 연결하면 폰에도 표시됩니다)'):'')+dkSuf+shSuf);   /* v290c: 분류·중요도·Daily Check 만 바꿨으면(onlyPr) 구글로 나가는 것이 없으므로 '반영 중' 이라 말하지 않음 */ if(dkMoved) flash(it.d);
+  toast((lost?'수정하던 일정이 그 사이 지워져 새 일정으로 저장했습니다. ':'✅ 저장했습니다')+(it&&it.d?(onlyPr?' — 이 앱에만 저장돼요(구글에는 올리지 않음)':gcfg.on?' — 구글 캘린더에 반영 중…':' (구글 캘린더에 연결하면 폰에도 표시됩니다)'):'')+(it&&it.rp?' · 🔁 '+rpText(it.rp,it.d,it.rl):'')+dkSuf+shSuf);   /* v290c: 분류·중요도·Daily Check 만 바꿨으면(onlyPr) 구글로 나가는 것이 없으므로 '반영 중' 이라 말하지 않음 */ if(dkMoved) flash(it.d);
 }
 function del(id){
-  const it=items.find(x=>x.id===id); if(!it) return;
+  load(); id=String(id).replace(/^due:/,''); const o=findOcc(id), it=items.find(x=>x.id===(o?o.sid:id)); if(!it) return;
+  if(it.rp){ delSeries(it,o||nextOcc(it)); return; }                        /* v373: 반복 — 어디까지 지울지 고름 */
+  id=it.id;
   const label=(it.s||'(제목 없음)')+(it.d?' — '+it.d+(it.t?' '+it.t:''):'');
   const msg=it.d?('이 일정을 삭제할까요?\n\n'+label+(it.rec?'\n\n(반복 일정 중 이 날짜 하나만 삭제됩니다)':'')+(gcfg.on?'\n\n구글 캘린더'+(it.k?'·Tasks':'')+'(폰)에서도 삭제됩니다.':'')):('이 To Do 를 삭제할까요?\n\n'+label+(it.k&&tkOn()?'\n\n구글 Tasks(폰)에서도 삭제됩니다.':''));
   if(!confirm(msg)) return;
@@ -14670,27 +15295,27 @@ function del(id){
   if(editId===id) closeDlg();
   afterChange(!!it.d);
 }
-function dlgDelete(){ if(editId) del(editId); }
+function dlgDelete(){ if(editId) del(editOcc?editId+'@'+editOcc:editId); }
 function dlgDone(){   /* 일정 창 머리의 [✅ 완료] / [↩ 완료 해제](v230·v251) — 이 일정을 완료로 처리(이미 완료면 취소) = 왼쪽 목록·월간 목록의 체크와 같은 처리. 고친 내용이 있으면 함께 저장(양식 검사에 걸리면 저장·완료 모두 하지 않고 안내) */
   if(!editId) return;
-  load(); const it=items.find(x=>x.id===editId);
+  load(); const it=editView();
   if(!it){ closeDlg(); toast('이미 지워진 일정입니다.'); return; }
   const want=it.cx?true:!it.x;                                           /* v251: 취소한 일정에서 [✅ 완료] = 완료로 바꿈 */
   const f=readForm(editBase); if(f.err){ setFormMsg(f.err,'err'); return; }
   const base=editBase||snap(it);
-  if(Object.keys(GRP).some(k=>GRP[k].some(ff=>f[ff]!==base[ff]))||validP(f.pr)!==validP(editPr)||f.kd!==editKd||!!f.dk!==!!editDk){ submit({done:want}); return; }   /* 고친 내용이 있음 → 저장하면서 완료 */
+  if(formChanged(f,base)){ submit({done:want}); return; }   /* 고친 내용이 있음 → 저장하면서 완료 */
   const id=it.id, lb=dispTitle(it)||'(제목 없음)';
   closeDlg(); toggleDone(id,want);                                       /* 고친 게 없음 → 체크박스와 똑같이 */
   toast(want?'✅ ‘'+lb+'’ — 완료 일정으로 처리했습니다':'↩ ‘'+lb+'’ — 완료를 해제했습니다');
 }
 function dlgCancel(){   /* 일정 창 머리의 [🚫 취소] / [↩ 취소 해제](v251) — 이 일정을 취소 처리(이미 취소면 해제) = 왼쪽 목록·월간 목록의 🚫 와 같은 처리. 고친 내용이 있으면 함께 저장(양식 검사에 걸리면 저장·취소 모두 하지 않고 안내) */
   if(!editId) return;
-  load(); const it=items.find(x=>x.id===editId);
+  load(); const it=editView();
   if(!it){ closeDlg(); toast('이미 지워진 일정입니다.'); return; }
   const want=!it.cx;
   const f=readForm(editBase); if(f.err){ setFormMsg(f.err,'err'); return; }
   const base=editBase||snap(it);
-  if(Object.keys(GRP).some(k=>GRP[k].some(ff=>f[ff]!==base[ff]))||validP(f.pr)!==validP(editPr)||f.kd!==editKd||!!f.dk!==!!editDk){ submit({cancel:want}); return; }   /* 고친 내용이 있음 → 저장하면서 취소 처리 */
+  if(formChanged(f,base)){ submit({cancel:want}); return; }   /* 고친 내용이 있음 → 저장하면서 취소 처리 */
   const id=it.id;
   closeDlg(); toggleCancel(id,want);                                     /* 고친 게 없음 → 목록의 🚫 단추와 똑같이 */
 }
@@ -14710,8 +15335,10 @@ function addTodo(){
 }
 /* To Do → 날짜 정하기 / 달력의 일정 → 다른 날짜로 옮기기 (끌어다 놓기·날짜 고르기 공통) */
 function assign(id,day){
-  load(); const it=items.find(x=>x.id===id);
-  if(!it||!validYmd(day)) return false;
+  load(); let it=items.find(x=>x.id===id);
+  if(!validYmd(day)) return false;
+  if(!it){ const o=findOcc(id); if(!o||o.d===day) return false; it=materialize(items.find(x=>x.id===o.sid),o); }   /* v373: 반복은 그 날짜만 옮김 */
+  else if(it.rp) return false;
   if(!it.d){                                              /* To Do → 그날 종일 일정 */
     it.d=day; it.d2=day; it.t=''; it.t2=''; it.mod=Date.now();
     const r1=dkRollOne(it);                               /* v262: Daily Check 를 지난 날짜에 놓으면 바로 오늘로 */
@@ -14729,8 +15356,9 @@ function assign(id,day){
 /* 날짜가 정해진 일정 → 다시 '일정 미정' (달력의 칩·왼쪽 아래 '확정 일정' 줄을 위쪽 '일정 미정' 영역에 끌어다 놓을 때)
    날짜·시간을 지우고 To Do 로 되돌림. 구글 캘린더의 그 일정은 삭제(tomb), Tasks 작업은 그대로 두고 제목 앞 'MM/DD ' 만 떼어짐. */
 function unassign(id){
-  load(); const it=items.find(x=>x.id===id);
-  if(!it||!it.d) return false;
+  load(); let it=items.find(x=>x.id===id);
+  if(!it){ const o=findOcc(id); if(!o) return false; it=materialize(items.find(x=>x.id===o.sid),o); id=it.id; }   /* v373: 반복은 그 날짜만 */
+  if(!it||!it.d||it.rp) return false;
   const was=it.d, pl=parseLead(it.s), cut=(pl&&pl.rest)?pl.lead:'';
   if(cut) it.s=pl.rest.slice(0,300);                       /* 제목 맨 앞에 날짜 글자가 남아 있으면 같이 뗌 — 두면 곧바로 다시 그 날짜로 인식돼 되돌아감(v208) */
   const label=it.s||'(제목 없음)';
@@ -14767,19 +15395,21 @@ function listClick(ev){   /* 목록 보기의 완료 체크박스(v230)·✏️�
 }
 const xtOf=it=>it.xt||it.mod||0;   /* 완료한 시각(없으면 마지막 고친 시각) — 완료 일정 목록 정렬(v222) */
 function toggleDone(id,val){   /* 완료 체크 — v222: 체크하면 '완료 일정' 구역으로, 풀면 원래 목록으로(렌더가 x 로 나눔); — To Do 출신(td)이면 구글 Tasks 의 체크와 연동(캘린더는 색만 — v252: 완료 ↔ 회색 흑연), 달력에서 직접 만든 일정은 이 앱에만 저장(v213) */
-  load(); const it=items.find(x=>x.id===id); if(!it) return;
+  load(); id=String(id).replace(/^due:/,''); let it=items.find(x=>x.id===id), mat=false;
+  if(!it||it.rp){ const o=it?nextOcc(it):findOcc(id); if(!o) return; it=materialize(items.find(x=>x.id===o.sid),o); mat=true; }   /* v373: 반복은 그 날짜만 */
   it.x=(val===undefined?!it.x:!!val)?1:0; it.xt=it.x?Date.now():0; it.cx=0;   /* v251: 체크(완료)는 취소가 아님 — 취소한 일정의 체크를 풀면 취소도 함께 풀림 */
   const cal=doneSync(it)&&!!it.d;   /* v252: 완료 ↔ 색 회색(흑연)·원래 색(취소였다면 '[취소] ' 제목도 뗌) — 날짜 있는 일정이면 구글 캘린더에도 올려야 하므로 캘린더도 동기화(afterChange 기본), 아니면 Tasks 만 */
-  if(!it.td&&!cal){ save(); render(); updateBtn(); return; }
+  if(!mat&&!it.td&&!cal&&!derivedPending()){ save(); render(); updateBtn(); return; }
   it.mod=Date.now();
-  afterChange(cal?undefined:false);
+  afterChange((cal||mat)?undefined:false);
 }
 function toggleCancel(id,val){   /* v251 일정 취소 — 완료의 한 종류: x=1(완료 일정 구역으로)+cx=1('[취소]' 표시·취소선). 풀면(val=false) 원래 목록으로(x=0). cx 플래그는 이 앱에만(구글엔 완료로 보임) — 대신 v252: 제목 앞 '[취소] '·색 회색(흑연)이 실제 데이터로 구글 캘린더·Tasks 에 올라감(doneSync) */
-  load(); const it=items.find(x=>x.id===id); if(!it) return;
+  load(); id=String(id).replace(/^due:/,''); let it=items.find(x=>x.id===id), mat=false;
+  if(!it||it.rp){ const o=it?nextOcc(it):findOcc(id); if(!o) return; it=materialize(items.find(x=>x.id===o.sid),o); mat=true; }   /* v373: 반복은 그 날짜만 */
   const on=(val===undefined?!it.cx:!!val), wx=it.x?1:0, lb=dispTitle(it)||'(제목 없음)';
   it.x=on?1:0; it.cx=on?1:0; it.xt=on?Date.now():0;
   const ch=doneSync(it), cal=ch&&!!it.d;   /* v252: 취소 ↔ 제목 앞 '[취소] '·색 회색(흑연)/원래 색 — 구글 캘린더 제목·색에도 올라가야 하므로 날짜 있는 일정은 캘린더도 동기화 */
-  if(cal||(it.td&&(wx!==it.x||ch))){ it.mod=Date.now(); afterChange(cal?undefined:false); } else { save(); render(); updateBtn(); }
+  if(mat||cal||(it.td&&(wx!==it.x||ch))){ it.mod=Date.now(); afterChange((cal||mat)?undefined:false); } else if(derivedPending()) afterChange(false); else { save(); render(); updateBtn(); }
   toast(on?'🚫 ‘'+lb+'’ — 취소 일정으로 처리했습니다 (완료 일정에 모여요)':'↩ ‘'+lb+'’ — 취소를 해제했습니다');
 }
 function todoClick(ev){   /* 왼쪽 목록: 체크박스 · 단추(메모 아이콘·✏️·🗑 — 📅 '날짜 고르기' 단추는 v234 에서 없앰, pick 분기는 그대로 둠) · 아래 '확정 일정' 줄을 누르면 달력의 그날로 */
@@ -15295,7 +15925,7 @@ function mvShow(k,id){   /* 고른 곳을 보여 줌 — id 가 있으면 그 �
 function mvTo(k){
   load();
   const dw=$('plnDlg'); if(!dw||!dw.classList.contains('on')) return;
-  const it=editId?items.find(x=>x.id===editId):null;
+  const it=editId?(editView()||null):null;                                   /* v373: 반복이면 열어 둔 날짜 */
   if(editId&&!it){ closeDlg(); toast('이미 지워진 일정입니다.'); return; }
   const s=mvVal('plnFS').trim().slice(0,300), m=mvVal('plnFM').replace(/\r\n/g,'\n').trim().slice(0,4000);
   if(!it&&!s&&!m){ closeDlg(); mvShow(k); return; }   /* 새 창에 적은 것이 없으면 옮길 것 없이 가기만 */
@@ -15307,7 +15937,7 @@ function mvToList(k,it,s,m){   /* → 오늘 업무 · 체크리스트 */
   if(it){
     const g=it.d?(gcfg.on?'구글 캘린더'+(it.k?'·Tasks':''):''):(it.k&&tkOn()?'구글 Tasks':'');
     if(!confirm((it.d?'이 일정을 ':'이 To Do 를 ')+'‘'+nm+'’'+mvRo(nm)+' 옮길까요?\n\n'+(dispTitle(it)||'(제목 없음)')+(it.d?' — '+it.d+(it.t?' '+it.t:''):'')+'\n\n'
-      +(it.d?'• 달력·일정 목록에서는 빠집니다'+(it.rec?' (반복 일정 중 이 날짜 하나만)':''):'• 미정 일정 목록에서는 빠집니다')
+      +(it.d?'• 달력·일정 목록에서는 빠집니다'+((it.rec||it.sid)?' (반복 일정 중 이 날짜 하나만)':''):'• 미정 일정 목록에서는 빠집니다')
       +(g?'\n• '+g+'(폰)에서도 지워집니다':'')
       +(it.d?'\n• 날짜·시간은 상세 내용에 적어 두고, 알림·중요도·색상은 남지 않습니다':'\n• 중요도·색상은 남지 않습니다'))) return;
   }
@@ -15317,7 +15947,8 @@ function mvToList(k,it,s,m){   /* → 오늘 업무 · 체크리스트 */
   const e=(k==='work'?wkNorm:ckNorm)({id:(k==='work'?'w':'k')+newId(),d:todayY(),s:s.slice(0,200),m:memo,x,cx:(it&&it.cx)?1:0,c:now,u:now,xt:x?(it.xt||now):0,pn:dlgPn?1:0});
   wkMark(e);   /* 완료·취소 상태였으면 제목 앞에 [완료]/[취소] */
   if(k==='work'){ wkLoad(); works.push(e); wkPersist(); } else{ ckLoad(); cks.push(e); ckPersist(); }
-  if(it){   /* 일정은 지움 — 삭제(del)와 같은 장부. 구글 id 를 아직 못 받았어도 같은 id 로 만들어졌을 수 있어 올림(unassign 과 같음) */
+  if(it&&it.sid){ const S=items.find(x=>x.id===it.sid); if(S){ S.rx=validRx(S.rx.concat(it.occ)); S.mod=now; } }   /* v373: 반복은 이 날짜만 뺌 */
+  else if(it){   /* 일정은 지움 — 삭제(del)와 같은 장부. 구글 id 를 아직 못 받았어도 같은 id 로 만들어졌을 수 있어 올림(unassign 과 같음) */
     const gid=it.d?(it.g||((gcfg.on&&gcfg.cal&&/^[0-9a-v]{5,}$/.test(it.id))?it.id:'')):'';
     if(gid&&!tomb.some(v=>v.g===gid)) tomb.push({g:gid,at:now});
     if(it.k) ttomb.push({k:it.k,at:now});
@@ -15334,6 +15965,7 @@ function mvToTodo(it){   /* → 미정 일정 */
     items.push(n); mlAdopt(n.id); closeDlg(); afterChange(false); mvShow('todo',n.id);
     toast('📝 ‘'+n.s+'’ → 미정 일정에 넣었습니다'); return;
   }
+  if(it.sid){ const f0=readForm(editBase); if(f0.err){ setFormMsg(f0.err,'err'); return; } it=takeOut(items.find(x=>x.id===it.sid),it); }   /* v373 */
   const b=editBase||snap(it);   /* 날짜 칸은 원래 값으로 — 날짜를 지우는 일은 unassign 이 함. 고친 제목·메모 등만 반영 */
   $('plnFD').value=b.d; $('plnFT').value=b.t; $('plnFD2').value=(b.d2&&b.d2!==b.d)?b.d2:''; $('plnFT2').value=b.t2;
   const f=readForm(b); if(f.err){ setFormMsg(f.err,'err'); return; }
@@ -15348,6 +15980,7 @@ function mvToDated(k,it){   /* → 확정 일정 · 완료 일정 — 저장·�
   if(k==='set'&&!validYmd(mvVal('plnFD'))){ mvAskDate(); return; }
   const todo0=dlgTodo; if(k==='done'&&!it&&!mvVal('plnFD')) dlgTodo=true;   /* 날짜 없이 적은 새 일정도 완료로 — 날짜 없는 To Do 로 저장 */
   const f=readForm(it?editBase:null); if(f.err){ dlgTodo=todo0; setFormMsg(f.err,'err'); return; }
+  if(it&&it.sid) it=takeOut(items.find(x=>x.id===it.sid),it);              /* v373: 반복은 이 날짜만 */
   const had=new Set(items.map(x=>x.id)), id0=editId;
   if(it&&k==='set') it.td=1;   /* 폰·구글에서 만든 일정도 확정 목록에 보이게 */
   submit(k==='done'?{done:true}:(it&&it.x)?{done:false}:undefined);
@@ -15550,7 +16183,7 @@ function splitReset(n){   /* 두 비율을 기본값으로 — n(1·2)을 주면
 /* ── 끌어다 놓기(HTML5 드래그) ── */
 function clearOver(){ document.querySelectorAll('#plnGrid .pln-cell.over').forEach(x=>x.classList.remove('over')); }
 const topSec=()=>document.querySelector('#plnModal .pln-sec.top');
-const dragDated=()=>{ const it=dragId?items.find(x=>x.id===dragId):null; return !!(it&&it.d); };   /* 끌고 있는 것이 날짜가 정해진 일정인가 — 그러면 위쪽 '일정 미정' 영역이 놓는 자리가 됨 */
+const dragDated=()=>{ const it=dragId?calFind(dragId):null; return !!(it&&it.d&&!it.xe); };   /* 끌고 있는 것이 날짜가 정해진 일정인가 — 그러면 위쪽 '일정 미정' 영역이 놓는 자리가 됨 */
 function armTop(on){ const s=topSec(); if(!s) return; s.classList.toggle('arm',!!on); if(!on) s.classList.remove('over'); }
 function endDrag(){ dragId=''; document.querySelectorAll('#plnModal .dragging').forEach(x=>x.classList.remove('dragging')); clearOver(); armTop(false); { const g=$('plnGrid'); if(g) g.classList.remove('dg'); } if(pendingRender){ pendingRender=false; render(); } }
 function readDragId(e){ let t=''; try{ t=e.dataTransfer.getData('text/plain')||''; }catch(_){} return t.indexOf('pln:')===0?t.slice(4):dragId; }
@@ -16001,7 +16634,7 @@ function hidPaint(){   /* 월 이동 줄의 👁 — v355: 달력 보기는 날�
 }
 /* ══ /v352 ══ */
 const calList=()=>{ const x=xItems(), w=wifeItems(); if(!x.length&&!w.length) return items; const s=x.concat(w).filter(o=>!hidHas(o)); return s.length?items.concat(s):items; };   /* 달력·목록 보기에 그릴 것 = 앱 항목 + 다른 캘린더 일정(숨긴 것 빼고) */
-const calFind=id=>items.find(x=>x.id===id)||xById.get(id)||null;
+const calFind=id=>items.find(x=>x.id===id)||findOcc(id)||xById.get(id)||null;
 
 /* ── 화면: 칩·막대·목록 줄(읽기 전용 — 끌기 없음, data-id 대신 data-xid) ── */
 const xCalLab=it=>(it.xcal.toLowerCase()===it.xacc?it.xcal:it.xcal+' · '+it.xacc);   /* 기본 캘린더는 이름이 곧 이메일 — 같은 글자를 두 번 쓰지 않음 */
@@ -16558,11 +17191,11 @@ async function mWho(){   /* 보내는 계정 주소(화면 표시용) — 실패
     if(p&&mtok===t){ t.e=p.e; mlSaveTok(); mlLoad(true); ml.me=p.e; mlPersist(); if(mlOn&&!mlBusy&&!mlStK) mlPaintSt(); } }catch(_){}   /* 기본 안내일 때만 다시 그림(보내기 실패 안내 등은 그대로) */
 }
 const GM_SEND_BIG='https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media';   /* v301: 첨부·이미지가 커서 JSON(raw)으로 못 보내는 메일 — message/rfc822 원문 그대로 올림 */
-async function gmSend(raw,big){   /* 한 번만 보냄(자동 재시도 없음 — 응답만 잃은 경우 같은 메일이 두 번 갈 수 있어서) · big = 큰 메일의 원문(Blob) — 있으면 업로드 주소로(v301) */
+async function gmSend(raw,big,tk,thread){   /* v374: tk = [이메일] 창의 토큰(있으면 일정 토큰은 건드리지 않음) · thread = 답장이 붙을 대화 */   /* 한 번만 보냄(자동 재시도 없음 — 응답만 잃은 경우 같은 메일이 두 번 갈 수 있어서) · big = 큰 메일의 원문(Blob) — 있으면 업로드 주소로(v301) */
   let res;
-  try{ res=await fetch(big?GM_SEND_BIG:GM_SEND,{method:'POST',headers:{Authorization:'Bearer '+mtok.t,'Content-Type':big?'message/rfc822':'application/json'},body:big||JSON.stringify({raw})}); }
+  try{ res=await fetch(big?GM_SEND_BIG:GM_SEND,{method:'POST',headers:{Authorization:'Bearer '+(tk||mtok.t),'Content-Type':big?'message/rfc822':'application/json'},body:big||JSON.stringify(thread?{raw,threadId:thread}:{raw})}); }
   catch(e){ throw mErr(navigator.onLine===false?'인터넷에 연결돼 있지 않습니다 — 연결한 뒤 다시 보내 주세요':'네트워크 오류로 응답을 받지 못했습니다 — 보내졌는지 Gmail ‘보낸편지함’을 확인한 뒤 필요하면 다시 보내 주세요',{net:1}); }
-  if(res.status===401){ mtok=null; mlSaveTok(); throw mErr('구글 로그인이 만료됐습니다 — 다시 [✉ 보내기]를 눌러 주세요(로그인 창이 열립니다)',{auth:1}); }
+  if(res.status===401){ if(!tk){ mtok=null; mlSaveTok(); } throw mErr('구글 로그인이 만료됐습니다 — 다시 [✉ 보내기]를 눌러 주세요(로그인 창이 열립니다)',{auth:1}); }
   const txt=await res.text(); let j=null; try{ j=txt?JSON.parse(txt):null; }catch(_){ j=null; }
   if(res.ok) return j||{};
   const ge=(j&&j.error)||{}, msg=String(ge.message||('HTTP '+res.status)), rs=String((ge.errors&&ge.errors[0]&&ge.errors[0].reason)||'')+' '+String(ge.status||'')+' '+JSON.stringify(ge.details||'');
@@ -16570,7 +17203,7 @@ async function gmSend(raw,big){   /* 한 번만 보냄(자동 재시도 없음 �
     const u=(/https:\/\/console\.(?:developers|cloud)\.google\.com\/[^\s"'\\<>]+/.exec(msg+' '+rs)||[])[0]||'https://console.cloud.google.com/apis/library/gmail.googleapis.com';
     throw mErr('Gmail API 가 꺼져 있습니다',{api:1,url:u});
   }
-  if(res.status===403&&/insufficient|SCOPE_INSUFFICIENT/i.test(msg+' '+rs)){ mtok=null; mlSaveTok(); throw mErr('메일 보내기 권한이 없습니다 — 다시 [✉ 보내기]를 누르고 로그인 창에서 권한을 허용해 주세요',{auth:1,scope:1}); }
+  if(res.status===403&&/insufficient|SCOPE_INSUFFICIENT/i.test(msg+' '+rs)){ if(!tk){ mtok=null; mlSaveTok(); } throw mErr('메일 보내기 권한이 없습니다 — 다시 [✉ 보내기]를 누르고 로그인 창에서 권한을 허용해 주세요',{auth:1,scope:1}); }
   throw mErr((res.status===400?'메일을 보내지 못했습니다 — 받는 사람 주소를 확인해 주세요':res.status>=500?'구글 서버 오류로 응답을 받지 못했습니다 — Gmail ‘보낸편지함’을 확인한 뒤 필요하면 다시 보내 주세요':'메일을 보내지 못했습니다')+' ('+msg+')',{status:res.status});
 }
 
@@ -16858,6 +17491,7 @@ const mailCore={
   login(sel){ return mReq(!!sel).then(r=>{ mWho(); return r; }); },  /* 반드시 클릭 처리 안에서 바로 부를 것(로그인 창이 열림) */
   who:()=>mWho(),
   send:(raw,big)=>gmSend(raw,big),
+  sendAs:(tk,raw,big,thread)=>gmSend(raw,big,tk,thread),   /* v374: [이메일] 창 — 자기 토큰으로 보내기 */
   parse:mlParse, split:mlSplit, when:mlWhen, sorted:mlSorted, find:mlFind, name:mlName, show:mlShow, toText:mlWho,
   log:()=>ml.log,
   names:mlNames,
@@ -16987,7 +17621,7 @@ function qFindX(id){ let f=null; qXEach((ev,i,mk)=>{ if(!f&&i===id) f=mk(); }); 
 function qRows(kw){   /* → {terms, rows(최대 QMAX), n(전체 건수), cnt{up,past,und,wk,ck}} — 패널과 리포트 검색(search)이 같이 씀 */
   const terms=qTerms(kw), R={terms,rows:[],n:0,cnt:{up:0,past:0,und:0,wk:0,ck:0}}; if(!terms.length) return R;
   load(); wkLoad(); ckLoad(); const today=todayY(), gr={up:[],past:[],und:[],wk:[],ck:[]};
-  items.forEach(it=>{ if(!it||!qMatch(it,terms)) return; gr[!it.d?'und':((it.d2||it.d)>=today?'up':'past')].push({src:'it',it}); });
+  items.forEach(it=>{ if(!it||!qMatch(it,terms)) return; const v=it.rp?(nextOcc(it)||it):it; gr[!v.d?'und':((v.d2||v.d)>=today?'up':'past')].push({src:'it',it:v}); });   /* v373: 반복은 다음 날짜 */
   qXEach((ev,id,mk)=>{ const h=qXHay(ev); if(!terms.every(t=>h.indexOf(t)>=0)) return; const o=mk(); gr[(o.d2||o.d)>=today?'up':'past'].push({src:'x',it:o}); });
   works.forEach(w=>{ if(w&&terms.every(t=>qLiHay(w).indexOf(t)>=0)) gr.wk.push({src:'wk',it:w}); });
   cks.forEach(c=>{ if(c&&terms.every(t=>qLiHay(c).indexOf(t)>=0)) gr.ck.push({src:'ck',it:c}); });
@@ -17017,7 +17651,7 @@ function qRowHtml(r){
   let kb='', tip='', mk='';
   if(s==='x'){ kb='<span class="pln-qk '+r.kc+'" title="'+esc(xCalLab(it))+'"><i class="pln-qdot" style="background:'+esc(it.xcol)+'"></i>'+esc(r.kt)+'</span>'+(hidHas(it)?'<span class="pln-qk dn" title="숨긴 일정 — 달력에는 보이지 않아요">숨김</span>':''); tip='다른 캘린더 일정(읽기 전용) — 누르면 그 달로 이동하고 자세히 창이 열립니다'; }
   else if(s==='wk'||s==='ck'){ tip='누르면 ‘'+(s==='wk'?wkNameShow():ckNameShow())+'’ 창이 열리고 전체 보기가 열립니다'; }   /* 구역 머리에 이름이 있어 줄에는 알약을 안 붙임 */
-  else{ kb='<span class="pln-qk'+(r.kc?' '+r.kc:'')+'">'+esc(r.kt)+'</span>'; tip='누르면 그 달로 이동하고 상세 창이 열립니다'; mk=(it.sh?' <span class="mk" title="와이프와 공유 중">👩</span>':'')+(it.rec?' <span class="mk" title="반복 일정의 한 날짜">🔁</span>':''); }
+  else{ kb='<span class="pln-qk'+(r.kc?' '+r.kc:'')+'">'+esc(r.kt)+'</span>'; tip='누르면 그 달로 이동하고 상세 창이 열립니다'; mk=(it.sh?' <span class="mk" title="와이프와 공유 중">👩</span>':'')+(it.rec?' <span class="mk" title="반복 일정의 한 날짜">🔁</span>':'')+(it.rp?' <span class="mk" title="'+esc(rpTip(it))+'">🔁</span>':''); }
   return '<div class="pln-qr'+(it.x?' dn':'')+(it.cx?' cx':'')+'" role="button" tabindex="0" data-id="'+esc(it.id)+'" data-qk="'+(s==='it'?'':s)+'" title="'+esc(tip)+'">'
     +'<div class="pln-qd"><b>'+esc(p.d)+'</b>'+(p.t?'<span>'+esc(p.t)+'</span>':'')+(p.e?'<span>'+esc(p.e)+'</span>':'')+'</div>'
     +'<div class="pln-qm"><div class="pln-qt">'+kb+(it.cx?'<span class="pln-qk cx">취소</span>':(it.x?'<span class="pln-qk dn">완료</span>':''))+'<span class="tx">'+r.tH+'</span>'+mk+'</div>'+(r.sH?'<div class="pln-qs">'+r.sH+'</div>':'')+'</div></div>';
@@ -17079,7 +17713,7 @@ function reveal(id,kind){   /* 그 항목이 있는 곳으로 가서 상세 창�
   else if(kind==='wk'){ wkLoad(); it=by(works); }
   else if(kind==='ck'){ ckLoad(); it=by(cks); }
   else{
-    it=by(items);
+    it=by(items)||findOcc(id);
     if(!it){ if(/^[xw]\|/.test(id)){ it=qFindX(id); if(it) kind='x'; } else{ wkLoad(); ckLoad(); if((it=by(works))) kind='wk'; else if((it=by(cks))) kind='ck'; } }
   }
   if(!it) return false;
@@ -17089,7 +17723,7 @@ function reveal(id,kind){   /* 그 항목이 있는 곳으로 가서 상세 창�
   rs('plnModal');
   const dw=$('plnDlg');
   if(dw&&dw.classList.contains('on')){   /* 이미 열려 있는 일정 창(쓰던 내용)은 덮어쓰지 않고 그대로 앞으로 */
-    rs('plnDlg'); if(editId!==id) toast('열려 있는 일정 창을 먼저 저장하거나 닫아 주세요'); return true;
+    rs('plnDlg'); if(editId!==realId(id)) toast('열려 있는 일정 창을 먼저 저장하거나 닫아 주세요'); return true;
   }
   if(setOn) toggleSet(false);   /* 처음 쓰는 사람에게 open() 이 펼친 연결 안내는 접음 */
   const P=window.BTMPlanner;   /* [─] 로 접어 둔 창은 감싼 열기 함수(P.xShow·P.wkOpen·P.ckOpen)를 거쳐야 다시 펼쳐짐 */
@@ -17130,7 +17764,7 @@ function qFlashAfter(id,kind){   /* 조회로 연 상세 창을 닫았을 때 �
       const r=mvRow(kind==='wk'?'#plnWk':'#plnCk',id); if(r) mvFlashEl(r);
       return;
     }
-    const it=items.find(x=>x&&x.id===id); if(!it) return;   /* 지웠으면 조용히 건너뜀 */
+    const it=items.find(x=>x&&x.id===id)||findOcc(id); if(!it) return;   /* 지웠으면 조용히 건너뜀 */
     if(!it.d){ flashTodo(id); return; }
     pinFlash(id);                                          /* 왼쪽 '확정·완료 일정' 줄과 월간 목록 줄 */
     if(ui.view==='list') return;
@@ -17158,11 +17792,52 @@ function dayList(ymd){
     load();
     if(!items.length||!validYmd(ymd)) return null;
     const last=it=>(it.d2&&it.d2>it.d)?it.d2:it.d;
-    return items.filter(it=>it.d&&it.d<=ymd&&last(it)>=ymd).sort(doneCmp).map(it=>({id:it.id,s:dispTitle(it)||'(제목 없음)',t:it.t||'',t2:it.t2||'',d:it.d,d2:last(it),x:it.x?1:0,cx:it.cx?1:0,c:colorOf(it)||'',kd:kindOf(it)}));
+    const L=expand(items,ymd,ymd).filter(it=>it.d&&it.d<=ymd&&last(it)>=ymd).sort(doneCmp).map(it=>({id:it.id,s:dispTitle(it)||'(제목 없음)',t:it.t||'',t2:it.t2||'',d:it.d,d2:last(it),x:it.x?1:0,cx:it.cx?1:0,c:colorOf(it)||'',kd:kindOf(it)}));
+    dueItems(ymd,ymd).forEach(v=>{ if(!L.some(q=>q.id===v.id)) L.push({id:'due:'+v.id,s:'⏰ 기한: '+(dispTitle(v)||'(제목 없음)'),t:'',t2:'',d:ymd,d2:ymd,x:0,cx:0,c:'#d50000',kd:'t'}); });   /* v373 */
+    return L;
   }catch(e){ return null; }
 }
-function onLogout(){ tok=null; try{ sessionStorage.removeItem(TKEY); }catch(_){} mtok=null; mlSaveTok(); xLogout(); wifeReset(); stopPoll(); close(); }
-function init(){ try{ updateBtn(); }catch(_){} try{ swipeBind(); }catch(_){} try{ dkStart(); }catch(_){} try{ mlBind(); }catch(_){} }
+/* ══ v373: 할일 기한 알림(앱) — 앱이 열려 있으면 오른쪽 아래에: 지난 것 · 당일 · 하루 전 · 임박(dlead). [확인]·✕ 한 알림은 다시 안 뜸(지난 것은 하루 한 번) ══ */
+const DNKEY='BTMPlannerDue_v1';
+let dueT=null, dueIv=null;
+function dnLoad(){ try{ const o=JSON.parse(lsGet(DNKEY)||'null'); return (o&&typeof o==='object')?o:{}; }catch(_){ return {}; } }
+function dueSeen(keys){ const o=dnLoad(), t=todayY(); keys.forEach(k=>{ o[k]=t; }); Object.keys(o).forEach(k=>{ if(!(o[k]>=addDays(t,-60))) delete o[k]; }); lsSet(DNKEY,JSON.stringify(o)); }
+function dueAlerts(){
+  load(); const t=todayY(), seen=dnLoad(), out=[];
+  dueItems(addDays(t,-14),addDays(t,DLEAD_MAX)).forEach(v=>{
+    const left=dayDiff(v.due,t);
+    const stage=left<0?((v.sid&&left<-7)?'':'over'):left===0?'day':left===1?'eve':(v.dlead>1&&left<=v.dlead)?'soon':'';
+    if(!stage) return;
+    const key=v.id+'|'+v.due+'|'+stage+(stage==='over'?'|'+t:'');
+    if(!seen[key]) out.push({v,left,key});
+  });
+  return out.sort((a,b)=>a.left-b.left);
+}
+function dueHidden(){ if(guestNow()) return true; const a=$('authModal'); return !!(a&&getComputedStyle(a).display!=='none'); }   /* 손님·로그인 화면에서는 보이지 않음 */
+function dueCheck(){
+  try{
+    let c=$('plnDueCard');
+    if(dueHidden()){ if(c) c.remove(); return; }
+    if(document.hidden) return;
+    const L=dueAlerts();
+    if(!L.length){ if(c) c.remove(); return; }
+    if(!c){ c=document.createElement('div'); c.id='plnDueCard'; c.setAttribute('data-btm-nomin',''); c.setAttribute('data-html2canvas-ignore','true'); c.setAttribute('role','alert'); c.addEventListener('click',dueClick); document.body.appendChild(c); }
+    const sig=L.map(a=>a.key).join(','); c._L=L; if(c._sig===sig) return; c._sig=sig;
+    c.innerHTML='<div class="h"><b>⏰ 할일 기한 알림 '+L.length+'건</b><button type="button" class="mobile-keep x" data-d="x" title="닫기">✕</button></div><div class="b">'
+      +L.slice(0,6).map((a,n)=>'<button type="button" class="mobile-keep it'+(a.left<=1?' red':'')+'" data-d="open" data-n="'+n+'" title="누르면 일정에서 엽니다"><span class="w">'+(a.left<0?(-a.left)+'일 지남':a.left===0?'오늘까지':a.left===1?'내일까지':'D-'+a.left)+'</span><span class="t">'+esc(a.v.s||'(제목 없음)')+'</span><span class="d">'+mdOf(a.v.due)+' ('+wdOf(a.v.due)+')</span></button>').join('')
+      +(L.length>6?'<div class="more">외 '+(L.length-6)+'건</div>':'')+'</div><div class="f"><button type="button" class="mobile-keep ok" data-d="ok">확인</button></div>';
+  }catch(e){ console.warn('[일정] 기한 알림 오류:',e); }
+}
+function dueSoon(){ clearTimeout(dueT); dueT=setTimeout(dueCheck,500); }
+function dueClick(ev){
+  const b=ev.target&&ev.target.closest&&ev.target.closest('button[data-d]'), c=$('plnDueCard'); if(!b||!c) return;
+  const L=c._L||[];
+  if(b.getAttribute('data-d')==='open'){ const a=L[+b.getAttribute('data-n')]; if(!a) return; dueSeen([a.key]); c._sig=''; dueCheck(); window.BTMPlanner.reveal(a.v.id,''); return; }
+  dueSeen(L.map(a=>a.key)); c.remove();
+}
+function dueStart(){ if(dueIv) return; dueIv=setInterval(dueCheck,15000); setTimeout(dueCheck,2500); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) dueSoon(); }); }
+function onLogout(){ tok=null; try{ sessionStorage.removeItem(TKEY); }catch(_){} mtok=null; mlSaveTok(); xLogout(); wifeReset(); stopPoll(); close(); { const c=$('plnDueCard'); if(c) c.remove(); } }
+function init(){ try{ updateBtn(); }catch(_){} try{ swipeBind(); }catch(_){} try{ dkStart(); }catch(_){} try{ mlBind(); }catch(_){} try{ dueStart(); }catch(_){} }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ try{ dkApply(); }catch(_){} } });   /* v262: 탭으로 돌아오면 Daily Check 날짜 점검(가려진 탭은 1분 타이머가 늦어짐) */
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&opened&&gcfg.on&&tokOK()&&Date.now()-(gcfg.last||0)>20000) sync({}); });
@@ -17177,18 +17852,18 @@ window.addEventListener('storage',e=>{
   if(e.key===WKEY){ try{ wkLoad(true); if(loaded) render(); }catch(_){} return; }   /* 다른 탭에서 오늘 업무를 바꾸면(동기화 중이어도 목록만 다시 읽음 — 오래된 목록으로 덮어쓰지 않게, v218) */
   if(!loaded||busyP) return;
   try{
-    if(e.key===KEY){ const o=JSON.parse(e.newValue||'null'); if(o&&Array.isArray(o.items)){ items=o.items.map(norm).filter(Boolean); tomb=Array.isArray(o.tomb)?o.tomb.filter(x=>x&&x.g).map(x=>({g:String(x.g),at:+x.at||0})):[]; ttomb=Array.isArray(o.ttomb)?o.ttomb.filter(x=>x&&x.k).map(x=>({k:String(x.k),at:+x.at||0})):[]; render(); updateBtn(); try{ window._btmPlnChanged&&window._btmPlnChanged(); }catch(_){} } }
+    if(e.key===KEY){ const o=JSON.parse(e.newValue||'null'); if(o&&Array.isArray(o.items)){ items=o.items.map(norm).filter(Boolean); tomb=Array.isArray(o.tomb)?o.tomb.filter(x=>x&&x.g).map(x=>({g:String(x.g),at:+x.at||0})):[]; ttomb=Array.isArray(o.ttomb)?o.ttomb.filter(x=>x&&x.k).map(x=>({k:String(x.k),at:+x.at||0})):[]; led=ledList(o.led); render(); updateBtn(); try{ window._btmPlnChanged&&window._btmPlnChanged(); }catch(_){} } }
     else if(e.key===GKEY){ const c=JSON.parse(e.newValue||'null'); if(c&&typeof c==='object'){ gcfg=parseG(c); paintChip(); paintSet(); render(); } }
   }catch(_){}
 });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&opened){ const M=(window.BTMMin&&BTMMin.isMin)?BTMMin.isMin:null, w=$('plnDlg'); if(M&&M('plnModal')) return;   /* v260: 최소화한 창은 Esc 로 닫지 않음 */ if(mvIsOpen()&&!(M&&M('plnDlg'))){ mvClose(true); return; }   /* v318: 이동하기 목록만 접음 */ if(wvIsOpen()&&!(M&&M('plnWv'))){ wvClose(); return; }   /* v269: 전체 보기 창이 맨 위 */ if(hidIsOpen()&&!(M&&M('plnXHid'))){ hidClose(); return; }   /* v352: 숨긴 일정 창 */ if(xEvIsOpen()&&!(M&&M('plnXEv'))){ xHide(); return; } if(xOpen){ xMenu(false); return; }   /* v261: 다른 캘린더 자세히 창 → 계정별 캘린더 패널 순으로 먼저 닫음 */ if(ckIsOpen()&&w&&w.classList.contains('on')&&!(M&&M('plnDlg'))){ if(!mlEsc()) closeDlg(); return; } if(ckIsOpen()&&!(M&&M('plnCk'))){ ckEsc(); return; }   /* v263: CHECK LIST 위에 연 일정 창 → CHECK LIST 순으로 */ if(wkIsOpen()&&!(M&&M('plnWk'))) wkEsc(); else if(w&&w.classList.contains('on')&&!(M&&M('plnDlg'))){ if(!mlEsc()) closeDlg(); } else if(qOn){ if(!e.isComposing&&e.keyCode!==229) toggleQ(false); } else close();   /* v320: 조회 패널이 열려 있으면 Esc 는 그것부터 닫음(한글 조합 중의 Esc 는 조합 취소용이라 무시) · v265: 이메일 화면이면 자동완성 → 이름 고치기 → 일정 화면 순 */ } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&opened){ const M=(window.BTMMin&&BTMMin.isMin)?BTMMin.isMin:null, w=$('plnDlg'); if(M&&M('plnModal')) return;   /* v260: 최소화한 창은 Esc 로 닫지 않음 */ if(askIsOpen()){ askDone(''); return; }   /* v373: 고르기 창이 맨 위 */ if(mvIsOpen()&&!(M&&M('plnDlg'))){ mvClose(true); return; }   /* v318: 이동하기 목록만 접음 */ if(wvIsOpen()&&!(M&&M('plnWv'))){ wvClose(); return; }   /* v269: 전체 보기 창이 맨 위 */ if(hidIsOpen()&&!(M&&M('plnXHid'))){ hidClose(); return; }   /* v352: 숨긴 일정 창 */ if(xEvIsOpen()&&!(M&&M('plnXEv'))){ xHide(); return; } if(xOpen){ xMenu(false); return; }   /* v261: 다른 캘린더 자세히 창 → 계정별 캘린더 패널 순으로 먼저 닫음 */ if(ckIsOpen()&&w&&w.classList.contains('on')&&!(M&&M('plnDlg'))){ if(!mlEsc()) closeDlg(); return; } if(ckIsOpen()&&!(M&&M('plnCk'))){ ckEsc(); return; }   /* v263: CHECK LIST 위에 연 일정 창 → CHECK LIST 순으로 */ if(wkIsOpen()&&!(M&&M('plnWk'))) wkEsc(); else if(w&&w.classList.contains('on')&&!(M&&M('plnDlg'))){ if(!mlEsc()) closeDlg(); } else if(qOn){ if(!e.isComposing&&e.keyCode!==229) toggleQ(false); } else close();   /* v320: 조회 패널이 열려 있으면 Esc 는 그것부터 닫음(한글 조합 중의 Esc 는 조합 취소용이라 무시) · v265: 이메일 화면이면 자동완성 → 이름 고치기 → 일정 화면 순 */ } });
 
-window.BTMPlanner={mail:mailCore,open,close,dkInput,dlgPin,mvToggle,mvClick,mvKey,mvPickDate,togglePin,mlOpen,mlClose,mlSend,mlWeb,mlSwitch,mlReuse,mlSubReset,ckOpen,ckClose,ckSave,ckCancel,ckClick,ckNameEv,wvOpen,wvClose,wvEdit,xMenu,xClick,xChange,xShow,xHide,hidEvent,hidRestore,hidOpen,hidClose,hidClick,hidAll,sync:o=>sync(o||{}),syncClick,chipClick,connect,disconnect,saveCid,applyCal,newCal,copyCal,toggleSet,toggleClr,pickColor,pickPri,pickKind,dlgShare,toggleWf,wfSave,wfDef,wfMail,wfView,wfUnshare,pickPrColor,setPrColor,panel,panelClick,splitDown,splitKey,splitReset,wkOpen,wkClose,wkSave,wkCancel,wkClick,wkNameEv,wkAdd,ckAdd,edKey,
+window.BTMPlanner={mail:mailCore,open,close,toggleLunar,rpPick,lunPick,rpDate,dkInput,dlgPin,mvToggle,mvClick,mvKey,mvPickDate,togglePin,mlOpen,mlClose,mlSend,mlWeb,mlSwitch,mlReuse,mlSubReset,ckOpen,ckClose,ckSave,ckCancel,ckClick,ckNameEv,wvOpen,wvClose,wvEdit,xMenu,xClick,xChange,xShow,xHide,hidEvent,hidRestore,hidOpen,hidClose,hidClick,hidAll,sync:o=>sync(o||{}),syncClick,chipClick,connect,disconnect,saveCid,applyCal,newCal,copyCal,toggleSet,toggleClr,pickColor,pickPri,pickKind,dlgShare,toggleWf,wfSave,wfDef,wfMail,wfView,wfUnshare,pickPrColor,setPrColor,panel,panelClick,splitDown,splitKey,splitReset,wkOpen,wkClose,wkSave,wkCancel,wkClick,wkNameEv,wkAdd,ckAdd,edKey,
   month,today,setView,monthPick,onMonthPick,openNew,openDlg,closeDlg,edit:id=>openDlg({id}),cancelEdit:closeDlg,submit,dlgDelete,dlgDone,dlgCancel,del,addTodo,enter,assign,pickDate,onPick,calClick,todoClick,listClick,toggleMemo,timeInput,showDay,goDay,sortToggle,toggleDone,toggleCancel,tkToggle,unassign,onLogout,toggleQ,qInput,qKey,qListKey,qClick,qClear,reveal,search:qSearchApi,dayList,
-  _t:{ hid:{ has:hidHas, paint:hidPaint, list:hidList, get map(){ return hidMap(); } }, q:{ rows:qRows, flashAfter:qFlashAfter, parts:qParts, when:qWhen, get on(){ return qOn; }, get hit(){ return qHit; }, get sig(){ return qSig; }, get hitK(){ return qHitK; }, xall:qXAll, findX:qFindX, rowOf:qRowOf, extOn:qExtOn }, x:xT, ml:mlT, wv:{ get cur(){ return wvCur; }, wvFit, wvOpen, wvClose, wvEdit, wvIsOpen, FS:[WV_FS_MIN,WV_FS_MAX] }, pin:{ pnTop, ckCmp, pinBtn, ckPin, togglePin, get dlgPn(){ return dlgPn; } }, ck:{ get cks(){ return cks; }, set cks(v){ cks=v; }, get ckName(){ return ckName; }, get ckSent(){ return ckSent; }, ckDesc, syncCheck, isCkEv, ckLinked, ckLoad, ckPersist, renderCheck, ckIcon, CKKEY }, reconcile, dkRoll, dkRollOne, dkApply, dkPin, dkAuto, verifyMissing, tGone, get editDk(){ return editDk; }, get busy(){ return !!busyP; }, get items(){ return items; }, set items(v){ items=v; }, get tomb(){ return tomb; }, get ttomb(){ return ttomb; }, get gcfg(){ return gcfg; }, get st(){ return st; }, get tst(){ return tst; }, get tok(){ return tok; }, set tok(v){ tok=v; },
+  _t:{ rp:{ get led(){ return led; }, set led(v){ led=v; }, syncDerived, derivedWant, derivedPending, occList, findOcc, nextOcc, expand, solarOfLunar, lunarOf, reanchor, rpText, dueItems, dueAlerts, dueCheck, occMark, isDerivedEv }, hid:{ has:hidHas, paint:hidPaint, list:hidList, get map(){ return hidMap(); } }, q:{ rows:qRows, flashAfter:qFlashAfter, parts:qParts, when:qWhen, get on(){ return qOn; }, get hit(){ return qHit; }, get sig(){ return qSig; }, get hitK(){ return qHitK; }, xall:qXAll, findX:qFindX, rowOf:qRowOf, extOn:qExtOn }, x:xT, ml:mlT, wv:{ get cur(){ return wvCur; }, wvFit, wvOpen, wvClose, wvEdit, wvIsOpen, FS:[WV_FS_MIN,WV_FS_MAX] }, pin:{ pnTop, ckCmp, pinBtn, ckPin, togglePin, get dlgPn(){ return dlgPn; } }, ck:{ get cks(){ return cks; }, set cks(v){ cks=v; }, get ckName(){ return ckName; }, get ckSent(){ return ckSent; }, ckDesc, syncCheck, isCkEv, ckLinked, ckLoad, ckPersist, renderCheck, ckIcon, CKKEY }, reconcile, dkRoll, dkRollOne, dkApply, dkPin, dkAuto, verifyMissing, tGone, get editDk(){ return editDk; }, get busy(){ return !!busyP; }, get items(){ return items; }, set items(v){ items=v; }, get tomb(){ return tomb; }, get ttomb(){ return ttomb; }, get gcfg(){ return gcfg; }, get st(){ return st; }, get tst(){ return tst; }, get tok(){ return tok; }, set tok(v){ tok=v; },
        get ui(){ return ui; }, get vm(){ return vm; }, set vm(v){ vm=v; }, get dragId(){ return dragId; }, get editId(){ return editId; }, get tkAsked(){ return tkAsked; }, set tkAsked(v){ tkAsked=!!v; },
-       reset(){ clearTimeout(retryT); clearTimeout(timer); stopPoll(); retryN=0; lastFull=0; calReady=false; works=[]; wkName=''; wkLoaded=true; wkEditId=''; wkNew=false; wkSent={id:'',desc:'',upd:''}; wkOpenIds.clear(); cks=[]; ckName=''; ckLoaded=true; ckEditId=''; ckNew=false; ckSent={id:'',desc:'',upd:''}; ckOpenIds.clear(); try{ localStorage.removeItem(CKKEY); }catch(_){} items=[]; tomb=[]; ttomb=[]; gcfg={cid:'',cal:'',last:0,on:false,tk:1,tl:'',cc:'',dc:'',dt:'',ccs:'',wf:'',wd:0,wm:0,wv:0}; tok=null; tc=null; tcCid=''; tcSc=''; tokP=null; tokWait=null; st={k:'off',msg:''}; tst={k:'off',msg:'',n:0,at:0}; loaded=true; authDismissed=false; tkAsked=false; pendFull=false; wifeReset(); wifeOpen=false; hidMemo=null; try{ localStorage.removeItem(XHKEY); }catch(_){} editId=''; editBase=null; dlgTodo=false; dragId=''; pendingRender=false; vm=null; ui={view:'cal',sort:'desc',sp:DEF_SP,sf:DEF_SF,mx:'',mn:[],pc:{},th:{}}; try{ localStorage.removeItem(KEY); localStorage.removeItem(GKEY); localStorage.removeItem(UIKEY); localStorage.removeItem(WKEY); sessionStorage.removeItem(TKEY); }catch(_){} },
-       reload(){ loaded=false; wkLoaded=false; works=[]; wkName=''; ckLoaded=false; cks=[]; ckName=''; items=[]; tomb=[]; ttomb=[]; gcfg={cid:'',cal:'',last:0,on:false,tk:1,tl:'',cc:'',dc:'',dt:'',ccs:'',wf:'',wd:0,wm:0,wv:0}; tok=null; wifeLoaded=false; wifeC={}; wifeVer++; wifeMemo={k:'',v:[]}; hidMemo=null; load(); },
+       reset(){ clearTimeout(retryT); clearTimeout(timer); stopPoll(); retryN=0; lastFull=0; calReady=false; works=[]; wkName=''; wkLoaded=true; wkEditId=''; wkNew=false; wkSent={id:'',desc:'',upd:''}; wkOpenIds.clear(); cks=[]; ckName=''; ckLoaded=true; ckEditId=''; ckNew=false; ckSent={id:'',desc:'',upd:''}; ckOpenIds.clear(); try{ localStorage.removeItem(CKKEY); }catch(_){} items=[]; tomb=[]; ttomb=[]; led=[]; gcfg={cid:'',cal:'',last:0,on:false,tk:1,tl:'',cc:'',dc:'',dt:'',ccs:'',wf:'',wd:0,wm:0,wv:0}; tok=null; tc=null; tcCid=''; tcSc=''; tokP=null; tokWait=null; st={k:'off',msg:''}; tst={k:'off',msg:'',n:0,at:0}; loaded=true; authDismissed=false; tkAsked=false; pendFull=false; wifeReset(); wifeOpen=false; hidMemo=null; try{ localStorage.removeItem(XHKEY); }catch(_){} editId=''; editBase=null; dlgTodo=false; dragId=''; pendingRender=false; vm=null; ui={view:'cal',sort:'desc',sp:DEF_SP,sf:DEF_SF,mx:'',mn:[],pc:{},th:{},lun:false}; try{ localStorage.removeItem(KEY); localStorage.removeItem(GKEY); localStorage.removeItem(UIKEY); localStorage.removeItem(WKEY); localStorage.removeItem(DNKEY); sessionStorage.removeItem(TKEY); }catch(_){} },
+       reload(){ loaded=false; wkLoaded=false; works=[]; wkName=''; ckLoaded=false; cks=[]; ckName=''; items=[]; tomb=[]; ttomb=[]; led=[]; gcfg={cid:'',cal:'',last:0,on:false,tk:1,tl:'',cc:'',dc:'',dt:'',ccs:'',wf:'',wd:0,wm:0,wv:0}; tok=null; wifeLoaded=false; wifeC={}; wifeVer++; wifeMemo={k:'',v:[]}; hidMemo=null; load(); },
        tMerge, cxTag, cxBtn, doneColor, cxTitle, doneSync, dispTitle, DONE_C, snap, dirtyGroups, needsPush, needsTaskPush, tDirty, tkSnap, tkTitle, parseLead, mdToYmd, autoDate, palOf, colorOf, validC, syncCalColor, PAL, applyPanel, pollTick, scheduleRetry, wdOf, tSent, weekBars, isMulti, get works(){ return works; }, set works(v){ works=v; }, wkDesc, syncWork, isWorkEv, wkToday, wkPrev, wkPersist, wkLoad, wkMark, wkTitle, wkNameClean, wkNameFill, get wkName(){ return wkName; }, get lastFull(){ return lastFull; }, set lastFull(v){ lastFull=+v||0; }, get retryN(){ return retryN; }, tkLine, remoteSnap, evBody, norm, h2t, save, saveG, render, KEY, GKEY, TKEY, UIKEY, TL_NAME, TSCOPE, SCOPE, remLabel, fitCal, renderMain, calTop, prColor, prRank, validP, prName, PRC_DEF, doneCmp, evCmp, priHtml, paintPri, kindOf, kdRank, kindColor, validK, KINDS, kindHtml, paintKind, fromRemoteTask,
        wifeCan, wifeDefault, canonEmail, validWife, isWifeEmail, sendQs, attendeesFor, shCount, shBadge, shTip, wifeOn, wifeItems, wifeLoadMonth, wifeFetchMonth, wifeEvFrom, wifeStage, wifeReset, wifeViewLine, wifeWants, wifeLack, scopeLack, paintShare, paintWf, GRP, FIELDS, gSame, EV_FIELDS, XSCOPE, WIFE_KEY,
        get dlgSh(){ return dlgSh; }, get editSh(){ return editSh; }, get wifeSt(){ return wifeSt; }, get wifeC(){ return wifeC; }, get wifeOpen(){ return wifeOpen; } } };
@@ -22866,15 +23541,13 @@ function _btmFileSuffix(){
 
 /* 다국어: 툴바 "🌐 언어" 드롭다운 상태(체크마크/비활성화/버튼 라벨) 갱신 */
 function _btmUpdateLangUI(){
-  const menuBtn=g('btmLangMenuBtn');
+  const menuBtn=g('btmLangMenuBtn'), toolsBtn=g('toolsMenuBtn');   /* v374: 언어 는 '도구' 메뉴의 하위 메뉴 — 번역 진행은 '도구' 단추에도 */
   const busy=_btmXlateBusy; /* 번역 진행 중이면 버튼에 "번역 진행중 (n/N)"을 표시(주황색) — 끝나면 원래 라벨/색으로 복귀 */
   const progress=busy?(busy.total?' ('+busy.done+'/'+busy.total+')':''):'';
-  if(menuBtn){
-    if(busy){ menuBtn.textContent='⏳ 번역 진행중'+progress; menuBtn.style.background='#d97706'; }
-    else {
-      menuBtn.textContent = _btmLang==='ko' ? '🌐 언어' : (_btmLang==='en' ? '🌐 EN' : '🌐 中文');
-      menuBtn.style.background='#0f766e';
-    }
+  if(menuBtn) menuBtn.textContent = busy ? '⏳ 번역 진행중'+progress : '🌐 언어'+(_btmLang==='ko' ? '' : (_btmLang==='en' ? ' · EN' : ' · 中文'));
+  if(toolsBtn){
+    toolsBtn.textContent = busy ? '⏳ 번역'+progress : '도구';
+    toolsBtn.style.background = busy ? '#d97706' : '#2a5f65';
   }
   const genBtn=g('btmLangGenBtn');
   if(genBtn){
@@ -22892,7 +23565,7 @@ function _btmUpdateLangUI(){
 }
 function _btmOpenLangMenu(e){
   _btmUpdateLangUI();
-  _toggleMBtnMenu('mbtnLang', e);
+  _btmToggleSubMenu('mbtnLang', e);
 }
 
 let _saveTimer=null;
@@ -37709,6 +38382,7 @@ function _applyPdfQuality(){
 function doLogout(){
   try{ if(window.BTMPlanner) BTMPlanner.onLogout(); }catch(_){}   /* v202: 일정 창 닫고 구글 토큰 지움 */
   try{ if(window.BTMMail) BTMMail.onLogout(); }catch(_){}         /* v301: 이메일 창 닫고 쓰던 메일 버림 */
+  try{ if(window.BTMMailbox) BTMMailbox.onLogout(); }catch(_){}   /* v374: 받은 메일 창 닫고 토큰·받은 내용 지움 */
   try{ if(window.BTMPrayer) BTMPrayer.onLogout(); }catch(_){}     /* v302: 기도 노트 팝업 닫기 */
   _authMode=null;
   document.body.classList.remove('guest-mode','member-mode');
@@ -40870,7 +41544,18 @@ function _toggleMBtnMenu(id,e){
   if(!isOpen) menu.classList.add('open');
 }
 function _closeMBtnMenus(){
-  document.querySelectorAll('.mbtn-menu.open').forEach(m=>m.classList.remove('open'));
+  document.querySelectorAll('.mbtn-menu.open,.mbtn-subbody.open').forEach(m=>m.classList.remove('open'));
+  document.querySelectorAll('.mbtn-sub[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false'));
+}
+function _btmToggleSubMenu(id,e){   /* v374: '도구' 안의 하위 메뉴 펼치기·접기 — 바깥 메뉴는 열어 둠, 하위 메뉴는 한 번에 하나 */
+  if(e) e.stopPropagation();
+  const box=g(id); if(!box) return;
+  const open=!box.classList.contains('open'), menu=box.closest('.mbtn-menu'); if(!menu) return;
+  menu.querySelectorAll('.mbtn-subbody').forEach(x=>{ const on=open&&x===box; x.classList.toggle('open',on); const h=x.previousElementSibling; if(h) h.setAttribute('aria-expanded',on?'true':'false'); });
+}
+function _btmOpenToolsMenu(e){
+  _btmUpdateLangUI();
+  _toggleMBtnMenu('mbtnTools', e);
 }
 document.addEventListener('click', ()=>_closeMBtnMenus());
 
@@ -91425,6 +92110,618 @@ window.BTMMail={open,memo,close:()=>close(),onLogout,
 })();
 </script>
 <!-- BTMMAIL-END -->
+<!-- BTMBOX-START (v374) — [이메일] 창: Gmail 받은편지함 보기·보내기 + QQ 메일 받아 보기 -->
+<style id="btmBoxStyle">
+/* ═══ 이메일 창 (v374) ═══  왼쪽 메일 목록 · 오른쪽 읽기/쓰기 */
+#btmBoxModal{display:none;position:fixed;inset:0;z-index:100100;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
+#btmBoxModal.on{display:flex}
+#btmBoxModal *{box-sizing:border-box}
+#btmBoxModal button{font-family:inherit;text-transform:none;letter-spacing:0}
+#btmBoxModal input,#btmBoxModal textarea{pointer-events:auto!important;font-family:inherit;color:#0f172a;outline:none}
+#btmBoxModal .bx-box{width:min(1180px,98vw);height:min(860px,94vh);display:flex;flex-direction:column;overflow:hidden;background:#fff;border-radius:14px;box-shadow:0 10px 60px rgba(0,0,0,.42)}
+#btmBoxModal .bx-hd{flex:none;display:flex;align-items:center;gap:7px;padding:10px 14px;background:#1e3a5f;color:#fff}
+#btmBoxModal .bx-ttl{font-size:16px;font-weight:800;white-space:nowrap}
+#btmBoxModal .bx-tabs{display:flex;gap:4px;margin-left:6px}
+#btmBoxModal .bx-tab{height:30px;padding:0 14px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:transparent;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+#btmBoxModal .bx-tab.on{background:#fff;color:#1e3a5f}
+#btmBoxModal .bx-sp{flex:1}
+#btmBoxModal .bx-hb{height:30px;padding:0 11px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(255,255,255,.08);color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+#btmBoxModal .bx-hb:hover{background:rgba(255,255,255,.2)}
+#btmBoxModal .bx-x{width:30px;padding:0;border-color:transparent;background:transparent;font-size:17px}
+#btmBoxModal .bx-bd{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:360px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#btmBoxModal .bx-list{display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid #e2e8f0;background:#f8fafc}
+#btmBoxModal .bx-srch{flex:none;padding:10px 10px 6px}
+#btmBoxModal #bxQ{width:100%;height:34px;padding:0 11px;border:1px solid #cbd5e1;border-radius:9px;font-size:12.5px;background:#fff}
+#btmBoxModal #bxQ:focus{border-color:#1e3a5f}
+#btmBoxModal #bxAcc{flex:none;padding:0 12px 6px;font-size:11.5px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#btmBoxModal #bxAcc:empty{display:none}
+#btmBoxModal #bxItems{flex:1 1 auto;min-height:0;overflow:auto;padding:0 8px 8px}
+#btmBoxModal .bx-it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;width:100%;margin:0 0 4px;padding:8px 10px;border:1px solid #e2e8f0;border-left-width:3px;border-radius:9px;background:#fff;color:#475569;text-align:left;cursor:pointer}
+#btmBoxModal .bx-it:hover{border-color:#94a3b8}
+#btmBoxModal .bx-it.un{border-left-color:#2563eb}
+#btmBoxModal .bx-it.on{border-color:#1e3a5f;background:#eff6ff}
+#btmBoxModal .bx-it span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#btmBoxModal .bx-it .f{font-size:13px}
+#btmBoxModal .bx-it .d{font-size:11px;color:#64748b}
+#btmBoxModal .bx-it .s,#btmBoxModal .bx-it .p{grid-column:1/-1}
+#btmBoxModal .bx-it .s{font-size:12.5px}
+#btmBoxModal .bx-it .p{font-size:11.5px;font-weight:400;color:#94a3b8}
+#btmBoxModal .bx-it.un .f,#btmBoxModal .bx-it.un .s{font-weight:800;color:#0f172a}
+#btmBoxModal .bx-more{display:block;width:100%;height:34px;border:1px dashed #94a3b8;border-radius:9px;background:#fff;color:#334155;font-size:12.5px;font-weight:700;cursor:pointer}
+#btmBoxModal .bx-msg{padding:14px 10px;font-size:12.5px;line-height:1.75;color:#64748b;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+#btmBoxModal .bx-msg.err{color:#b91c1c}
+#btmBoxModal .bx-msg .bx-b{margin:8px 3px 0}
+#btmBoxModal .bx-view{display:flex;flex-direction:column;min-width:0;min-height:0}
+#btmBoxModal .bx-empty{margin:auto;padding:24px;max-width:520px;text-align:center;color:#94a3b8;font-size:13px;line-height:1.8;word-break:keep-all}
+#btmBoxModal .bx-vh{flex:none;padding:12px 16px 9px;border-bottom:1px solid #e2e8f0;max-height:45%;overflow:auto}
+#btmBoxModal .bx-vh h3{margin:0 0 6px;font-size:16px;line-height:1.4;color:#0f172a;word-break:break-word}
+#btmBoxModal .bx-meta{font-size:12px;line-height:1.65;color:#475569;overflow-wrap:anywhere}
+#btmBoxModal .bx-meta b{color:#0f172a}
+#btmBoxModal .bx-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#btmBoxModal .bx-b{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 13px;border:1.5px solid #1e3a5f;border-radius:8px;background:#fff;color:#1e3a5f;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;text-decoration:none}
+#btmBoxModal .bx-b.pri{background:#1e3a5f;color:#fff}
+#btmBoxModal .bx-b.gray{border-color:#cbd5e1;color:#475569}
+#btmBoxModal .bx-b:disabled{opacity:.55;cursor:default}
+#btmBoxModal .bx-back{display:none}
+#btmBoxModal .bx-atts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#btmBoxModal .bx-att{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;font-size:11.5px;font-weight:700;cursor:pointer}
+#btmBoxModal .bx-att:hover{background:#e2e8f0}
+#btmBoxModal .bx-att span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#btmBoxModal .bx-imgbar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:7px 16px;background:#fef9c3;color:#854d0e;font-size:12px}
+#btmBoxModal .bx-imgbar button{height:26px;padding:0 10px;border:1px solid #a16207;border-radius:7px;background:#fff;color:#854d0e;font-size:11.5px;font-weight:800;cursor:pointer}
+#btmBoxModal .bx-frame{flex:1 1 auto;min-height:0;width:100%;border:0;background:#fff}
+#btmBoxModal .bx-form{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:14px 18px}
+#btmBoxModal .bx-form h3{margin:0;font-size:15px;color:#0f172a}
+#btmBoxModal .bx-rw{flex:none;display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center}
+#btmBoxModal .bx-rw label{font-size:12.5px;font-weight:800;color:#334155}
+#btmBoxModal .bx-rw input[type=text],#btmBoxModal .bx-rw input[type=email],#btmBoxModal .bx-rw input[type=password]{width:100%;height:38px;padding:0 12px;border:1px solid #cbd5e1;border-radius:9px;font-size:13.5px;background:#fff}
+#btmBoxModal .bx-rw input:focus,#btmBoxModal #bxBody:focus{border-color:#1e3a5f;box-shadow:0 0 0 3px rgba(30,58,95,.14)}
+#btmBoxModal #bxBody{flex:1 1 auto;min-height:220px;width:100%;padding:11px 13px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;line-height:1.65;resize:vertical;background:#fff}
+#btmBoxModal #bxFiles{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+#btmBoxModal .bx-help{font-size:12.5px;line-height:1.8;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;word-break:keep-all;overflow-wrap:anywhere}
+#btmBoxModal .bx-help ol{margin:4px 0 0;padding-left:20px}
+#btmBoxModal .bx-ft{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid #e2e8f0;background:#fff}
+#btmBoxModal #bxSt{flex:1 1 200px;min-width:0;font-size:12px;line-height:1.5;color:#475569}
+#btmBoxModal #bxSt.info{color:#1d4ed8}
+#btmBoxModal #bxSt.err{color:#b91c1c;font-weight:700}
+#btmBoxModal #bxSt a,#btmBoxModal .bx-msg a{color:inherit;font-weight:800;text-decoration:underline}
+@media(max-width:760px){
+  #btmBoxModal{padding:4px}
+  #btmBoxModal .bx-box{width:100%;height:98vh}
+  #btmBoxModal .bx-bd{display:flex;flex-direction:column}
+  #btmBoxModal .bx-list,#btmBoxModal .bx-view{flex:1 1 auto}
+  #btmBoxModal .bx-list{border-right:none}
+  #btmBoxModal .bx-box:not(.reading) .bx-view{display:none}
+  #btmBoxModal .bx-box.reading .bx-list{display:none}
+  #btmBoxModal .bx-back{display:inline-flex}
+  #btmBoxModal .bx-hd{flex-wrap:wrap;padding:8px 10px}
+  #btmBoxModal .bx-ttl{display:none}
+  #btmBoxModal .bx-tabs{margin-left:0}
+  #btmBoxModal .bx-rw{grid-template-columns:minmax(0,1fr);gap:4px}
+}
+#btmBoxToast{white-space:normal!important;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+@media print{#btmBoxModal,#btmBoxToast{display:none!important}}
+</style>
+<script>
+/* ═══ 이메일 창 (v374, 2026-12-30) ═══
+   요청: 이메일 메뉴 — 연결한 Gmail 의 받은 메일 조회·발신 + 다른 주소(QQ 메일)도 받아 보기.
+   · Gmail = [일정] 과 같은 클라이언트 ID(gcfg.cid). 토큰은 따로(gmail.readonly + gmail.send) — 이 페이지의 메모리에만(새로고침하면 [Gmail 연결] 다시).
+     보내기·주소록·발송 기록은 [일정] 이메일(BTMPlanner.mail)과 하나. 메일함은 바꾸지 않음(읽음 표시·삭제 없음).
+   · QQ 메일 = 이 노트북의 도우미 프로그램(transcript_server.py /mail/qq/*)이 IMAP 으로 읽어 줌. 授权码는 서버가 암호화해 보관(브라우저에 저장 안 함).
+   · 메일 본문은 스크립트를 못 돌리는 sandbox iframe 안에서만 그림. 인터넷 그림은 [그림 보기]를 눌러야 불러옴(열어 본 것이 보낸 쪽에 알려지지 않게).
+   · 창은 바깥을 눌러도 닫지 않음([일정] 창과 같은 규칙). Esc: 좁은 화면에선 목록으로, 그 밖에는 창 닫기(쓰던 메일은 남음). */
+(function(){
+'use strict';
+if(window.BTMMailbox) return;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const core=()=>(window.BTMPlanner&&BTMPlanner.mail)||null;
+const KEY='BTMBox_v1';
+const API='https://gmail.googleapis.com/gmail/v1/users/me';
+const SC_READ='https://www.googleapis.com/auth/gmail.readonly', SC_SEND='https://www.googleapis.com/auth/gmail.send';
+const PAGE=25, MAX_FILES=20*1024*1024, BIG=4*1024*1024, INLINE_MAX=6*1024*1024;
+const API_URL='https://console.cloud.google.com/apis/library/gmail.googleapis.com';
+const fail=(m,o)=>Object.assign(new Error(m),o||{});
+const newBox=()=>({items:[],next:'',more:0,q:'',loaded:false,busy:false,err:null,sel:'',msg:null,viewErr:null,seq:0,rseq:0,state:'',email:'',imgOK:''});
+
+let G=newBox(), Q=newBox();
+let tab='gmail', mode='read', pane='list';
+let prefs={tab:'gmail',me:''}, prefsLoaded=false;
+let tk=null, tc=null, tcCid='', waiting=null;
+let draft=null, draftN=0;
+
+function loadPrefs(){ if(prefsLoaded) return; prefsLoaded=true; try{ const o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o&&typeof o==='object'){ prefs.tab=o.tab==='qq'?'qq':'gmail'; prefs.me=typeof o.me==='string'?o.me.slice(0,200):''; } }catch(_){} }
+function savePrefs(){ try{ localStorage.setItem(KEY,JSON.stringify(prefs)); }catch(_){} }
+const isGuest=()=>{ if(document.body.classList.contains('guest-mode')) return true; try{ return typeof _authMode!=='undefined'&&_authMode==='guest'; }catch(_){ return false; } };
+const isOpen=()=>{ const m=$('btmBoxModal'); return !!(m&&m.classList.contains('on')); };
+const S=()=>tab==='qq'?Q:G;
+const toast=m=>{ try{ if(typeof window._showToast==='function') window._showToast('btmBoxToast',m,'rgba(21,128,61,.94)'); }catch(_){} };
+
+/* ── 글자·날짜 ── */
+const pad2=v=>String(v).padStart(2,'0');
+function when(ms){ if(!ms) return ''; const d=new Date(ms), n=new Date(); if(d.toDateString()===n.toDateString()) return pad2(d.getHours())+':'+pad2(d.getMinutes()); return (d.getFullYear()!==n.getFullYear()?d.getFullYear()+'/':'')+(d.getMonth()+1)+'/'+d.getDate(); }
+function fullWhen(ms){ if(!ms) return ''; const d=new Date(ms); return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+'일월화수목금토'[d.getDay()]+') '+pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+const fmtSize=n=>n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
+function b64Bytes(s){ s=String(s||'').replace(/-/g,'+').replace(/_/g,'/').replace(/\s+/g,''); while(s.length%4) s+='='; const bin=atob(s), a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return a; }
+function bytesB64(a){ let s=''; for(let i=0;i<a.length;i+=0x8000) s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000)); return btoa(s); }
+function decodeBytes(bytes,cs){
+  cs=String(cs||'utf-8').toLowerCase().replace(/["']/g,'').trim();
+  if(cs.indexOf('iso-2022')===0){ try{ return new TextDecoder(cs).decode(bytes); }catch(_){} }
+  try{ return new TextDecoder('utf-8',{fatal:true}).decode(bytes); }catch(_){}
+  try{ return new TextDecoder(cs).decode(bytes); }catch(_){ return new TextDecoder('utf-8').decode(bytes); }
+}
+function decodeWords(s){   /* 머리글의 =?charset?B|Q?…?= (한 글자가 두 조각에 걸쳐도 풀리게 같은 문자셋 조각은 이어서) */
+  s=String(s||''); if(s.indexOf('=?')<0) return s;
+  const re=/=\?([^?\s]+)\?([bq])\?([^?]*)\?=/gi; let out='', last=0, cs='', buf=[], m;
+  const flush=()=>{ if(!buf.length) return; const u=new Uint8Array(buf.reduce((a,b)=>a+b.length,0)); let o=0; buf.forEach(b=>{ u.set(b,o); o+=b.length; }); out+=decodeBytes(u,cs); buf=[]; };
+  while((m=re.exec(s))){
+    const gap=s.slice(last,m.index), c=m[1].toLowerCase().split('*')[0], adj=last>0&&gap.trim()==='';
+    if(!adj||c!==cs){ flush(); if(!adj) out+=gap; }
+    cs=c;
+    try{
+      if(m[2].toLowerCase()==='b') buf.push(b64Bytes(m[3]));
+      else{ const t=m[3].replace(/_/g,' '), a=[]; for(let i=0;i<t.length;i++){ if(t[i]==='='&&/^[0-9a-f]{2}$/i.test(t.substr(i+1,2))){ a.push(parseInt(t.substr(i+1,2),16)); i+=2; } else a.push(t.charCodeAt(i)&255); } buf.push(new Uint8Array(a)); }
+    }catch(_){}
+    last=re.lastIndex;
+  }
+  flush(); return out+s.slice(last);
+}
+function who(v){ const s=decodeWords(v).trim(), m=/^\s*"?(.*?)"?\s*<([^<>]*)>\s*$/.exec(s); return m?{n:m[1].trim(),e:m[2].trim()}:{n:'',e:s}; }
+function unent(s){ const t=document.createElement('textarea'); t.innerHTML=String(s||''); return t.value; }
+function headerMap(p){ const o={}; ((p&&p.headers)||[]).forEach(x=>{ const k=String(x.name||'').toLowerCase(); if(!(k in o)) o[k]=String(x.value||''); }); return o; }
+async function pool(list,n,fn){ const out=new Array(list.length); let i=0; await Promise.all(Array.from({length:Math.min(n,list.length)},async()=>{ while(i<list.length){ const k=i++; out[k]=await fn(list[k]); } })); return out; }
+
+/* ── Gmail ── */
+const tokOK=()=>!!(tk&&tk.t&&tk.exp>Date.now()+30000);
+const gsiReady=()=>!!(window.google&&google.accounts&&google.accounts.oauth2&&google.accounts.oauth2.initTokenClient);
+function login(after,pick){   /* 로그인 창은 반드시 클릭 안에서 바로(막히지 않게) */
+  const c=core(), cid=c&&c.cid(); if(!cid){ paint(); return; }
+  if(!gsiReady()){ c.preload(); G.err=fail('구글 로그인 준비 중입니다 — 잠시 뒤 다시 눌러 주세요'); setSt(G.err.message,'info'); paint(); return; }
+  if(!tc||tcCid!==cid){ tcCid=cid; tc=google.accounts.oauth2.initTokenClient({client_id:cid,scope:SC_READ+' '+SC_SEND,include_granted_scopes:false,callback:onTok,error_callback:onTokErr}); }
+  waiting={after:after||null};
+  const o={prompt:pick?'select_account':''}; if(!pick&&prefs.me){ o.login_hint=prefs.me; o.hint=prefs.me; }
+  try{ tc.requestAccessToken(o); }catch(e){ waiting=null; authFail('구글 로그인 창을 열지 못했습니다'); }
+}
+function authFail(msg){ G.err=fail(msg,{auth:1}); setSt(msg,'err'); if(draft) draft.busy=false; paint(); }
+async function onTok(r){
+  const w=waiting; waiting=null; if(!w) return;
+  if(!r||r.error||!r.access_token){ authFail('구글 로그인에 실패했습니다'+(r&&(r.error_description||r.error)?' ('+(r.error_description||r.error)+')':'')); return; }
+  const sc=String(r.scope||'').split(/\s+/);
+  if(r.scope&&sc.indexOf(SC_READ)<0){ authFail('‘메일 읽기’ 권한이 허용되지 않았습니다 — 다시 [Gmail 연결]을 누르고 로그인 창의 체크박스를 모두 체크해 주세요'); return; }
+  tk={t:r.access_token,exp:Date.now()+(Math.max(120,+r.expires_in||3600)-60)*1000,send:!r.scope||sc.indexOf(SC_SEND)>=0,e:''};
+  G.err=null;
+  try{ const p=await gapi('/profile'); if(p&&p.emailAddress&&tk){ tk.e=String(p.emailAddress); if(prefs.me!==tk.e){ if(prefs.me){ G=newBox(); if(tab==='gmail'&&$('bxQ')) $('bxQ').value=''; } prefs.me=tk.e; savePrefs(); } } }catch(e){ G.err=e; }
+  if(!tk){ paint(); return; }
+  if(w.after){ w.after(); if(!G.loaded&&!G.busy) gList(false); else paint(); }
+  else gList(false);
+}
+function onTokErr(e){
+  const w=waiting; waiting=null; if(!w) return;
+  const t=e&&e.type;
+  authFail(t==='popup_closed'?'구글 로그인 창이 닫혔습니다 — 다시 눌러 주세요 (창에 ‘액세스 차단됨(403)’이 보였다면 그 계정을 Google Cloud 의 ‘테스트 사용자’에 추가해야 합니다)':t==='popup_failed_to_open'?'구글 로그인 창이 차단됐습니다 — 이 사이트의 팝업을 허용한 뒤 다시 눌러 주세요':'구글 로그인에 실패했습니다');
+}
+async function gapi(path,params){
+  if(!tokOK()) throw fail('Gmail 에 다시 연결해 주세요',{auth:1});
+  const u=new URL(API+path);
+  Object.keys(params||{}).forEach(k=>{ const v=params[k]; if(Array.isArray(v)) v.forEach(x=>u.searchParams.append(k,x)); else if(v!==undefined&&v!==null&&v!=='') u.searchParams.set(k,v); });
+  let r; try{ r=await fetch(u.toString(),{headers:{Authorization:'Bearer '+tk.t}}); }catch(_){ throw fail(navigator.onLine===false?'인터넷에 연결돼 있지 않습니다':'네트워크 오류로 Gmail 에 연결하지 못했습니다'); }
+  let j=null; try{ j=await r.json(); }catch(_){}
+  if(r.ok) return j||{};
+  const ge=(j&&j.error)||{}, msg=String(ge.message||('HTTP '+r.status)), all=msg+' '+JSON.stringify(ge.errors||'')+' '+JSON.stringify(ge.details||'');
+  if(r.status===401){ tk=null; throw fail('구글 로그인이 만료됐습니다 — 다시 [Gmail 연결]을 눌러 주세요',{auth:1}); }
+  if(r.status===403&&/accessNotConfigured|SERVICE_DISABLED|has not been used|is disabled/i.test(all)) throw fail('Gmail API 가 꺼져 있습니다',{api:(/https:\/\/console\.(?:developers|cloud)\.google\.com\/[^\s"'\\<>]+/.exec(all)||[])[0]||API_URL});
+  if(r.status===403&&/insufficient|SCOPE/i.test(all)){ tk=null; throw fail('메일 읽기 권한이 없습니다 — 다시 [Gmail 연결]을 누르고 권한을 모두 허용해 주세요',{auth:1}); }
+  if(r.status===429) throw fail('요청이 많아 잠시 막혔습니다 — 조금 뒤 [🔄]를 눌러 주세요');
+  throw fail('Gmail 에서 오류가 났습니다 ('+msg+')');
+}
+function gItem(m){
+  const h=headerMap(m.payload);
+  return {id:m.id,thread:m.threadId,from:who(h.from||''),subject:decodeWords(h.subject||''),date:+m.internalDate||0,snippet:unent(m.snippet),
+    unread:(m.labelIds||[]).indexOf('UNREAD')>=0,attach:!!(m.payload&&m.payload.mimeType==='multipart/mixed')};
+}
+async function gList(more){
+  if(!tokOK()){ paint(); return; }
+  const box=G, my=++box.seq; box.busy=true; box.err=null; paint();
+  try{
+    const p={maxResults:PAGE,pageToken:more?box.next:''}; if(box.q) p.q=box.q; else p.labelIds='INBOX';
+    const j=await gapi('/messages',p);
+    const got=(await pool((j.messages||[]).map(x=>x.id),6,id=>gapi('/messages/'+encodeURIComponent(id),{format:'metadata',metadataHeaders:['From','Subject','Date']}).catch(e=>{ if(e.auth) throw e; return null; }))).filter(Boolean).map(gItem);
+    if(my!==box.seq) return;
+    box.items=more?box.items.concat(got.filter(x=>!box.items.some(y=>y.id===x.id))):got; box.next=j.nextPageToken||''; box.loaded=true;
+  }catch(e){ if(my===box.seq) box.err=e; }
+  finally{ if(my===box.seq){ box.busy=false; paint(); } }
+}
+async function gParse(m){
+  const top=headerMap(m.payload); let text=null, html=null; const inline={}, atts=[];
+  const bytes=async p=>{ const b=p.body||{}; if(b.data) return b64Bytes(b.data); if(b.attachmentId){ const a=await gapi('/messages/'+encodeURIComponent(m.id)+'/attachments/'+encodeURIComponent(b.attachmentId)); return b64Bytes(a.data); } return new Uint8Array(0); };
+  const walk=async p=>{
+    if(!p) return;
+    const mt=String(p.mimeType||'').toLowerCase();
+    if(mt.indexOf('multipart/')===0){ for(const c of (p.parts||[])) await walk(c); return; }
+    const h=headerMap(p), fn=decodeWords(p.filename||''), disp=(h['content-disposition']||'').toLowerCase().trim();
+    const cs=(/charset\s*=\s*"?([^";\s]+)/i.exec(h['content-type']||'')||[])[1];
+    if(mt==='text/plain'&&!fn&&disp.indexOf('attachment')!==0&&text===null){ text=decodeBytes(await bytes(p),cs); return; }
+    if(mt==='text/html'&&!fn&&disp.indexOf('attachment')!==0&&html===null){ html=decodeBytes(await bytes(p),cs); return; }
+    const a={name:fn||('첨부.'+((mt.split('/')[1]||'bin').slice(0,8))),type:mt||'application/octet-stream',size:(p.body&&+p.body.size)||0,aid:(p.body&&p.body.attachmentId)||'',data:(p.body&&p.body.data)||''};
+    const cid=(h['content-id']||'').trim().replace(/^<|>$/g,'');
+    if(cid&&mt.indexOf('image/')===0) inline[cid]={a,part:p}; else if(a.aid||a.data) atts.push(a);
+  };
+  await walk(m.payload);
+  const used=new Set();
+  if(html){
+    const map={}; let total=0;
+    const dec=k=>{ try{ return decodeURIComponent(k); }catch(_){ return k; } };
+    for(const k of new Set((html.match(/cid:[^"'\s<>)]+/gi)||[]).map(x=>dec(x.slice(4))))){
+      const x=inline[k]; if(!x||total+x.a.size>INLINE_MAX) continue;
+      total+=x.a.size; used.add(k); map[k]='data:'+x.a.type+';base64,'+bytesB64(await bytes(x.part));
+    }
+    html=html.replace(/cid:([^"'\s<>)]+)/gi,(all,k)=>map[dec(k)]||all);
+  }
+  Object.keys(inline).forEach(k=>{ if(!used.has(k)) atts.push(inline[k].a); });
+  return {id:m.id,thread:m.threadId,from:who(top.from||''),to:decodeWords(top.to||''),cc:decodeWords(top.cc||''),replyTo:who(top['reply-to']||'').e,
+    subject:decodeWords(top.subject||''),date:+m.internalDate||0,text:text||'',html:html||'',atts,mid:top['message-id']||'',refs:top.references||''};
+}
+async function gOpen(id){
+  const box=G, my=++box.rseq; box.sel=id; box.msg=null; box.viewErr=null; mode='read'; pane='view'; paint();
+  try{ const msg=await gParse(await gapi('/messages/'+encodeURIComponent(id),{format:'full'})); if(my!==box.rseq) return; box.msg=msg; }
+  catch(e){ if(my===box.rseq) box.viewErr=e; }
+  finally{ if(my===box.rseq) paint(); }
+}
+
+/* ── QQ 메일 (이 노트북의 도우미 프로그램) ── */
+const srv=()=>String(localStorage.getItem('BTMOpenAILocalServer')||'http://localhost:15050').replace(/\/+$/,'');
+async function qfetch(path,opt){
+  const o=Object.assign({},opt||{}); o.headers=Object.assign({'X-BTM-Mail':'1'},o.headers||{}); const raw=o.raw; delete o.raw;
+  let r; try{ r=await fetch(srv()+path,o); }catch(_){ throw fail('이 노트북의 도우미 프로그램에 연결하지 못했습니다',{nosrv:1}); }
+  if(raw&&r.ok) return r;
+  let j=null; try{ j=await r.json(); }catch(_){}
+  if(r.ok) return j||{};
+  throw fail((j&&j.error)||('오류가 났습니다 ('+r.status+')'),{code:(j&&j.code)||''});
+}
+async function qqCheck(){
+  const box=Q, my=++box.seq; box.state='check'; box.err=null; paint();
+  let p=null; try{ const r=await fetch(srv()+'/ping',{cache:'no-store'}); p=await r.json(); }catch(_){ p=null; }
+  if(my!==box.seq) return;
+  if(!p){ box.state='nosrv'; paint(); return; }
+  if(!p.mail){ box.state='oldsrv'; paint(); return; }
+  try{
+    const s=await qfetch('/mail/qq/status'); if(my!==box.seq) return;
+    if(!s.configured){ box.state='noacct'; box.email=''; box.items=[]; box.loaded=false; box.sel=''; box.msg=null; }
+    else{ if(box.email&&box.email!==s.email){ box.items=[]; box.loaded=false; box.sel=''; box.msg=null; } box.state='ok'; box.email=s.email; }
+  }catch(e){ if(my!==box.seq) return; box.state=e.nosrv?'nosrv':'err'; box.err=e; }
+  paint();
+  if(box.state==='ok'&&!box.loaded) qList(false);
+}
+async function qList(more){
+  const box=Q; if(box.state!=='ok') return;
+  const my=++box.seq; box.busy=true; box.err=null; paint();
+  try{
+    const j=await qfetch('/mail/qq/list?limit=30'+(more&&box.more?'&before='+box.more:'')); if(my!==box.seq) return;
+    const got=(j.items||[]).map(x=>({id:String(x.uid),from:{n:x.fromName||'',e:x.fromAddr||''},subject:x.subject||'',date:+x.date||0,unread:!!x.unread,attach:!!x.attach,snippet:''}));
+    box.items=more?box.items.concat(got.filter(x=>!box.items.some(y=>y.id===x.id))):got; box.more=+j.more||0; box.loaded=true;
+  }catch(e){ if(my===box.seq){ box.err=e; if(e.code==='noaccount') box.state='noacct'; if(e.nosrv) box.state='nosrv'; } }
+  finally{ if(my===box.seq){ box.busy=false; paint(); } }
+}
+async function qOpen(id){
+  const box=Q, my=++box.rseq; box.sel=id; box.msg=null; box.viewErr=null; mode='read'; pane='view'; paint();
+  try{
+    const m=await qfetch('/mail/qq/msg?uid='+encodeURIComponent(id)); if(my!==box.rseq) return;
+    box.msg={id,from:{n:m.fromName||'',e:m.fromAddr||''},to:m.to||'',cc:m.cc||'',replyTo:m.replyTo||'',subject:m.subject||'',date:+m.date||0,text:m.text||'',html:m.html||'',
+      atts:(m.attachments||[]).map(a=>({name:a.name,type:a.type,size:+a.size||0,idx:+a.idx||0}))};
+  }catch(e){ if(my===box.rseq) box.viewErr=e; }
+  finally{ if(my===box.rseq) paint(); }
+}
+async function qqSave(){
+  const ea=$('bxQqMail'), ec=$('bxQqCode'), b=$('bxQqSave'); if(!ea||!ec) return;
+  const email=ea.value.trim(), code=ec.value.replace(/\s+/g,'');
+  if(!email||!code){ setSt('QQ 메일 주소와 授权码를 모두 넣어 주세요','err'); return; }
+  if(b) b.disabled=true; setSt('QQ 메일에 로그인해 보는 중…','info');
+  try{
+    await qfetch('/mail/qq/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,code})});
+    ec.value=''; Q=newBox(); Q.state='ok'; Q.email=email; mode='read'; pane='list'; if(tab==='qq') $('bxQ').value=''; toast('QQ 메일을 연결했습니다'); paint(); qList(false);
+  }catch(e){ setSt(e.message,'err'); if(b) b.disabled=false; }
+}
+async function qqForget(){
+  if(!confirm('이 노트북에 저장한 QQ 메일 연결(授权码)을 지울까요?\n(QQ 메일함의 메일은 그대로입니다)')) return;
+  try{ await qfetch('/mail/qq/forget',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}); Q=newBox(); Q.state='noacct'; mode='read'; pane='list'; if(tab==='qq') $('bxQ').value=''; paint(); }
+  catch(e){ setSt(e.message,'err'); }
+}
+
+/* ── 본문 그리기(스크립트가 돌지 않는 sandbox iframe) ── */
+const REMOTE_CSS=/url\s*\(\s*['"]?\s*(https?:)?\/\//i;
+function cleanHtml(html){
+  const d=new DOMParser().parseFromString(String(html||''),'text/html');
+  d.querySelectorAll('script,noscript,iframe,frame,frameset,object,embed,applet,input,button,select,textarea,base,meta,link,audio,video,source,track,template,portal').forEach(e=>e.remove());
+  d.querySelectorAll('form').forEach(f=>f.replaceWith(...f.childNodes));
+  let remote=false;
+  d.querySelectorAll('*').forEach(el=>{
+    [...el.attributes].forEach(a=>{
+      const n=a.name.toLowerCase(), v=a.value.trim();
+      if(n.indexOf('on')===0||n==='srcset'||n==='ping'||n==='formaction'){ el.removeAttribute(a.name); return; }
+      const u=v.replace(/[\u0000-\u0020]+/g,'');   /* 사이에 공백·제어 문자를 넣어 감춘 주소도 같은 주소로 봄 */
+      if((n==='href'||n==='xlink:href')&&el.localName!=='link'&&!/^(https?:|\/\/|mailto:|tel:|#)/i.test(u)){ el.removeAttribute(a.name); return; }
+      if((n==='src'||n==='background'||n==='action')&&/^(javascript|vbscript|file|data:text)/i.test(u)){ el.removeAttribute(a.name); return; }
+      if((n==='src'||n==='background')&&/^(https?:)?\/\//i.test(v)) remote=true;
+      if(n==='style'&&REMOTE_CSS.test(v)) remote=true;
+    });
+  });
+  d.querySelectorAll('style').forEach(s=>{ if(REMOTE_CSS.test(s.textContent)) remote=true; });
+  d.querySelectorAll('a[href],area[href]').forEach(a=>{ if(a.getAttribute('href').trim().charAt(0)==='#') a.setAttribute('target','_self'); else{ a.setAttribute('target','_blank'); a.setAttribute('rel','noopener noreferrer'); } });
+  return {body:d.body?d.body.innerHTML:'',styles:[...d.head.querySelectorAll('style')].map(s=>s.outerHTML).join(''),remote};
+}
+function textHtml(t){
+  t=String(t||''); let out='', last=0, m; const re=/https?:\/\/[^\s<>"']+/g;
+  while((m=re.exec(t))){ const tail=(/[).,!?\]]+$/.exec(m[0])||[''])[0], u=m[0].slice(0,m[0].length-tail.length); out+=esc(t.slice(last,m.index))+'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(u)+'</a>'+esc(tail); last=re.lastIndex; }
+  return {body:'<div style="white-space:pre-wrap">'+out+esc(t.slice(last))+'</div>',styles:'',remote:false};
+}
+function frameDoc(c,remote){
+  const csp="default-src 'none'; style-src 'unsafe-inline'; img-src data:"+(remote?' https: http:':'')+"; font-src data:; form-action 'none'";
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+csp+'"><base target="_blank">'
+    +'<style>html,body{margin:0;background:#fff}body{padding:14px 16px;font:14px/1.65 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#0f172a;word-break:break-word}img{max-width:100%;height:auto}table{max-width:100%}pre{white-space:pre-wrap}a{color:#1d4ed8}</style>'
+    +c.styles+'</head><body>'+c.body+'</body></html>';
+}
+
+/* ── 첨부 내려받기 ── */
+function saveBlob(data,name){
+  const u=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'})), a=document.createElement('a');
+  a.href=u; a.download=String(name||'첨부').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'_').slice(0,120); a.style.display='none'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+async function download(i){
+  const box=S(), msg=box.msg, a=msg&&msg.atts[i]; if(!a) return;
+  try{
+    if(tab==='qq'){ const r=await qfetch('/mail/qq/att?uid='+encodeURIComponent(msg.id)+'&idx='+a.idx,{raw:true}); saveBlob(await r.blob(),a.name); }
+    else{ const d=a.data||(await gapi('/messages/'+encodeURIComponent(msg.id)+'/attachments/'+encodeURIComponent(a.aid))).data; saveBlob(b64Bytes(d),a.name); }
+    toast('첨부 파일을 내려받았습니다');
+  }catch(e){ alert('첨부 파일을 내려받지 못했습니다\n'+e.message); }
+}
+
+/* ── 새 메일·답장 ── */
+const hasDraft=()=>!!(draft&&(draft.to.trim()||draft.cc.trim()||draft.sub.trim()||draft.body.trim()||draft.files.length));
+function compose(o){
+  if(o&&hasDraft()&&!confirm('쓰던 메일이 있습니다. 버리고 새로 쓸까요?')){ mode='compose'; pane='view'; paint(); return; }
+  if(!draft||o) draft=Object.assign({n:++draftN,to:'',cc:'',sub:'',body:'',files:[],reply:null,busy:false},o||{});
+  mode='compose'; pane='view'; paint();
+  setTimeout(()=>{ const f=$(draft&&draft.to?'bxBody':'bxTo'); if(f){ f.focus(); if(f.id==='bxBody') f.setSelectionRange(0,0); } },0);
+}
+function reply(){
+  const msg=S().msg; if(!msg) return;
+  const to=msg.replyTo||msg.from.e, sub=/^\s*re\s*:/i.test(msg.subject)?msg.subject:'Re: '+msg.subject;
+  let quoted=msg.text;
+  if(!quoted&&msg.html){ const d=new DOMParser().parseFromString(msg.html,'text/html'); d.querySelectorAll('style,script').forEach(e=>e.remove()); d.querySelectorAll('br').forEach(e=>e.replaceWith('\n')); d.querySelectorAll('p,div,tr,li,h1,h2,h3,h4').forEach(e=>e.append('\n')); quoted=(d.body.textContent||'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim(); }
+  const body='\n\n\n----- 원래 메일 -----\n보낸 사람: '+(msg.from.n?msg.from.n+' <'+msg.from.e+'>':msg.from.e)+'\n날짜: '+fullWhen(msg.date)+'\n제목: '+msg.subject+'\n\n'+String(quoted||'').slice(0,8000).split(/\r?\n/).map(l=>'> '+l).join('\n');
+  compose({to,sub,body,reply:tab==='gmail'?{thread:msg.thread,mid:String(msg.mid||'').replace(/[\r\n]+/g,''),refs:String(msg.refs||'').replace(/[\r\n]+/g,' ')}:null});
+}
+function setSt(m,kind,html){ const e=$('bxSt'); if(!e) return; e.className=kind||''; e.innerHTML=html?m:esc(m); }
+function addFiles(list){
+  if(!draft) return;
+  const add=[...list]; let total=draft.files.reduce((a,f)=>a+f.size,0);
+  (async()=>{
+    for(const f of add){
+      if(total+f.size>MAX_FILES){ setSt('첨부는 모두 합쳐 20MB 까지입니다','err'); continue; }
+      total+=f.size; draft.files.push({name:f.name,type:f.type,size:f.size,bytes:new Uint8Array(await f.arrayBuffer())});
+    }
+    paintFiles();
+  })();
+}
+function paintFiles(){
+  const box=$('bxFiles'); if(!box||!draft) return;
+  box.innerHTML=draft.files.map((f,i)=>'<span class="bx-att" title="'+esc(f.name)+'"><span>📎 '+esc(f.name)+'</span> '+fmtSize(f.size)+'<button type="button" class="mobile-keep" data-a="unfile" data-i="'+i+'" title="빼기" style="border:none;background:none;cursor:pointer;color:#b91c1c">✕</button></span>').join('')
+    +'<button type="button" class="bx-b gray mobile-keep" data-a="pickfile">📎 파일 첨부</button>';
+}
+function buildMime(to,cc,d){
+  const c=core(), body=String(d.body||'').replace(/\r\n/g,'\n').replace(/\n/g,'\r\n');
+  const head=['To: '+to.join(',\r\n ')]; if(cc.length) head.push('Cc: '+cc.join(',\r\n '));
+  head.push('Subject: '+c.hdr(String(d.sub||'').trim()||'(제목 없음)'));
+  if(d.reply&&d.reply.mid){ head.push('In-Reply-To: '+d.reply.mid,'References: '+((d.reply.refs?d.reply.refs+' ':'')+d.reply.mid).trim()); }
+  head.push('MIME-Version: 1.0');
+  const text=['Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',c.wrap(c.b64(body))];
+  if(!d.files.length) return head.concat(text,['']).join('\r\n');
+  const bd='bx_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const enc=n=>/^[\x20-\x7e]*$/.test(n)?n.replace(/["\\]/g,'_'):'=?UTF-8?B?'+c.b64(n)+'?=';
+  const out=head.concat(['Content-Type: multipart/mixed; boundary="'+bd+'"','','--'+bd],text);
+  d.files.forEach(f=>{ const n=enc(String(f.name).replace(/[\r\n]+/g,' ')); out.push('--'+bd,'Content-Type: '+(f.type||'application/octet-stream')+'; name="'+n+'"','Content-Disposition: attachment; filename="'+n+'"','Content-Transfer-Encoding: base64','',c.wrap(bytesB64(f.bytes))); });
+  out.push('--'+bd+'--','');
+  return out.join('\r\n');
+}
+function addrs(c,s){ const ok=[], bad=[]; c.split(s).forEach(x=>{ const p=c.parse(x); if(!p) bad.push(x); else if(ok.indexOf(p.e)<0) ok.push(p.e); }); return {ok,bad}; }
+async function send(){
+  const c=core(), d=draft; if(!c||!d||d.busy) return;
+  const to=addrs(c,d.to), cc=addrs(c,d.cc), bad=to.bad.concat(cc.bad);
+  if(bad.length) return setSt('주소를 확인해 주세요: '+bad.join(', '),'err');
+  if(!to.ok.length) return setSt('받는 사람 주소를 입력해 주세요','err');
+  if(to.ok.length+cc.ok.length>c.MAX_TO) return setSt('한 번에 '+c.MAX_TO+'명까지 보낼 수 있습니다','err');
+  if(!d.sub.trim()&&!d.body.trim()&&!d.files.length&&!confirm('제목과 내용이 비어 있습니다. 그대로 보낼까요?')) return;
+  if(!c.cid()) return setSt('먼저 [일정] → ⚙ 연결 설정에서 구글 연결을 해 주세요','err');
+  if(!tokOK()||!tk.send){ setSt('구글 로그인 창에서 허용하면 바로 보냅니다','info'); login(()=>{ if(tk&&tk.send) send(); else setSt('‘메일 보내기’ 권한이 허용되지 않았습니다 — 다시 [✉ 보내기]를 누르고 로그인 창의 체크박스를 모두 체크해 주세요','err'); },false); return; }
+  d.busy=true; paintSendBtn(); setSt('보내는 중…','info');
+  try{
+    const raw=buildMime(to.ok,cc.ok,d), size=new TextEncoder().encode(raw).length;
+    if(size>BIG) await c.sendAs(tk.t,null,new Blob([raw],{type:'message/rfc822'}));
+    else await c.sendAs(tk.t,c.b64url(raw),null,d.reply&&d.reply.thread);
+    c.record(to.ok.concat(cc.ok),d.sub.trim()||'(제목 없음)','api','');
+    if(draft===d) draft=null; mode='read'; pane='list'; toast('✉ 보냈습니다 — '+c.toText(to.ok.concat(cc.ok))); paint();
+  }catch(e){
+    if(e.auth) tk=null;
+    d.busy=false; paintSendBtn();
+    setSt(e.api?esc(e.message)+' — <a href="'+esc(e.url||API_URL)+'" target="_blank" rel="noopener noreferrer">사용 설정하기</a>':e.message,'err',!!e.api);
+  }
+}
+function paintSendBtn(){ const b=$('bxSend'); if(b) b.disabled=!!(draft&&draft.busy); }
+
+/* ── 화면 ── */
+function ensure(){
+  if($('btmBoxModal')) return;
+  const m=document.createElement('div'); m.id='btmBoxModal'; m.className='no-print'; m.setAttribute('data-btm-min','✉️ 이메일');   /* 최소화 바 제목 */
+  m.innerHTML='<div class="bx-box" role="dialog" aria-modal="true" aria-label="이메일">'
+    +'<div class="bx-hd"><span class="bx-ttl">✉️ 이메일</span><div class="bx-tabs"><button type="button" class="bx-tab mobile-keep" data-tab="gmail">Gmail</button><button type="button" class="bx-tab mobile-keep" data-tab="qq">QQ 메일</button></div>'
+    +'<span class="bx-sp"></span><button type="button" class="bx-hb mobile-keep" data-a="new" title="Gmail 로 새 메일 쓰기">✍️ 새 메일</button><button type="button" class="bx-hb mobile-keep" data-a="reload" title="새로고침">🔄</button>'
+    +'<button type="button" class="bx-hb mobile-keep" data-a="setup" title="계정 설정">⚙</button><button type="button" class="bx-hb bx-x mobile-keep" data-a="close" title="닫기" aria-label="닫기">✕</button></div>'
+    +'<div class="bx-bd"><div class="bx-list"><div class="bx-srch"><input type="text" id="bxQ" autocomplete="off" spellcheck="false"></div><div id="bxAcc"></div><div id="bxItems"></div></div><div class="bx-view" id="bxView"></div></div></div>'
+    +'<input type="file" id="bxFileIn" multiple style="display:none">';
+  document.body.appendChild(m);
+  m.addEventListener('click',onClick);
+  $('bxQ').addEventListener('keydown',e=>{ if(e.key!=='Enter'||e.isComposing) return; e.preventDefault(); if(tab==='gmail'){ G.q=e.target.value.trim(); G.items=[]; G.next=''; if(tokOK()) gList(false); else paint(); } });
+  $('bxQ').addEventListener('input',e=>{ if(tab==='qq'){ Q.q=e.target.value; paintList(); } else if(!e.target.value&&G.q){ G.q=''; G.items=[]; G.next=''; if(tokOK()) gList(false); } });
+  $('bxFileIn').addEventListener('change',e=>{ addFiles(e.target.files); e.target.value=''; });
+  $('bxView').addEventListener('input',e=>{ if(!draft) return; const k={bxTo:'to',bxCc:'cc',bxSub:'sub',bxBody:'body'}[e.target.id]; if(k) draft[k]=e.target.value; });
+  $('bxView').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing&&(e.target.id==='bxQqMail'||e.target.id==='bxQqCode')){ e.preventDefault(); qqSave(); } });
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||!isOpen()) return;
+    if(window.BTMMin&&BTMMin.isMin&&BTMMin.isMin(m)) return;
+    if(e.target!==document.body&&!m.contains(e.target)) return;
+    const top=document.elementFromPoint(innerWidth/2,innerHeight/2); if(top&&!m.contains(top)) return;   /* 위에 다른 창이 떠 있으면 그 창의 Esc */
+    e.preventDefault(); e.stopPropagation();
+    if(pane==='view'&&window.matchMedia('(max-width:760px)').matches){ pane='list'; paint(); } else close();
+  },true);
+}
+function onClick(ev){
+  const t=ev.target.closest?ev.target.closest('[data-a],[data-tab],.bx-it'):null; if(!t) return;
+  if(t.hasAttribute('data-tab')){ setTab(t.getAttribute('data-tab')); return; }
+  if(t.classList.contains('bx-it')){ const id=t.getAttribute('data-id'); if(tab==='qq') qOpen(id); else gOpen(id); return; }
+  const a=t.getAttribute('data-a'), box=S();
+  if(a==='close') close();
+  else if(a==='new') compose(draft&&hasDraft()?null:{});
+  else if(a==='reload'){ if(tab==='qq'){ if(Q.state==='ok') qList(false); else qqCheck(); } else if(tokOK()) gList(false); else login(null); }
+  else if(a==='setup'){ mode=mode==='setup'?'read':'setup'; pane=mode==='setup'?'view':pane; paint(); }
+  else if(a==='login') login(null);
+  else if(a==='switch') login(null,true);
+  else if(a==='logout'){ tk=null; G=newBox(); mode='read'; pane='list'; paint(); }
+  else if(a==='planner'){ close(); if(window.BTMPlanner) BTMPlanner.open(); }
+  else if(a==='more'){ if(tab==='qq') qList(true); else gList(true); }
+  else if(a==='back'){ pane='list'; if(mode==='setup') mode='read'; paint(); }
+  else if(a==='retry'){ if(box.sel){ if(tab==='qq') qOpen(box.sel); else gOpen(box.sel); } }
+  else if(a==='reply') reply();
+  else if(a==='img'){ box.imgOK=box.sel; paintView(); }
+  else if(a==='att') download(+t.getAttribute('data-i'));
+  else if(a==='send') send();
+  else if(a==='discard'){ if(!hasDraft()||confirm('쓰던 메일을 버릴까요?')){ draft=null; mode='read'; pane='list'; paint(); } }
+  else if(a==='later'){ mode='read'; pane='list'; paint(); }
+  else if(a==='pickfile') $('bxFileIn').click();
+  else if(a==='unfile'){ if(draft) draft.files.splice(+t.getAttribute('data-i'),1); paintFiles(); }
+  else if(a==='qqform'){ mode='read'; pane='view'; paint(); const f=$('bxQqMail'); if(f) f.focus(); }
+  else if(a==='qqsave') qqSave();
+  else if(a==='qqforget') qqForget();
+  else if(a==='qqcheck') qqCheck();
+  else if(a==='srvstart'){ try{ if(typeof _autoStartTranscriptServer==='function') _autoStartTranscriptServer(); }catch(_){} setTimeout(()=>{ if(isOpen()&&tab==='qq'&&Q.state!=='ok') qqCheck(); },6000); }
+}
+function setTab(t){
+  tab=t==='qq'?'qq':'gmail'; prefs.tab=tab; savePrefs();
+  if(mode==='setup') mode='read';
+  if(mode!=='compose') pane='list';
+  $('bxQ').value=tab==='qq'?Q.q:G.q;
+  paint();
+  if(tab==='qq'){ if(Q.state!=='ok') qqCheck(); }
+  else if(tokOK()&&!G.loaded&&!G.busy) gList(false);
+}
+function listMsg(){
+  if(tab==='qq'){
+    const s=Q.state;
+    if(s===''||s==='check') return '<div class="bx-msg">도우미 프로그램을 확인하는 중…</div>';
+    if(s==='nosrv') return '<div class="bx-msg err">이 노트북의 도우미 프로그램(자막 서버)이 꺼져 있습니다.<br>QQ 메일은 이 프로그램이 대신 읽어 옵니다.<br><button type="button" class="bx-b pri mobile-keep" data-a="srvstart">켜기</button><button type="button" class="bx-b mobile-keep" data-a="qqcheck">다시 확인</button></div>';
+    if(s==='oldsrv') return '<div class="bx-msg err">도우미 프로그램이 옛 버전입니다.<br>노트북을 껐다 켠 뒤 다시 확인해 주세요.<br><button type="button" class="bx-b mobile-keep" data-a="qqcheck">다시 확인</button></div>';
+    if(s==='noacct') return '<div class="bx-msg">QQ 메일이 아직 연결되지 않았습니다.<br>한 번만 연결하면 됩니다.<br><button type="button" class="bx-b pri mobile-keep" data-a="qqform">연결하기</button></div>';
+    if(s==='err') return '<div class="bx-msg err">'+esc(Q.err?Q.err.message:'오류')+'<br><button type="button" class="bx-b mobile-keep" data-a="qqcheck">다시 확인</button></div>';
+    return '';
+  }
+  const c=core();
+  if(!c||!c.cid()) return '<div class="bx-msg">먼저 구글 연결 설정이 필요합니다.<br>[일정] → ⚙ 연결 설정에서 한 번 해 주세요.<br><button type="button" class="bx-b mobile-keep" data-a="planner">[일정] 열기</button></div>';
+  if(!tokOK()) return '<div class="bx-msg'+(G.err?' err':'')+'">'+(G.err?esc(G.err.message)+'<br>':'Gmail 에 연결하면 받은편지함이 보입니다.<br>')+'<button type="button" class="bx-b pri mobile-keep" data-a="login">Gmail 연결</button><br><small style="color:#94a3b8">처음에는 구글이 ‘확인하지 않은 앱’ 안내를 보일 수 있습니다(내가 만든 앱) — 권한 체크박스를 모두 체크해 주세요.</small></div>';
+  return '';
+}
+function paintList(){
+  const box=S(), items=$('bxItems'), acc=$('bxAcc'), q=$('bxQ'); if(!items) return;
+  q.placeholder=tab==='qq'?'불러온 메일에서 찾기':'Gmail 검색 (Enter)';
+  acc.textContent=tab==='qq'?(Q.state==='ok'?'📮 '+Q.email:''):(tokOK()&&tk.e?'📮 '+tk.e+(G.q?' · 검색: '+G.q:' · 받은편지함'):'');
+  const top=items.scrollTop, block=listMsg();
+  if(block){ items.innerHTML=block; return; }
+  let list=box.items;
+  if(tab==='qq'&&Q.q.trim()){ const k=Q.q.trim().toLowerCase(); list=list.filter(x=>(x.subject+' '+x.from.n+' '+x.from.e).toLowerCase().indexOf(k)>=0); }
+  let h=list.map(x=>'<button type="button" class="bx-it mobile-keep'+(x.unread?' un':'')+(String(box.sel)===String(x.id)?' on':'')+'" data-id="'+esc(x.id)+'"><span class="f">'+esc(x.from.n||x.from.e||'(보낸 사람 없음)')+'</span><span class="d">'+esc(when(x.date))+'</span><span class="s">'+(x.attach?'📎 ':'')+esc(x.subject||'(제목 없음)')+'</span>'+(x.snippet?'<span class="p">'+esc(x.snippet)+'</span>':'')+'</button>').join('');
+  if(box.busy) h+='<div class="bx-msg">불러오는 중…</div>';
+  else if(box.err) h+='<div class="bx-msg err">'+esc(box.err.message)+(box.err.api?'<br><a href="'+esc(box.err.api)+'" target="_blank" rel="noopener noreferrer">Gmail API 사용 설정하기</a>':'')+'</div>';
+  else if(!list.length) h+='<div class="bx-msg">'+(box.loaded?(box.q?'찾는 메일이 없습니다':'메일이 없습니다'):'')+'</div>';
+  if(!box.busy&&(tab==='qq'?Q.more:G.next)) h+='<button type="button" class="bx-more mobile-keep" data-a="more">더 보기</button>';
+  items.innerHTML=h; items.scrollTop=top;
+}
+const backBtn='<button type="button" class="bx-b gray bx-back mobile-keep" data-a="back">← 목록</button>';
+function paintView(){
+  const v=$('bxView'); if(!v) return;
+  if(mode==='compose'&&draft){ paintCompose(v); return; }
+  v._draft=0;
+  if(mode==='setup'||(tab==='qq'&&Q.state==='noacct')){ paintSetup(v); return; }
+  const box=S();
+  if(!box.sel){ v._key=''; v.innerHTML='<div class="bx-empty">'+backBtn+'<br>왼쪽에서 메일을 누르면 여기에 보입니다.</div>'; return; }
+  if(box.viewErr){ v._key=''; v.innerHTML='<div class="bx-empty">'+esc(box.viewErr.message)+'<br><br>'+backBtn+' <button type="button" class="bx-b mobile-keep" data-a="retry">다시 시도</button></div>'; return; }
+  const msg=box.msg;
+  if(!msg){ v._key=''; v.innerHTML='<div class="bx-empty">'+backBtn+'<br>메일을 여는 중…</div>'; return; }
+  const imgOK=box.imgOK===box.sel, key=tab+'|'+msg.id+'|'+(imgOK?1:0);
+  if(v._key===key&&v.querySelector('.bx-frame')) return;   /* 같은 메일은 다시 그리지 않음(읽던 자리 유지) */
+  v._key=key;
+  const c=msg.html?cleanHtml(msg.html):textHtml(msg.text);
+  const open=tab==='gmail'&&tk&&tk.e?'<a class="bx-b gray" href="https://mail.google.com/mail/?authuser='+encodeURIComponent(tk.e)+'#all/'+encodeURIComponent(msg.thread||msg.id)+'" target="_blank" rel="noopener noreferrer">Gmail 에서 열기</a>':'';
+  v.innerHTML='<div class="bx-vh"><h3>'+esc(msg.subject||'(제목 없음)')+'</h3><div class="bx-meta">보낸 사람 <b>'+esc(msg.from.n?msg.from.n+' <'+msg.from.e+'>':msg.from.e)+'</b><br>받는 사람 '+esc(msg.to)+(msg.cc?'<br>참조 '+esc(msg.cc):'')+'<br>'+esc(fullWhen(msg.date))+'</div>'
+    +(msg.atts.length?'<div class="bx-atts">'+msg.atts.map((a,i)=>'<button type="button" class="bx-att mobile-keep" data-a="att" data-i="'+i+'" title="내려받기 — '+esc(a.name)+'"><span>📎 '+esc(a.name)+'</span> '+fmtSize(a.size)+' ⬇</button>').join('')+'</div>':'')
+    +'<div class="bx-acts">'+backBtn+'<button type="button" class="bx-b pri mobile-keep" data-a="reply">'+(tab==='qq'?'↩ Gmail 로 답장':'↩ 답장')+'</button>'+open+'</div></div>'
+    +(c.remote&&!imgOK?'<div class="bx-imgbar">인터넷 그림은 아직 불러오지 않았습니다(열어 본 것이 보낸 쪽에 알려질 수 있어서).<button type="button" class="mobile-keep" data-a="img">그림 보기</button></div>':'');
+  const f=document.createElement('iframe'); f.className='bx-frame'; f.title='메일 본문';
+  f.setAttribute('sandbox','allow-popups allow-popups-to-escape-sandbox'); f.setAttribute('referrerpolicy','no-referrer');
+  f.srcdoc=frameDoc(c,imgOK);
+  v.appendChild(f);
+}
+function paintCompose(v){
+  if(v._draft===draft.n&&v.querySelector('#bxBody')){ paintSendBtn(); paintFiles(); return; }   /* 쓰는 중에는 다시 그리지 않음(커서 자리 유지) */
+  v._draft=draft.n; v._key='';
+  const c=core(), book=c?c.sorted():{fav:[],rec:[]};
+  v.innerHTML='<div class="bx-form"><h3>'+(draft.reply||/^re:/i.test(draft.sub)?'↩ 답장':'✍️ 새 메일')+' <small style="font-weight:600;color:#64748b;font-size:12px">Gmail 로 보냅니다'+(prefs.me?' — '+esc(prefs.me):'')+'</small></h3>'
+    +'<datalist id="bxBook">'+book.fav.concat(book.rec).slice(0,200).map(a=>'<option value="'+esc(a.e)+'">'+esc(a.n||'')+'</option>').join('')+'</datalist>'
+    +'<div class="bx-rw"><label for="bxTo">받는 사람</label><input type="text" id="bxTo" list="bxBook" autocomplete="off" spellcheck="false" placeholder="주소 여러 개는 쉼표(,)로"></div>'
+    +'<div class="bx-rw"><label for="bxCc">참조</label><input type="text" id="bxCc" list="bxBook" autocomplete="off" spellcheck="false" placeholder="선택"></div>'
+    +'<div class="bx-rw"><label for="bxSub">제목</label><input type="text" id="bxSub" maxlength="300" autocomplete="off"></div>'
+    +'<textarea id="bxBody" placeholder="내용"></textarea><div id="bxFiles"></div></div>'
+    +'<div class="bx-ft">'+backBtn+'<span id="bxSt"></span><button type="button" class="bx-b gray mobile-keep" data-a="discard">버리기</button><button type="button" class="bx-b gray mobile-keep" data-a="later" title="쓰던 메일은 남겨 두고 메일 보기로">나중에</button><button type="button" class="bx-b pri mobile-keep" data-a="send" id="bxSend">✉ 보내기</button></div>';
+  $('bxTo').value=draft.to; $('bxCc').value=draft.cc; $('bxSub').value=draft.sub; $('bxBody').value=draft.body;
+  paintFiles(); paintSendBtn();
+}
+function paintSetup(v){
+  v._key='';
+  if(tab==='qq'){
+    if(Q.state==='ok'){ v.innerHTML='<div class="bx-form"><h3>QQ 메일 설정</h3><div class="bx-help">연결된 계정: <b>'+esc(Q.email)+'</b><br>授权码는 이 노트북에 암호화해 저장돼 있습니다. 이 창에서는 받은 메일을 <b>보기만</b> 하며, 읽음 표시나 메일함은 바꾸지 않습니다.</div></div><div class="bx-ft">'+backBtn+'<span id="bxSt"></span><button type="button" class="bx-b gray mobile-keep" data-a="qqforget">연결 해제</button></div>'; return; }
+    if(Q.state!=='noacct'){ v.innerHTML='<div class="bx-empty">'+backBtn+'<br>도우미 프로그램이 확인되면 여기에서 QQ 메일을 연결합니다.</div>'; return; }
+    if(v.querySelector('#bxQqMail')) return;   /* 입력 중에는 다시 그리지 않음 */
+    v.innerHTML='<div class="bx-form"><h3>QQ 메일 연결 (한 번만)</h3><div class="bx-help">QQ 비밀번호가 아니라 <b>授权码</b>(메일 앱용 16글자)가 필요합니다.<ol><li>PC 에서 mail.qq.com 에 로그인</li><li>设置 → 账号与安全 → 安全设置 에서 <b>POP3/IMAP/SMTP 服务</b> 켜기</li><li><b>生成授权码</b> — 휴대폰 문자 인증 뒤 16글자가 나옵니다(한 번만 보임)</li><li>아래에 넣고 [연결]</li></ol>授权码는 이 노트북의 도우미 프로그램에만 보내 암호화해 저장합니다(브라우저·GitHub 에는 저장하지 않음).</div>'
+      +'<div class="bx-rw"><label for="bxQqMail">QQ 주소</label><input type="email" id="bxQqMail" autocomplete="off" spellcheck="false" placeholder="아이디@qq.com"></div>'
+      +'<div class="bx-rw"><label for="bxQqCode">授权码</label><input type="password" id="bxQqCode" autocomplete="new-password" spellcheck="false" placeholder="16글자"></div></div>'
+      +'<div class="bx-ft">'+backBtn+'<span id="bxSt"></span><button type="button" class="bx-b pri mobile-keep" data-a="qqsave" id="bxQqSave">연결</button></div>';
+    return;
+  }
+  v.innerHTML='<div class="bx-form"><h3>Gmail 설정</h3><div class="bx-help">'+(tokOK()?'연결된 계정: <b>'+esc(tk.e||prefs.me)+'</b><br>연결은 이 화면이 열려 있는 동안 약 1시간 유지됩니다(새로고침하면 다시 연결).':'아직 연결하지 않았습니다.')+'<br>권한: 받은 메일 읽기 · 메일 보내기. 메일을 지우거나 읽음 표시를 바꾸지 않습니다.</div></div>'
+    +'<div class="bx-ft">'+backBtn+'<span id="bxSt"></span>'+(tokOK()?'<button type="button" class="bx-b gray mobile-keep" data-a="logout">연결 끊기</button><button type="button" class="bx-b mobile-keep" data-a="switch">다른 계정</button>':'<button type="button" class="bx-b pri mobile-keep" data-a="login">Gmail 연결</button>')+'</div>';
+}
+function paint(){
+  const m=$('btmBoxModal'); if(!m||!m.classList.contains('on')) return;
+  m.querySelectorAll('.bx-tab').forEach(b=>{ const on=b.getAttribute('data-tab')===tab; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  m.querySelector('.bx-box').classList.toggle('reading',pane==='view');
+  paintList(); paintView();
+}
+function open(){
+  if(isGuest()) return;
+  loadPrefs(); ensure();
+  const c=core(); if(c){ c.ready(); c.preload(); }
+  const m=$('btmBoxModal'), was=m.classList.contains('on'); m.classList.add('on');
+  if(was) return;
+  const reG=G.loaded&&!G.busy, reQ=Q.loaded&&!Q.busy;
+  setTab(prefs.tab); if(mode==='compose'&&draft){ pane='view'; paint(); }
+  if(tab==='gmail'){ if(reG&&tokOK()) gList(false); } else if(reQ&&Q.state==='ok') qList(false);   /* 다시 열면 새 메일 반영 */
+}
+function close(){ const m=$('btmBoxModal'); if(!m) return; m.classList.remove('on'); const v=$('bxView'); if(v){ v.innerHTML=''; v._key=''; v._draft=0; } }
+function onLogout(){ close(); tk=null; tc=null; waiting=null; G=newBox(); Q=newBox(); draft=null; mode='read'; pane='list'; }
+
+window.BTMMailbox={open,close,onLogout,
+  _t:{ get G(){ return G; }, get Q(){ return Q; }, get tk(){ return tk; }, set tk(v){ tk=v; }, get draft(){ return draft; }, get mode(){ return mode; }, get pane(){ return pane; }, get prefs(){ return prefs; },
+    decodeWords, decodeBytes, cleanHtml, textHtml, frameDoc, buildMime, gParse, reply, compose, setTab, send, qqCheck, gList }};
+})();
+</script>
+<!-- BTMBOX-END -->
 <!-- BTMPRAY-START (v302) — 기도 노트: 성경암송 위의 카드(#praySection) + '크게 보기' 팝업(#prayModal). 저장은 리포트가 아니라 이 브라우저(BTMPrayerNote_v1) -->
 <style id="btmPrayStyle">
 /* ═══ 기도 노트 (v302, BTMPrayer) — 성경암송 박스와 같은 양식(초록 제목 줄·우하단 높이 손잡이) ═══ */
@@ -94604,7 +95901,7 @@ const OPEN_FN=[['openAIChat','aiChatModal'],['openMemoModal','memoModal'],['open
   ['openSecTitleMgr','secTitleMgrModal'],['openAiRadarTargetModal','aiRadarTargetModal'],['openAiRadarHistory','aiRadarHistModal'],['openNewsFlash','newsFlashModal'],['openAddEcoModal','addEcoModal'],
   ['openCatManager','catManagerModal'],['openAutoCheck','acModal'],['openMscModal','mscModal'],['openPdfQualityModal','pdfQualityModal'],['openQuoteEditor','qeModal'],['showArchiveChart','archiveChartModal'],['_tsChartNoteOpen','tsChartNotePopup']];
 const OPEN_OBJ=[['BTMPlanner','open','plnModal'],['BTMPlanner','reveal','plnModal'],['BTMPlanner','openNew','plnDlg'],['BTMPlanner','openDlg','plnDlg'],['BTMPlanner','edit','plnDlg'],['BTMPlanner','wkOpen','plnWk'],['BTMPlanner','ckOpen','plnCk'],['BTMPlanner','xShow','plnXEv'],['BTMPlanner','hidOpen','plnXHid'],['BTMBible','open','bmOv'],['BTMMmHist','open','mmHistModal'],['BTMMmAi','openCfg','mmAiCfgModal'],['BTMMmAi','openScript','mmAiScrModal'],['BTMMmAi','openReset','mmAiRstModal'],
-  ['BTMIsAI','showDetail','isAiModal'],['BTMIsAI','show','isAiModal'],['BTMImgEd','open','imgEdModal'],['BTMMail','open','btmMailModal'],['BTMMail','memo','btmMailModal'],['BTMPrayer','open','prayModal'],['BTMVideo','open','vsModal'],['BTMScript','openMaker','scMakerModal'],['BTMScript','openHistory','scHistModal'],['BTMTeam','open','teamModal'],['BTMMySched','calOpen','schCalModal'],['BTMTrend','open','aiTrendModal']];
+  ['BTMIsAI','showDetail','isAiModal'],['BTMIsAI','show','isAiModal'],['BTMImgEd','open','imgEdModal'],['BTMMail','open','btmMailModal'],['BTMMail','memo','btmMailModal'],['BTMMailbox','open','btmBoxModal'],['BTMPrayer','open','prayModal'],['BTMVideo','open','vsModal'],['BTMScript','openMaker','scMakerModal'],['BTMScript','openHistory','scHistModal'],['BTMTeam','open','teamModal'],['BTMMySched','calOpen','schCalModal'],['BTMTrend','open','aiTrendModal']];
 
 const TOGGLE_FN=[['_tsChartNoteToggle','tsChartNotePopup']];
 const cands=new Set();            /* 팝업 후보 요소 */
